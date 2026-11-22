@@ -1,0 +1,36 @@
+# CLAUDE.md
+
+이 저장소에서 작업하는 Claude를 위한 지침이다. 어느 PC에서 작업하든 이 규칙을 따른다.
+
+## 프로젝트
+- 사내 위키 웹앱(ltis-tas-wiki). GPL-3.0 원본 코드베이스를 리팩토링하는 중이다. **최종 목표는 Docker 기반 운영**이다. 같은 결과라면 Docker 운영에 유리한 쪽을 고른다.
+- 스택: Java 소스 1.6, Spring 3.0.5, MyBatis 3.0.6, DWR, JSP, Tomcat 7, MySQL 5.7. 빌드 도구는 없다(jar는 `WebContent/WEB-INF/lib`).
+- **작업을 시작하기 전에 먼저 읽는다**: `sdd/02_plan/03_architecture/00-refactoring-baseline.md`(현재 상태, 기술 부채, 로드맵). 아키텍처는 `sdd/01_planning/03_architecture/runtime-architecture.md`
+
+## 작업 방식 (sdd)
+- 개발 작업은 `.claude/skills/sdd/SKILL.md` 순서를 따른다: 기획 확인(`sdd/01_planning`) → 계획(`sdd/02_plan/<section>/NN-<topic>.md`) → 구현 → 구현 기록(`sdd/03_build`) → 검증 기록(`sdd/04_verify`) → 커밋·푸시.
+- 같은 작업은 02_plan, 03_build, 04_verify에서 같은 파일 이름을 쓴다. 번호는 기존 작업 다음 번호를 쓴다.
+- `docs/` 폴더를 만들지 않는다. 문서는 모두 `sdd/`에 둔다.
+- 배포 환경(DEV/PROD)이 아직 없다. `05_operate`를 채우지 말고 검증 기록에 "배포하지 않음"이라고 적는다.
+- 회귀 범위는 `sdd/02_plan/10_test/regression_verification.md`에서 고르고, 검증 명령은 `sdd/04_verify/10_test/README.md`를 쓴다.
+- 아키텍처가 바뀌면 `runtime-architecture.md`도 갱신한다.
+
+## 커밋·푸시
+- **커밋 메시지는 제목과 본문 모두 한글**로 쓴다.
+- 원격은 GitHub `elien940318/ltis-tas-wiki`, 브랜치는 `community`다. 이 저장소를 clone했다면 원격 이름은 `origin`이다(처음 작업한 PC에서는 `ltis`였음).
+- 작업이 끝나면 커밋하고 푸시한다.
+
+## 실행·검증
+- 실행: `docker compose --profile app up -d` → http://localhost:8080 (관리자 화면 `/admin/index`)
+- 개발 계정(로컬 전용): `admin@taswiki.local`(관리자), `user@taswiki.local`, 비밀번호 `taswiki1234`
+- 코드 변경 반영: `docker compose restart app` (컨테이너 안에서 다시 컴파일). 컴파일에 실패하면 앱이 뜨지 않으니 `docker compose logs app`을 확인한다.
+- 로컬에 JDK가 없어도 된다. 컴파일과 테스트는 `tomcat:7-jdk8` 컨테이너로 한다(검증 문서의 B1, B2, B4).
+- 단위 테스트 기준선: 테스트 클래스 23개, 30건 실행, 원본부터 있던 실패 6건. 이보다 나빠지면 회귀다.
+
+## 꼭 지킬 것 (겪은 문제에서 나온 규칙)
+- **코드를 지우거나 시그니처를 바꾸면** 참조 검색 범위에 `src`, `WebContent`, `docker`와 함께 **`test/`도 넣고**, 단위 테스트(B4)를 실행한다. `test/`는 `.gitignore`에 있지만 git이 추적하고, 앱 컨테이너는 `src`만 컴파일해서 테스트가 깨져도 드러나지 않는다.
+- **CRLF 파일을 sed로 고칠 때는 `sed -b`**를 쓴다. Windows Git Bash의 `sed -i`는 CRLF를 LF로 바꿔서 파일 전체가 diff에 잡힌다. 커밋 전에 줄바꿈이 바뀐 파일이 없는지 확인한다.
+- **결과를 HashMap으로 받는 MyBatis 쿼리는 파생 테이블 컬럼에 별칭을 붙인다**(`a.col AS col`). MySQL 5.7의 `derived_merge` 때문에 키가 대문자가 되어 JSP에서 값이 비어 보인다.
+- curl로 한글을 보낼 때는 UTF-8로 퍼센트 인코딩한 본문을 `--data-binary @file`로 보낸다. Windows 명령줄 인자는 CP949로 넘어간다.
+- 검증 문서의 일부 명령은 Windows Git Bash 기준(`$(pwd -W)`, `MSYS_NO_PATHCONV=1`)이다. Mac·Linux에서는 `$(pwd)`로 바꿔 실행한다.
+- 시크릿(메일 비밀번호, `we.active.key`, `activekey.txt`)이 저장소에 있다. 새로 추가하지 말고, 외부 서비스로 보내지 않는다.
