@@ -1,25 +1,46 @@
-## GLiDER Wiki™ 
+# ltis-tas-wiki
 
-======
+사내 지식 공유용 위키 웹 애플리케이션입니다. 공간(Space) 단위로 위키 문서를 작성·수정하고, 공감·즐겨찾기·인맥 기능으로 문서와 사용자를 연결합니다.
 
-### OpenSource Wiki - Glider Wiki for Community Version 
+현재 기존 코드베이스를 정리하는 리팩토링 단계이며, 이후 Docker 기반 운영을 목표로 합니다.
 
-###  GLiDER™ Wiki is free software, available under the terms of a GPL3.0 license.
-###  Please refer to the site for more details (http://www.gnu.org/licenses/gpl-3.0.html) or attached license file
-###  Source Code https://github.com/gliderwiki/glider.git
-###  if you want to ask us something, please feedback through website http://www.gliderwiki.org 
+## 주요 기능
 
-# http://www.gliderwiki.org
+- **공간**: 공간 개설, 공개 범위(전체·그룹·구성원) 설정, 가입 신청과 초대, 게시판
+- **위키**: 위키 문법 작성·수정, 리비전 관리, 태그, 첨부 파일, HTML·PDF 내보내기
+- **사용자 간 기능**: 공감, 즐겨찾기(공간·위키), 관심 인맥
+- **내 정보**: 프로필, 활동 내역, 즐겨찾기 목록, 공간 가입·초대 목록, 인맥
+- **관리자**: 메뉴, 사용자·그룹, 공간·위키, 메일 설정 관리
+- **웹 인스톨러**: 최초 설치 시 DB 연결, 테이블 생성, 관리자 계정 생성 (`/admin/install`)
 
-@Members
+## 기술 스택
 
-이남희 (Q u i c K)
+| 구분 | 내용 |
+|---|---|
+| 언어 | Java (소스 레벨 1.6) |
+| 프레임워크 | Spring 3.0.5 (MVC, Security), MyBatis 3.0.6, DWR, SiteMesh 2.4 |
+| 화면 | JSP, jQuery 1.7 |
+| 서버 | Tomcat 7 (Servlet 3.0) |
+| DB | MySQL 5.7 (커넥터 5.1.21) |
+| 빌드 | 빌드 도구 없음. 라이브러리 jar를 `WebContent/WEB-INF/lib`에 직접 포함 |
+| 로컬 환경 | Docker Compose (MySQL + Tomcat), VS Code |
 
-김용훈 (bluepoet)
+## 디렉터리 구조
 
-손지성 (songanji)
-
-신재근 (jaeger)
+```
+├─ src/                     Java 소스, MyBatis 매퍼 XML, 메시지·보안 설정 XML
+├─ WebContent/
+│   ├─ WEB-INF/
+│   │   ├─ views/           JSP 화면
+│   │   ├─ spring/          Spring 설정, properties (DB, 메일, 앱 설정)
+│   │   ├─ databases/mysql/ DDL, 기본 데이터, 마이그레이션 SQL (migration/)
+│   │   └─ lib/             라이브러리 jar
+│   └─ resource/            JS, CSS, 이미지
+├─ docker/                  로컬 Docker 환경 (앱 실행 스크립트, DB 개발 시드)
+├─ docker-compose.yml       로컬 MySQL·앱 컨테이너 정의
+├─ .vscode/                 VS Code 실행·디버깅 설정
+└─ sdd/                     설계·계획·구현·검증·운영 문서
+```
 
 ---
 
@@ -49,4 +70,40 @@ Eclipse나 로컬 JDK 없이 실행할 수 있습니다. 컴파일과 Tomcat은 
 
 자세한 내용: `sdd/01_planning/06_iac/local-dev-environment.md`, `sdd/03_build/06_iac/04-vscode-run.md`
 
+---
 
+## 개발 문서 (sdd)
+
+설계부터 검증까지의 기록은 `sdd/`에 둡니다. 작업은 `기획 확인 → 계획 → 구현 → 구현 기록 → 검증 기록` 순서로 진행합니다.
+
+| 폴더 | 내용 |
+|---|---|
+| `sdd/01_planning/` | 현재 기준 설계 (런타임 아키텍처, 로컬 환경 등) |
+| `sdd/02_plan/` | 작업별 실행 계획, 회귀 검증 기준 |
+| `sdd/03_build/` | 작업별 구현 요약 |
+| `sdd/04_verify/` | 작업별 검증 결과, 장애 대응 가이드, 검증 명령 모음 (`10_test/README.md`) |
+| `sdd/05_operate/` | 배포·운영 기록 (배포 환경 구성 후 사용) |
+
+먼저 읽을 문서: `sdd/README.md`, `sdd/01_planning/03_architecture/runtime-architecture.md`
+
+## 리팩토링 현황
+
+| 작업 | 내용 | 기록 |
+|---|---|---|
+| Redis 제거 | 실시간 알림 팝업과 Redis 의존성 제거 | `sdd/*/03_architecture/01-remove-redis.md` |
+| 로컬 Docker 환경 | MySQL 5.7과 앱 컨테이너, 개발 계정 시드 | `sdd/*/06_iac/02-local-mysql-container.md` |
+| 알림 기능 제거 | 알림 저장·배지·목록·수신 설정 전체 제거 (테이블은 유지) | `sdd/*/01_feature/03-remove-notification.md` |
+| VS Code 실행 | 실행·재시작·디버깅 작업 구성 | `sdd/*/06_iac/04-vscode-run.md` |
+| 공간 목록 수정 | MySQL 5.7에서 공간 제목이 비어 보이던 문제 수정 | `sdd/*/01_feature/05-fix-space-list-title.md` |
+
+**예정**: Maven 도입 → 설정·업로드 경로를 webapp 밖으로 분리 → 웹 인스톨러 정리 → 시크릿 분리 → 운영용 Docker 이미지
+
+## 알려진 제약
+
+- 기존 DB에는 알림 기능 제거에 따른 메뉴 정리 SQL을 한 번 실행해야 합니다: `WebContent/WEB-INF/databases/mysql/migration/20261122_hide_alarm_menu.sql`
+- 메일 계정, 암호화 키 같은 시크릿이 properties 파일에 들어 있습니다. 분리 작업 전까지 외부에 공개하지 마세요.
+- 그 밖의 기술 부채는 `sdd/01_planning/03_architecture/runtime-architecture.md`의 "알려진 기술 부채"를 참고하세요.
+
+## 라이선스
+
+GPL-3.0. 전문은 `license.txt`를 참고하세요.
