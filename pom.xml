@@ -205,12 +205,7 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>2.22.2</version>
-        <configuration>
-          <!-- 기준선과 같은 범위: 이름이 *Test인 클래스만 실행 (Test*로 시작하는 메일 발송 예제 등은 제외) -->
-          <includes><include>**/*Test.java</include></includes>
-          <!-- 기존 실패가 있어도 빌드를 멈추지 않는다. 09-test-cleanup에서 실패를 없앤 뒤 제거 -->
-          <testFailureIgnore>true</testFailureIgnore>
-        </configuration>
+        <!-- 기본 포함 규칙(*Test, Test*, *Tests, *TestCase). 테스트가 실패하면 빌드가 실패한다 (09-test-cleanup) -->
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

@@ -121,6 +121,7 @@ DEBUG_PORT=8001
 | 공간 목록 수정 | MySQL 5.7에서 공간 제목이 비어 보이던 문제 수정 | `sdd/*/01_feature/05-fix-space-list-title.md` |
 | Maven 도입 | jar 74개를 Maven 의존성으로, 표준 디렉터리 구조, 앱 컨테이너를 Maven 빌드로 | `sdd/*/03_architecture/07-maven.md` |
 | 패키지 이름 변경 | `org.gliderwiki` → `com.ltis.taswiki` | `sdd/*/03_architecture/08-rename-package.md` |
+| 테스트 정리 | 테스트가 아닌 파일 삭제, 남은 테스트를 대상 패키지로, 실패 0·실패 시 빌드 중단 | `sdd/*/10_test/09-test-cleanup.md` |
 
 **예정**: Boot 이전 사전 정리(DWR·웹 인스톨러 제거, REST API 규칙) → Java 11 + Spring 5.3 → Spring Boot 2.7.18 → 비밀번호 단방향 암호화(BCrypt) → Vue 3 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 Vue 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
 

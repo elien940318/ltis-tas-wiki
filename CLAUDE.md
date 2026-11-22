@@ -27,7 +27,7 @@
 - 개발 계정(로컬 전용): `admin@taswiki.local`(관리자), `user@taswiki.local`, 비밀번호 `taswiki1234`
 - 코드 변경 반영: `docker compose restart app` (컨테이너 안에서 Maven으로 다시 빌드). 빌드에 실패하면 앱이 뜨지 않으니 `docker compose logs app`을 확인한다. `docker/app/Dockerfile`을 바꿨으면 `docker compose --profile app build app`.
 - 로컬에 JDK·Maven이 없어도 된다. 빌드와 테스트는 앱 컨테이너 이미지(Tomcat 7 + JDK 8 + Maven)로 한다: `docker compose --profile app run --rm --no-deps -T app mvn -B -f /src/pom.xml -Dbuild.dir=/tmp/target test` (검증 문서의 B1, B2, B4).
-- 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-22 Maven 도입 시점: `Tests run: 30, Failures: 2, Skipped: 4`). 이보다 나빠지면 회귀다.
+- 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-22: 16건 실행, 실패 0). 테스트가 실패하면 `mvn test`·`mvn package`가 실패한다. 실패를 무시하는 설정을 넣지 않는다.
 
 ## 꼭 지킬 것 (겪은 문제에서 나온 규칙)
 - **코드를 지우거나 시그니처를 바꾸면** 참조 검색 범위에 `src/main`과 함께 **`src/test`도 넣고**, 단위 테스트(B4, `mvn test`)를 실행한다. 앱 컨테이너는 테스트를 생략하고 빌드해서(`-DskipTests`) 테스트가 깨져도 드러나지 않는다.

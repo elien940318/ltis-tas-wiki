@@ -19,14 +19,15 @@ mvnc -q -DskipTests package; echo "mvn exit=$?"
 ## B4. 단위 테스트 (`mvn test`)
 `docker/app/run.sh`는 테스트를 생략하고 빌드한다(`-DskipTests`). 그래서 `src/test`가 깨져도 앱은 뜬다. **코드를 지우거나 시그니처를 바꾼 작업은 반드시 이 단계를 돌린다.** (참조 grep 범위에 `src/test`를 포함한다.)
 ```bash
-mvnc test | grep -E "Tests run:|FAIL|ERROR\]" | grep -v "Failures: 0, Errors: 0, Skipped: 0"
+mvnc test | grep -E "Tests run:|FAIL|BUILD"
 ```
-판정 (2026-11-22, `07-maven` 기준선): 마지막 줄이 `Tests run: 30, Failures: 2, Errors: 0, Skipped: 4`.
-- 실패 2건은 원래부터 있던 `CalculatorTest.sumTest`, `multiTest`(예제 테스트의 assertion 실패)다.
-- Maven 이전의 JUnitCore 실행(테스트 클래스 23개, 30건, 실패 6건)과 같은 결과다. surefire는 `@Test` 메서드가 없는 클래스 4개(`MailSendTest`, `PingTest`, `GliderTagParserTest`, `GliderTagParserMethodTest`)를 실행 대상에서 빼고(그래서 JUnitCore의 `initializationError` 4건이 사라짐), `@Ignore` 4건을 Skipped로 센다. 테스트 결과가 있는 클래스는 19개(`surefire-reports`)다.
-- `pom.xml`의 surefire는 `**/*Test.java`만 실행하고 실패해도 빌드를 멈추지 않는다(`testFailureIgnore`).
+판정 (2026-11-22, `09-test-cleanup` 기준선): `Tests run: 16, Failures: 0, Errors: 0, Skipped: 0`과 `BUILD SUCCESS`.
+- 테스트 클래스 8개: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(2), `SecretKeyPBECipherTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1). 모두 테스트 대상 클래스와 같은 패키지에 있다.
+- **테스트가 하나라도 실패하면 빌드가 실패한다**(`BUILD FAILURE`, exit 1). 실패를 무시하는 설정은 없다.
+- 테스트는 DB·네트워크 없이 돈다(Mockito, 순수 단위 테스트). `src/test`에 `main` 프로그램이나 `@Ignore`를 두지 않는다.
 
-이 숫자보다 나빠지면(컴파일 오류, 실행 수 감소, 실패·오류 증가) 회귀다.
+실패·오류가 하나라도 있거나 실행 수가 줄면 회귀다. 테스트를 추가하면 이 판정 숫자를 함께 갱신한다.
+- 이력: Maven 도입 직후(`07-maven`)는 `Tests run: 30, Failures: 2, Skipped: 4`였다. 실패 2건(예제 `CalculatorTest`)과 Skipped 4건(동작하지 않는 Spring 컨텍스트 테스트)은 `09-test-cleanup`에서 테스트가 아닌 파일과 함께 지웠다.
 
 ## B2. 기동 (DB 연결)
 `docker-compose.yml`로 MySQL과 앱을 함께 띄운다. 앱 컨테이너가 Maven으로 빌드한 펼친 웹앱(`/tmp/target/ltis-tas-wiki`)을 Tomcat ROOT로 복사해 실행한다. 자세한 내용은 `03_build/06_iac/02-local-mysql-container.md`, `03_build/03_architecture/07-maven.md`를 참고한다.
