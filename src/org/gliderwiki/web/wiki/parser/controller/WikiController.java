@@ -580,16 +580,6 @@ public class WikiController {
 			// 회원 포인트 추가 - 위키 등록
 			commonService.updateUserPoint(loginUser.getWeUserIdx(), WePoint.REGIST_WIKI.point);
 
-			/**
-			 * TODO TODOLIST : 위키 저장시, 공간 관리자에게 새 글이 추가 되었음을 알람 1. 공간의 관리자가
-			 * WE_USER_ALARM 테이블에 2(SPACE_NEW_POST) 번이 저장되어 있는 경우 WE_ALARM_INFO에
-			 * 넣어준다. 등록자, 등록자 닉네임, 알람 지시타입, 타겟 사용자, 위키 정보, 공간 정보
-			 */
-			logger.debug("### 알람 추가 시작");
-			int count = commonService.requestAlarmInfo(loginUser.getWeUserIdx(), loginUser.getWeUserNick(),
-					SystemConst.SPACE_NEW_POST, weSpace.getWe_ins_user(), insertWikiIdx, weSpace.getWe_space_idx());
-			logger.debug("### 알람 추가 끝 : {} ", count);
-
 			result.setMessage("위키가 저장되었습니다.");
 			result.setRedirectUrl("/space/main/" + wikiForm.getWe_space_idx());
 			res.setStatus(ResponseStatus.SUCCESS);
@@ -680,21 +670,6 @@ public class WikiController {
 
 			// 회원 포인트 추가 - 위키 수정
 			commonService.updateUserPoint(loginUser.getWeUserIdx(), WePoint.UPDATE_WIKI.point);
-
-			/**
-			 * TODO TODOLIST : 위키 저장시, 공간 관리자에게 새 글이 추가 되었음을 알람 1. 공간의 관리자가
-			 * WE_USER_ALARM 테이블에 2(SPACE_NEW_POST) 번이 저장되어 있는 경우 WE_ALARM_INFO에
-			 * 넣어준다. 등록자, 등록자 닉네임, 알람 지시타입, 타겟 사용자, 위키 정보, 공간 정보
-			 */
-			logger.debug("### 알람 추가 시작");
-			int count = 0;
-			if(loginUser.getWeUserIdx() != wikiForm.getWe_ins_user()) {
-				count = commonService.requestAlarmInfo(loginUser.getWeUserIdx(), loginUser.getWeUserNick(),
-						SystemConst.WIKI_EDIT, wikiForm.getWe_ins_user(), wikiForm.getWe_wiki_idx(),
-						weSpace.getWe_space_idx());
-				logger.debug("### 알람 추가 끝 : {} ", count);
-			}
-			
 
 			result.setMessage("위키 수정되었습니다.");
 			result.setRedirectUrl("/space/main/" + wikiForm.getWe_space_idx());
@@ -863,19 +838,6 @@ public class WikiController {
 
 			// 회원 포인트 추가 - 위키 등록
 			commonService.updateUserPoint(loginUser.getWeUserIdx(), WePoint.REGIST_WIKI.point);
-
-			/**
-			 * TODO TODOLIST : 위키 저장시, 공간 관리자에게 새 글이 추가 되었음을 알람 1. 공간의 관리자가
-			 * WE_USER_ALARM 테이블에 2(SPACE_NEW_POST) 번이 저장되어 있는 경우 WE_ALARM_INFO에
-			 * 넣어준다. 등록자, 등록자 닉네임, 알람 지시타입, 타겟 사용자, 위키 정보, 공간 정보
-			 */
-			// logger.debug("### 알람 추가 시작");
-			// int count =
-			// commonService.requestAlarmInfo(loginUser.getWeUserIdx(),
-			// loginUser.getWeUserNick(),
-			// SystemConst.SPACE_NEW_POST, weSpace.getWe_admin_idx(), null,
-			// weSpace.getWe_space_idx());
-			// logger.debug("### 알람 추가 끝 : {} ", count);
 
 			result.setMessage("위키 저장에 성공 하였습니다. 페이지 이동 하겠습니다.");
 			result.setRedirectUrl("/wiki/" + (insertWikiIdx));

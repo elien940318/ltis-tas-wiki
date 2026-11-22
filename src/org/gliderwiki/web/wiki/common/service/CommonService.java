@@ -126,26 +126,6 @@ public interface CommonService {
 	 */
 	public int delRelationDWR(Integer weUserIdx, Integer targetUserIdx) throws Throwable;
 
-
-	/**
-	 * 알람 대상 지시와 대상자를 지정하여 알람을 보낼지 결정한다.
-	 * @param we_login_user_idx 등록자 (로그인 세션 유저)
-	 * @param we_meta_idx			  (알람 지시 명령어)
-	 * @param we_target_user_idx	  (알람 대상 유저)
-	 * @param we_wiki_idx	  (위키 순번)
-	 * @param we_space_idx	  (공간 순번)
-	 * @return
-	 * @throws Throwable
-	 */
-	public int requestAlarmInfo(Integer we_login_user_idx, String we_user_nick, Integer we_meta_idx, Integer we_target_user_idx, Integer we_wiki_idx, Integer we_space_idx) throws Throwable;
-
-	/**
-	 * 안 읽은 알림을 모두 읽은것으로 처리한다
-	 * @param userIdx
-	 * @throws Throwable
-	 */
-	public void updateAllRead(int userIdx) throws Throwable;
-
 	/**
 	 * @param weWikiIdx
 	 * @return

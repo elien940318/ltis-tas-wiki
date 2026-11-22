@@ -10,7 +10,6 @@
 	<link rel="stylesheet" href="/resource/glider/front/css/common.css">
 	<link rel="stylesheet" href="/resource/glider/front/css/main.css">
 	<link rel="stylesheet" href="/resource/glider/front/css/modal.css">
-	<link rel="stylesheet" href="/resource/glider/front/css/alimi.css">
 	<link rel="stylesheet" href="/resource/glider/front/css/wiki.css" />
 
 	<decorator:head />
@@ -36,14 +35,6 @@
 <script type="text/javascript" src="/resource/libs/jquery/jquery-ui-1.8.17.custom.min.js"></script>
 <%@ include file="/WEB-INF/views/common/include/jsconstants.jspf" %>
 <script type="text/javascript" src="/resource/glider/common/wiki.js"></script>
-<script type="text/javascript" src="/resource/glider/common/notification.js"></script>
-<script type="text/javascript">
-$(document).ready(function() {
-	<c:if test="${loginUser.guest eq false}">
-		var noti = new GliderWiki.Notification.Perception().process();
-	</c:if>
-});
-</script>
 <js:load/>
 </body>
 </html>

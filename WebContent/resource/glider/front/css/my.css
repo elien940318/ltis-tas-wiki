@@ -14,16 +14,6 @@
 
 .body-cont.my .wrap_btn { margin: 20px 0; text-align: center; }
 
-.body-cont.my .check-alarm { *zoom: 1; }
-
-.body-cont.my .check-alarm:before, .body-cont.my .check-alarm:after { content: ''; display: table; }
-
-.body-cont.my .check-alarm:after { clear: both; }
-
-.body-cont.my .check-alarm .row { float: left; width: 50%; margin: 4px 0; }
-
-.body-cont.my .check-alarm input[type="checkbox"] { margin-right: 5px; }
-
 .body-cont.my .favorite .list.type1 .title { width: 600px; }
 
 .body-cont.my .favorite .list.type1 .info { width: 60px; }

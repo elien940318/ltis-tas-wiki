@@ -59,7 +59,6 @@
 
 	<!-- DWR interface 설정 -->
 	<beans:bean id="LoginService" class="org.gliderwiki.web.login.service.LoginServiceImpl"></beans:bean>
-	<beans:bean id="UserAlarmService" class="org.gliderwiki.web.user.service.UserAlarmServiceImpl"></beans:bean>
 	<beans:bean id="UserActionService" class="org.gliderwiki.web.user.service.UserActionServiceImpl"></beans:bean>
 	<beans:bean id="CommonService" class="org.gliderwiki.web.wiki.common.service.CommonServiceImpl"></beans:bean>
 	<beans:bean id="spaceService" class="org.gliderwiki.web.space.service.SpaceService"></beans:bean>

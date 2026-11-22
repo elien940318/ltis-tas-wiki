@@ -36,30 +36,6 @@ public class SystemConst {
 
 	public static final String WIKI_KEY = "DFtzHGKKiFbdVlVktfrAaCFTNypBvKPOqTinLgyjCIHfJPgWwIaYuvEhxrnKkZiPaFvorJeLXUcQjrsdFDuTsIRxwzTkQQkkRGjvcjtghEIczyZZrAbihhPPChFSoQAE";
 
-	// 내가 작성한 위키가 수정 될 때
-	public static final Integer WIKI_EDIT  = 1;
-
-	// 내가 개설한 공간에 새 글이 추가 될 때
-	public static final Integer SPACE_NEW_POST = 2;
-
-	// 내 위키를 다른 사람이 즐겨찾기 했을 때
-	public static final Integer WIKI_FAVORITE = 3;
-
-	// 내 위키를 다른 사람이 공감했을 때
-	public static final Integer WIKI_AGREE = 4;
-	
-	// 내 위키에 다른 사람의 댓글이 달릴 때
-	public static final Integer WI_WIKI_COMMENT = 5;
-
-	// 나를 인맥으로 추가 했을 때
-	public static final Integer WIKI_ADD_FRIEND = 6;
-
-	// 내가 개설한 공간에 가입 신청 했을 때
-	public static final Integer SPACE_JOIN = 7;
-
-	// 다른 공간에서 나를 초대 했을 때
-	public static final Integer SPACE_INVITE = 8;
-
 	public static final String JOIN_MAIL_ERROR = "JOIN_MAIL_ERROR";
 
 	public static final Integer FETCH_LIMIT_ROW = 21;

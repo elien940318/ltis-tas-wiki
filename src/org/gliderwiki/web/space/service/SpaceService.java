@@ -391,12 +391,6 @@ public class SpaceService {
 			result = entityService.insertEntity(weSpaceJoin);
 		}
 
-		// 알림추가
-		WeSpace weSpace = getWeSpaceInfo(spaceIdx);
-		WeUser weUser = commonService.getUserInfo(userIdx);
-		commonService.requestAlarmInfo(userIdx, weUser.getWe_user_nick(), SystemConst.SPACE_JOIN,
-				weSpace.getWe_ins_user(), null, spaceIdx);
-
 		return result;
 	}
 
@@ -438,12 +432,6 @@ public class SpaceService {
 				WeSpaceJoin weSpaceJoin = new WeSpaceJoin(spaceIdx, JoinType.INVITE, targetUserIdx, JoinStatus.REQUEST,
 						loginUserIdx);
 				entityService.insertEntity(weSpaceJoin);
-
-				// 알림추가
-				WeSpace weSpace = getWeSpaceInfo(spaceIdx);
-				WeUser weUser = commonService.getUserInfo(loginUserIdx);
-				commonService.requestAlarmInfo(loginUserIdx, weUser.getWe_user_nick(), SystemConst.SPACE_INVITE,
-						targetUserIdx, null, spaceIdx);
 
 				result++;
 			}

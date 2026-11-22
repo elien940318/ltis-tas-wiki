@@ -16,8 +16,6 @@
 		<typeAlias type="org.gliderwiki.web.vo.WikiLogVo" alias="wikiLogVo" />
 		<typeAlias type="org.gliderwiki.web.vo.WikiFavoriteVo" alias="wikiFavoriteVo" />
 		<typeAlias type="org.gliderwiki.web.vo.AddFriendVo" alias="addFriendVo" />
-		<typeAlias type="org.gliderwiki.web.vo.MetaInfoVo" alias="metaInfoVo" />
-		<typeAlias type="org.gliderwiki.web.vo.AlarmInfoVo" alias="alarmInfoVo" />
 		<typeAlias type="org.gliderwiki.web.vo.WikiTagVo" alias="wikiTagVo" />
 		<typeAlias type="org.gliderwiki.web.vo.WikiVo" alias="wikiVo" />
 		<typeAlias type="org.gliderwiki.web.vo.GroupInfoVo" alias="groupInfoVo" />

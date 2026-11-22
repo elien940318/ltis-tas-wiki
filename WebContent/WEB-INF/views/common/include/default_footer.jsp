@@ -48,10 +48,3 @@ function supportTech() {
 
 //]]>
 </script>
-
-
-<!-- 로그인했다면 알림바 나오도록 함 -->
-<c:if test="${loginUser.guest eq false}">
-	<br>
-	<%@include file="/WEB-INF/views/common/notification/taskbar.jsp"%>
-</c:if>

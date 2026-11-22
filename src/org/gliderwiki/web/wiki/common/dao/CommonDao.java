@@ -38,7 +38,6 @@ public interface CommonDao {
 	 */
 	int delRelationDWR(WeAddFriend weAddFriend) throws Throwable;
 
-	void notiAllRead(int userIdx) throws Throwable;
 
 	/**
 	 * @param domain

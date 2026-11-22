@@ -37,7 +37,6 @@
 	
 	<link rel="stylesheet" href="/resource/glider/front/css/common.css">
 	<link rel="stylesheet" href="/resource/glider/front/css/modal.css">
-	<link rel="stylesheet" href="/resource/glider/front/css/alimi.css">
 	<link rel="stylesheet" href="/resource/glider/front/css/wiki.css" />
 	<link rel="stylesheet" href="/resource/glider/front/css/dashboard.css" />
 	<link rel="stylesheet" href="/resource/glider/front/css/space.css" />
@@ -77,16 +76,12 @@
 
 
 <%@ include file="/WEB-INF/views/common/include/jsconstants.jspf" %>
-<script type="text/javascript" src="/resource/glider/common/notification.js"></script>
 <script type="text/javascript" src="/resource/glider/common/tooltip.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-profile.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.dateFormat-1.0.js"></script>
 
 <script type="text/javascript">
 $(document).ready(function() {
-	<c:if test="${loginUser.guest eq false}">
-		var noti = new GliderWiki.Notification.Perception().process();
-	</c:if>
 	var tooltip = new GliderWiki.ToolTip.Action("${loginUser.weUserIdx}").process();
 });
 

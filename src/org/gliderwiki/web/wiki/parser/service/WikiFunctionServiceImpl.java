@@ -107,13 +107,8 @@ public class WikiFunctionServiceImpl implements WikiFunctionService {
 					if (result == 1) {
 						result = agreeCount;
 						// 회원 포인트 추가 - 공감 
-						commonService.updateUserPoint(wewiki.getWe_ins_user(), WePoint.AGREE_WIKI.point); 
+						commonService.updateUserPoint(wewiki.getWe_ins_user(), WePoint.AGREE_WIKI.point);
 					}
-
-					// 알림추가
-					WeWiki weWiki = commonService.getWikiInfo(weWikiIdx);
-					WeUser weUser = commonService.getUserInfo(weUserIdx);
-					commonService.requestAlarmInfo(weUserIdx, weUser.getWe_user_nick(), SystemConst.WIKI_AGREE,	weWiki.getWe_ins_user(), weWiki.getWe_wiki_idx(), weWiki.getWe_space_idx());
 				}
 				
 			} else {
@@ -162,10 +157,6 @@ public class WikiFunctionServiceImpl implements WikiFunctionService {
 
 					// 회원 포인트 추가 - 관심인맥 
 					commonService.updateUserPoint(friendId, WePoint.ADD_FRIEND.point);
-					
-					// 알림추가
-					WeUser weUser = commonService.getUserInfo(loginUserIdx);
-					commonService.requestAlarmInfo(loginUserIdx, weUser.getWe_user_nick(), SystemConst.WIKI_ADD_FRIEND, friendId, null, null);
 				} else {
 					result = "이미 관심인맥으로 등록되어 있습니다.";					
 				}
@@ -212,13 +203,9 @@ public class WikiFunctionServiceImpl implements WikiFunctionService {
 				
 				
 				WeWiki weWiki = commonService.getWikiInfo(WikiId);
-				WeUser weUser = commonService.getUserInfo(weUserIdx);
-				
-				// 회원 포인트 추가 - 즐겨찾기 
+
+				// 회원 포인트 추가 - 즐겨찾기
 				commonService.updateUserPoint(weWiki.getWe_ins_user(), WePoint.ADD_FAVORITE.point);
-				
-				// 알림추가
-				commonService.requestAlarmInfo(weUserIdx, weUser.getWe_user_nick(), SystemConst.WIKI_FAVORITE, weWiki.getWe_ins_user(), weWiki.getWe_wiki_idx(), weWiki.getWe_space_idx());
 			} else {
 				return "이미 즐겨찾기가 된 위키입니다.";
 			}

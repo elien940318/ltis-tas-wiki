@@ -35,15 +35,12 @@ import org.gliderwiki.web.login.service.LoginService;
 import org.gliderwiki.web.system.SystemConst;
 import org.gliderwiki.web.system.argumentresolver.LoginUser;
 import org.gliderwiki.web.user.service.UserActionService;
-import org.gliderwiki.web.user.service.UserAlarmService;
 import org.gliderwiki.web.user.service.UserConnectionService;
 import org.gliderwiki.web.user.service.UserFavorService;
 import org.gliderwiki.web.user.service.UserProfileService;
 import org.gliderwiki.web.vo.AddFriendVo;
-import org.gliderwiki.web.vo.AlarmInfoVo;
 import org.gliderwiki.web.vo.BaseObjectBean;
 import org.gliderwiki.web.vo.MemberSessionVo;
-import org.gliderwiki.web.vo.MetaInfoVo;
 import org.gliderwiki.web.vo.ProfileVo;
 import org.gliderwiki.web.vo.TempUploadVo;
 import org.gliderwiki.web.vo.WikiFavoriteVo;
@@ -86,9 +83,6 @@ public class MyInfoController {
 
 	@Autowired
 	private UserConnectionService userConnectionService;
-
-	@Autowired
-	private UserAlarmService userAlarmService;
 
 	@Autowired
 	private EntityService entityService;
@@ -303,32 +297,6 @@ public class MyInfoController {
 		modelAndView.addObject("spaceInfoList", spaceInfoList);			// 위키의 공간 목록
 
 		modelAndView.setViewName("user/myinfo/userAction");
-		return modelAndView;
-	}
-
-	/**
-	 * 사용자 선택 알람 내역 조회
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
-	 */
-	@RequestMapping(value="/user/alarm", method = RequestMethod.GET)
-	public ModelAndView userAlarm(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		// 메타 알람 정보 조회 (사용자가 선택한 내역까지 조회한다)
-		List<MetaInfoVo> metaList = userAlarmService.getUserMetaInfoList(loginUser);
-
-		// 사용자 액션에 따른 알람 리스트를 조회한다.
-		List<AlarmInfoVo> alarmList = userAlarmService.getUserAlarmList(loginUser);
-
-		//지금까지 보지 않았던 알림 모두 봤던걸로 처리한다.
-		commonService.updateAllRead(loginUser.getWeUserIdx());
-
-		modelAndView.addObject("metaList", metaList);
-		modelAndView.addObject("alarmList", alarmList);
-		modelAndView.addObject("alarmSize", alarmList.size());
-		modelAndView.setViewName("user/myinfo/userAlarm");
 		return modelAndView;
 	}
 

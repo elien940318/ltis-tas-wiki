@@ -41,12 +41,6 @@ public class CommonDaoImpl extends SqlSessionDaoSupport implements  CommonDao {
 	}
 
 	@Override
-	public void notiAllRead(int userIdx) throws Throwable {
-		getSqlSession().update("CommonManage.updateAllRead", userIdx);
-
-	}
-
-	@Override
 	public int updateFavorite(WeFavorite weFavorite) throws Throwable {
 		return getSqlSession().update("CommonManage.updateFavorite", weFavorite);
 	}

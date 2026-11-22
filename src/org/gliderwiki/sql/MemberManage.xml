@@ -105,46 +105,6 @@
 
 
 
-	<!-- 메타 알람 정보 조회 (사용자가 선택한 내역까지 조회한다) -->
-	<select id="MemberManage.getUserMetaInfoList"  resultType="metaInfoVo">
-		select /* MemberManage.getUserMetaInfoList - 메타 알람 정보 조회   */
-		       a.we_meta_idx 		as weMetaIdx
-		     , we_meta_type			as weMetaType
-		     , we_meta_domain		as weMetaDomain
-		     , we_meta_desc			as weMetaDesc
-		     , we_meta_table_name	as weMetaTableName
-		     , we_meta_table_key	as weMetaTableKey
-		     , we_use_yn			as weUseYn
-		     , (select 'Y' from we_user_alarm b
-		        where b.we_meta_idx = a.we_meta_idx
-		        and   b.we_user_idx = #{weUserIdx}
-		        and   b.we_use_yn = 'Y'
-		       ) as userCheckYn
-		 from we_meta_info a
-		 where a.we_use_yn = 'Y'
-	</select>
-
-
-	<!-- 사용자에게 전송된 최근 알람 내역을 조회한다. -->
-	<select id="MemberManage.getUserAlarmList"  resultType="alarmInfoVo">
-	    select /* MemberManage.getUserAlarmList - 사용자에게 전송된 알람 내역을 조회한다. */
-		       we_alarm_idx			as weAlarmIdx
-		     , we_meta_idx			as weMetaIdx
-		     , we_alarm_type		as weAlarmType
-		     , we_user_idx			as weUserIdx
-		     , we_target_user_idx	as weTargetUserIdx
-		     , we_alarm_text		as weAlarmText
-	 	     , we_use_yn			as weUseYn
-		     , we_ins_date		    as weInsDate
-		     , we_ins_user			as weInsUser
-		 from  we_alarm_info
-		 where we_target_user_idx = #{weUserIdx}
-		   and we_use_yn = 'Y'
-		 order by we_alarm_idx desc
-		 LIMIT 30
-	</select>
-
-
 	<!-- 내 즐겨찾기 공간 내역을 조회한다. -->
 	<select id="MemberManage.getMyFavoriteSpaceList" resultType="wikiFavoriteVo">
 		select /* MemberManage.getMyFavoriteSpaceList - 내 즐겨찾기 내역을 조회한다. (공간) */

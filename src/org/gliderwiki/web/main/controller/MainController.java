@@ -252,11 +252,6 @@ public class MainController {
 		return "/main/dashboard";
 	}
 
-	@RequestMapping(value = "/nodeTest", method = { RequestMethod.HEAD, RequestMethod.GET })
-	public String nodeConnectionTest() {
-		return "/main/nodeTest";
-	}
-
 	@RequestMapping(value = "/delFavorite", method = RequestMethod.POST)
 	@ResponseBody
 	public int delFavorite(@LoginUser MemberSessionVo loginUser,

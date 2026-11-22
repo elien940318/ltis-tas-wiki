@@ -84,11 +84,6 @@ public class UserConnectionServiceImpl implements UserConnectionService {
 				if (addFriend == null) {
 					domain.setWe_add_date(new Date());
 					result = entityService.insertEntity(domain);
-
-					// 알림추가
-					WeUser weUser = commonService.getUserInfo(weUserIdx);
-					commonService.requestAlarmInfo(weUserIdx, weUser.getWe_user_nick(), SystemConst.WIKI_ADD_FRIEND,
-							Integer.parseInt(arrayUser[i].trim()), null, null);
 				} else {
 					return -2;
 				}

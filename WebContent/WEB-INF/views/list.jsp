@@ -22,7 +22,6 @@
 		아이디 비번 찾기 - <a href="/searchInfo">/searchInfo</a><br />
 		프로필수정 - <a href="/profile">/profile</a><br />
 		활동내역 - <a href="/user/action">/user/action</a><br />
-		알람관리 - <a href="/user/alarm">/user/alarm</a><br />
 		임시파일업로드 - <a href="/tempupload">/tempupload</a><br />
 		즐겨찾기 - <a href="/user/favorite">/user/favorite</a><br />
 		내인맥 - <a href="/user/connection">/user/connection</a><br />

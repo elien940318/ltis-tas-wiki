@@ -19,7 +19,6 @@ import org.gliderwiki.framework.util.DateUtil;
 import org.gliderwiki.web.common.service.EntityService;
 import org.gliderwiki.web.domain.FavorityType;
 import org.gliderwiki.web.domain.WeAddFriend;
-import org.gliderwiki.web.domain.WeAlarmInfo;
 import org.gliderwiki.web.domain.WeBbsComment;
 import org.gliderwiki.web.domain.WeFavorite;
 import org.gliderwiki.web.domain.WeFile;
@@ -29,7 +28,6 @@ import org.gliderwiki.web.domain.WeProfile;
 import org.gliderwiki.web.domain.WeSpace;
 import org.gliderwiki.web.domain.WeTemplate;
 import org.gliderwiki.web.domain.WeUser;
-import org.gliderwiki.web.domain.WeUserAlarm;
 import org.gliderwiki.web.domain.WeWiki;
 import org.gliderwiki.web.domain.WeWikiComment;
 import org.gliderwiki.web.domain.WeWikiFile;
@@ -190,14 +188,6 @@ public class CommonServiceImpl implements CommonService {
 			cnt = commonDao.updateFavorite(result);
 		}
 
-		// 위키를 즐겨찾기 했을때만 알림추가
-		if (cnt > 0 && StringUtils.equals("WIKI", type.name())) {
-			WeWiki weWiki = getWikiInfo(wikiIdx);
-			WeUser weUser = getUserInfo(weUserIdx);
-			requestAlarmInfo(weUserIdx, weUser.getWe_user_nick(), SystemConst.WIKI_FAVORITE, weWiki.getWe_ins_user(),
-					wikiIdx, null);
-		}
-
 		return cnt;
 	}
 
@@ -244,116 +234,6 @@ public class CommonServiceImpl implements CommonService {
 		weAddFriend.setWe_target_user_idx(targetUserIdx);
 
 		return commonDao.delRelationDWR(weAddFriend);
-	}
-
-	@Override
-	@Transactional(readOnly = false)
-	public int requestAlarmInfo(Integer we_login_user_idx, String we_user_nick, Integer we_meta_idx,
-			Integer we_target_user_idx, Integer we_wiki_idx, Integer we_space_idx) throws Throwable {
-		logger.debug("########## 알람 대상인지 파악한다 ###########");
-		// 사용자가 선택한 알람에 대상 지시가 선택 되어있는지 조회한다.
-		WeUserAlarm alarmDomain = new WeUserAlarm();
-		alarmDomain.setWe_user_idx(we_target_user_idx);
-		alarmDomain.setWe_meta_idx(we_meta_idx);
-		alarmDomain.setWe_use_yn("Y");
-
-		int returnResult = 0;
-
-		int alarmCount = entityService.getCountEntity(alarmDomain);
-
-		// 알람 지시 타입이 있을 경우 타입에 따라 알람 정보 테이블에 저장해준다.
-		if (alarmCount > 0) {
-			logger.debug("########## 알람 대상일 경우 알람 테이블에 저장한다 ###########");
-
-			WeAlarmInfo insertAlarmDomain = new WeAlarmInfo();
-
-			insertAlarmDomain.setWe_meta_idx(we_meta_idx);
-			insertAlarmDomain.setWe_alarm_type("E");
-			insertAlarmDomain.setWe_user_idx(we_login_user_idx);
-			insertAlarmDomain.setWe_target_user_idx(we_target_user_idx);
-			String alermText = this.getAlarmText(we_meta_idx, we_login_user_idx, we_user_nick, we_wiki_idx,
-					we_space_idx);
-			insertAlarmDomain.setWe_alarm_text(alermText);
-			insertAlarmDomain.setWe_use_yn("Y");
-			insertAlarmDomain.setWe_ins_date(DateUtil.getTodayTime());
-			insertAlarmDomain.setWe_ins_user(we_login_user_idx);
-			insertAlarmDomain.setWe_space_idx(we_space_idx);
-			insertAlarmDomain.setWe_wiki_idx(we_wiki_idx);
-
-			try {
-				returnResult = entityService.insertEntity(insertAlarmDomain);
-			} catch (Exception e) {
-				returnResult = -1;
-				e.printStackTrace();
-			}
-		} else {
-			// 정상 처리
-			returnResult = 0;
-		}
-
-		return returnResult;
-	}
-
-	/**
-	 * @param we_meta_idx
-	 * @param we_login_user_idx
-	 * @return
-	 * @throws Throwable
-	 */
-	private String getAlarmText(Integer we_meta_idx, Integer we_login_user_idx, String we_user_nick,
-			Integer we_wiki_idx, Integer we_space_idx) throws Throwable {
-
-		String appendText = "";
-
-		if (we_meta_idx == SystemConst.WIKI_EDIT) { // 수정한 사용자의 닉네임, 대상 위키 정보 필요
-			logger.debug("@@@@ 내가 작성한 위키가 수정 되었을 때");
-			WeWiki wiki = this.getWikiInfo(we_wiki_idx);
-			appendText = we_user_nick + "님이  위키(" + wiki.getWe_wiki_title() + ") 를 수정했습니다.";
-
-		} else if (we_meta_idx == SystemConst.SPACE_NEW_POST) { // 작성한 사용자의 닉네임,
-																// 대상 공간 정보 필요
-			logger.debug("@@@@ 내가 개설한  공간에 새 글이 추가 될 때");
-			WeSpace space = this.getWikiSpaceInfoDWR(we_space_idx);
-			appendText = we_user_nick + "님이 공간(" + space.getWe_space_name() + ") 에 새 글을 작성 했습니다.";
-
-		} else if (we_meta_idx == SystemConst.WIKI_FAVORITE) { // 즐겨찾기 한 사용자의
-																// 닉네임, 대상 위키 정보
-																// 필요
-			logger.debug("@@@@ 내 위키를 다른 사람이 즐겨 찾기 했을 때");
-			WeWiki wiki = this.getWikiInfo(we_wiki_idx);
-
-			appendText = we_user_nick + "님이  위키(" + wiki.getWe_wiki_title() + ") 를 즐겨찾기에 추가 했습니다.";
-		} else if (we_meta_idx == SystemConst.WIKI_AGREE) { // 공감한 사용자의 닉네임, 대상
-															// 위키 정보 필요
-			logger.debug("@@@@ 내 위키를 다른 사람이 공감 했을 때");
-			WeWiki wiki = this.getWikiInfo(we_wiki_idx);
-			appendText = we_user_nick + "님이  위키(" + wiki.getWe_wiki_title() + ") 에 공감하기를 클릭했습니다.";
-
-		} else if (we_meta_idx == SystemConst.WIKI_ADD_FRIEND) { // 인맥 추가한 사용자의
-																	// 닉네임정보 필요
-			logger.debug("@@@@ 나를 인맥에 추가 했을 때 ");
-			appendText = we_user_nick + "님이  관심인맥으로 추가 했습니다.";
-
-		} else if (we_meta_idx == SystemConst.SPACE_JOIN) { // 가입 신청 한 사용자의 닉네임
-															// 및 대상 공간 정보 필요
-			logger.debug("@@@@ 내가 개설한 공간에 가입 신청 했을때");
-			WeSpace space = this.getWikiSpaceInfoDWR(we_space_idx);
-			appendText = we_user_nick + "님이 공간(" + space.getWe_space_name() + ") 에 가입 신청을 했습니다.";
-
-		} else if (we_meta_idx == SystemConst.SPACE_INVITE) { // 초대한 사용자의 닉네임 및
-																// 공간 정보 필요
-			logger.debug("@@@@ 다른 공간에서 나를 초대했을때");
-			WeSpace space = this.getWikiSpaceInfoDWR(we_space_idx);
-			appendText = we_user_nick + "님이 공간(" + space.getWe_space_name() + ") 에 초대 하였습니다.";
-		}
-
-		return appendText;
-	}
-
-	@Override
-	@Transactional(readOnly = false)
-	public void updateAllRead(int userIdx) throws Throwable {
-		commonDao.notiAllRead(userIdx);
 	}
 
 	@Override

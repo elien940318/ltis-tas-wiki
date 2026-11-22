@@ -28,7 +28,6 @@ insert into we_menu (WE_MENU_NAME, WE_MENU_ORDER_IDX, WE_MENU_PARENT_IDX, WE_MEN
 -- 서브 메뉴 내정보 
 insert into we_menu (WE_MENU_NAME, WE_MENU_ORDER_IDX, WE_MENU_PARENT_IDX, WE_MENU_DEPTH, WE_MENU_URL, WE_USE_YN, WE_MENU_TYPE, WE_ACCESS_LEVEL, WE_MENU_GROUP) values('프로필 수정','1','12','2','/user/profile','Y','C','1','USER');
 insert into we_menu (WE_MENU_NAME, WE_MENU_ORDER_IDX, WE_MENU_PARENT_IDX, WE_MENU_DEPTH, WE_MENU_URL, WE_USE_YN, WE_MENU_TYPE, WE_ACCESS_LEVEL, WE_MENU_GROUP) values('활동내역','2','12','2','/user/action','Y','C','1','USER');
-insert into we_menu (WE_MENU_NAME, WE_MENU_ORDER_IDX, WE_MENU_PARENT_IDX, WE_MENU_DEPTH, WE_MENU_URL, WE_USE_YN, WE_MENU_TYPE, WE_ACCESS_LEVEL, WE_MENU_GROUP) values('알람관리','3','12','2','/user/alarm','Y','C','1','USER');
 insert into we_menu (WE_MENU_NAME, WE_MENU_ORDER_IDX, WE_MENU_PARENT_IDX, WE_MENU_DEPTH, WE_MENU_URL, WE_USE_YN, WE_MENU_TYPE, WE_ACCESS_LEVEL, WE_MENU_GROUP) values('즐겨찾기목록조회','4','12','2','/user/favorite','Y','C','1','USER');
 insert into we_menu (WE_MENU_NAME, WE_MENU_ORDER_IDX, WE_MENU_PARENT_IDX, WE_MENU_DEPTH, WE_MENU_URL, WE_USE_YN, WE_MENU_TYPE, WE_ACCESS_LEVEL, WE_MENU_GROUP) values('공간가입/초대목록','5','12','2','/user/myspace','Y','C','1','USER');
 insert into we_menu (WE_MENU_NAME, WE_MENU_ORDER_IDX, WE_MENU_PARENT_IDX, WE_MENU_DEPTH, WE_MENU_URL, WE_USE_YN, WE_MENU_TYPE, WE_ACCESS_LEVEL, WE_MENU_GROUP) values('내 인맥','6','12','2','/user/connection','Y','C','1','USER');
