@@ -205,15 +205,17 @@
 	</select>
 	
 
+	<!-- 파생 테이블(a) 컬럼은 별칭을 꼭 붙인다. MySQL 5.7+의 derived_merge가 켜져 있으면 별칭이 없을 때
+	     결과 컬럼 이름이 테이블 정의의 대문자(WE_SPACE_NAME)가 되어 HashMap 키가 JSP와 맞지 않는다. -->
 	<select id="SpaceManage.getAllSpaceList" parameterType="int" resultType="java.util.HashMap">
 	SELECT /* SpaceManage.getAllSpaceList - 전체 공간을 조회한다.  */
-		   a.we_space_idx
-         , a.we_space_name
-         , a.we_ins_date
-         , a.we_view_privacy
+		   a.we_space_idx    AS we_space_idx
+         , a.we_space_name   AS we_space_name
+         , a.we_ins_date     AS we_ins_date
+         , a.we_view_privacy AS we_view_privacy
          , IFNULL(c.we_space_idx, 0) AS favorited
          , d.we_user_nick
-         , a.we_ins_user
+         , a.we_ins_user     AS we_ins_user
          , (select IFNULL(count(t.we_wiki_idx), 0) from we_wiki t where t.we_space_idx = a.we_space_idx and t.we_use_yn ='Y') AS wikiCnt
       FROM
 	  (
@@ -259,13 +261,13 @@
 
 	<select id="SpaceManage.getAllSpaceListByAdmin" parameterType="int" resultType="java.util.HashMap">
 	SELECT /* SpaceManage.getAllSpaceListByAdmin - 관리자가 전체 공간을 조회한다.  */
-		   a.we_space_idx
-         , a.we_space_name
-         , a.we_ins_date
-         , a.we_view_privacy
+		   a.we_space_idx    AS we_space_idx
+         , a.we_space_name   AS we_space_name
+         , a.we_ins_date     AS we_ins_date
+         , a.we_view_privacy AS we_view_privacy
          , IFNULL(c.we_space_idx, 0) AS favorited
          , d.we_user_nick
-         , a.we_ins_user
+         , a.we_ins_user     AS we_ins_user
          , (select IFNULL(count(t.we_wiki_idx), 0) from we_wiki t where t.we_space_idx = a.we_space_idx and t.we_use_yn ='Y') AS wikiCnt
       FROM
 	  (
@@ -282,13 +284,13 @@
 
 	<select id="SpaceManage.getRecentSpaceList" resultType="java.util.HashMap">
 	SELECT /* SpaceManage.getRecentSpaceList -  최근 생성된 공간을 조회한다 (대시보드)  */
-		   a.we_space_idx
-         , a.we_space_name
-         , a.we_ins_date
-         , a.we_view_privacy
+		   a.we_space_idx    AS we_space_idx
+         , a.we_space_name   AS we_space_name
+         , a.we_ins_date     AS we_ins_date
+         , a.we_view_privacy AS we_view_privacy
          , IFNULL(c.we_space_idx, 0) AS favorited
          , d.we_user_nick
-         , a.we_ins_user
+         , a.we_ins_user     AS we_ins_user
          , DATE_FORMAT(a.we_ins_date,  '%Y-%m-%d') AS insert_date
       FROM
 	  (

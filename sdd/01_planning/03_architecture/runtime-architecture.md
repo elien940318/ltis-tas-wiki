@@ -28,6 +28,11 @@
 | gliderwiki.org REST | 선택 (인스톨 시 실패하면 `-4`로 넘어감) | `InstallController.REST_SERVER_URL` |
 | ~~Redis~~ | **제거됨** (2026-11-22) | — |
 
+### MySQL 5.7+ 호환 규칙
+2012년 개발 당시 기준은 MySQL 5.5였고, 로컬 환경은 5.7이다. 5.7에서 확인된 차이와 지켜야 할 규칙은 다음과 같다.
+- **HashMap으로 결과를 받는 쿼리는 파생 테이블 컬럼에 별칭을 붙인다** (`a.we_space_name AS we_space_name`). 5.7+의 `derived_merge`가 켜져 있으면 별칭이 없을 때 결과 컬럼 이름이 테이블 정의의 대문자(`WE_SPACE_NAME`)가 되어, 소문자 키를 쓰는 JSP에서 값이 비어 보인다(`05-fix-space-list-title`). VO로 받는 쿼리는 MyBatis가 대소문자를 구분하지 않고 매핑하므로 영향이 없다.
+- 테이블 이름은 DDL이 대문자, 매퍼가 소문자라 `lower_case_table_names=1`이 필요하다(`01_planning/06_iac/local-dev-environment.md`).
+
 ## 알림
 - **알림 기능이 없다** (2026-11-22 제거). 실시간 팝업은 `01-remove-redis`에서, 알림 저장·배지·목록·수신 설정은 `03-remove-notification`에서 제거했다.
 - 테이블 `WE_ALARM_INFO`, `WE_USER_ALARM`, `WE_META_INFO`와 컬럼 `WE_PROFILE.WE_NOTI_CHECKED`는 남아 있지만 쓰지 않는다. 스키마를 정리할 때 함께 제거할 대상이다.
