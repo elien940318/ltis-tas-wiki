@@ -22,7 +22,7 @@ docker compose --profile app down -v    # 중지 후 DB 데이터 삭제 → 다
 |---|---|
 | `docker-compose.yml` | `mysql`(MySQL 5.7, utf8, `lower_case_table_names=1`, `skip-character-set-client-handshake`, `sql-mode=NO_ENGINE_SUBSTITUTION`, healthcheck, 볼륨 `mysql-data`)과 `app`(profile `app`, `tomcat:7-jdk8`, MySQL이 healthy가 된 뒤 기동) |
 | `docker/mysql/initdb/02-dev-users.sql` | 개발 계정 2개(`we_user`, `we_profile`). 관리자는 1번 사용자 |
-| `docker/mysql/initdb/04-dev-extras.sql` | 테스트 사용자의 기본 그룹 가입, 두 계정의 알림 수신 설정 8종 |
+| `docker/mysql/initdb/04-dev-extras.sql` | 테스트 사용자의 기본 그룹 가입 (알림 수신 설정은 `03-remove-notification`에서 제거) |
 | `docker/app/run.sh` | 소스 컴파일(`-source 1.6 -target 1.6`), 리소스 복사, ROOT 배포, 컨테이너 안 복사본의 JDBC 호스트를 `mysql`로 치환, `catalina.sh run` |
 | `.gitattributes` | `*.sh`를 LF로 체크아웃 |
 
@@ -31,8 +31,8 @@ docker compose --profile app down -v    # 중지 후 DB 데이터 삭제 → 다
 |---|---|---|
 | 01 | `WebContent/WEB-INF/databases/mysql/table_definition_utf-8.sql` | 스키마 43개 테이블 (인스톨러와 같은 파일) |
 | 02 | `docker/mysql/initdb/02-dev-users.sql` | 개발 계정. 03이 1번 사용자를 참조하므로 그보다 먼저 실행 |
-| 03 | `WebContent/WEB-INF/databases/mysql/data_insert.sql` | 메뉴 35, 메타 8, 기본 그룹과 공간 (인스톨러와 같은 파일) |
-| 04 | `docker/mysql/initdb/04-dev-extras.sql` | 그룹 가입과 알림 수신 설정 |
+| 03 | `WebContent/WEB-INF/databases/mysql/data_insert.sql` | 메뉴 34('알람관리' 제거 후), 메타 8, 기본 그룹과 공간 (인스톨러와 같은 파일) |
+| 04 | `docker/mysql/initdb/04-dev-extras.sql` | 테스트 사용자 기본 그룹 가입 |
 
 ## 현재 상태
 - 저장소의 `jdbc.properties`, `init.properties`는 바꾸지 않았다. `install.status=N`이라 `/admin/install`에는 접근할 수 있지만, 로컬 개발에서는 인스톨러를 쓰지 않는다.

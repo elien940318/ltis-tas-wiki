@@ -1,6 +1,6 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-22 (Redis 제거 반영 — `02_plan/03_architecture/01-remove-redis.md`)
+최종 갱신: 2026-11-22 (알림 기능 제거 반영 — `02_plan/01_feature/03-remove-notification.md`)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
@@ -29,9 +29,9 @@
 | ~~Redis~~ | **제거됨** (2026-11-22) | — |
 
 ## 알림
-- 알림은 `CommonServiceImpl.requestAlarmInfo()`에서 `WE_ALARM_INFO`에 저장한다.
-- 사용자는 하단 배지(`/noti/newNotiCount`, 페이지를 불러올 때 1회 조회)와 목록(`/user/alarm`)으로 확인한다.
-- 실시간 푸시는 없다. 다시 필요해지면 Spring을 업그레이드한 뒤 SSE나 WebSocket으로 앱 안에서 구현한다(외부 중계 서버는 두지 않음).
+- **알림 기능이 없다** (2026-11-22 제거). 실시간 팝업은 `01-remove-redis`에서, 알림 저장·배지·목록·수신 설정은 `03-remove-notification`에서 제거했다.
+- 테이블 `WE_ALARM_INFO`, `WE_USER_ALARM`, `WE_META_INFO`와 컬럼 `WE_PROFILE.WE_NOTI_CHECKED`는 남아 있지만 쓰지 않는다. 스키마를 정리할 때 함께 제거할 대상이다.
+- 다시 필요해지면 Spring을 업그레이드한 뒤 앱 안에서 새로 설계한다(외부 중계 서버는 두지 않음).
 
 ## 설정·데이터의 위치 (Docker 대응 시 주의)
 - 웹 인스톨러가 런타임에 `getRealPath()`로 webapp 안의 properties 파일(`jdbc.properties`, `init.properties`, `config.properties`)을 직접 수정한다.
@@ -42,8 +42,8 @@
 - `docker-compose.yml`로 MySQL(과 선택적으로 앱)을 띄운다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
 
 ## 알려진 기술 부채
-- `@Async`를 쓰는 코드가 있지만 `<task:annotation-driven/>`이 없어서 실제로는 동기 실행된다.
+- `<task:annotation-driven/>`이 없어서 `@Async`를 붙여도 동기로 실행된다. 지금은 `@Async`를 쓰는 코드가 없지만, 새로 쓸 때는 설정부터 추가해야 한다.
 - 메일 비밀번호, `we.active.key` 같은 시크릿이 properties 파일에 커밋되어 있다.
 - `build/classes`(Eclipse 빌드 산출물)가 저장소에 커밋되어 있다.
-- **위키나 공간 정보가 없는 알림은 저장되지 않는다** (2026-11-22 로컬 MySQL 검증 중 발견). DDL 네 개(`table_definition_*.sql`, `1.table_create.sql`) 모두 `WE_ALARM_INFO.WE_WIKI_IDX`와 `WE_SPACE_IDX`를 `NOT NULL`로 정의한다. 그런데 인맥 추가(`WIKI_ADD_FRIEND`)는 둘 다 null로, 공간 가입·초대(`SPACE_JOIN`, `SPACE_INVITE`)는 위키를 null로 넣는다. insert 예외는 `requestAlarmInfo()`가 삼켜서, 인맥 추가 자체는 성공하고 알림만 사라진다. 스키마나 코드를 고쳐야 하는 별도 작업이다.
+- 쓰지 않는 알림 테이블 3개와 `WE_NOTI_CHECKED` 컬럼이 DDL과 DB에 남아 있다. (위키나 공간 정보가 없는 알림이 NOT NULL 제약 때문에 저장되지 않던 버그는 알림 코드를 제거하면서 사라졌다.)
 - 인스톨러의 `GET /admin/install/dropTables`는 `install.status=N`인 동안 인증 없이 테이블을 전부 삭제할 수 있다.

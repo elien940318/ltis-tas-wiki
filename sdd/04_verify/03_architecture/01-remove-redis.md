@@ -51,9 +51,10 @@ grep -rniE 'redis|jedis|socket\.io|alarmChannel|notiCipherManager|SimpleAesStrin
 | `NoSuchBeanDefinitionException: notificationComponent` / `notiCipherManager` | 예전 class 파일(`build/classes`, Tomcat `work/`)이 남아 있음 | Eclipse Clean, Tomcat `work/` 삭제 후 재배포 |
 | 브라우저 콘솔에 `io is not defined` 또는 `gliderwiki.org:3000` 연결 시도 | 브라우저나 프록시가 예전 JS·JSP를 캐시함 | 강력 새로고침, Tomcat `work/` 삭제 |
 | `/noti/view/check`, `/noti/view/update` 404 | 예전 클라이언트 캐시 | 정상 동작. 캐시가 만료되면 사라지므로 무시 가능 |
-| 알림 배지나 목록이 갱신되지 않음 | **Redis와는 무관하다.** DB 저장 경로의 문제 | `CommonServiceImpl.requestAlarmInfo()`의 insert, `WE_USER_ALARM` 대상 설정, `/noti/newNotiCount` 응답 확인 |
+| 알림 배지나 목록이 보이지 않음 | 알림 기능 전체를 제거했다(`03-remove-notification`). 정상이다 | `04_verify/01_feature/03-remove-notification.md`의 장애 대응 표 참고 |
 | 예전 인스톨러로 만든 `config.properties`에 `alarm.key`가 남아 있음 | 이전 버전으로 설치한 환경 | 무해함. 그대로 둬도 되고 삭제해도 됨 |
 
 ## 롤백
 - `git revert 6d92ce1`로 되돌린다. 문서 커밋은 되돌리지 않아도 된다.
+- **주의**: 이후 `03-remove-notification` 커밋이 같은 파일(`notification.js`, `taskbar.jsp`, `CommonServiceImpl` 등)을 삭제하거나 수정했다. 그 커밋을 먼저 되돌리지 않으면 충돌이 난다.
 - 되돌리면 Redis 서버와 `redis.properties` 접속 정보가 다시 필요해진다. 실시간 팝업도 외부 socket.io 서버가 없으면 여전히 동작하지 않는다.

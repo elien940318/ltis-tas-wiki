@@ -6,7 +6,9 @@
 | 커밋 | `6d92ce1` Remove Redis and realtime notification popup |
 | 일자 | 2026-11-22 |
 
-## 현재 동작 (사용자 관점)
+> **이후 변경 (2026-11-22)**: `03-remove-notification`으로 알림 기능 전체(DB 저장, 배지, `/user/alarm`, 수신 설정)를 제거했다. 아래 "현재 동작"은 이 작업 직후의 상태이고, 최신 상태는 `03_build/01_feature/03-remove-notification.md`를 본다. 이 작업에서 바꾼 `notification.js`와 `taskbar.jsp`도 03에서 삭제되었다.
+
+## 이 작업 직후 동작 (사용자 관점)
 - 알림이 발생하면 DB에만 저장된다. 사용자는 하단 배지(페이지를 불러올 때 갱신)와 `/user/alarm` 목록에서 확인한다.
 - 실시간 팝업과 "실시간 팝업" 체크박스는 없다.
 - 알림을 발생시키는 요청(공감, 즐겨찾기, 인맥 추가, 공간 가입·초대)에서 Redis 연결을 기다리며 생기던 지연(최대 2초)이 없어졌다.

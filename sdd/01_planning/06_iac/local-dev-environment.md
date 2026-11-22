@@ -12,8 +12,9 @@ docker-compose.yml
  ├─ mysql  (기본)        MySQL 5.7, 호스트 포트 3306, DB glider
  │    └─ 첫 기동 때 /docker-entrypoint-initdb.d 실행
  │         01 스키마      ← WebContent/WEB-INF/databases/mysql/table_definition_utf-8.sql (인스톨러와 같은 DDL)
- │         02 기본 데이터 ← WebContent/WEB-INF/databases/mysql/data_insert.sql (인스톨러와 같은 데이터)
- │         03 개발용 시드 ← docker/mysql/initdb/03-dev-seed.sql (개발 계정 2개와 알림 설정)
+ │         02 개발 계정   ← docker/mysql/initdb/02-dev-users.sql (관리자를 1번 사용자로)
+ │         03 기본 데이터 ← WebContent/WEB-INF/databases/mysql/data_insert.sql (인스톨러와 같은 데이터)
+ │         04 개발 추가   ← docker/mysql/initdb/04-dev-extras.sql (테스트 사용자 기본 그룹 가입)
  └─ app    (profile: app) Tomcat 7 + JDK 8, 호스트 포트 8080
       └─ 소스를 읽기 전용으로 마운트 → 컨테이너 안에서 컴파일하고 ROOT로 배포
          JDBC 호스트만 컨테이너 안의 복사본에서 mysql로 바꿈
@@ -32,11 +33,11 @@ docker-compose.yml
 | 접속 정보 | `root` / `pass`, DB `glider` | 저장소의 `jdbc.properties`(Eclipse 실행 기준 `127.0.0.1:3306`)를 수정하지 않고 그대로 쓰기 위해서. **로컬 전용** |
 | 앱 컨테이너 | 선택 사항(`--profile app`) | Eclipse에서 실행해도 되고, JDK 없이 컨테이너로 실행해도 됨 |
 
-## 개발 계정 (로컬 전용, `03-dev-seed.sql`)
+## 개발 계정 (로컬 전용, `02-dev-users.sql`)
 | 아이디 | 비밀번호 | 등급 | 용도 |
 |---|---|---|---|
 | `admin@glider.local` | `glider1234` | 9 (관리자) | 관리자 기능 |
-| `user@glider.local` | `glider1234` | 1 | 다른 사용자 역할 (알림 수신 확인 등) |
+| `user@glider.local` | `glider1234` | 1 | 다른 사용자 역할 (공감, 인맥 추가, 공간 가입 등 사용자 간 기능 확인) |
 
 ## 제약
 - 앱 컨테이너는 이 단계에서 개발과 검증 용도로만 쓴다. 웹 인스톨러가 properties를 수정하거나 파일을 업로드하면 컨테이너 안에만 반영되고, 컨테이너를 재생성하면 사라진다.

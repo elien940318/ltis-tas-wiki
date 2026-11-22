@@ -15,7 +15,7 @@
 |---|---|---|
 | S1 | 로그인 사용자 공통 레이아웃 (default 데코레이터) | `WEB-INF/views/decorators/default.jsp`, `common/include/*` |
 | S2 | 게스트 레이아웃 | `WEB-INF/views/decorators/guest.jsp` |
-| S3 | 하단 알림 바와 배지 | `common/notification/taskbar.jsp`, `resource/glider/common/notification.js` |
+| S3 | 공통 footer와 헤더 메뉴(하위 메뉴는 `/menu/headerMenu` AJAX) | `common/include/default_footer.jsp`, `default_header.jsp` (2026-11-22까지는 하단 알림 바였으나 알림 제거로 항목을 바꿈) |
 | S4 | 브라우저 콘솔 JS 에러 없음 | 공통 JS |
 
 ## 3. 기능
@@ -23,9 +23,9 @@
 |---|---|---|
 | F1 | 로그인·로그아웃 | `/login` |
 | F2 | 위키 작성·수정·조회 | `WikiController` |
-| F3 | 공감·즐겨찾기·인맥 추가 (알림 발생) | `WikiFunctionServiceImpl`, `UserConnectionServiceImpl` |
-| F4 | 공간 가입·초대 (알림 발생) | `SpaceService` |
-| F5 | 알림 목록과 모두 읽음 | `/user/alarm`, `CommonService.updateAllRead` |
+| F3 | 공감·즐겨찾기·인맥 추가 | `WikiFunctionServiceImpl`(DWR), `/space/addFavorite`, `/user/addfriend` |
+| F4 | 공간 가입·초대 | `/space/joinRequest`, `/space/inviteRequest` |
+| F5 | 내 정보 화면 | `/user/profile`, `/user/action`, `/user/favorite`, `/user/connection`, `/user/myspace` (2026-11-22까지는 알림 목록이었으나 알림 제거로 항목을 바꿈) |
 | F6 | 파일 업로드 | `/upload`, `/tempupload` |
 | F7 | 관리자 시스템 설정(메일) | `/admin/system` |
 | F8 | 웹 인스톨러 | `/admin/install` |
@@ -38,5 +38,5 @@
 
 ## 현재 자동화 수준
 - B1, B2는 Docker 컨테이너로 재현할 수 있다. B2는 `docker compose --profile app`으로 DB가 연결된 상태에서 확인한다.
-- F1, F3, F5, S1, S3는 `04_verify/10_test/README.md`의 curl 시나리오로 반복 확인할 수 있다(반자동).
+- F1~F5, S1~S3는 `04_verify/10_test/README.md`의 curl 시나리오로 반복 확인할 수 있다(반자동).
 - 그 밖의 S·F 항목에는 자동화 테스트가 없다. 수동 확인이 필요하며, 하지 못한 부분은 남은 위험으로 기록한다.

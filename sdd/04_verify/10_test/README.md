@@ -43,29 +43,34 @@ q "select count(*) from information_schema.tables where table_schema='glider'"  
 q "select hex(left(we_space_name,1)) from we_space"                                  # EAB8B0 (한글 정상)
 ```
 
-## 시나리오 (로그인과 알림)
+## 시나리오 (로그인과 사용자 간 기능)
 Git Bash 기준이다. 쿠키 파일은 임시 디렉터리에 둔다.
+**주의: curl 명령줄 인자로 한글을 보내면 Windows에서 CP949로 넘어가 저장 값이 깨진다.** 한글이 필요하면 UTF-8로 퍼센트 인코딩한 본문을 `--data-binary @file`로 보낸다.
 ```bash
 B=http://localhost:8080; A=/tmp/admin.jar; U=/tmp/user.jar
 # F1 로그인: 302면 성공. 실패를 확인할 때는 -H 'Referer: http://localhost:8080/'를 붙여야 함 (없으면 500)
 curl -s -c $A -b $A -o /dev/null -w '%{http_code}\n' -d 'j_username=admin@glider.local&j_password=glider1234' $B/user/login
 curl -s -c $U -b $U -o /dev/null -w '%{http_code}\n' -d 'j_username=user@glider.local&j_password=glider1234'  $B/user/login
 
-# F3 알림 발생 준비: 관리자가 쓴 검증용 위키 1건 (테스트 데이터, 시드에는 없음)
-q "INSERT INTO we_wiki (we_space_idx, we_wiki_title, we_wiki_text, we_wiki_revision, we_wiki_status, we_wiki_agree, we_wiki_view_cnt, we_use_yn, we_ins_user, we_ins_date) VALUES (1,'알림 검증용 위키','본문',1,'S',0,0,'Y',1,NOW())"
+# F2 위키 등록(관리자) / 수정(테스트 사용자)
+curl -s -b $A -d 'we_space_idx=1&we_wiki_title=test&we_wiki_text=body&we_wiki_markup=body&weTag=' $B/wiki/new        # "SUCCESS"
+curl -s -b $U -d 'we_wiki_idx=1&we_space_idx=1&we_ins_user=1&we_wiki_title=test&we_wiki_text=edited&we_wiki_markup=edited&we_wiki_revision=1&weTag=' $B/wiki/edit
 
-# F3 테스트 사용자가 공감 (DWR plaincall). httpSessionId는 user 쿠키의 JSESSIONID
+# F3 공감 (DWR plaincall). httpSessionId는 user 쿠키의 JSESSIONID
 JS=$(awk '$6=="JSESSIONID"{print $7}' $U | tail -1)
 printf 'callCount=1\nwindowName=\nc0-scriptName=WikiFunctionService\nc0-methodName=updateAgreeUserInsert\nc0-id=0\nc0-param0=string:1\nc0-param1=number:2\nbatchId=0\ninstanceId=0\npage=%%2Fwiki%%2F1\nscriptSessionId=\nhttpSessionId=%s\n' "$JS" > /tmp/dwr.txt
-curl -s -b $U -H 'Content-Type: text/plain' --data-binary @/tmp/dwr.txt $B/dwr/call/plaincall/WikiFunctionService.updateAgreeUserInsert.dwr
+curl -s -b $U -H 'Content-Type: text/plain' --data-binary @/tmp/dwr.txt $B/dwr/call/plaincall/WikiFunctionService.updateAgreeUserInsert.dwr   # handleCallback(...,1)
 
-# F5 수신자(관리자) 배지와 목록
-q "select we_meta_idx, we_user_idx, we_target_user_idx, we_alarm_text from we_alarm_info"
-curl -s -b $A $B/noti/newNotiCount            # 1
-curl -s -b $A $B/user/alarm | grep -o 'tester[^<]*'
-curl -s -b $A $B/noti/newNotiCount            # 0 (목록 조회 시 모두 읽음)
+# F3 즐겨찾기 / 인맥 추가, F4 공간 가입·초대
+curl -s -b $U -d 'favoriteType=WIKI&spaceIdx=1&wikiIdx=1' $B/space/addFavorite      # 1
+curl -s -b $A "$B/user/addfriend?arrayCheckId=2"                                    # SUCCESS
+curl -s -b $U -d 'spaceIdx=1' $B/space/joinRequest                                  # 1
+curl -s -b $A -d 'spaceIdx=1&arrUserIdx=2' $B/space/inviteRequest                   # "SUCCESS"
+
+# 메뉴: '내 정보'(부모 12번) 하위 메뉴는 AJAX로 그려진다
+curl -s -b $A "$B/menu/headerMenu?weMenuIdx=12&menuId=head_12&weUserIdx=1" | grep -o 'we_menu_url[^,]*'
 ```
-주의: 인맥 추가(`/user/addfriend`)는 알림 검증에 쓰지 않는다. 기존 버그(`WE_SPACE_IDX` NOT NULL) 때문에 알림이 저장되지 않는다. `01_planning/03_architecture/runtime-architecture.md`를 참고한다.
+알림 기능은 2026-11-22에 제거했다(`03-remove-notification`). `/user/alarm`, `/noti/newNotiCount`가 404이고 `we_alarm_info`에 행이 생기지 않는 것이 정상이다.
 
 ## 한계
 - 화면 자동화 테스트(Playwright 등)는 없다. 화면은 HTML 응답 내용으로만 확인한다.
