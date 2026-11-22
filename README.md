@@ -62,11 +62,28 @@ Eclipse나 로컬 JDK 없이 실행할 수 있습니다. 컴파일과 Tomcat은 
 작업은 `Ctrl+Shift+P` → `Tasks: Run Task`에서 고릅니다.
 
 - 접속: http://localhost:8080
-- 개발 계정 (로컬 전용): `admin@taswiki.local` / `user@taswiki.local`, 비밀번호 `taswiki1234`
+- 관리자 화면: http://localhost:8080/admin/index (관리자 계정으로 로그인한 뒤 접속. `/admin`은 없는 주소입니다)
+- 개발 계정 (로컬 전용): `admin@taswiki.local`(관리자) / `user@taswiki.local`(일반 사용자), 비밀번호 `taswiki1234`
+  - 계정은 DB를 처음 만들 때만 들어갑니다. 예전에 실행한 DB가 남아 있어 로그인이 안 되면 "TAS Wiki: DB 초기화" 후 다시 실행하세요.
 - DB: `localhost:3306`, `root` / `pass`, DB `glider`
 - 디버거 포트: `localhost:8000` (이 PC에서만 접근 가능). 끄려면 `GLIDER_DEBUG=false`
 - 컴파일 에러가 나면 앱이 시작되지 않습니다. "TAS Wiki: 로그 보기"에서 에러 위치를 확인하세요.
 - 편집기에서 `javax.servlet` 빨간 줄이 보이면 작업 "TAS Wiki: 서블릿 API jar 준비 (Java 확장용)"를 한 번 실행하세요.
+
+### 포트 충돌이 날 때
+
+3306(MySQL), 8080(앱), 8000(디버거)을 이미 다른 프로그램이 쓰고 있으면 `port is already allocated` 같은 오류로 실행이 실패합니다. 저장소 최상위에 `.env` 파일을 만들어 포트를 바꾸세요. VS Code 작업과 터미널 명령 모두에 적용됩니다.
+
+```
+MYSQL_PORT=3307
+APP_PORT=8081
+DEBUG_PORT=8001
+```
+
+- 바꾸고 싶은 줄만 적으면 됩니다. 이후 접속 주소는 바꾼 포트를 씁니다(예: http://localhost:8081).
+- `DEBUG_PORT`를 바꿨다면 `.vscode/launch.json`의 `"port": 8000`도 같은 값으로 바꿔야 `F5` 디버거가 연결됩니다.
+- `.env`는 PC마다 다른 설정이라 git에 올라가지 않습니다(`.gitignore`).
+- 어떤 프로그램이 포트를 쓰는지 확인하려면 Windows에서 `netstat -ano | findstr :8080`을 실행하세요.
 
 자세한 내용: `sdd/01_planning/06_iac/local-dev-environment.md`, `sdd/03_build/06_iac/04-vscode-run.md`
 

@@ -13,3 +13,6 @@ test/
 
 # VS Code: 서블릿 API jar (Tomcat 이미지에서 복사, "Glider: 서블릿 API jar 준비" 작업)
 .vscode/lib/
+
+# 로컬 포트 등 PC별 docker compose 설정 (README "포트 충돌이 날 때")
+.env
