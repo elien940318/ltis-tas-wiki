@@ -6,7 +6,7 @@
 		http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
 		http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-3.0.xsd">
 
-		<bean id="employeeDS" class="org.gliderwiki.rest.ds.EmployeeDS" />
+		<bean id="employeeDS" class="com.ltis.taswiki.rest.ds.EmployeeDS" />
 		
 		<bean id="restTemplate" class="org.springframework.web.client.RestTemplate" />
 				

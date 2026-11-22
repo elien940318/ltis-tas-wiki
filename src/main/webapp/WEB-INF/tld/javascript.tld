@@ -8,13 +8,13 @@
 
 	<tag>
 		<name>scripts</name>
-		<tag-class>org.gliderwiki.web.system.tags.JavascriptScriptsTag</tag-class>
+		<tag-class>com.ltis.taswiki.web.system.tags.JavascriptScriptsTag</tag-class>
 		<body-content>scriptless</body-content>
 	</tag>
 
 	<tag>
 		<name>load</name>
-		<tag-class>org.gliderwiki.web.system.tags.JavascriptLoadTag</tag-class>
+		<tag-class>com.ltis.taswiki.web.system.tags.JavascriptLoadTag</tag-class>
 		<body-content>empty</body-content>
 	</tag>
 </taglib>

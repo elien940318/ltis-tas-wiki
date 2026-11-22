@@ -15,9 +15,9 @@
 
 	<!-- import resource(성격이 다른 applicationContext를 분리함) -->
 	<import resource="/applicationContext-jdbc.xml" />
-	<import resource="classpath:/org/gliderwiki/web/system/message/applicationContext-common-message.xml" />
+	<import resource="classpath:/com/ltis/taswiki/web/system/message/applicationContext-common-message.xml" />
 
-	<bean id="requestManager" class="org.gliderwiki.util.RequestManager" />
+	<bean id="requestManager" class="com.ltis.taswiki.util.RequestManager" />
 
 	<util:properties id="config" location="/WEB-INF/spring/properties/config/config.properties" />
 

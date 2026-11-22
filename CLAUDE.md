@@ -4,7 +4,7 @@
 
 ## 프로젝트
 - 사내 위키 웹앱(ltis-tas-wiki). GPL-3.0 원본 코드베이스를 리팩토링하는 중이다. **최종 목표는 Docker 기반 운영**이다. 같은 결과라면 Docker 운영에 유리한 쪽을 고른다.
-- 스택: Java 소스 1.6, Spring 3.0.5, MyBatis 3.0.6, DWR, JSP, Tomcat 7, MySQL 5.7. 빌드는 Maven(`pom.xml`, 표준 디렉터리 `src/main/java`·`src/main/resources`·`src/main/webapp`·`src/test`). Central에 없는 jar 2개만 `lib/repo`에 있다(새 jar를 추가하지 않는다).
+- 스택: Java 소스 1.6, Spring 3.0.5, MyBatis 3.0.6, DWR, JSP, Tomcat 7, MySQL 5.7. 빌드는 Maven(`pom.xml`, 표준 디렉터리 `src/main/java`·`src/main/resources`·`src/main/webapp`·`src/test`). Central에 없는 jar 2개만 `lib/repo`에 있다(새 jar를 추가하지 않는다). Java 패키지는 `com.ltis.taswiki`(원본 `org.gliderwiki`).
 - 목표 스택(로드맵): Maven, Java 11 + Spring Boot 2.7.18, Spring Security 5(BCrypt), Vue 3 SPA(REST API), 마크다운 위키, MySQL 8.
 - **작업을 시작하기 전에 먼저 읽는다**: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`(개정 로드맵, 단계 순서와 이유), `sdd/02_plan/03_architecture/00-refactoring-baseline.md`(기준선: 현재 상태, 기술 부채). 아키텍처는 `sdd/01_planning/03_architecture/runtime-architecture.md`
 - 로드맵 단계를 시작할 때는 06 문서 7장 "미결 사항" 중 해당 단계 항목을 먼저 사용자에게 확인한다.

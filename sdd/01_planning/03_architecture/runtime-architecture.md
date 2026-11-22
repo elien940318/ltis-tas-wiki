@@ -1,6 +1,6 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-22 (Maven 도입 반영 — `02_plan/03_architecture/07-maven.md`)
+최종 갱신: 2026-11-22 (패키지 이름 변경 반영 — `02_plan/03_architecture/08-rename-package.md`)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
@@ -9,6 +9,7 @@
 | 서블릿 컨테이너 | Tomcat 7, Servlet 3.0 (`web.xml`은 2.5 스키마) | `docker/app/Dockerfile` (`tomcat:7-jdk8`) |
 | 프레임워크 | Spring 3.0.5, Spring Security 3.0.5, MyBatis 3.0.6, DWR, SiteMesh 2.4 | `pom.xml` |
 | 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`). Central에 없는 jar 2개(DWR 3.0.0-rc2, flexjson 1.9.2)는 저장소 안의 `lib/repo` | `pom.xml`, `lib/repo/README.md` |
+| Java 패키지 | `com.ltis.taswiki` (원본 `org.gliderwiki`에서 변경). 클래스 이름의 `Gliderwiki*`, DB 이름 `glider`는 원본 그대로 | `src/main/java/com/ltis/taswiki` |
 | 컨텍스트 경로 | ROOT 배포를 전제로 함. JSP가 `/resource/...` 같은 절대 경로를 씀 | `docker/app/run.sh` |
 
 > Spring 3.0.x는 Java 8 바이트코드를 읽지 못한다. 런타임 JDK는 8까지 쓸 수 있지만 컴파일은 `-target 1.6`(또는 1.7)로 해야 한다.

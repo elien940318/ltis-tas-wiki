@@ -50,7 +50,7 @@
 		<appender-ref ref="console" />
 	</logger>
 
-	<logger name="org.gliderwiki">
+	<logger name="com.ltis.taswiki">
 		<level value="info" />
 		<appender-ref ref="ASYNC" />
 	</logger>

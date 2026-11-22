@@ -18,7 +18,7 @@
 						http://www.springframework.org/schema/jdbc/spring-jdbc-3.0.xsd">
 
 		 
-	<context:component-scan base-package="org.gliderwiki.*">
+	<context:component-scan base-package="com.ltis.taswiki.*">
 		<context:exclude-filter type="annotation" expression="org.springframework.stereotype.Controller"/>
 	</context:component-scan>
 

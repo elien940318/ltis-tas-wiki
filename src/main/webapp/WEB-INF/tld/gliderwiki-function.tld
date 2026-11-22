@@ -7,7 +7,7 @@
 
 	<function>
 		<name>articleDate</name>
-		<function-class>org.gliderwiki.framework.util.DateUtil</function-class>
+		<function-class>com.ltis.taswiki.framework.util.DateUtil</function-class>
 		<function-signature>
 			java.lang.Integer getDate(java.util.Date, java.lang.String)
 		</function-signature>
@@ -15,7 +15,7 @@
 
 	<function>
 		<name>urlEncode</name>
-		<function-class>org.gliderwiki.framework.util.GliderWikiFunctions</function-class>
+		<function-class>com.ltis.taswiki.framework.util.GliderWikiFunctions</function-class>
 		<function-signature>
 			java.lang.String urlEncode(java.lang.String)
 		</function-signature>
@@ -23,7 +23,7 @@
 
 	<function>
 		<name>cutAndRemoveTag</name>
-		<function-class>org.gliderwiki.framework.util.StringUtil</function-class>
+		<function-class>com.ltis.taswiki.framework.util.StringUtil</function-class>
 		<function-signature>
 			java.lang.String cutAndRemoveTag(java.lang.String, java.lang.Integer)
 		</function-signature>
@@ -31,7 +31,7 @@
 
 	<function>
 		<name>cut</name>
-		<function-class>org.gliderwiki.framework.util.StringUtil</function-class>
+		<function-class>com.ltis.taswiki.framework.util.StringUtil</function-class>
 		<function-signature>
 			java.lang.String cut(java.lang.String, java.lang.Integer)
 		</function-signature>

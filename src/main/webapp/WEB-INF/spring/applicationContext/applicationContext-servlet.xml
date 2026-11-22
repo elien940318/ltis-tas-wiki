@@ -23,7 +23,7 @@
 	<beans:bean class="org.springframework.web.servlet.mvc.annotation.AnnotationMethodHandlerAdapter">
 		<beans:property name="customArgumentResolver">
 			<!-- Session 관련 유저 빈 등록 -->
-			<beans:bean class="org.gliderwiki.web.system.argumentresolver.LoginUserWebArgumentResolver" />
+			<beans:bean class="com.ltis.taswiki.web.system.argumentresolver.LoginUserWebArgumentResolver" />
 		</beans:property>
 		<beans:property name="messageConverters">
 			<beans:list>
@@ -45,7 +45,7 @@
 
 	<context:annotation-config />
 
-	<context:component-scan base-package="org.gliderwiki">
+	<context:component-scan base-package="com.ltis.taswiki">
 		<context:include-filter type="annotation" expression="org.springframework.stereotype.Controller" />
 		<context:exclude-filter type="annotation" expression="org.springframework.stereotype.Service" />
 		<context:exclude-filter type="annotation" expression="org.springframework.stereotype.Repository" />
@@ -55,37 +55,37 @@
 	<dwr:annotation-config id="top-level" />
 	<dwr:url-mapping />
 	<dwr:controller id="dwrController" debug="true" />
-	<dwr:annotation-scan base-package="org.gliderwiki.*" scanDataTransferObject="true" scanRemoteProxy="true" />
+	<dwr:annotation-scan base-package="com.ltis.taswiki.*" scanDataTransferObject="true" scanRemoteProxy="true" />
 
 	<!-- DWR interface 설정 -->
-	<beans:bean id="LoginService" class="org.gliderwiki.web.login.service.LoginServiceImpl"></beans:bean>
-	<beans:bean id="UserActionService" class="org.gliderwiki.web.user.service.UserActionServiceImpl"></beans:bean>
-	<beans:bean id="CommonService" class="org.gliderwiki.web.wiki.common.service.CommonServiceImpl"></beans:bean>
-	<beans:bean id="spaceService" class="org.gliderwiki.web.space.service.SpaceService"></beans:bean>
-	<beans:bean id="WikiFunctionService" class="org.gliderwiki.web.wiki.parser.service.WikiFunctionServiceImpl"></beans:bean>
-	<beans:bean id="AdminGroupService" class="org.gliderwiki.admin.service.AdminGroupServiceImpl"></beans:bean>
-	<beans:bean id="AdminMenuService" class="org.gliderwiki.admin.service.AdminMenuServiceImpl"></beans:bean>
-	<beans:bean id="AdminUserService" class="org.gliderwiki.admin.service.AdminUserServiceImpl"></beans:bean>
-	<beans:bean id="AdminSpaceService" class="org.gliderwiki.admin.service.AdminSpaceServiceImpl"></beans:bean>
-	<beans:bean id="AdminWikiService" class="org.gliderwiki.admin.service.AdminWikiServiceImpl"></beans:bean>
-	<beans:bean id="AdminKeywordService" class="org.gliderwiki.admin.service.AdminKeywordServiceImpl"></beans:bean>
+	<beans:bean id="LoginService" class="com.ltis.taswiki.web.login.service.LoginServiceImpl"></beans:bean>
+	<beans:bean id="UserActionService" class="com.ltis.taswiki.web.user.service.UserActionServiceImpl"></beans:bean>
+	<beans:bean id="CommonService" class="com.ltis.taswiki.web.wiki.common.service.CommonServiceImpl"></beans:bean>
+	<beans:bean id="spaceService" class="com.ltis.taswiki.web.space.service.SpaceService"></beans:bean>
+	<beans:bean id="WikiFunctionService" class="com.ltis.taswiki.web.wiki.parser.service.WikiFunctionServiceImpl"></beans:bean>
+	<beans:bean id="AdminGroupService" class="com.ltis.taswiki.admin.service.AdminGroupServiceImpl"></beans:bean>
+	<beans:bean id="AdminMenuService" class="com.ltis.taswiki.admin.service.AdminMenuServiceImpl"></beans:bean>
+	<beans:bean id="AdminUserService" class="com.ltis.taswiki.admin.service.AdminUserServiceImpl"></beans:bean>
+	<beans:bean id="AdminSpaceService" class="com.ltis.taswiki.admin.service.AdminSpaceServiceImpl"></beans:bean>
+	<beans:bean id="AdminWikiService" class="com.ltis.taswiki.admin.service.AdminWikiServiceImpl"></beans:bean>
+	<beans:bean id="AdminKeywordService" class="com.ltis.taswiki.admin.service.AdminKeywordServiceImpl"></beans:bean>
 
 	<beans:bean	class="org.springframework.web.servlet.mvc.SimpleControllerHandlerAdapter"></beans:bean>
 
 	<!-- Ajax View Resolver -->
 	<beans:bean id="ajaxViewResolver"
-		class="org.gliderwiki.framework.util.ajax.AjaxViewResolver">
+		class="com.ltis.taswiki.framework.util.ajax.AjaxViewResolver">
 		<beans:property name="ajaxView">
-			<beans:bean class="org.gliderwiki.framework.util.ajax.AjaxView"></beans:bean>
+			<beans:bean class="com.ltis.taswiki.framework.util.ajax.AjaxView"></beans:bean>
 		</beans:property>
 		<beans:property name="ajaxPrefix" value="ajax_"></beans:property>
 	</beans:bean>
 
 	<!-- JSon View Resolver -->
 	<beans:bean id="jsonViewResolver"
-		class="org.gliderwiki.framework.util.ajax.JsonViewResolver">
+		class="com.ltis.taswiki.framework.util.ajax.JsonViewResolver">
 		<beans:property name="jsonView">
-			<beans:bean class="org.gliderwiki.framework.util.ajax.JsonView"></beans:bean>
+			<beans:bean class="com.ltis.taswiki.framework.util.ajax.JsonView"></beans:bean>
 		</beans:property>
 		<beans:property name="jsonPrefix" value="json_"></beans:property>
 	</beans:bean>
@@ -118,17 +118,17 @@
 
 	<!-- Exception Resolver -->
 	<beans:bean id="exceptionResolver"
-		class="org.gliderwiki.framework.exception.GliderwikiHandlerExceptionResolver">
+		class="com.ltis.taswiki.framework.exception.GliderwikiHandlerExceptionResolver">
 		<beans:property name="viewList">
 			<beans:list>
-				<beans:bean class="org.gliderwiki.framework.exception.GliderwikiHandlerExceptionView" p:prefix="/error" p:viewName="/space">
+				<beans:bean class="com.ltis.taswiki.framework.exception.GliderwikiHandlerExceptionView" p:prefix="/error" p:viewName="/space">
 					<beans:property name="uriPatterns">
 						<beans:list>
 							<beans:value>^/space(.*)</beans:value>
 						</beans:list>
 					</beans:property>
 				</beans:bean>
-				<beans:bean class="org.gliderwiki.framework.exception.GliderwikiHandlerExceptionView" p:prefix="/error" p:defaultView="true" />
+				<beans:bean class="com.ltis.taswiki.framework.exception.GliderwikiHandlerExceptionView" p:prefix="/error" p:defaultView="true" />
 			</beans:list>
 		</beans:property>
 		<beans:property name="messageSourceAccessor" ref="messageSourceAccessor" />
@@ -146,7 +146,7 @@
 
 	<!-- Interceptor 설정 -->
 	<mvc:interceptors>
-		<beans:bean id="globalRequestAttributesInterceptor" class="org.gliderwiki.web.system.interceptor.GlobalRequestAttributesInterceptor">
+		<beans:bean id="globalRequestAttributesInterceptor" class="com.ltis.taswiki.web.system.interceptor.GlobalRequestAttributesInterceptor">
 			<beans:property name="sessionService" ref="sessionService" />
 			<beans:property name="commonService" ref="commonService" />
 		</beans:bean>
