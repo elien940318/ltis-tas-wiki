@@ -13,6 +13,25 @@ echo "javac exit=$?"'
 ```
 판정: `javac exit=0`이면 통과.
 
+## B4. 단위 테스트 (test/ 컴파일과 JUnit 실행)
+`docker/app/run.sh`는 `src`만 컴파일하므로 `test/`가 깨져도 앱은 뜬다. **코드를 지우거나 시그니처를 바꾼 작업은 반드시 이 단계를 돌린다.** (`test/`는 `.gitignore`에 있지만 git이 추적하는 폴더다. 참조 grep에도 `test`를 포함한다.)
+```bash
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)":/src:ro tomcat:7-jdk8 bash -c '
+CP="/src/WebContent/WEB-INF/lib/*:/usr/local/tomcat/lib/*"; mkdir -p /tmp/main /tmp/test
+find /src/src -name "*.java" > /tmp/m; javac -nowarn -encoding UTF-8 -source 1.6 -target 1.6 -cp "$CP" -d /tmp/main @/tmp/m >/dev/null 2>&1; echo "main javac=$?"
+(cd /src/src && find . -type f ! -name "*.java" -exec cp --parents {} /tmp/main/ \;)
+find /src/test -name "*.java" > /tmp/t; javac -nowarn -encoding UTF-8 -source 1.6 -target 1.6 -cp "$CP:/tmp/main" -d /tmp/test @/tmp/t > /tmp/tj.log 2>&1; echo "test javac=$? errors=$(grep -c error: /tmp/tj.log)"; grep -A2 error: /tmp/tj.log | head
+(cd /src/test && find . -type f ! -name "*.java" -exec cp --parents {} /tmp/test/ \;)
+classes=$(cd /tmp/test && find . -name "*Test.class" ! -name "*\$*" | sed "s#^\./##; s#\.class\$##; s#/#.#g" | sort | tr "\n" " ")
+echo "test classes: $(echo $classes | wc -w)"
+java -cp "$CP:/tmp/main:/tmp/test" org.junit.runner.JUnitCore $classes 2>&1 | grep -E "^Tests run|^OK \(|^[0-9]+\) "'
+```
+판정 (2026-11-22 기준선): `test javac=0 errors=0`, 테스트 클래스 23개, `Tests run: 30, Failures: 6`. 실패 6건은 원래부터 있던 것이다.
+- `initializationError` 4건: `MailSendTest`, `PingTest`, `GliderTagParserTest`, `GliderTagParserMethodTest`. `@Test` 메서드가 없는 클래스다(`No runnable methods`).
+- `CalculatorTest.sumTest`, `multiTest`: 예제 테스트의 assertion 실패
+
+이 숫자보다 나빠지면(컴파일 오류, 클래스·실행 수 감소, 실패 증가) 회귀다.
+
 ## B2. Tomcat 기동 (MySQL 없이 Spring 컨텍스트만 확인)
 ```bash
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)":/src:ro tomcat:7-jdk8 bash -c '

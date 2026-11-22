@@ -92,7 +92,6 @@ public class WikiControllerTest {
 		WeWiki wiki = newWeWiki();
 		
 		when(entityService.getRowEntity(mockSpace)).thenReturn(mockSpace);
-		when(commonService.requestAlarmInfo(loginUser.getWeUserIdx(), loginUser.getWeUserNick(), SystemConst.SPACE_NEW_POST, 2, 1, 1)).thenReturn(0);
 		when(wikiService.addWikiAllContents(wiki, mockSpace, weTag)).thenReturn(1);
 		
 		

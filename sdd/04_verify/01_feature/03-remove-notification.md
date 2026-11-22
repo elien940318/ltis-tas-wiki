@@ -8,6 +8,8 @@
 | 환경 | 로컬 Docker Compose (`mysql:5.7`, `tomcat:7-jdk8`), `down -v` 후 새로 초기화한 DB |
 | 배포 | **배포하지 않음** (DEV/PROD 환경 없음) |
 
+> **사후 정정 (2026-11-22, 리팩토링 기준선 정리 중 발견)**: 이 작업은 `test/WikiControllerTest.java`를 깨뜨렸다(제거한 `requestAlarmInfo`, `SystemConst.SPACE_NEW_POST` 참조). 남은 참조를 찾을 때 grep 범위에서 `test/`를 빠뜨렸고, 앱 컨테이너는 `src`만 컴파일해서 드러나지 않았다. 해당 stub 한 줄을 지워 고쳤고, 단위 테스트 결과가 작업 전 커밋(`d1fd5fa`)과 같아진 것을 확인했다(클래스 23개, 30건 실행, 기존 실패 6건). 재발을 막으려고 회귀 기준에 B4(단위 테스트)를 추가하고 B3 검색 범위에 `test`를 넣었다. 상세: `02_plan/03_architecture/00-refactoring-baseline.md`
+
 ## 회귀 범위
 B1~B3, S1~S4, F1~F5, D1, D2를 확인했다. F6, F7, F8은 제외했고 그 이유는 계획 문서에 있다.
 
