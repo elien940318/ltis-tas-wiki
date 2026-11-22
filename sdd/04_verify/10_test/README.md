@@ -35,6 +35,8 @@ until docker compose logs app 2>&1 | grep -q 'Server startup in'; do sleep 3; do
 docker compose logs app 2>&1 | grep -E '\[glider\]|initialization completed|SEVERE'
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/     # 200
 ```
+- 앱 컨테이너는 기본으로 디버그 모드(JPDA 8000)로 뜬다. 컴파일에 실패하면 `[glider] COMPILE FAILED`를 출력하고 컨테이너가 종료된다(위 `until` 루프가 끝나지 않으면 `docker compose logs app`을 확인).
+- VS Code에서는 작업 "Glider: 실행 (DB + 앱)"이 같은 일을 한다(`03_build/06_iac/04-vscode-run.md`).
 
 ## DB 확인
 ```bash

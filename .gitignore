@@ -10,3 +10,6 @@ test/
 # exclude pattern #
 *.db
 
+
+# VS Code: 서블릿 API jar (Tomcat 이미지에서 복사, "Glider: 서블릿 API jar 준비" 작업)
+.vscode/lib/

@@ -39,6 +39,12 @@ docker-compose.yml
 | `admin@glider.local` | `glider1234` | 9 (관리자) | 관리자 기능 |
 | `user@glider.local` | `glider1234` | 1 | 다른 사용자 역할 (공감, 인맥 추가, 공간 가입 등 사용자 간 기능 확인) |
 
+## IDE (VS Code)
+- Eclipse 없이 VS Code로 실행·디버깅한다(`04-vscode-run`). 로컬 JDK는 필요 없다.
+- `.vscode/tasks.json`의 작업이 docker compose를 실행한다. `launch.json`은 앱 컨테이너 Tomcat의 JPDA 포트(`127.0.0.1:8000`)에 디버거를 붙인다.
+- 앱 컨테이너는 기본으로 디버그 모드(`GLIDER_DEBUG=true`)로 뜬다. 컴파일에 실패하면 Tomcat을 시작하지 않는다.
+- Eclipse를 쓰는 사람은 기존처럼 `docker compose up -d mysql`로 DB만 띄우고 Eclipse에서 Tomcat을 실행하면 된다.
+
 ## 제약
 - 앱 컨테이너는 이 단계에서 개발과 검증 용도로만 쓴다. 웹 인스톨러가 properties를 수정하거나 파일을 업로드하면 컨테이너 안에만 반영되고, 컨테이너를 재생성하면 사라진다.
 - 메일(Gmail SMTP)은 설정에 들어 있는 외부 계정을 그대로 쓴다. 로컬에서 메일 기능을 검증하는 것은 범위 밖이다.

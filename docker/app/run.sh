@@ -14,9 +14,16 @@ cp -r "${SRC}/WebContent/." "${APP}/"
 
 echo "[glider] compile (javac -source 1.6 -target 1.6)"
 find "${SRC}/src" -name "*.java" > /tmp/sources
+rc=0
 javac -nowarn -encoding UTF-8 -source 1.6 -target 1.6 \
   -cp "${APP}/WEB-INF/lib/*:/usr/local/tomcat/lib/*" \
-  -d "${APP}/WEB-INF/classes" @/tmp/sources 2>&1 | grep -vE "^Note:|bootstrap class path|^warning|^[0-9]+ warnings?$" || true
+  -d "${APP}/WEB-INF/classes" @/tmp/sources > /tmp/javac.log 2>&1 || rc=$?
+grep -vE "^Note:|bootstrap class path|^warning|^[0-9]+ warnings?$" /tmp/javac.log || true
+if [ "${rc}" -ne 0 ]; then
+  # 일부 클래스만 있는 상태로 Tomcat을 띄우지 않는다. 위 에러를 고친 뒤 다시 실행한다.
+  echo "[glider] COMPILE FAILED (javac exit ${rc}) - Tomcat을 시작하지 않습니다."
+  exit 1
+fi
 # src 아래의 비-Java 리소스(MyBatis 매퍼, 메시지, 보안 설정 XML)도 classpath로 복사
 (cd "${SRC}/src" && find . -type f ! -name "*.java" -exec cp --parents {} "${APP}/WEB-INF/classes/" \;)
 
@@ -25,4 +32,11 @@ JDBC="${APP}/WEB-INF/spring/properties/jdbc/jdbc.properties"
 sed -i "s#jdbc:mysql://[^:/]*:3306#jdbc:mysql://${DB_HOST}:3306#" "${JDBC}"
 echo "[glider] $(grep '^jdbc.url' "${JDBC}")"
 
+if [ "${GLIDER_DEBUG:-false}" = "true" ]; then
+  # 원격 디버깅(JPDA). JDK 8에서는 포트만 쓰면 모든 인터페이스에 바인딩된다.
+  # 호스트 쪽 공개 범위는 docker-compose.yml에서 127.0.0.1로 제한한다.
+  export JPDA_ADDRESS="${JPDA_ADDRESS:-8000}" JPDA_TRANSPORT=dt_socket JPDA_SUSPEND=n
+  echo "[glider] debug mode: JPDA listening on ${JPDA_ADDRESS}"
+  exec /usr/local/tomcat/bin/catalina.sh jpda run
+fi
 exec /usr/local/tomcat/bin/catalina.sh run

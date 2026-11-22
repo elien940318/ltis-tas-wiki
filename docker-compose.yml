@@ -2,8 +2,10 @@
 # 설계: sdd/01_planning/06_iac/local-dev-environment.md
 #
 #   docker compose up -d mysql              # DB만 (Eclipse에서 앱 실행 시)
-#   docker compose --profile app up -d      # DB + 앱 (http://localhost:8080)
+#   docker compose --profile app up -d      # DB + 앱 (http://localhost:8080, 디버거 localhost:8000)
+#   docker compose restart app              # 코드 변경 반영 (재컴파일 후 재기동)
 #   docker compose down -v                  # 컨테이너와 DB 데이터 삭제 (다음 기동 때 초기 상태로 재생성)
+# VS Code에서는 .vscode/tasks.json의 "Glider: ..." 작업과 F5(디버거 연결)를 쓴다.
 
 services:
   mysql:
@@ -45,8 +47,10 @@ services:
     environment:
       DB_HOST: mysql
       TZ: Asia/Seoul
+      GLIDER_DEBUG: "${GLIDER_DEBUG:-true}"   # 원격 디버깅(JPDA) 켜기. 끄려면 GLIDER_DEBUG=false
     ports:
       - "${APP_PORT:-8080}:8080"
+      - "127.0.0.1:${DEBUG_PORT:-8000}:8000"   # 디버거 포트는 이 PC에서만 접근 가능
     volumes:
       - .:/src:ro
     # Windows에서 체크아웃하면 CRLF가 될 수 있어서 CR을 지운 복사본을 실행함

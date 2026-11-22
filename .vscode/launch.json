@@ -1,0 +1,24 @@
+{
+  // F5: 앱을 실행(이미 떠 있으면 그대로)한 뒤 컨테이너 안 Tomcat에 디버거를 붙인다.
+  // 필요한 확장: Debugger for Java (vscjava.vscode-java-debug) — 자체 JRE가 있어 로컬 JDK는 필요 없다.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Glider: 디버거 연결 (Docker Tomcat)",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 8000,
+      "sourcePaths": ["${workspaceFolder}/src"],
+      "preLaunchTask": "Glider: 실행 (DB + 앱)"
+    },
+    {
+      "type": "java",
+      "name": "Glider: 디버거만 연결 (앱이 이미 실행 중일 때)",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 8000,
+      "sourcePaths": ["${workspaceFolder}/src"]
+    }
+  ]
+}
