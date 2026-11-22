@@ -18,9 +18,14 @@
 | B2 | Spring 기동 | ✅ | 같은 컨테이너에 ROOT로 배포. `Root WebApplicationContext: initialization completed`, `FrameworkServlet 'applicationContext'` / `'rest'` 초기화 완료. `BeanCreationException`, `Could not resolve placeholder`, `ClassNotFound` 없음 |
 | S4 (일부) | 정적 리소스 | ✅ | `GET /resource/glider/common/notification.js` 200, `GET /resource/glider/common/socket.io.js` 404 |
 | D1 | 매퍼와 DAO | ✅ | 지운 쿼리 ID 2개를 참조하는 코드가 없음(B3 grep). 컴파일 통과 |
-| S1~S3 | 공통 레이아웃과 알림 바 표시 | ⏳ | MySQL이 연결된 환경이 필요 |
-| F3~F5 | 알림 발생 → 배지·목록 반영, 응답 지연 없음 | ⏳ | 위와 같음 |
-| F8 | 인스톨러로 새로 설치 | ⏳ | 위와 같음 |
+| S1, S3 | 공통 레이아웃과 알림 바 표시 | ✅ (2026-11-22) | 로컬 MySQL 환경. `/dashboard` HTML에 `notification.js` 있음, `socket.io`·`checkRealTimeNotification`·`alarmChannel` 0건 |
+| S2 | 게스트 레이아웃 | ✅ (2026-11-22) | 로그인하지 않은 상태로 `/` 200. `guest.jsp`에서 `socket.io.js` 참조를 제거함 |
+| F3 | 알림 발생, 응답 지연 없음 | ✅ (2026-11-22) | 공감(DWR `updateAgreeUserInsert`) 응답 0.11초, `WE_ALARM_INFO` 저장 |
+| F5 | 배지와 목록 반영 | ✅ (2026-11-22) | 수신자 배지 0 → 1, `/user/alarm`에 알림 표시, 조회 후 읽음 처리 |
+| F4 | 공간 가입·초대 알림 | ⛔ | 기존 버그로 원래 저장되지 않음 (아래 남은 위험 참고) |
+| F8 | 인스톨러로 새로 설치 | ⏳ | 메일 발송이 성공해야 끝나는 구조라 로컬에서 완료할 수 없음 |
+
+S·F 항목의 상세 근거와 명령은 `04_verify/06_iac/02-local-mysql-container.md`에 있다.
 
 검증 명령은 `04_verify/10_test/README.md`에 있다. grep 패턴:
 ```
@@ -30,7 +35,9 @@ grep -rniE 'redis|jedis|socket\.io|alarmChannel|notiCipherManager|SimpleAesStrin
 참고: MySQL 없이 기동하면 `GET /`가 404를 반환한다. 변경 전 커밋(`d1fd5fa`)을 같은 방식으로 기동해도 404였으므로 이번 변경과는 관계없다.
 
 ## 남은 위험
-- 화면·기능 회귀(S1~S3, F3~F5, F8)는 아직 확인하지 않았다. 자동화 테스트도 없다.
+- F8(인스톨러로 새로 설치)은 확인하지 않았다. 인스톨러 코드 중 바뀐 것은 `alarm.key` 한 줄을 지운 것뿐이다.
+- 화면은 HTML 응답으로 확인했고, 실제 브라우저 콘솔은 보지 않았다. 자동화 테스트도 없다.
+- 기존 버그: 위키나 공간 정보가 없는 알림(인맥 추가, 공간 가입·초대)은 `WE_ALARM_INFO`의 NOT NULL 제약 때문에 저장되지 않는다. Redis 제거 전부터 있던 문제다(insert가 제거한 발행 코드보다 먼저 실행됨). `01_planning/03_architecture/runtime-architecture.md` 기술 부채에 기록했다.
 - 스키마 변경이 없으므로 DEV/PROD 스키마 비교는 필요 없다.
 
 ## 장애 대응 가이드

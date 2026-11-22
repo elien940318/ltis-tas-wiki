@@ -1,0 +1,43 @@
+# 로컬 개발 환경 (Docker)
+
+최종 갱신: 2026-11-22 (`02_plan/06_iac/02-local-mysql-container.md`)
+
+## 목표
+- 누구나 같은 DB 상태에서 개발하고 검증할 수 있게 한다. 명령 하나로 DB를 초기화하고 다시 만들 수 있어야 한다.
+- 이번 범위는 "로컬 개발·검증용"이다. 운영용 Docker 이미지(Dockerfile, 시크릿 분리, 설정 외부화)는 Maven 도입과 설정 외부화가 끝난 뒤의 별도 작업이다.
+
+## 구성
+```
+docker-compose.yml
+ ├─ mysql  (기본)        MySQL 5.7, 호스트 포트 3306, DB glider
+ │    └─ 첫 기동 때 /docker-entrypoint-initdb.d 실행
+ │         01 스키마      ← WebContent/WEB-INF/databases/mysql/table_definition_utf-8.sql (인스톨러와 같은 DDL)
+ │         02 기본 데이터 ← WebContent/WEB-INF/databases/mysql/data_insert.sql (인스톨러와 같은 데이터)
+ │         03 개발용 시드 ← docker/mysql/initdb/03-dev-seed.sql (개발 계정 2개와 알림 설정)
+ └─ app    (profile: app) Tomcat 7 + JDK 8, 호스트 포트 8080
+      └─ 소스를 읽기 전용으로 마운트 → 컨테이너 안에서 컴파일하고 ROOT로 배포
+         JDBC 호스트만 컨테이너 안의 복사본에서 mysql로 바꿈
+```
+
+## 설계 결정
+| 항목 | 결정 | 이유 |
+|---|---|---|
+| MySQL 버전 | 5.7 | 커넥터가 5.1.21이라 MySQL 8의 기본 인증 방식(`caching_sha2_password`)을 지원하지 않음 |
+| 문자셋 | `character-set-server=utf8`, `collation-server=utf8_general_ci` | 인스톨러가 서버 문자셋이 utf8이나 euckr인지 검사함. utf8용 DDL을 그대로 쓸 수 있음 |
+| `--skip-character-set-client-handshake` | 필수 | initdb의 mysql 클라이언트 기본값이 latin1이라, `SET NAMES`가 없는 인스톨러 SQL의 한글이 이중 인코딩됨. conf.d에 클라이언트 설정 파일을 두는 방법은 Windows 바인드 마운트에서 MySQL이 "world-writable"이라며 무시해서 쓸 수 없음 |
+| `sql-mode=NO_ENGINE_SUBSTITUTION` | 적용 | 5.7 기본값(STRICT, ONLY_FULL_GROUP_BY)은 2012년 무렵의 레거시 쿼리와 맞지 않을 수 있어 5.5 시절 동작에 맞춤 |
+| `lower_case_table_names=1` | 필수 | DDL은 대문자(`WE_USER`), 매퍼 SQL은 소문자(`we_user`)를 씀. 리눅스 MySQL은 테이블 이름의 대소문자를 구분함 |
+| 스키마 초기화 | 인스톨러와 같은 SQL 파일을 initdb에 마운트 | 인스톨러 경로와 같은 스키마를 보장하고 SQL 파일을 복제하지 않음 |
+| 웹 인스톨러 | 로컬 개발에서는 쓰지 않음 (`install.status=N`은 그대로) | `install.status`는 인스톨러 접근 허용 여부만 결정하고 다른 기능에는 영향이 없음 |
+| 접속 정보 | `root` / `pass`, DB `glider` | 저장소의 `jdbc.properties`(Eclipse 실행 기준 `127.0.0.1:3306`)를 수정하지 않고 그대로 쓰기 위해서. **로컬 전용** |
+| 앱 컨테이너 | 선택 사항(`--profile app`) | Eclipse에서 실행해도 되고, JDK 없이 컨테이너로 실행해도 됨 |
+
+## 개발 계정 (로컬 전용, `03-dev-seed.sql`)
+| 아이디 | 비밀번호 | 등급 | 용도 |
+|---|---|---|---|
+| `admin@glider.local` | `glider1234` | 9 (관리자) | 관리자 기능 |
+| `user@glider.local` | `glider1234` | 1 | 다른 사용자 역할 (알림 수신 확인 등) |
+
+## 제약
+- 앱 컨테이너는 이 단계에서 개발과 검증 용도로만 쓴다. 웹 인스톨러가 properties를 수정하거나 파일을 업로드하면 컨테이너 안에만 반영되고, 컨테이너를 재생성하면 사라진다.
+- 메일(Gmail SMTP)은 설정에 들어 있는 외부 계정을 그대로 쓴다. 로컬에서 메일 기능을 검증하는 것은 범위 밖이다.

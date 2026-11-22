@@ -38,8 +38,12 @@
 - 업로드 파일은 webapp 안의 `/resource/temp`, `/resource/real`에 저장된다.
 - 그래서 WAR(압축된 상태)로 배포하면 동작하지 않을 수 있다. 컨테이너로 운영할 때는 이 경로들을 볼륨으로 빼거나 외부 경로로 옮겨야 한다. (향후 리팩토링 대상)
 
+## 로컬 개발 환경
+- `docker-compose.yml`로 MySQL(과 선택적으로 앱)을 띄운다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
+
 ## 알려진 기술 부채
 - `@Async`를 쓰는 코드가 있지만 `<task:annotation-driven/>`이 없어서 실제로는 동기 실행된다.
 - 메일 비밀번호, `we.active.key` 같은 시크릿이 properties 파일에 커밋되어 있다.
 - `build/classes`(Eclipse 빌드 산출물)가 저장소에 커밋되어 있다.
+- **위키나 공간 정보가 없는 알림은 저장되지 않는다** (2026-11-22 로컬 MySQL 검증 중 발견). DDL 네 개(`table_definition_*.sql`, `1.table_create.sql`) 모두 `WE_ALARM_INFO.WE_WIKI_IDX`와 `WE_SPACE_IDX`를 `NOT NULL`로 정의한다. 그런데 인맥 추가(`WIKI_ADD_FRIEND`)는 둘 다 null로, 공간 가입·초대(`SPACE_JOIN`, `SPACE_INVITE`)는 위키를 null로 넣는다. insert 예외는 `requestAlarmInfo()`가 삼켜서, 인맥 추가 자체는 성공하고 알림만 사라진다. 스키마나 코드를 고쳐야 하는 별도 작업이다.
 - 인스톨러의 `GET /admin/install/dropTables`는 `install.status=N`인 동안 인증 없이 테이블을 전부 삭제할 수 있다.

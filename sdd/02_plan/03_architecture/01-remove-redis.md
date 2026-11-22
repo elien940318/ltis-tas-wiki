@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | 구현 완료, 수동 검증 남음 |
+| 상태 | 완료 (F8 인스톨러만 미확인, 남은 위험으로 기록) |
 | 작성일 | 2026-11-22 |
 | 기획 문서 | `01_planning/03_architecture/runtime-architecture.md` (Redis 제거 반영) |
 | 구현 기록 | `03_build/03_architecture/01-remove-redis.md` |
@@ -48,9 +48,9 @@ requestAlarmInfo()
 - [x] 금지 참조 grep 결과 0건 (주석 제외)
 - [x] 전체 Java 컴파일 성공
 - [x] Spring 컨텍스트 3개 정상 초기화, Redis와 placeholder 관련 오류 없음
-- [ ] 알림 발생 시 응답 지연 없음, 배지와 목록에 알림이 반영됨 (MySQL 환경 필요)
-- [ ] 브라우저 콘솔에 `io is not defined`나 `:3000` 연결 시도가 없음
-- [ ] 인스톨러로 새로 설치해도 정상 기동
+- [x] 알림 발생 시 응답 지연 없음, 배지와 목록에 알림이 반영됨 (2026-11-22, 로컬 MySQL. 02-local-mysql-container에서 확인)
+- [x] 공통 레이아웃 HTML에 `socket.io` 참조가 없음 (브라우저 콘솔은 직접 보지 않음)
+- [ ] 인스톨러로 새로 설치해도 정상 기동 (메일 의존으로 로컬에서 완료 불가, 남은 위험)
 
 ## 회귀 범위 (`02_plan/10_test/regression_verification.md` 기준)
 | 선택 | ID | 이유 |
@@ -71,12 +71,13 @@ requestAlarmInfo()
 - [x] 5. 설정과 라이브러리 정리 (redis xml·properties, jar 2개)
 - [x] 6. 컨테이너 컴파일·기동 검증
 - [x] 7. 커밋·푸시 (`6d92ce1`)
-- [ ] 8. **(진행 중)** MySQL 환경에서 수동 회귀 검증 (S1~S4, F3~F5, F8)
+- [x] 8. MySQL 환경에서 수동 회귀 검증 (S1~S3, F3, F5 완료. F4는 기존 버그, F8은 범위 밖)
 
 ## 현재 메모
 - 커밋은 계획한 3개 대신 2개(코드, 문서)로 나눴다. `CommonServiceImpl`에 서로 다른 단계의 변경이 섞여 있어서 나누기 어려웠다.
 - 저장소에 커밋된 `build/classes/org/gliderwiki/sql/CommonManage.xml`에는 지운 쿼리가 남아 있다. Eclipse에서 빌드하면 덮어쓰이고 호출하는 코드도 없다.
 - 2026-11-22: 문서를 `docs/refactoring/01-remove-redis.md`에서 sdd 체계(02_plan, 03_build, 04_verify)로 옮겼다.
+- 2026-11-22: 로컬 MySQL 환경(`02-local-mysql-container`)에서 수동 회귀 검증을 마쳤다. 그 과정에서 위키나 공간 정보가 없는 알림이 NOT NULL 제약 때문에 저장되지 않는 기존 버그를 발견했다(이번 변경과 무관).
 
 ## 검증 방법
 `04_verify/03_architecture/01-remove-redis.md`에 결과를 기록한다.
