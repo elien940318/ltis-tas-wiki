@@ -40,10 +40,6 @@ public interface CommonDao {
 
 	void notiAllRead(int userIdx) throws Throwable;
 
-	String realNotiView(int userIdx) throws Throwable;
-
-	void changeRealTimeView(int userIdx, String isView) throws Throwable;
-	
 	/**
 	 * @param domain
 	 */

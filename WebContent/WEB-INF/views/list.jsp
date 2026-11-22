@@ -33,11 +33,6 @@
 		위키 공감 작업(손지성) - <a href="/wiki/list/agree">/agree</a><br />
 		<br />
 		<br />[공간, FILE UPLOAD, PDF&DOC EXPORT]<br />
-		redis 값 테스트 - ${redisValue}<br />
-		redis 리스트값 테스트 - <br />
-		<c:forEach var="list" items="${redisListValue}">
-			${list.we_space_name} : ${list.we_space_desc}<br/>
-		</c:forEach>
 		<br />
 
 		공간생성 - <a href="/space/form">공간생성</a><br />

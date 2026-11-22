@@ -33,7 +33,6 @@
 		<property name="locations">
 			<list>
 				<value>/WEB-INF/spring/properties/jdbc/jdbc.properties</value>
-				<value>/WEB-INF/spring/properties/jdbc/redis.properties</value>
 			</list>
 		</property>
 	</bean>

@@ -77,7 +77,6 @@
 
 
 <%@ include file="/WEB-INF/views/common/include/jsconstants.jspf" %>
-<script type="text/javascript" src="/resource/glider/common/socket.io.js"></script>
 <script type="text/javascript" src="/resource/glider/common/notification.js"></script>
 <script type="text/javascript" src="/resource/glider/common/tooltip.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-profile.js"></script>
@@ -86,7 +85,7 @@
 <script type="text/javascript">
 $(document).ready(function() {
 	<c:if test="${loginUser.guest eq false}">
-		var noti = new GliderWiki.Notification.Perception($(".layer_alimi"), GliderWiki.LoginUser.alarmChannel).process();
+		var noti = new GliderWiki.Notification.Perception().process();
 	</c:if>
 	var tooltip = new GliderWiki.ToolTip.Action("${loginUser.weUserIdx}").process();
 });

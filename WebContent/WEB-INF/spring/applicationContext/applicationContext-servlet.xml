@@ -150,7 +150,6 @@
 		<beans:bean id="globalRequestAttributesInterceptor" class="org.gliderwiki.web.system.interceptor.GlobalRequestAttributesInterceptor">
 			<beans:property name="sessionService" ref="sessionService" />
 			<beans:property name="commonService" ref="commonService" />
-			<beans:property name="notiCipherManager" ref="notiCipherManager" />
 		</beans:bean>
 	</mvc:interceptors>
 		

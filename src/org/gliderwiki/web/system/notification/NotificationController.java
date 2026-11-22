@@ -44,19 +44,4 @@ public class NotificationController {
 	public int getNewNotiCount(@LoginUser MemberSessionVo loginUser) throws Throwable {
 		return notifiationService.getNewNotiCount(loginUser.getWeUserIdx());
 	}
-
-	@RequestMapping(value = "/view/update", method = RequestMethod.POST)
-	@ResponseBody
-	public void realTimeViewUpadte(@LoginUser MemberSessionVo loginUser, String isChecked) throws Throwable {
-		logger.debug("isChecked : {}" + isChecked);
-
-		commonService.changeRealTimeView(loginUser.getWeUserIdx(), isChecked);
-	}
-
-	@RequestMapping(value = "/view/check", method = RequestMethod.GET)
-	@ResponseBody
-	public String realTimeViewCheck(@LoginUser MemberSessionVo loginUser) {
-		logger.debug("realTimeViewCheck : {}", commonService.realNotiView(loginUser.getWeUserIdx()));
-		return commonService.realNotiView(loginUser.getWeUserIdx());
-	}
 }

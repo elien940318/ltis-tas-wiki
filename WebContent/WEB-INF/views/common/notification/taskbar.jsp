@@ -14,12 +14,5 @@
 		<span class="txt">알림</span>
 		<em class="num" id="notificationCount">0</em>
 	</a>
-	<div class="wrap_toggle">
-		<label for="checkRealTimeNotification">실시간 팝업</label>
-		<input type="checkbox" class="inp_chk" id="checkRealTimeNotification" <c:if test="${viewAlarm == 'Y'}">checked</c:if>>
-	</div>
-
-	<div class="layer_alimi">
-	</div>
 </div>
 

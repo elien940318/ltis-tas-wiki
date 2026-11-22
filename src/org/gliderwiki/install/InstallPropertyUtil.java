@@ -171,7 +171,6 @@ public class InstallPropertyUtil {
 			prop.setProperty("server.domain", SystemConst.SERVER_DOMAIN);
 			prop.setProperty("we.active.key", mailUserKey);
 			prop.setProperty("file.maxSize", "10");
-			prop.setProperty("alarm.key", "FkCPBhGUATYufevoIp1-uQ");
 			prop.setProperty("we.domain", siteDomain);
 			prop.setProperty("install.status", "Y");
 

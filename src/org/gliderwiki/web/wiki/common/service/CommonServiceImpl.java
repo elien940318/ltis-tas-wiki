@@ -12,12 +12,9 @@ package org.gliderwiki.web.wiki.common.service;
 import java.util.Date;
 import java.util.List;
 
-import javax.annotation.Resource;
-
 import org.apache.commons.lang.StringUtils;
 import org.directwebremoting.annotations.RemoteMethod;
 import org.directwebremoting.annotations.RemoteProxy;
-import org.gliderwiki.framework.exception.GliderwikiException;
 import org.gliderwiki.framework.util.DateUtil;
 import org.gliderwiki.web.common.service.EntityService;
 import org.gliderwiki.web.domain.FavorityType;
@@ -42,7 +39,6 @@ import org.gliderwiki.web.domain.WeWikiNote;
 import org.gliderwiki.web.domain.WeWikiSummary;
 import org.gliderwiki.web.domain.WeWikiTag;
 import org.gliderwiki.web.system.SystemConst;
-import org.gliderwiki.web.system.notification.NotificationComponent;
 import org.gliderwiki.web.vo.WikiVo;
 import org.gliderwiki.web.wiki.common.dao.CommonDao;
 import org.slf4j.Logger;
@@ -68,9 +64,6 @@ public class CommonServiceImpl implements CommonService {
 
 	@Autowired
 	private CommonDao commonDao;
-
-	@Resource(name = "notificationComponent")
-	private NotificationComponent notificationComponent;
 
 	/**
 	 * 임시파일 조회
@@ -289,11 +282,6 @@ public class CommonServiceImpl implements CommonService {
 
 			try {
 				returnResult = entityService.insertEntity(insertAlarmDomain);
-
-				// 실시간 알림추가
-				if (we_login_user_idx != we_target_user_idx) {
-					notificationComponent.sendNotification(we_target_user_idx, alermText);
-				}
 			} catch (Exception e) {
 				returnResult = -1;
 				e.printStackTrace();
@@ -366,21 +354,6 @@ public class CommonServiceImpl implements CommonService {
 	@Transactional(readOnly = false)
 	public void updateAllRead(int userIdx) throws Throwable {
 		commonDao.notiAllRead(userIdx);
-	}
-
-	@Override
-	public String realNotiView(int userIdx) {
-		try {
-			return commonDao.realNotiView(userIdx);
-		} catch (Throwable e) {
-			throw new GliderwikiException("실시간알림여부 가져오는 도중 에러발생!", e);
-		}
-	}
-
-	@Override
-	@Transactional(readOnly = false)
-	public void changeRealTimeView(int userIdx, String isView) throws Throwable {
-		commonDao.changeRealTimeView(userIdx, isView);
 	}
 
 	@Override

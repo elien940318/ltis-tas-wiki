@@ -146,23 +146,6 @@ public interface CommonService {
 	 */
 	public void updateAllRead(int userIdx) throws Throwable;
 
-
-	/**
-	 * 실시간알림여부를 조회한다.
-	 * @param userIdx
-	 * @return
-	 * @throws Throwable
-	 */
-	public String realNotiView(int userIdx);
-
-	/**
-	 * 실시간알림여부를 업데이트한다.
-	 * @param userIdx
-	 * @param isView
-	 * @return
-	 */
-	public void changeRealTimeView(int userIdx, String isView) throws Throwable;
-
 	/**
 	 * @param weWikiIdx
 	 * @return

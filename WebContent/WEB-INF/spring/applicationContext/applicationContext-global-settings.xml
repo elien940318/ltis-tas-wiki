@@ -15,15 +15,10 @@
 
 	<!-- import resource(성격이 다른 applicationContext를 분리함) -->
 	<import resource="/applicationContext-jdbc.xml" />
-	<import resource="/applicationContext-redis.xml" />
 	<import resource="classpath:/org/gliderwiki/web/system/message/applicationContext-common-message.xml" />
 
 	<bean id="requestManager" class="org.gliderwiki.util.RequestManager" />
 
 	<util:properties id="config" location="/WEB-INF/spring/properties/config/config.properties" />
-
-	<bean id="notiCipherManager" class="org.gliderwiki.framework.util.SimpleAesStringCipherManagerFactory">
-		<property name="base64EncodedKey" value="#{config['alarm.key']}"/>
-	</bean>
 
 </beans>

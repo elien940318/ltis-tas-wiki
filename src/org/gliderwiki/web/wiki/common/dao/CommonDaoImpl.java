@@ -21,8 +21,6 @@ import org.gliderwiki.web.vo.WikiVo;
 import org.mybatis.spring.support.SqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
-import com.google.common.collect.Maps;
-
 /**
  * @author yion
  *
@@ -46,20 +44,6 @@ public class CommonDaoImpl extends SqlSessionDaoSupport implements  CommonDao {
 	public void notiAllRead(int userIdx) throws Throwable {
 		getSqlSession().update("CommonManage.updateAllRead", userIdx);
 
-	}
-
-	@Override
-	public String realNotiView(int userIdx) throws Throwable {
-		return (String) getSqlSession().selectOne("CommonManage.realNotiView", userIdx);
-	}
-
-	@Override
-	public void changeRealTimeView(int userIdx, String isView) throws Throwable {
-		Map<String, Object> mapper = Maps.newHashMap();
-		mapper.put("userIdx", userIdx);
-		mapper.put("isView", isView);
-
-		getSqlSession().update("CommonManage.changeRealTimeView", mapper);
 	}
 
 	@Override

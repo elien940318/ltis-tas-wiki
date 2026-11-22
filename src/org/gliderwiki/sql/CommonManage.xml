@@ -165,21 +165,6 @@
 		WHERE  we_target_user_idx = #{userIdx}
 	</update>
 
-	<!-- 실시간알림여부를 조회한다.  -->
-	<select id="CommonManage.realNotiView"  resultType="String">
-	    select /* CommonManage.realNotiView -  실시간알림여부를 조회한다.  */
-	    	   we_noti_checked
-		from we_profile
-		where we_user_idx = #{userIdx}
-	</select>
-
-	<!-- 실시간알림뷰 필드를 업데이트한다 -->
-	<update id="CommonManage.changeRealTimeView">
-		UPDATE we_profile  /* CommonManage.updateAllRead - 실시간알림뷰 필드를 업데이트한다. */
-		SET    we_noti_checked = #{isView}
-		WHERE  we_user_idx = #{userIdx}
-	</update>
-
 	<!-- 실시간알림뷰 필드를 업데이트한다 -->
 	<update id="CommonManage.updateFavorite" parameterType="weFavorite">
 		UPDATE we_favorite  /* CommonManage.updateAllRead - 실시간알림뷰 필드를 업데이트한다. */

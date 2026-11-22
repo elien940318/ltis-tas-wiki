@@ -36,12 +36,11 @@
 <script type="text/javascript" src="/resource/libs/jquery/jquery-ui-1.8.17.custom.min.js"></script>
 <%@ include file="/WEB-INF/views/common/include/jsconstants.jspf" %>
 <script type="text/javascript" src="/resource/glider/common/wiki.js"></script>
-<script type="text/javascript" src="/resource/glider/common/socket.io.js"></script>
 <script type="text/javascript" src="/resource/glider/common/notification.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
 	<c:if test="${loginUser.guest eq false}">
-		var noti = new GliderWiki.Notification.Perception($(".layer_alimi"), GliderWiki.LoginUser.alarmChannel).process();
+		var noti = new GliderWiki.Notification.Perception().process();
 	</c:if>
 });
 </script>

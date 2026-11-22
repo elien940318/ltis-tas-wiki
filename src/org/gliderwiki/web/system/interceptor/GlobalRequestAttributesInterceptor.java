@@ -15,7 +15,6 @@ import javax.servlet.http.HttpServletResponse;
 import org.gliderwiki.framework.exception.GliderwikiException;
 import org.gliderwiki.framework.util.Base64Coder;
 import org.gliderwiki.framework.util.SecretKeyPBECipher;
-import org.gliderwiki.framework.util.SimpleAesStringCipherManager;
 import org.gliderwiki.framework.util.StringUtil;
 import org.gliderwiki.web.system.SessionService;
 import org.gliderwiki.web.vo.MemberSessionVo;
@@ -37,12 +36,9 @@ public class GlobalRequestAttributesInterceptor extends HandlerInterceptorAdapte
 	private static final String IMG_TEMP_UPLOAD_ROOT_PATH_ATTR_NAME = "tempRootPath";
 	private static final String IMG_REAL_UPLOAD_ROOT_PATH_ATTR_NAME = "realRootPath";
 	private static final String LOGIN_USER_ATTR_NAME = "loginUser";
-	private static final String LOGIN_USER_CHANNEL_ATTR_NAME = "loginUserChannel";
-	private static final String LOGIN_USER_VIEWALARM_ATTR_NAME = "viewAlarm";
 
 	private SessionService sessionService;
 	private CommonService commonService;
-	private SimpleAesStringCipherManager simpleAesStringCipherManager;
 
 	@Override
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
@@ -64,15 +60,6 @@ public class GlobalRequestAttributesInterceptor extends HandlerInterceptorAdapte
 		request.setAttribute(LOGIN_USER_ATTR_NAME, loginUser);
 
 		logger.debug("request.getRequestURI() :  "  +request.getRequestURI());
-		
-		if (!loginUser.isGuest() ) {
-			if(!request.getRequestURI().startsWith("/admin") && !request.getRequestURI().startsWith("/dwr")) {
-				logger.debug("alarmChannel : {}", simpleAesStringCipherManager.encrypt(String.format("A_%d", loginUser.getWeUserIdx())));
-				request.setAttribute(LOGIN_USER_CHANNEL_ATTR_NAME, simpleAesStringCipherManager.encrypt(String.format("A_%d", loginUser.getWeUserIdx())));
-				logger.debug("viewAlarm : {}", commonService.realNotiView(loginUser.getWeUserIdx()));
-				request.setAttribute(LOGIN_USER_VIEWALARM_ATTR_NAME, commonService.realNotiView(loginUser.getWeUserIdx()));
-			}
-		}
 	}
 
 	/**
@@ -94,9 +81,5 @@ public class GlobalRequestAttributesInterceptor extends HandlerInterceptorAdapte
 
 	public void setCommonService(CommonService commonService) {
 		this.commonService = commonService;
-	}
-
-	public void setNotiCipherManager(SimpleAesStringCipherManager simpleAesStringCipherManager) {
-		this.simpleAesStringCipherManager = simpleAesStringCipherManager;
 	}
 }
