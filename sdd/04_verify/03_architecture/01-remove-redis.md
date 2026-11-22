@@ -1,0 +1,52 @@
+# 01. Redis 및 실시간 알림 제거 — 검증 기록
+
+| 항목 | 내용 |
+|---|---|
+| 계획 | `02_plan/03_architecture/01-remove-redis.md` |
+| 구현 | `03_build/03_architecture/01-remove-redis.md` |
+| 검증일 | 2026-11-22 |
+| 배포 | **배포하지 않음** (DEV/PROD 환경 없음, 로컬 리팩토링 단계) |
+
+## 회귀 범위
+`02_plan/10_test/regression_verification.md` 기준으로 B1~B3, S1~S4, F3~F5, F8, D1을 골랐다. 제외한 항목과 그 이유는 계획 문서에 있다.
+
+## 결과
+| ID | 항목 | 결과 | 근거 |
+|---|---|---|---|
+| B3 | 금지 참조 0건 | ✅ | 아래 grep 결과는 주석 두 줄뿐: `WikiController.java:1428`(옛 주석 "jedis.txt"), `notification.js:8`(제거 안내 주석) |
+| B1 | 전체 컴파일 | ✅ | `tomcat:7-jdk8` 컨테이너에서 `javac -source 1.6 -target 1.6`. Java 파일 293개, `javac exit=0`, class 파일 315개 |
+| B2 | Spring 기동 | ✅ | 같은 컨테이너에 ROOT로 배포. `Root WebApplicationContext: initialization completed`, `FrameworkServlet 'applicationContext'` / `'rest'` 초기화 완료. `BeanCreationException`, `Could not resolve placeholder`, `ClassNotFound` 없음 |
+| S4 (일부) | 정적 리소스 | ✅ | `GET /resource/glider/common/notification.js` 200, `GET /resource/glider/common/socket.io.js` 404 |
+| D1 | 매퍼와 DAO | ✅ | 지운 쿼리 ID 2개를 참조하는 코드가 없음(B3 grep). 컴파일 통과 |
+| S1~S3 | 공통 레이아웃과 알림 바 표시 | ⏳ | MySQL이 연결된 환경이 필요 |
+| F3~F5 | 알림 발생 → 배지·목록 반영, 응답 지연 없음 | ⏳ | 위와 같음 |
+| F8 | 인스톨러로 새로 설치 | ⏳ | 위와 같음 |
+
+검증 명령은 `04_verify/10_test/README.md`에 있다. grep 패턴:
+```
+grep -rniE 'redis|jedis|socket\.io|alarmChannel|notiCipherManager|SimpleAesStringCipher|alarm\.key|realNotiView|changeRealTimeView|loginUserChannel|viewAlarm|notificationComponent|checkRealTimeNotification' src test WebContent --exclude-dir=lib
+```
+
+참고: MySQL 없이 기동하면 `GET /`가 404를 반환한다. 변경 전 커밋(`d1fd5fa`)을 같은 방식으로 기동해도 404였으므로 이번 변경과는 관계없다.
+
+## 남은 위험
+- 화면·기능 회귀(S1~S3, F3~F5, F8)는 아직 확인하지 않았다. 자동화 테스트도 없다.
+- 스키마 변경이 없으므로 DEV/PROD 스키마 비교는 필요 없다.
+
+## 장애 대응 가이드
+운영 중 아래 증상이 보이면 참고한다.
+
+| 증상 | 원인 | 조치 |
+|---|---|---|
+| 기동 시 `Could not resolve placeholder 'redis.server...'` | 예전 `applicationContext-redis.xml`이나 예전 `applicationContext-jdbc.xml` 배포본이 남아 있음 | 배포 디렉터리와 볼륨을 확인하고 현재 버전 설정으로 교체 |
+| 기동 시 `Could not resolve placeholder 'alarm.key'` 또는 SpEL 오류 | 예전 `applicationContext-global-settings.xml`(`notiCipherManager` 빈)이 남아 있음 | 위와 같음 |
+| `ClassNotFoundException: redis.clients...` / `org.springframework.data.redis...` | jar는 지웠는데 예전 xml이 남아 있음 | 위와 같음 |
+| `NoSuchBeanDefinitionException: notificationComponent` / `notiCipherManager` | 예전 class 파일(`build/classes`, Tomcat `work/`)이 남아 있음 | Eclipse Clean, Tomcat `work/` 삭제 후 재배포 |
+| 브라우저 콘솔에 `io is not defined` 또는 `gliderwiki.org:3000` 연결 시도 | 브라우저나 프록시가 예전 JS·JSP를 캐시함 | 강력 새로고침, Tomcat `work/` 삭제 |
+| `/noti/view/check`, `/noti/view/update` 404 | 예전 클라이언트 캐시 | 정상 동작. 캐시가 만료되면 사라지므로 무시 가능 |
+| 알림 배지나 목록이 갱신되지 않음 | **Redis와는 무관하다.** DB 저장 경로의 문제 | `CommonServiceImpl.requestAlarmInfo()`의 insert, `WE_USER_ALARM` 대상 설정, `/noti/newNotiCount` 응답 확인 |
+| 예전 인스톨러로 만든 `config.properties`에 `alarm.key`가 남아 있음 | 이전 버전으로 설치한 환경 | 무해함. 그대로 둬도 되고 삭제해도 됨 |
+
+## 롤백
+- `git revert 6d92ce1`로 되돌린다. 문서 커밋은 되돌리지 않아도 된다.
+- 되돌리면 Redis 서버와 `redis.properties` 접속 정보가 다시 필요해진다. 실시간 팝업도 외부 socket.io 서버가 없으면 여전히 동작하지 않는다.

@@ -1,0 +1,41 @@
+# 회귀 검증 기준 (Regression Baseline)
+
+작업할 때마다 이 목록에서 영향받는 범위를 골라 02_plan, 03_build, 04_verify에 기록한다.
+공통 컴포넌트(인터셉터, 데코레이터 JSP, Spring 공통 설정, 공통 서비스)를 건드리면 범위를 넓힌다.
+
+## 1. 빌드·기동 (모든 작업 필수)
+| ID | 항목 | 방법 |
+|---|---|---|
+| B1 | 전체 Java 컴파일 | `04_verify/10_test/README.md`의 컨테이너 컴파일 명령 |
+| B2 | Spring 컨텍스트 기동 | 같은 문서의 컨테이너 기동 명령. Root context, `applicationContext`, `rest` 서블릿 초기화 로그 확인 |
+| B3 | 금지 참조 0건 | 작업별로 지정한 grep 패턴 |
+
+## 2. 공통 화면 셸
+| ID | 항목 | 관련 파일 |
+|---|---|---|
+| S1 | 로그인 사용자 공통 레이아웃 (default 데코레이터) | `WEB-INF/views/decorators/default.jsp`, `common/include/*` |
+| S2 | 게스트 레이아웃 | `WEB-INF/views/decorators/guest.jsp` |
+| S3 | 하단 알림 바와 배지 | `common/notification/taskbar.jsp`, `resource/glider/common/notification.js` |
+| S4 | 브라우저 콘솔 JS 에러 없음 | 공통 JS |
+
+## 3. 기능
+| ID | 항목 | 진입점 |
+|---|---|---|
+| F1 | 로그인·로그아웃 | `/login` |
+| F2 | 위키 작성·수정·조회 | `WikiController` |
+| F3 | 공감·즐겨찾기·인맥 추가 (알림 발생) | `WikiFunctionServiceImpl`, `UserConnectionServiceImpl` |
+| F4 | 공간 가입·초대 (알림 발생) | `SpaceService` |
+| F5 | 알림 목록과 모두 읽음 | `/user/alarm`, `CommonService.updateAllRead` |
+| F6 | 파일 업로드 | `/upload`, `/tempupload` |
+| F7 | 관리자 시스템 설정(메일) | `/admin/system` |
+| F8 | 웹 인스톨러 | `/admin/install` |
+
+## 4. 데이터
+| ID | 항목 |
+|---|---|
+| D1 | MyBatis 매퍼 XML의 쿼리 ID와 DAO 호출이 서로 맞는지 |
+| D2 | 스키마 변경 여부 (변경했다면 `WEB-INF/databases/mysql/*.sql`과 인스톨러 DDL도 함께 수정) |
+
+## 현재 자동화 수준
+- B1, B2는 Docker 컨테이너로 재현할 수 있다.
+- S·F 항목에는 자동화 테스트가 없다. 수동 확인이 필요하며, 하지 못한 부분은 남은 위험으로 기록한다.
