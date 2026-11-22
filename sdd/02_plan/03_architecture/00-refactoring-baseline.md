@@ -88,6 +88,9 @@ README의 "로컬 실행 (VS Code + Docker)"를 따른다. 새로 clone한 저�
 | 🟡 | IDE | VS Code Java 확장이 이 폴더를 Eclipse 프로젝트로 불러와 `.vscode/settings.json`의 경로 설정이 무시될 수 있다(확인 안 함) |
 
 ## 8. 리팩토링 로드맵 (제안 순서)
+
+> **이 로드맵은 대체되었다 (2026-11-22).** 최신 로드맵은 `06-refactoring-roadmap.md`를 본다(Maven → Spring 5 → Boot 2.7.18 → 비밀번호 단방향 암호화 → Vue 3 → 마크다운 위키 → …). 아래는 기준선 시점의 제안으로 남겨 둔다.
+
 | 순서 | 작업 | 왜 이 순서인가 |
 |---|---|---|
 | 1 | **Maven 도입** | 테스트 실행, 버전 업그레이드, 운영 이미지 빌드가 모두 빌드 도구를 전제로 한다. `test/` 정리, `build/classes` 제거도 함께 |
@@ -113,5 +116,5 @@ README의 "로컬 실행 (VS Code + Docker)"를 따른다. 새로 clone한 저�
 | 커밋 메시지는 한글, 원격은 `ltis` | 사용자 지시 |
 
 ## 10. 바로 다음 할 일
-1. (선택) 이 기준선 커밋에 git 태그를 붙인다(예: `refactoring-baseline`). 나중에 리팩토링 전후를 비교하거나 되돌아올 때 쓴다.
-2. 로드맵 1번(Maven 도입)의 계획 문서를 `sdd/02_plan/`에 쓴다.
+1. (선택) 이 기준선 커밋에 git 태그를 붙인다(예: `refactoring-baseline`). 나중에 리팩토링 전후를 비교하거나 되돌아올 때 쓴다. → 완료(`refactoring-baseline` 태그)
+2. 로드맵 1번(Maven 도입)의 계획 문서를 `sdd/02_plan/`에 쓴다. → 로드맵이 `06-refactoring-roadmap.md`로 개정되었다. 1단계는 그대로 Maven 도입이다.

@@ -23,4 +23,5 @@
 - 빌드 도구가 없다(Eclipse 프로젝트). 로컬에 JDK가 없을 때는 `tomcat:7-jdk8` 컨테이너로 컴파일하고 기동해서 확인한다. 방법은 `04_verify/10_test/README.md`를 참고한다.
 - 로컬 DB와 앱은 `docker compose --profile app up -d`로 띄운다. 개발 계정은 `admin@taswiki.local` / `user@taswiki.local`, 비밀번호 `taswiki1234`이다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
 - 자동화 테스트 묶음(Playwright 등)과 `99_toolchain`의 도구는 아직 없다. 단위 테스트(JUnit)는 컨테이너로 돌릴 수 있다(`04_verify/10_test/README.md` B4, 기준선 30건 중 기존 실패 6건).
-- **리팩토링 기준선**: `02_plan/03_architecture/00-refactoring-baseline.md`. 현재 상태, 남은 기술 부채, 로드맵이 정리되어 있다.
+- **리팩토링 기준선**: `02_plan/03_architecture/00-refactoring-baseline.md`. 현재 상태와 남은 기술 부채가 정리되어 있다.
+- **리팩토링 로드맵 (개정)**: `02_plan/03_architecture/06-refactoring-roadmap.md`. 단계 순서와 이유, Spring Boot 버전·프런트엔드(Vue 3) 판단 근거, 추가 개선 항목, 단계별 미결 사항.

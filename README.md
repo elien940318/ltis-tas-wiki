@@ -101,7 +101,7 @@ DEBUG_PORT=8001
 | `sdd/04_verify/` | 작업별 검증 결과, 장애 대응 가이드, 검증 명령 모음 (`10_test/README.md`) |
 | `sdd/05_operate/` | 배포·운영 기록 (배포 환경 구성 후 사용) |
 
-먼저 읽을 문서: `sdd/02_plan/03_architecture/00-refactoring-baseline.md`(리팩토링 기준선: 현재 상태, 기술 부채, 로드맵), `sdd/README.md`, `sdd/01_planning/03_architecture/runtime-architecture.md`
+먼저 읽을 문서: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`(개정 로드맵), `sdd/02_plan/03_architecture/00-refactoring-baseline.md`(리팩토링 기준선: 현재 상태, 기술 부채), `sdd/README.md`, `sdd/01_planning/03_architecture/runtime-architecture.md`
 
 ## 리팩토링 현황
 
@@ -113,7 +113,7 @@ DEBUG_PORT=8001
 | VS Code 실행 | 실행·재시작·디버깅 작업 구성 | `sdd/*/06_iac/04-vscode-run.md` |
 | 공간 목록 수정 | MySQL 5.7에서 공간 제목이 비어 보이던 문제 수정 | `sdd/*/01_feature/05-fix-space-list-title.md` |
 
-**예정**: Maven 도입 → Spring 4.3·Java 8 → 설정·업로드 경로를 webapp 밖으로 분리 → 웹 인스톨러 정리 → 시크릿 분리 → 운영용 Docker 이미지 (상세와 이유: `sdd/02_plan/03_architecture/00-refactoring-baseline.md` 8장)
+**예정**: Maven 도입 → Boot 이전 사전 정리(DWR·웹 인스톨러 제거, REST API 규칙) → Java 11 + Spring 5.3 → Spring Boot 2.7.18 → 비밀번호 단방향 암호화(BCrypt) → Vue 3 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 Vue 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
 
 ## 알려진 제약
 
