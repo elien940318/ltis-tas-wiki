@@ -1,15 +1,15 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-22 (알림 기능 제거 반영 — `02_plan/01_feature/03-remove-notification.md`)
+최종 갱신: 2026-11-22 (Maven 도입 반영 — `02_plan/03_architecture/07-maven.md`)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
 |---|---|---|
-| 언어 | Java 1.6 소스 레벨 | `.settings/org.eclipse.wst.common.project.facet.core.xml` |
-| 서블릿 컨테이너 | Tomcat 7, Servlet 3.0 | 같은 파일 |
-| 프레임워크 | Spring 3.0.5, Spring Security 3.0.5, MyBatis 3.0.6, DWR, SiteMesh 2.4 | `WebContent/WEB-INF/lib` |
-| 빌드 | 빌드 도구 없음. Eclipse WTP 프로젝트, jar는 `WEB-INF/lib`에 직접 포함 | `.classpath` |
-| 컨텍스트 경로 | Eclipse 설정은 `NightHawk`, JSP는 `/resource/...` 같은 절대 경로를 쓰므로 ROOT 배포를 전제로 함 | `.settings/org.eclipse.wst.common.component` |
+| 언어 | Java 1.6 소스·타깃 레벨 (빌드 JDK 8) | `pom.xml` `maven.compiler.source/target` |
+| 서블릿 컨테이너 | Tomcat 7, Servlet 3.0 (`web.xml`은 2.5 스키마) | `docker/app/Dockerfile` (`tomcat:7-jdk8`) |
+| 프레임워크 | Spring 3.0.5, Spring Security 3.0.5, MyBatis 3.0.6, DWR, SiteMesh 2.4 | `pom.xml` |
+| 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`). Central에 없는 jar 2개(DWR 3.0.0-rc2, flexjson 1.9.2)는 저장소 안의 `lib/repo` | `pom.xml`, `lib/repo/README.md` |
+| 컨텍스트 경로 | ROOT 배포를 전제로 함. JSP가 `/resource/...` 같은 절대 경로를 씀 | `docker/app/run.sh` |
 
 > Spring 3.0.x는 Java 8 바이트코드를 읽지 못한다. 런타임 JDK는 8까지 쓸 수 있지만 컴파일은 `-target 1.6`(또는 1.7)로 해야 한다.
 
@@ -44,11 +44,10 @@
 - 그래서 WAR(압축된 상태)로 배포하면 동작하지 않을 수 있다. 컨테이너로 운영할 때는 이 경로들을 볼륨으로 빼거나 외부 경로로 옮겨야 한다. (향후 리팩토링 대상)
 
 ## 로컬 개발 환경
-- `docker-compose.yml`로 MySQL(과 선택적으로 앱)을 띄운다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
+- `docker-compose.yml`로 MySQL(과 선택적으로 앱)을 띄운다. 앱 컨테이너는 `mvn package`로 빌드한 펼친 웹앱을 Tomcat ROOT로 복사해 실행한다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
 
 ## 알려진 기술 부채
 - `<task:annotation-driven/>`이 없어서 `@Async`를 붙여도 동기로 실행된다. 지금은 `@Async`를 쓰는 코드가 없지만, 새로 쓸 때는 설정부터 추가해야 한다.
 - 메일 비밀번호, `we.active.key` 같은 시크릿이 properties 파일에 커밋되어 있다.
-- `build/classes`(Eclipse 빌드 산출물)가 저장소에 커밋되어 있다.
 - 쓰지 않는 알림 테이블 3개와 `WE_NOTI_CHECKED` 컬럼이 DDL과 DB에 남아 있다. (위키나 공간 정보가 없는 알림이 NOT NULL 제약 때문에 저장되지 않던 버그는 알림 코드를 제거하면서 사라졌다.)
 - 인스톨러의 `GET /admin/install/dropTables`는 `install.status=N`인 동안 인증 없이 테이블을 전부 삭제할 수 있다.

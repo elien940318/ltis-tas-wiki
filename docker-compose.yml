@@ -1,9 +1,10 @@
 # TAS Wiki 로컬 개발·검증 환경 (운영용 아님)
 # 설계: sdd/01_planning/06_iac/local-dev-environment.md
 #
-#   docker compose up -d mysql              # DB만 (Eclipse에서 앱 실행 시)
+#   docker compose up -d mysql              # DB만 (IDE에서 앱 실행 시)
 #   docker compose --profile app up -d      # DB + 앱 (http://localhost:8080, 디버거 localhost:8000)
-#   docker compose restart app              # 코드 변경 반영 (재컴파일 후 재기동)
+#   docker compose restart app              # 코드 변경 반영 (Maven 재빌드 후 재기동)
+#   docker compose --profile app build app  # docker/app/Dockerfile을 바꿨을 때 이미지 재빌드
 #   docker compose down -v                  # 컨테이너와 DB 데이터 삭제 (다음 기동 때 초기 상태로 재생성)
 # VS Code에서는 .vscode/tasks.json의 "TAS Wiki: ..." 작업과 F5(디버거 연결)를 쓴다.
 
@@ -28,9 +29,9 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       # 첫 기동 때만 이름 순서대로 실행됨. 인스톨러와 같은 SQL 파일을 그대로 씀
-      - ./WebContent/WEB-INF/databases/mysql/table_definition_utf-8.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./src/main/webapp/WEB-INF/databases/mysql/table_definition_utf-8.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./docker/mysql/initdb/02-dev-users.sql:/docker-entrypoint-initdb.d/02-dev-users.sql:ro
-      - ./WebContent/WEB-INF/databases/mysql/data_insert.sql:/docker-entrypoint-initdb.d/03-base-data.sql:ro
+      - ./src/main/webapp/WEB-INF/databases/mysql/data_insert.sql:/docker-entrypoint-initdb.d/03-base-data.sql:ro
       - ./docker/mysql/initdb/04-dev-extras.sql:/docker-entrypoint-initdb.d/04-dev-extras.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-ppass", "--silent"]
@@ -39,7 +40,9 @@ services:
       retries: 30
 
   app:
-    image: tomcat:7-jdk8
+    # Tomcat 7 + JDK 8 + Maven (docker/app/Dockerfile). 저장소를 /src로 마운트하고 run.sh가 Maven으로 빌드·배포한다
+    build: ./docker/app
+    image: ltis-tas-wiki-dev-app
     profiles: ["app"]
     depends_on:
       mysql:
@@ -47,14 +50,16 @@ services:
     environment:
       DB_HOST: mysql
       TZ: Asia/Seoul
-      GLIDER_DEBUG: "${GLIDER_DEBUG:-true}"   # 원격 디버깅(JPDA) 켜기. 끄려면 GLIDER_DEBUG=false
+      TASWIKI_DEBUG: "${TASWIKI_DEBUG:-true}"   # 원격 디버깅(JPDA) 켜기. 끄려면 TASWIKI_DEBUG=false
     ports:
       - "${APP_PORT:-8080}:8080"
       - "127.0.0.1:${DEBUG_PORT:-8000}:8000"   # 디버거 포트는 이 PC에서만 접근 가능
     volumes:
       - .:/src:ro
+      - m2-cache:/root/.m2   # Maven 로컬 저장소 캐시 (재시작할 때마다 의존성을 다시 받지 않게)
     # Windows에서 체크아웃하면 CRLF가 될 수 있어서 CR을 지운 복사본을 실행함
     command: ["bash", "-c", "tr -d '\\r' < /src/docker/app/run.sh > /tmp/run.sh && exec bash /tmp/run.sh"]
 
 volumes:
   mysql-data:
+  m2-cache:

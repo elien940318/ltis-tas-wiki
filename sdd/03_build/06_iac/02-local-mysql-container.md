@@ -37,3 +37,8 @@ docker compose --profile app down -v    # 중지 후 DB 데이터 삭제 → 다
 ## 현재 상태
 - 저장소의 `jdbc.properties`, `init.properties`는 바꾸지 않았다. `install.status=N`이라 `/admin/install`에는 접근할 수 있지만, 로컬 개발에서는 인스톨러를 쓰지 않는다.
 - 앱 컨테이너 안에서 인스톨러나 업로드로 바뀐 파일은 컨테이너를 재생성하면 사라진다.
+
+## 이후 변경 (2026-11-22, `03_architecture/07-maven`)
+- 앱 컨테이너는 `tomcat:7-jdk8`에 Maven을 더한 로컬 이미지(`docker/app/Dockerfile`)로 바뀌었다. `run.sh`는 `javac` 대신 `mvn package -DskipTests`(출력 `/tmp/target`)로 빌드하고, 펼친 웹앱 `/tmp/target/ltis-tas-wiki`를 ROOT로 복사한다.
+- 위 표의 `WebContent/...` 경로는 `src/main/webapp/...`으로 옮겨 갔다(initdb 마운트도 같이 바뀜).
+- Maven 로컬 저장소는 named volume `m2-cache`에 캐시한다. `docker compose down -v`를 하면 DB와 함께 지워져 다음 기동 때 의존성을 다시 받는다.

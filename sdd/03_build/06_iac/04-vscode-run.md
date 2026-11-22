@@ -37,3 +37,9 @@ VS Code
 - **코드 변경 반영**: `docker compose restart app`을 하면 컨테이너 명령(`run.sh`)이 다시 실행되어 `WebContent` 복사, 전체 컴파일, 배포를 처음부터 한다. 핫 리로드는 없다.
 - **보안**: 디버거 포트는 호스트의 `127.0.0.1`에만 공개한다. 앱 포트 8080은 기존과 같이 모든 인터페이스에 공개된다.
 - **Java 확장**: 편집기의 코드 탐색과 자동완성용이다. Java 확장은 자체 JRE로 동작하고, 실제 컴파일은 컨테이너에서 Java 1.6 타깃으로 한다.
+
+## 이후 변경 (2026-11-22, `03_architecture/07-maven`)
+- "서블릿 API jar 준비" 작업을 없애고 "단위 테스트 (mvn test)" 작업을 추가했다. 서블릿·JSP API는 `pom.xml`의 `provided` 의존성으로 Java 확장이 인식한다.
+- `.vscode/settings.json`의 `java.project.sourcePaths`·`referencedLibraries`를 지웠다. Java 확장이 `pom.xml`로 프로젝트를 불러온다. `launch.json`의 `sourcePaths`는 `src/main/java`.
+- 디버그 환경변수 `GLIDER_DEBUG` → `TASWIKI_DEBUG`, 로그 접두어 `[glider]` → `[taswiki]`. 컴파일 실패 메시지는 `[taswiki] BUILD FAILED`.
+- 코드 변경 반영은 `run.sh`가 Maven 빌드부터 다시 한다(의존성은 캐시되어 약 30초).

@@ -4,7 +4,7 @@
 
 ## 프로젝트
 - 사내 위키 웹앱(ltis-tas-wiki). GPL-3.0 원본 코드베이스를 리팩토링하는 중이다. **최종 목표는 Docker 기반 운영**이다. 같은 결과라면 Docker 운영에 유리한 쪽을 고른다.
-- 스택: Java 소스 1.6, Spring 3.0.5, MyBatis 3.0.6, DWR, JSP, Tomcat 7, MySQL 5.7. 빌드 도구는 없다(jar는 `WebContent/WEB-INF/lib`).
+- 스택: Java 소스 1.6, Spring 3.0.5, MyBatis 3.0.6, DWR, JSP, Tomcat 7, MySQL 5.7. 빌드는 Maven(`pom.xml`, 표준 디렉터리 `src/main/java`·`src/main/resources`·`src/main/webapp`·`src/test`). Central에 없는 jar 2개만 `lib/repo`에 있다(새 jar를 추가하지 않는다).
 - 목표 스택(로드맵): Maven, Java 11 + Spring Boot 2.7.18, Spring Security 5(BCrypt), Vue 3 SPA(REST API), 마크다운 위키, MySQL 8.
 - **작업을 시작하기 전에 먼저 읽는다**: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`(개정 로드맵, 단계 순서와 이유), `sdd/02_plan/03_architecture/00-refactoring-baseline.md`(기준선: 현재 상태, 기술 부채). 아키텍처는 `sdd/01_planning/03_architecture/runtime-architecture.md`
 - 로드맵 단계를 시작할 때는 06 문서 7장 "미결 사항" 중 해당 단계 항목을 먼저 사용자에게 확인한다.
@@ -25,14 +25,14 @@
 ## 실행·검증
 - 실행: `docker compose --profile app up -d` → http://localhost:8080 (관리자 화면 `/admin/index`)
 - 개발 계정(로컬 전용): `admin@taswiki.local`(관리자), `user@taswiki.local`, 비밀번호 `taswiki1234`
-- 코드 변경 반영: `docker compose restart app` (컨테이너 안에서 다시 컴파일). 컴파일에 실패하면 앱이 뜨지 않으니 `docker compose logs app`을 확인한다.
-- 로컬에 JDK가 없어도 된다. 컴파일과 테스트는 `tomcat:7-jdk8` 컨테이너로 한다(검증 문서의 B1, B2, B4).
-- 단위 테스트 기준선: 테스트 클래스 23개, 30건 실행, 원본부터 있던 실패 6건. 이보다 나빠지면 회귀다.
+- 코드 변경 반영: `docker compose restart app` (컨테이너 안에서 Maven으로 다시 빌드). 빌드에 실패하면 앱이 뜨지 않으니 `docker compose logs app`을 확인한다. `docker/app/Dockerfile`을 바꿨으면 `docker compose --profile app build app`.
+- 로컬에 JDK·Maven이 없어도 된다. 빌드와 테스트는 앱 컨테이너 이미지(Tomcat 7 + JDK 8 + Maven)로 한다: `docker compose --profile app run --rm --no-deps -T app mvn -B -f /src/pom.xml -Dbuild.dir=/tmp/target test` (검증 문서의 B1, B2, B4).
+- 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-22 Maven 도입 시점: `Tests run: 30, Failures: 2, Skipped: 4`). 이보다 나빠지면 회귀다.
 
 ## 꼭 지킬 것 (겪은 문제에서 나온 규칙)
-- **코드를 지우거나 시그니처를 바꾸면** 참조 검색 범위에 `src`, `WebContent`, `docker`와 함께 **`test/`도 넣고**, 단위 테스트(B4)를 실행한다. `test/`는 `.gitignore`에 있지만 git이 추적하고, 앱 컨테이너는 `src`만 컴파일해서 테스트가 깨져도 드러나지 않는다.
+- **코드를 지우거나 시그니처를 바꾸면** 참조 검색 범위에 `src/main`과 함께 **`src/test`도 넣고**, 단위 테스트(B4, `mvn test`)를 실행한다. 앱 컨테이너는 테스트를 생략하고 빌드해서(`-DskipTests`) 테스트가 깨져도 드러나지 않는다.
 - **CRLF 파일을 sed로 고칠 때는 `sed -b`**를 쓴다. Windows Git Bash의 `sed -i`는 CRLF를 LF로 바꿔서 파일 전체가 diff에 잡힌다. 커밋 전에 줄바꿈이 바뀐 파일이 없는지 확인한다.
 - **결과를 HashMap으로 받는 MyBatis 쿼리는 파생 테이블 컬럼에 별칭을 붙인다**(`a.col AS col`). MySQL 5.7의 `derived_merge` 때문에 키가 대문자가 되어 JSP에서 값이 비어 보인다.
 - curl로 한글을 보낼 때는 UTF-8로 퍼센트 인코딩한 본문을 `--data-binary @file`로 보낸다. Windows 명령줄 인자는 CP949로 넘어간다.
-- 검증 문서의 일부 명령은 Windows Git Bash 기준(`$(pwd -W)`, `MSYS_NO_PATHCONV=1`)이다. Mac·Linux에서는 `$(pwd)`로 바꿔 실행한다.
+- 검증 명령은 `docker compose`로 실행해서 OS와 셸에 관계없이 같다. 시나리오의 curl 명령만 Git Bash 기준이다.
 - 시크릿(메일 비밀번호, `we.active.key`, `activekey.txt`)이 저장소에 있다. 새로 추가하지 말고, 외부 서비스로 보내지 않는다.

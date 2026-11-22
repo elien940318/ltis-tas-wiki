@@ -9,7 +9,7 @@
       "request": "attach",
       "hostName": "localhost",
       "port": 8000,
-      "sourcePaths": ["${workspaceFolder}/src"],
+      "sourcePaths": ["${workspaceFolder}/src/main/java"],
       "preLaunchTask": "TAS Wiki: 실행 (DB + 앱)"
     },
     {
@@ -18,7 +18,7 @@
       "request": "attach",
       "hostName": "localhost",
       "port": 8000,
-      "sourcePaths": ["${workspaceFolder}/src"]
+      "sourcePaths": ["${workspaceFolder}/src/main/java"]
     }
   ]
 }

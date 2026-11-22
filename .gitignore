@@ -1,18 +1,20 @@
-# exclude classes resource #
+# 빌드 산출물
 *.class
+target/
 
-# exclude package - ignore all files in the directory #
-build/
-test/
+# IDE (Eclipse·VS Code Java 확장이 pom.xml을 불러오며 만드는 파일)
 .settings/
 .metadata/
+.classpath
+.project
+.factorypath
+build/
 
 # exclude pattern #
 *.db
 
-
-# VS Code: 서블릿 API jar (Tomcat 이미지에서 복사, "Glider: 서블릿 API jar 준비" 작업)
-.vscode/lib/
-
 # 로컬 포트 등 PC별 docker compose 설정 (README "포트 충돌이 날 때")
 .env
+
+# 이전(Maven 도입 전) VS Code 설정이 만들던 서블릿 API jar 폴더. 지금은 pom.xml의 provided 의존성으로 대체
+.vscode/lib/

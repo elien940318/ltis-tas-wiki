@@ -1,60 +1,44 @@
 # 검증 하네스 (현재 기준)
 
-빌드 도구가 없고 로컬에 JDK가 없을 수 있다. 그래서 `tomcat:7-jdk8` Docker 이미지로 컴파일(B1)과 기동(B2)을 재현한다.
-아래 명령은 저장소 루트에서 Git Bash로 실행한다. 저장소는 컨테이너에 읽기 전용으로 마운트된다.
+빌드는 Maven(`pom.xml`)으로 한다. 로컬에 JDK·Maven이 없어도 되도록 **앱 컨테이너 이미지**(`docker/app/Dockerfile`: Tomcat 7 + JDK 8 + Maven)로 실행한다.
+저장소는 컨테이너의 `/src`에 읽기 전용으로 마운트되므로 빌드 출력은 `-Dbuild.dir=/tmp/target`으로 컨테이너 안에 둔다. Maven 로컬 저장소는 named volume `m2-cache`에 캐시된다.
+아래 명령은 저장소 루트에서 실행한다. Git Bash, PowerShell, Mac·Linux 셸 모두 같다(경로 변환 옵션이 필요 없음).
+이미지가 없거나 `docker/app/Dockerfile`을 바꿨다면 먼저 `docker compose --profile app build app`을 실행한다.
 
-## B1. 전체 컴파일
 ```bash
-MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)":/src:ro tomcat:7-jdk8 bash -c '
-mkdir -p /tmp/out; find /src/src -name "*.java" > /tmp/files
-javac -nowarn -encoding UTF-8 -source 1.6 -target 1.6 \
-  -cp "/src/WebContent/WEB-INF/lib/*:/usr/local/tomcat/lib/*" -d /tmp/out @/tmp/files
-echo "javac exit=$?"'
+# 이후 명령에서 쓰는 줄임 (Git Bash·Mac·Linux)
+mvnc(){ docker compose --profile app run --rm --no-deps -T app mvn -B -f /src/pom.xml -Dbuild.dir=/tmp/target "$@"; }
 ```
-판정: `javac exit=0`이면 통과.
 
-## B4. 단위 테스트 (test/ 컴파일과 JUnit 실행)
-`docker/app/run.sh`는 `src`만 컴파일하므로 `test/`가 깨져도 앱은 뜬다. **코드를 지우거나 시그니처를 바꾼 작업은 반드시 이 단계를 돌린다.** (`test/`는 `.gitignore`에 있지만 git이 추적하는 폴더다. 참조 grep에도 `test`를 포함한다.)
+## B1. 전체 빌드 (컴파일 + WAR 패키징)
 ```bash
-MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)":/src:ro tomcat:7-jdk8 bash -c '
-CP="/src/WebContent/WEB-INF/lib/*:/usr/local/tomcat/lib/*"; mkdir -p /tmp/main /tmp/test
-find /src/src -name "*.java" > /tmp/m; javac -nowarn -encoding UTF-8 -source 1.6 -target 1.6 -cp "$CP" -d /tmp/main @/tmp/m >/dev/null 2>&1; echo "main javac=$?"
-(cd /src/src && find . -type f ! -name "*.java" -exec cp --parents {} /tmp/main/ \;)
-find /src/test -name "*.java" > /tmp/t; javac -nowarn -encoding UTF-8 -source 1.6 -target 1.6 -cp "$CP:/tmp/main" -d /tmp/test @/tmp/t > /tmp/tj.log 2>&1; echo "test javac=$? errors=$(grep -c error: /tmp/tj.log)"; grep -A2 error: /tmp/tj.log | head
-(cd /src/test && find . -type f ! -name "*.java" -exec cp --parents {} /tmp/test/ \;)
-classes=$(cd /tmp/test && find . -name "*Test.class" ! -name "*\$*" | sed "s#^\./##; s#\.class\$##; s#/#.#g" | sort | tr "\n" " ")
-echo "test classes: $(echo $classes | wc -w)"
-java -cp "$CP:/tmp/main:/tmp/test" org.junit.runner.JUnitCore $classes 2>&1 | grep -E "^Tests run|^OK \(|^[0-9]+\) "'
+mvnc -q -DskipTests package; echo "mvn exit=$?"
 ```
-판정 (2026-11-22 기준선): `test javac=0 errors=0`, 테스트 클래스 23개, `Tests run: 30, Failures: 6`. 실패 6건은 원래부터 있던 것이다.
-- `initializationError` 4건: `MailSendTest`, `PingTest`, `GliderTagParserTest`, `GliderTagParserMethodTest`. `@Test` 메서드가 없는 클래스다(`No runnable methods`).
-- `CalculatorTest.sumTest`, `multiTest`: 예제 테스트의 assertion 실패
+판정: `mvn exit=0`이면 통과.
 
-이 숫자보다 나빠지면(컴파일 오류, 클래스·실행 수 감소, 실패 증가) 회귀다.
-
-## B2. Tomcat 기동 (MySQL 없이 Spring 컨텍스트만 확인)
+## B4. 단위 테스트 (`mvn test`)
+`docker/app/run.sh`는 테스트를 생략하고 빌드한다(`-DskipTests`). 그래서 `src/test`가 깨져도 앱은 뜬다. **코드를 지우거나 시그니처를 바꾼 작업은 반드시 이 단계를 돌린다.** (참조 grep 범위에 `src/test`를 포함한다.)
 ```bash
-MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)":/src:ro tomcat:7-jdk8 bash -c '
-APP=/usr/local/tomcat/webapps/ROOT; rm -rf /usr/local/tomcat/webapps/*; mkdir -p $APP/WEB-INF/classes
-cp -r /src/WebContent/. $APP/
-find /src/src -name "*.java" > /tmp/files
-javac -nowarn -encoding UTF-8 -source 1.6 -target 1.6 -cp "$APP/WEB-INF/lib/*:/usr/local/tomcat/lib/*" -d $APP/WEB-INF/classes @/tmp/files >/dev/null 2>&1
-(cd /src/src && find . -type f ! -name "*.java" -exec cp --parents {} $APP/WEB-INF/classes/ \;)
-/usr/local/tomcat/bin/catalina.sh start >/dev/null 2>&1
-for i in $(seq 1 60); do grep -q "Server startup in" /usr/local/tomcat/logs/catalina.*.log 2>/dev/null && break; sleep 2; done; sleep 3
-grep -hiE "initialization completed|BeanCreationException|Could not resolve placeholder|ClassNotFound|NoSuchBean|Error creating" /usr/local/tomcat/logs/catalina.out'
+mvnc test | grep -E "Tests run:|FAIL|ERROR\]" | grep -v "Failures: 0, Errors: 0, Skipped: 0"
 ```
-판정: `initialization completed`가 3줄(Root, `applicationContext`, `rest`) 나오고 오류 줄이 없으면 통과.
+판정 (2026-11-22, `07-maven` 기준선): 마지막 줄이 `Tests run: 30, Failures: 2, Errors: 0, Skipped: 4`.
+- 실패 2건은 원래부터 있던 `CalculatorTest.sumTest`, `multiTest`(예제 테스트의 assertion 실패)다.
+- Maven 이전의 JUnitCore 실행(테스트 클래스 23개, 30건, 실패 6건)과 같은 결과다. surefire는 `@Test` 메서드가 없는 클래스 4개(`MailSendTest`, `PingTest`, `GliderTagParserTest`, `GliderTagParserMethodTest`)를 실행 대상에서 빼고(그래서 JUnitCore의 `initializationError` 4건이 사라짐), `@Ignore` 4건을 Skipped로 센다. 테스트 결과가 있는 클래스는 19개(`surefire-reports`)다.
+- `pom.xml`의 surefire는 `**/*Test.java`만 실행하고 실패해도 빌드를 멈추지 않는다(`testFailureIgnore`).
 
-## B2+. DB가 연결된 기동 (권장)
-`docker-compose.yml`로 MySQL과 앱을 함께 띄운다. 자세한 내용은 `03_build/06_iac/02-local-mysql-container.md`를 참고한다.
+이 숫자보다 나빠지면(컴파일 오류, 실행 수 감소, 실패·오류 증가) 회귀다.
+
+## B2. 기동 (DB 연결)
+`docker-compose.yml`로 MySQL과 앱을 함께 띄운다. 앱 컨테이너가 Maven으로 빌드한 펼친 웹앱(`/tmp/target/ltis-tas-wiki`)을 Tomcat ROOT로 복사해 실행한다. 자세한 내용은 `03_build/06_iac/02-local-mysql-container.md`, `03_build/03_architecture/07-maven.md`를 참고한다.
 ```bash
-docker compose --profile app down -v && docker compose --profile app up -d
-until docker compose logs app 2>&1 | grep -q 'Server startup in'; do sleep 3; done
-docker compose logs app 2>&1 | grep -E '\[glider\]|initialization completed|SEVERE'
+docker compose --profile app up -d          # DB를 새로 만들려면 먼저 docker compose --profile app down -v
+until docker compose logs app 2>&1 | grep -qE 'Server startup in|BUILD FAILED'; do sleep 3; done
+docker compose logs app 2>&1 | grep -E '\[taswiki\]|initialization completed|SEVERE'
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/     # 200
 ```
-- 앱 컨테이너는 기본으로 디버그 모드(JPDA 8000)로 뜬다. 컴파일에 실패하면 `[glider] COMPILE FAILED`를 출력하고 컨테이너가 종료된다(위 `until` 루프가 끝나지 않으면 `docker compose logs app`을 확인).
+판정: `initialization completed`가 3줄(Root, `applicationContext`, `rest`) 나오고 `SEVERE`가 없으며 `/`가 200이면 통과.
+- 앱 컨테이너는 기본으로 디버그 모드(JPDA 8000)로 뜬다. 빌드에 실패하면 `[taswiki] BUILD FAILED`를 출력하고 컨테이너가 종료된다.
+- 코드를 바꾼 뒤에는 `docker compose restart app`. 로그에 이전 기동 기록이 남아 있으므로 `Server startup in`이 하나 더 늘었는지로 판단한다.
 - VS Code에서는 작업 "TAS Wiki: 실행 (DB + 앱)"이 같은 일을 한다(`03_build/06_iac/04-vscode-run.md`).
 
 ## DB 확인

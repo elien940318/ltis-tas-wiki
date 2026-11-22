@@ -14,7 +14,7 @@
     },
     {
       "label": "TAS Wiki: 코드 변경 반영 (앱 재시작)",
-      "detail": "Java·JSP·설정 변경 후 실행. 컨테이너 안에서 다시 컴파일하고 Tomcat을 재기동한다 (약 30초)",
+      "detail": "Java·JSP·설정 변경 후 실행. 컨테이너 안에서 Maven으로 다시 빌드하고 Tomcat을 재기동한다 (약 30초)",
       "dependsOrder": "sequence",
       "dependsOn": ["taswiki:restart", "taswiki:wait"],
       "problemMatcher": []
@@ -53,15 +53,13 @@
       "problemMatcher": []
     },
     {
-      "label": "TAS Wiki: 서블릿 API jar 준비 (Java 확장용)",
-      "detail": "편집기에서 javax.servlet을 인식하도록 Tomcat 이미지의 servlet-api.jar, jsp-api.jar를 .vscode/lib에 복사한다 (최초 1회)",
+      "label": "TAS Wiki: 단위 테스트 (mvn test)",
+      "detail": "앱 컨테이너 이미지로 mvn test를 실행한다. DB는 필요 없다. 결과 요약은 마지막의 Tests run 줄",
       "type": "process",
       "command": "docker",
       "args": [
-        "run", "--rm",
-        "-v", "${workspaceFolder}/.vscode/lib:/out",
-        "tomcat:7-jdk8",
-        "cp", "/usr/local/tomcat/lib/servlet-api.jar", "/usr/local/tomcat/lib/jsp-api.jar", "/usr/local/tomcat/lib/el-api.jar", "/out/"
+        "compose", "--profile", "app", "run", "--rm", "--no-deps", "-T", "app",
+        "mvn", "-B", "-f", "/src/pom.xml", "-Dbuild.dir=/tmp/target", "test"
       ],
       "problemMatcher": []
     },

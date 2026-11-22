@@ -22,21 +22,26 @@
 | 화면 | JSP, jQuery 1.7 |
 | 서버 | Tomcat 7 (Servlet 3.0) |
 | DB | MySQL 5.7 (커넥터 5.1.21) |
-| 빌드 | 빌드 도구 없음. 라이브러리 jar를 `WebContent/WEB-INF/lib`에 직접 포함 |
+| 빌드 | Maven (`pom.xml`, WAR 패키징). 로컬 JDK·Maven 없이 Docker 컨테이너에서 빌드 |
 | 로컬 환경 | Docker Compose (MySQL + Tomcat), VS Code |
 
 ## 디렉터리 구조
 
 ```
-├─ src/                     Java 소스, MyBatis 매퍼 XML, 메시지·보안 설정 XML
-├─ WebContent/
-│   ├─ WEB-INF/
-│   │   ├─ views/           JSP 화면
-│   │   ├─ spring/          Spring 설정, properties (DB, 메일, 앱 설정)
-│   │   ├─ databases/mysql/ DDL, 기본 데이터, 마이그레이션 SQL (migration/)
-│   │   └─ lib/             라이브러리 jar
-│   └─ resource/            JS, CSS, 이미지
-├─ docker/                  로컬 Docker 환경 (앱 실행 스크립트, DB 개발 시드)
+├─ pom.xml                  Maven 빌드 설정 (의존성, WAR 패키징)
+├─ src/
+│   ├─ main/
+│   │   ├─ java/            Java 소스
+│   │   ├─ resources/       MyBatis 매퍼 XML, 메시지·보안 설정 XML
+│   │   └─ webapp/
+│   │       ├─ WEB-INF/
+│   │       │   ├─ views/           JSP 화면
+│   │       │   ├─ spring/          Spring 설정, properties (DB, 메일, 앱 설정)
+│   │       │   └─ databases/mysql/ DDL, 기본 데이터, 마이그레이션 SQL (migration/)
+│   │       └─ resource/    JS, CSS, 이미지
+│   └─ test/                단위 테스트 (java/, resources/)
+├─ lib/repo/                Maven Central에 없는 jar 2개 (lib/repo/README.md)
+├─ docker/                  로컬 Docker 환경 (앱 이미지·실행 스크립트, DB 개발 시드)
 ├─ docker-compose.yml       로컬 MySQL·앱 컨테이너 정의
 ├─ .vscode/                 VS Code 실행·디버깅 설정
 └─ sdd/                     설계·계획·구현·검증·운영 문서
@@ -46,7 +51,7 @@
 
 ## 로컬 실행 (VS Code + Docker)
 
-Eclipse나 로컬 JDK 없이 실행할 수 있습니다. 컴파일과 Tomcat은 Docker 컨테이너에서 돌아갑니다.
+Eclipse나 로컬 JDK·Maven 없이 실행할 수 있습니다. Maven 빌드와 Tomcat은 Docker 컨테이너에서 돌아갑니다(첫 실행 때 앱 이미지를 만들고 의존성을 내려받느라 몇 분 걸립니다).
 
 **준비물**: Docker Desktop, VS Code (디버깅하려면 VS Code 권장 확장 "Extension Pack for Java" 설치)
 
@@ -54,7 +59,8 @@ Eclipse나 로컬 JDK 없이 실행할 수 있습니다. 컴파일과 Tomcat은 
 |---|---|---|
 | 실행 (DB + 앱) | `Ctrl+Shift+B` 또는 작업 "TAS Wiki: 실행 (DB + 앱)" | `docker compose --profile app up -d` |
 | 실행 + 디버거 연결 | `F5` ("TAS Wiki: 디버거 연결") | — |
-| 코드 변경 반영 (재컴파일, 약 30초) | 작업 "TAS Wiki: 코드 변경 반영 (앱 재시작)" | `docker compose restart app` |
+| 코드 변경 반영 (Maven 재빌드, 약 30초) | 작업 "TAS Wiki: 코드 변경 반영 (앱 재시작)" | `docker compose restart app` |
+| 단위 테스트 | 작업 "TAS Wiki: 단위 테스트 (mvn test)" | `docker compose --profile app run --rm --no-deps app mvn -B -f /src/pom.xml -Dbuild.dir=/tmp/target test` |
 | 로그 보기 | 작업 "TAS Wiki: 로그 보기" | `docker compose logs -f app` |
 | 중지 (DB 데이터 유지) | 작업 "TAS Wiki: 중지" | `docker compose --profile app down` |
 | DB 초기화 (데이터 삭제) | 작업 "TAS Wiki: DB 초기화 (데이터 삭제)" | `docker compose --profile app down -v` |
@@ -66,9 +72,10 @@ Eclipse나 로컬 JDK 없이 실행할 수 있습니다. 컴파일과 Tomcat은 
 - 개발 계정 (로컬 전용): `admin@taswiki.local`(관리자) / `user@taswiki.local`(일반 사용자), 비밀번호 `taswiki1234`
   - 계정은 DB를 처음 만들 때만 들어갑니다. 예전에 실행한 DB가 남아 있어 로그인이 안 되면 "TAS Wiki: DB 초기화" 후 다시 실행하세요.
 - DB: `localhost:3306`, `root` / `pass`, DB `glider`
-- 디버거 포트: `localhost:8000` (이 PC에서만 접근 가능). 끄려면 `GLIDER_DEBUG=false`
-- 컴파일 에러가 나면 앱이 시작되지 않습니다. "TAS Wiki: 로그 보기"에서 에러 위치를 확인하세요.
-- 편집기에서 `javax.servlet` 빨간 줄이 보이면 작업 "TAS Wiki: 서블릿 API jar 준비 (Java 확장용)"를 한 번 실행하세요.
+- 디버거 포트: `localhost:8000` (이 PC에서만 접근 가능). 끄려면 `TASWIKI_DEBUG=false`
+- 빌드 에러가 나면 앱이 시작되지 않습니다(`[taswiki] BUILD FAILED`). "TAS Wiki: 로그 보기"에서 에러 위치를 확인하세요.
+- VS Code Java 확장은 `pom.xml`로 프로젝트를 불러옵니다. 처음 열 때 "Java 프로젝트 가져오기"가 끝날 때까지 기다리세요.
+- `docker/app/Dockerfile`을 바꿨다면 `docker compose --profile app build app`으로 이미지를 다시 만드세요.
 
 ### 포트 충돌이 날 때
 
@@ -112,12 +119,13 @@ DEBUG_PORT=8001
 | 알림 기능 제거 | 알림 저장·배지·목록·수신 설정 전체 제거 (테이블은 유지) | `sdd/*/01_feature/03-remove-notification.md` |
 | VS Code 실행 | 실행·재시작·디버깅 작업 구성 | `sdd/*/06_iac/04-vscode-run.md` |
 | 공간 목록 수정 | MySQL 5.7에서 공간 제목이 비어 보이던 문제 수정 | `sdd/*/01_feature/05-fix-space-list-title.md` |
+| Maven 도입 | jar 74개를 Maven 의존성으로, 표준 디렉터리 구조, 앱 컨테이너를 Maven 빌드로 | `sdd/*/03_architecture/07-maven.md` |
 
-**예정**: Maven 도입 → Boot 이전 사전 정리(DWR·웹 인스톨러 제거, REST API 규칙) → Java 11 + Spring 5.3 → Spring Boot 2.7.18 → 비밀번호 단방향 암호화(BCrypt) → Vue 3 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 Vue 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
+**예정**: Boot 이전 사전 정리(DWR·웹 인스톨러 제거, REST API 규칙) → Java 11 + Spring 5.3 → Spring Boot 2.7.18 → 비밀번호 단방향 암호화(BCrypt) → Vue 3 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 Vue 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
 
 ## 알려진 제약
 
-- 기존 DB에는 알림 기능 제거에 따른 메뉴 정리 SQL을 한 번 실행해야 합니다: `WebContent/WEB-INF/databases/mysql/migration/20261122_hide_alarm_menu.sql`
+- 기존 DB에는 알림 기능 제거에 따른 메뉴 정리 SQL을 한 번 실행해야 합니다: `src/main/webapp/WEB-INF/databases/mysql/migration/20261122_hide_alarm_menu.sql`
 - 메일 계정, 암호화 키 같은 시크릿이 properties 파일에 들어 있습니다. 분리 작업 전까지 외부에 공개하지 마세요.
 - 그 밖의 기술 부채는 `sdd/01_planning/03_architecture/runtime-architecture.md`의 "알려진 기술 부채"를 참고하세요.
 

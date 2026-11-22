@@ -6,10 +6,10 @@
 ## 1. 빌드·기동 (모든 작업 필수)
 | ID | 항목 | 방법 |
 |---|---|---|
-| B1 | 전체 Java 컴파일 | `04_verify/10_test/README.md`의 컨테이너 컴파일 명령 |
-| B2 | Spring 컨텍스트 기동 | 같은 문서의 컨테이너 기동 명령. Root context, `applicationContext`, `rest` 서블릿 초기화 로그 확인 |
-| B3 | 금지 참조 0건 | 작업별로 지정한 grep 패턴. **검색 범위에 `src`, `WebContent`, `docker`와 함께 `test`도 포함한다** |
-| B4 | 단위 테스트 | 같은 문서의 B4 명령. 기준선(테스트 클래스 23개, 30건 실행, 기존 실패 6건)보다 나빠지지 않아야 함. 코드를 지우거나 시그니처를 바꾸는 작업에서는 필수 |
+| B1 | 전체 빌드 (Maven 컴파일·WAR 패키징) | `04_verify/10_test/README.md`의 B1 (`mvn package`) |
+| B2 | Spring 컨텍스트 기동 | 같은 문서의 B2 (`docker compose --profile app`). Root context, `applicationContext`, `rest` 서블릿 초기화 로그 확인 |
+| B3 | 금지 참조 0건 | 작업별로 지정한 grep 패턴. **검색 범위는 `src`(main·test 모두), `docker`, `pom.xml`. `src/test`를 빠뜨리지 않는다** |
+| B4 | 단위 테스트 | 같은 문서의 B4 (`mvn test`). 기준선(같은 문서의 판정 기준)보다 나빠지지 않아야 함. 코드를 지우거나 시그니처를 바꾸는 작업에서는 필수 |
 
 ## 2. 공통 화면 셸
 | ID | 항목 | 관련 파일 |
@@ -38,6 +38,6 @@
 | D2 | 스키마 변경 여부 (변경했다면 `WEB-INF/databases/mysql/*.sql`과 인스톨러 DDL도 함께 수정) |
 
 ## 현재 자동화 수준
-- B1, B2는 Docker 컨테이너로 재현할 수 있다. B2는 `docker compose --profile app`으로 DB가 연결된 상태에서 확인한다.
+- B1, B2, B4는 앱 컨테이너 이미지(Maven 포함)로 재현할 수 있다. B2는 `docker compose --profile app`으로 DB가 연결된 상태에서 확인한다.
 - F1~F5, S1~S3는 `04_verify/10_test/README.md`의 curl 시나리오로 반복 확인할 수 있다(반자동).
 - 그 밖의 S·F 항목에는 자동화 테스트가 없다. 수동 확인이 필요하며, 하지 못한 부분은 남은 위험으로 기록한다.

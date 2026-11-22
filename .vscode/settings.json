@@ -1,11 +1,7 @@
 {
-  // Java 확장(Language Support for Java)이 빌드 도구 없는 이 프로젝트를 인식하도록 하는 설정.
-  // 편집기에서의 코드 탐색·자동완성용이며, 실제 컴파일과 실행은 Docker 앱 컨테이너에서 한다.
-  "java.project.sourcePaths": ["src"],
-  "java.project.outputPath": "build/vscode",
-  "java.project.referencedLibraries": [
-    "WebContent/WEB-INF/lib/**/*.jar",
-    ".vscode/lib/*.jar"
-  ],
+  // Java 확장(Language Support for Java)은 pom.xml로 프로젝트를 인식한다(소스, 의존성, 서블릿 API 모두 Maven에서).
+  // 편집기에서의 코드 탐색·자동완성용이며, 실제 빌드와 실행은 Docker 앱 컨테이너에서 한다.
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.import.gradle.enabled": false,
   "files.encoding": "utf8"
 }
