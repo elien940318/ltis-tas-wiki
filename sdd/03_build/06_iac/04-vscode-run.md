@@ -10,7 +10,7 @@
 README의 "로컬 실행 (VS Code + Docker)" 표를 본다. 요약하면 이렇다.
 - `Ctrl+Shift+B`: 실행 (DB + 앱, 준비될 때까지 대기)
 - `F5`: 실행한 뒤 컨테이너 Tomcat에 디버거 연결 (Debugger for Java 확장 필요)
-- 작업 "Glider: 코드 변경 반영 (앱 재시작)": Java·JSP·설정을 바꾼 뒤 실행 (재컴파일, 약 20~30초)
+- 작업 "TAS Wiki: 코드 변경 반영 (앱 재시작)": Java·JSP·설정을 바꾼 뒤 실행 (재컴파일, 약 20~30초)
 
 ## 구조
 ```
@@ -33,7 +33,7 @@ VS Code
 | `README.md` | 로컬 실행 방법 |
 
 ## 설계 메모
-- **준비 판단**: 대기 단계(`glider:wait`)는 컨테이너 안에서 `curl http://127.0.0.1:8080/`이 200을 돌려줄 때까지 기다린다. Tomcat 7은 웹앱을 배포하기 전에 포트를 먼저 열기 때문에(`Initializing ProtocolHandler` → `Deploying` → `Starting`) 포트 열림만으로는 판단할 수 없다.
+- **준비 판단**: 대기 단계(`taswiki:wait`)는 컨테이너 안에서 `curl http://127.0.0.1:8080/`이 200을 돌려줄 때까지 기다린다. Tomcat 7은 웹앱을 배포하기 전에 포트를 먼저 열기 때문에(`Initializing ProtocolHandler` → `Deploying` → `Starting`) 포트 열림만으로는 판단할 수 없다.
 - **코드 변경 반영**: `docker compose restart app`을 하면 컨테이너 명령(`run.sh`)이 다시 실행되어 `WebContent` 복사, 전체 컴파일, 배포를 처음부터 한다. 핫 리로드는 없다.
 - **보안**: 디버거 포트는 호스트의 `127.0.0.1`에만 공개한다. 앱 포트 8080은 기존과 같이 모든 인터페이스에 공개된다.
 - **Java 확장**: 편집기의 코드 탐색과 자동완성용이다. Java 확장은 자체 JRE로 동작하고, 실제 컴파일은 컨테이너에서 Java 1.6 타깃으로 한다.

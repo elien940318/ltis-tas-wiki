@@ -5,16 +5,16 @@
   "configurations": [
     {
       "type": "java",
-      "name": "Glider: 디버거 연결 (Docker Tomcat)",
+      "name": "TAS Wiki: 디버거 연결 (Docker Tomcat)",
       "request": "attach",
       "hostName": "localhost",
       "port": 8000,
       "sourcePaths": ["${workspaceFolder}/src"],
-      "preLaunchTask": "Glider: 실행 (DB + 앱)"
+      "preLaunchTask": "TAS Wiki: 실행 (DB + 앱)"
     },
     {
       "type": "java",
-      "name": "Glider: 디버거만 연결 (앱이 이미 실행 중일 때)",
+      "name": "TAS Wiki: 디버거만 연결 (앱이 이미 실행 중일 때)",
       "request": "attach",
       "hostName": "localhost",
       "port": 8000,

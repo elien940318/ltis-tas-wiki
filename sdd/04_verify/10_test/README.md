@@ -36,7 +36,7 @@ docker compose logs app 2>&1 | grep -E '\[glider\]|initialization completed|SEVE
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/     # 200
 ```
 - 앱 컨테이너는 기본으로 디버그 모드(JPDA 8000)로 뜬다. 컴파일에 실패하면 `[glider] COMPILE FAILED`를 출력하고 컨테이너가 종료된다(위 `until` 루프가 끝나지 않으면 `docker compose logs app`을 확인).
-- VS Code에서는 작업 "Glider: 실행 (DB + 앱)"이 같은 일을 한다(`03_build/06_iac/04-vscode-run.md`).
+- VS Code에서는 작업 "TAS Wiki: 실행 (DB + 앱)"이 같은 일을 한다(`03_build/06_iac/04-vscode-run.md`).
 
 ## DB 확인
 ```bash
@@ -51,8 +51,8 @@ Git Bash 기준이다. 쿠키 파일은 임시 디렉터리에 둔다.
 ```bash
 B=http://localhost:8080; A=/tmp/admin.jar; U=/tmp/user.jar
 # F1 로그인: 302면 성공. 실패를 확인할 때는 -H 'Referer: http://localhost:8080/'를 붙여야 함 (없으면 500)
-curl -s -c $A -b $A -o /dev/null -w '%{http_code}\n' -d 'j_username=admin@glider.local&j_password=glider1234' $B/user/login
-curl -s -c $U -b $U -o /dev/null -w '%{http_code}\n' -d 'j_username=user@glider.local&j_password=glider1234'  $B/user/login
+curl -s -c $A -b $A -o /dev/null -w '%{http_code}\n' -d 'j_username=admin@taswiki.local&j_password=taswiki1234' $B/user/login
+curl -s -c $U -b $U -o /dev/null -w '%{http_code}\n' -d 'j_username=user@taswiki.local&j_password=taswiki1234'  $B/user/login
 
 # F2 위키 등록(관리자) / 수정(테스트 사용자)
 curl -s -b $A -d 'we_space_idx=1&we_wiki_title=test&we_wiki_text=body&we_wiki_markup=body&weTag=' $B/wiki/new        # "SUCCESS"

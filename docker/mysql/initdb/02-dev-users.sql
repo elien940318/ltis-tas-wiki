@@ -1,14 +1,14 @@
 -- 로컬 개발 전용 계정. 운영 환경에서 쓰지 말 것.
--- 비밀번호는 모두 glider1234
--- WE_USER_PWD = SecretKeyPBECipher.setUserPassword('glider1234', WE_USER_KEY)
+-- 비밀번호는 모두 taswiki1234
+-- WE_USER_PWD = SecretKeyPBECipher.setUserPassword('taswiki1234', WE_USER_KEY)
 -- 인스톨러(SingleDatasourceDao.insertAdminInfo)처럼 관리자를 1번 사용자로 만든다.
 -- 03-base-data.sql(data_insert.sql)이 1번 사용자를 참조하므로 그보다 먼저 실행해야 한다.
 SET NAMES utf8;
 
 INSERT INTO we_user (WE_USER_IDX, WE_USER_ID, WE_USER_NAME, WE_USER_NICK, WE_USER_KEY, WE_USER_PWD, WE_USER_AUTH_YN, WE_USER_JOIN_DATE, WE_USER_AUTH_DATE) VALUES
-  (1, 'admin@glider.local', '어드민',     'ADMIN',  'glider-local-dev-key', 'E5+i39izXekky7DH86Dbnw==', 'Y', NOW(), NOW()),
-  (2, 'user@glider.local',  '테스트사용자', 'tester', 'glider-local-dev-key', 'E5+i39izXekky7DH86Dbnw==', 'Y', NOW(), NOW());
+  (1, 'admin@taswiki.local', '어드민',     'ADMIN',  'taswiki-local-dev-key', 'gHvnq6nKvvqDuATPEASpdQ==', 'Y', NOW(), NOW()),
+  (2, 'user@taswiki.local',  '테스트사용자', 'tester', 'taswiki-local-dev-key', 'gHvnq6nKvvqDuATPEASpdQ==', 'Y', NOW(), NOW());
 
 INSERT INTO we_profile (WE_USER_IDX, WE_USER_EMAIL, WE_USER_SITE, WE_AWAY_YN, WE_GRADE, WE_TECH_YN, WE_POINT, WE_VISIT_DATE, WE_INS_DATE, WE_NOTI_CHECKED) VALUES
-  (1, 'admin@glider.local', 'http://localhost', 'N', 9, 'Y', 1, NOW(), NOW(), 'Y'),
-  (2, 'user@glider.local',  NULL,               'N', 1, 'N', 1, NOW(), NOW(), 'Y');
+  (1, 'admin@taswiki.local', 'http://localhost', 'N', 9, 'Y', 1, NOW(), NOW(), 'Y'),
+  (2, 'user@taswiki.local',  NULL,               'N', 1, 'N', 1, NOW(), NOW(), 'Y');

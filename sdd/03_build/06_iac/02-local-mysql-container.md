@@ -15,7 +15,7 @@ docker compose --profile app down       # 중지 (DB 데이터 유지)
 docker compose --profile app down -v    # 중지 후 DB 데이터 삭제 → 다음 기동 때 초기 상태로 재생성
 ```
 - 포트를 바꾸려면 환경변수를 쓴다: `MYSQL_PORT=3307 APP_PORT=8081 docker compose --profile app up -d`
-- 개발 계정: `admin@glider.local` / `user@glider.local`, 비밀번호는 둘 다 `glider1234` (로컬 전용)
+- 개발 계정: `admin@taswiki.local` / `user@taswiki.local`, 비밀번호는 둘 다 `taswiki1234` (로컬 전용)
 
 ## 추가한 파일
 | 파일 | 내용 |

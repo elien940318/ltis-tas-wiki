@@ -1,11 +1,11 @@
-# Glider 로컬 개발·검증 환경 (운영용 아님)
+# TAS Wiki 로컬 개발·검증 환경 (운영용 아님)
 # 설계: sdd/01_planning/06_iac/local-dev-environment.md
 #
 #   docker compose up -d mysql              # DB만 (Eclipse에서 앱 실행 시)
 #   docker compose --profile app up -d      # DB + 앱 (http://localhost:8080, 디버거 localhost:8000)
 #   docker compose restart app              # 코드 변경 반영 (재컴파일 후 재기동)
 #   docker compose down -v                  # 컨테이너와 DB 데이터 삭제 (다음 기동 때 초기 상태로 재생성)
-# VS Code에서는 .vscode/tasks.json의 "Glider: ..." 작업과 F5(디버거 연결)를 쓴다.
+# VS Code에서는 .vscode/tasks.json의 "TAS Wiki: ..." 작업과 F5(디버거 연결)를 쓴다.
 
 services:
   mysql:

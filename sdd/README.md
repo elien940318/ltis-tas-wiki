@@ -21,5 +21,5 @@
 ## 현재 환경 메모 (2026-11-22)
 - 배포 환경(DEV/PROD)이 아직 없다. 로컬에서 리팩토링하는 단계이며, 나중에 Docker로 운영하는 것이 목표다.
 - 빌드 도구가 없다(Eclipse 프로젝트). 로컬에 JDK가 없을 때는 `tomcat:7-jdk8` 컨테이너로 컴파일하고 기동해서 확인한다. 방법은 `04_verify/10_test/README.md`를 참고한다.
-- 로컬 DB와 앱은 `docker compose --profile app up -d`로 띄운다. 개발 계정은 `admin@glider.local` / `user@glider.local`, 비밀번호 `glider1234`이다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
+- 로컬 DB와 앱은 `docker compose --profile app up -d`로 띄운다. 개발 계정은 `admin@taswiki.local` / `user@taswiki.local`, 비밀번호 `taswiki1234`이다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
 - 자동화 테스트 묶음(Playwright 등)과 `99_toolchain`의 도구는 아직 없다.

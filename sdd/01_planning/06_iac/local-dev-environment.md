@@ -36,8 +36,8 @@ docker-compose.yml
 ## 개발 계정 (로컬 전용, `02-dev-users.sql`)
 | 아이디 | 비밀번호 | 등급 | 용도 |
 |---|---|---|---|
-| `admin@glider.local` | `glider1234` | 9 (관리자) | 관리자 기능 |
-| `user@glider.local` | `glider1234` | 1 | 다른 사용자 역할 (공감, 인맥 추가, 공간 가입 등 사용자 간 기능 확인) |
+| `admin@taswiki.local` | `taswiki1234` | 9 (관리자) | 관리자 기능 |
+| `user@taswiki.local` | `taswiki1234` | 1 | 다른 사용자 역할 (공감, 인맥 추가, 공간 가입 등 사용자 간 기능 확인) |
 
 ## IDE (VS Code)
 - Eclipse 없이 VS Code로 실행·디버깅한다(`04-vscode-run`). 로컬 JDK는 필요 없다.
