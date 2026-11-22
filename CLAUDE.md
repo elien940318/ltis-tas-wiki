@@ -6,10 +6,11 @@
 - 사내 위키 웹앱(ltis-tas-wiki). GPL-3.0 원본 코드베이스를 리팩토링하는 중이다. **최종 목표는 Docker 기반 운영**이다. 같은 결과라면 Docker 운영에 유리한 쪽을 고른다.
 - 스택: Java 소스 1.6, Spring 3.0.5, MyBatis 3.0.6, DWR, JSP, Tomcat 7, MySQL 5.7. 빌드는 Maven(`pom.xml`, 표준 디렉터리 `src/main/java`·`src/main/resources`·`src/main/webapp`·`src/test`). Central에 없는 jar 2개만 `lib/repo`에 있다(새 jar를 추가하지 않는다). Java 패키지는 `com.ltis.taswiki`(원본 `org.gliderwiki`).
 - 목표 스택(로드맵): Maven, Java 11 + Spring Boot 2.7.18, Spring Security 5(BCrypt), Vue 3 SPA(REST API), 마크다운 위키, MySQL 8.
-- **작업을 시작하기 전에 먼저 읽는다**: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`(개정 로드맵, 단계 순서와 이유), `sdd/02_plan/03_architecture/00-refactoring-baseline.md`(기준선: 현재 상태, 기술 부채). 아키텍처는 `sdd/01_planning/03_architecture/runtime-architecture.md`
+- **작업을 시작하기 전에 먼저 읽는다**: `sdd/01_planning/01_feature/requirements.md`(요구사항 대장: 진행·예정·완료와 변경 이력), `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`(개정 로드맵, 단계 순서와 이유), `sdd/02_plan/03_architecture/00-refactoring-baseline.md`(기준선: 현재 상태, 기술 부채). 아키텍처는 `sdd/01_planning/03_architecture/runtime-architecture.md`
 - 로드맵 단계를 시작할 때는 06 문서 7장 "미결 사항" 중 해당 단계 항목을 먼저 사용자에게 확인한다.
 
 ## 작업 방식 (sdd)
+- **새 요구사항은 작업 전에 `sdd/01_planning/01_feature/requirements.md`에 `R-NNN`으로 등록한다.** 작업 문서 헤더에 요구사항 ID를 적고, 끝나면 대장의 상태(완료)와 변경 이력을 갱신한다. 끝난 요구사항도 지우지 않는다(대장이 처리 이력이다).
 - 개발 작업은 `.claude/skills/sdd/SKILL.md` 순서를 따른다: 기획 확인(`sdd/01_planning`) → 계획(`sdd/02_plan/<section>/NN-<topic>.md`) → 구현 → 구현 기록(`sdd/03_build`) → 검증 기록(`sdd/04_verify`) → 커밋·푸시.
 - 같은 작업은 02_plan, 03_build, 04_verify에서 같은 파일 이름을 쓴다. 번호는 기존 작업 다음 번호를 쓴다.
 - `docs/` 폴더를 만들지 않는다. 문서는 모두 `sdd/`에 둔다.

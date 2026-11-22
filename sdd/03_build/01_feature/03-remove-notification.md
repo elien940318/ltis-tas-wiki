@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-004 (`01_planning/01_feature/requirements.md`) |
 | 계획 | `02_plan/01_feature/03-remove-notification.md` |
 | 커밋 | `5b29ab4` |
 | 일자 | 2026-11-22 |

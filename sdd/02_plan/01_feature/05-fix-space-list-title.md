@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-006 (`01_planning/01_feature/requirements.md`) |
 | 상태 | 완료 |
 | 작성일 | 2026-11-22 |
 | 기획 문서 | `01_planning/03_architecture/runtime-architecture.md` (MySQL 5.7 호환 메모 추가) |

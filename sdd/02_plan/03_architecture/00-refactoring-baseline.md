@@ -4,6 +4,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-008 (`01_planning/01_feature/requirements.md`) |
 | 기준 시점 | 2026-11-22 |
 | 기준 커밋 | 이 문서를 추가한 커밋 (`community` 브랜치, 원격 `ltis` = github.com/elien940318/ltis-tas-wiki) |
 | 원본 | GPL-3.0으로 공개된 기존 위키 코드베이스 (`license.txt`) |

@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-003 (`01_planning/01_feature/requirements.md`) |
 | 계획 | `02_plan/06_iac/02-local-mysql-container.md` |
 | 일자 | 2026-11-22 |
 | 앱 코드 변경 | 없음 |

@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-005 (`01_planning/01_feature/requirements.md`) |
 | 계획 | `02_plan/06_iac/04-vscode-run.md` |
 | 구현 | `03_build/06_iac/04-vscode-run.md` |
 | 검증일 | 2026-11-22 |

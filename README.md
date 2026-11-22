@@ -102,13 +102,13 @@ DEBUG_PORT=8001
 
 | 폴더 | 내용 |
 |---|---|
-| `sdd/01_planning/` | 현재 기준 설계 (런타임 아키텍처, 로컬 환경 등) |
+| `sdd/01_planning/` | 현재 기준 설계 (요구사항 대장, 런타임 아키텍처, 로컬 환경 등) |
 | `sdd/02_plan/` | 작업별 실행 계획, 회귀 검증 기준 |
 | `sdd/03_build/` | 작업별 구현 요약 |
 | `sdd/04_verify/` | 작업별 검증 결과, 장애 대응 가이드, 검증 명령 모음 (`10_test/README.md`) |
 | `sdd/05_operate/` | 배포·운영 기록 (배포 환경 구성 후 사용) |
 
-먼저 읽을 문서: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`(개정 로드맵), `sdd/02_plan/03_architecture/00-refactoring-baseline.md`(리팩토링 기준선: 현재 상태, 기술 부채), `sdd/README.md`, `sdd/01_planning/03_architecture/runtime-architecture.md`
+먼저 읽을 문서: `sdd/01_planning/01_feature/requirements.md`(요구사항 대장: 진행·예정·완료 요구사항과 변경 이력), `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`(개정 로드맵), `sdd/02_plan/03_architecture/00-refactoring-baseline.md`(리팩토링 기준선: 현재 상태, 기술 부채), `sdd/README.md`, `sdd/01_planning/03_architecture/runtime-architecture.md`
 
 ## 리팩토링 현황
 
@@ -122,6 +122,7 @@ DEBUG_PORT=8001
 | Maven 도입 | jar 74개를 Maven 의존성으로, 표준 디렉터리 구조, 앱 컨테이너를 Maven 빌드로 | `sdd/*/03_architecture/07-maven.md` |
 | 패키지 이름 변경 | `org.gliderwiki` → `com.ltis.taswiki` | `sdd/*/03_architecture/08-rename-package.md` |
 | 테스트 정리 | 테스트가 아닌 파일 삭제, 남은 테스트를 대상 패키지로, 실패 0·실패 시 빌드 중단 | `sdd/*/10_test/09-test-cleanup.md` |
+| 요구사항 대장 | 요구사항을 ID로 등록하고 완료 건도 이력으로 유지 | `sdd/01_planning/01_feature/requirements.md` |
 
 **예정**: Boot 이전 사전 정리(DWR·웹 인스톨러 제거, REST API 규칙) → Java 11 + Spring 5.3 → Spring Boot 2.7.18 → 비밀번호 단방향 암호화(BCrypt) → Vue 3 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 Vue 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
 

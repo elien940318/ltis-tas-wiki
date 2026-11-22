@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-013 (`01_planning/01_feature/requirements.md`) |
 | 계획 | `02_plan/10_test/09-test-cleanup.md` |
 | 검증 | `04_verify/10_test/09-test-cleanup.md` |
 | 날짜 | 2026-11-22 |

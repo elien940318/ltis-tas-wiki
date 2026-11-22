@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-004 (`01_planning/01_feature/requirements.md`) |
 | 상태 | 완료 |
 | 작성일 | 2026-11-22 |
 | 선행 작업 | `02_plan/03_architecture/01-remove-redis.md` (실시간 팝업만 제거, DB 알림은 유지했음) |

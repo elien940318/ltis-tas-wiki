@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-011 (`01_planning/01_feature/requirements.md`) |
 | 계획 | `02_plan/03_architecture/07-maven.md` |
 | 날짜 | 2026-11-22 |
 | 환경 | Windows 11, Docker 29.9.3, 앱 이미지 `ltis-tas-wiki-dev-app`(Tomcat 7.0 + OpenJDK 1.8.0_292 + Maven 3.9.9), MySQL 5.7 |

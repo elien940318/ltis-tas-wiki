@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-011 (`01_planning/01_feature/requirements.md`) |
 | 상태 | 완료 (2026-11-22) |
 | 작성일 | 2026-11-22 |
 | 로드맵 | `06-refactoring-roadmap.md` 1단계 |

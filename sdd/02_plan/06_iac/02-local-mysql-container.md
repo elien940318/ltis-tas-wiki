@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-003 (`01_planning/01_feature/requirements.md`) |
 | 상태 | 완료 (F8 인스톨러는 범위 밖, 남은 위험으로 기록) |
 | 작성일 | 2026-11-22 |
 | 기획 문서 | `01_planning/06_iac/local-dev-environment.md` |

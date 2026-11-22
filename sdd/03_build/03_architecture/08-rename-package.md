@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-012 (`01_planning/01_feature/requirements.md`) |
 | 계획 | `02_plan/03_architecture/08-rename-package.md` |
 | 검증 | `04_verify/03_architecture/08-rename-package.md` |
 | 날짜 | 2026-11-22 |

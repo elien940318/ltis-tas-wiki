@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-001 (`01_planning/01_feature/requirements.md`) |
 | 계획 | `02_plan/03_architecture/01-remove-redis.md` |
 | 구현 | `03_build/03_architecture/01-remove-redis.md` |
 | 검증일 | 2026-11-22 |

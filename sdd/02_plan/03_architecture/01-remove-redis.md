@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
+| 요구사항 | R-001 (`01_planning/01_feature/requirements.md`) |
 | 상태 | 완료 (F8 인스톨러만 미확인, 남은 위험으로 기록) |
 | 작성일 | 2026-11-22 |
 | 기획 문서 | `01_planning/03_architecture/runtime-architecture.md` (Redis 제거 반영) |
