@@ -385,8 +385,8 @@ public class CommonServiceImpl implements CommonService {
 
 
 	@Override
-	public List<WikiVo> getWikiSearchList(String wiki_text) throws Throwable {
-		return commonDao.getWikiSearchList(wiki_text);
+	public List<WikiVo> getWikiSearchList(String wiki_text, Integer viewerIdx) throws Throwable {
+		return commonDao.getWikiSearchList(wiki_text, viewerIdx);
 	}
 
 	@Override

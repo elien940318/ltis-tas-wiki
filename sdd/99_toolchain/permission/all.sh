@@ -1,0 +1,24 @@
+# R-043 공간 권한 확인 전체. 사용(저장소 루트): bash sdd/99_toolchain/permission/all.sh <개발 DB 백업 파일>
+[ -f "$1" ] || { echo "개발 DB 백업 파일을 인자로 주세요"; exit 1; }
+# DB 되돌리기 → 시험 데이터 → 조회 행렬 → 변경 행렬 → 목록 실측 (저장소 루트에서 실행)
+D="$(dirname "$0")"; . "$D/lib.sh"
+MSYS_NO_PATHCONV=1 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < "$(cygpath -w "$1" 2>/dev/null || echo "$1")" 2>/dev/null
+MSYS_NO_PATHCONV=1 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < "$(cygpath -w "$D/setup.sql" 2>/dev/null || echo "$D/setup.sql")" 2>/dev/null
+for p in "owner user@taswiki.local" "viewer r043u3@taswiki.test" "editor r043u4@taswiki.test" "stranger r043u5@taswiki.test" "admin admin@taswiki.local"; do login $p; done
+pc $J/owner -o /dev/null -d 'we_space_idx=2&we_wiki_title=r043secret&we_wiki_text=secretbody&we_wiki_markup=secretbody&weTag=r043tag' $B/wiki/new
+W=$(q "select max(we_wiki_idx) from we_wiki where we_space_idx=2")
+pc $J/owner -o /dev/null -d "we_wiki_idx=$W&we_space_idx=2&we_ins_user=2&we_wiki_title=r043secret&we_wiki_text=secretbody2&we_wiki_markup=secretbody2&we_wiki_revision=1&weTag=r043tag&weEditText=r043" $B/wiki/edit
+pc $J/owner -o /dev/null -d 'we_space_idx=2&we_bbs_title=r043secretpost&we_bbs_text=secretpostbody&noSpam=1&randomKey=1' $B/space/2/board/create
+pc $J/owner -o /dev/null -d "we_bbs_text=r043wcomment&we_ins_name=tester&noSpam=1&randomKey=1" $B/wiki/$W/insertComment
+pc $J/owner -o /dev/null -d "we_bbs_text=r043bcomment&we_ins_name=tester&noSpam=1&randomKey=1" $B/space/2/board/1/insertComment
+pc $J/owner -o /dev/null -d 'we_wiki_title=r043tpl&we_wiki_text=tplbody&we_wiki_markup=tplbody' $B/template/new/save
+pc $J/owner -o /dev/null -d "spaceIdx=2&wikiIdx=$W" $B/wiki/addFavorite
+q "insert into we_wiki_file (we_wiki_idx, we_file_real_name, we_file_save_name, we_file_save_path, we_file_type, we_file_size, we_wiki_revision, we_file_down, we_use_yn) values ($W,'r043.txt','r043.txt','/x/','txt',1,2,0,'Y')"
+echo "데이터: wiki=$W $(q "select concat('bbs=',max(we_bbs_idx)) from we_bbs") $(q "select concat('tag=',count(*)) from we_wiki_tag where we_wiki_idx=$W") $(q "select concat('fav=',count(*)) from we_favorite where we_wiki_idx=$W")"
+echo; echo "######## 조회 행렬"; bash "$D/read.sh"
+echo; echo "######## 변경 행렬"; bash "$D/write.sh"
+q "delete from we_space_user where we_user_idx=5; update we_space_join set we_join_status='REQUEST' where we_space_join_idx=3"
+echo; echo "######## 목록 실측 (stranger에 비공개 이름·제목이 없어야 함)"; bash "$D/lists.sh"
+# 끝나면 백업으로 되돌린다(시험 회원·공간·위키 없음)
+MSYS_NO_PATHCONV=1 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < "$(cygpath -w "$1" 2>/dev/null || echo "$1")" 2>/dev/null
+echo; echo "DB를 백업으로 되돌림: 회원 $(q "select count(*) from we_user")명, 공간 $(q "select count(*) from we_space")개"

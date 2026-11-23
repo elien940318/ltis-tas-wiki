@@ -157,7 +157,7 @@ public class MainController {
 	 * @throws Throwable
 	 */
 	@RequestMapping(value = "/search", method = RequestMethod.GET)
-	public ModelAndView searchResult(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
+	public ModelAndView searchResult(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
 		String temp = StringUtil.strNull(request.getParameter("qry"));
 		//String wiki_text = new String( temp.getBytes("ISO-8859-1"),"UTF-8");
 		String wiki_text = temp;
@@ -167,7 +167,7 @@ public class MainController {
 		List<WeSpace> weSpaceList = null;
 		
 		if(!"".equals(wiki_text)) {
-			wikiList = commonService.getWikiSearchList(wiki_text);
+			wikiList = commonService.getWikiSearchList(wiki_text, loginUser.getWeUserIdx());
 		}
 		
 		int wikiSize = 0;
@@ -218,11 +218,11 @@ public class MainController {
 		int allWikiCount = mainService.getAllWikiCount();
 
 		// 최근 업데이트 내역 가져오기
-		List<Map<String, String>> updatedList = mainService.getUpdatedList(0, 5);
+		List<Map<String, String>> updatedList = mainService.getUpdatedList(loginUser.getWeUserIdx(), 0, 5);
 
 		// 랭킹 가져오기
-		List<Map<String, String>> favorList = mainService.getFavorList();
-		List<Map<String, String>> agreeList = mainService.getAgreeList();
+		List<Map<String, String>> favorList = mainService.getFavorList(loginUser.getWeUserIdx());
+		List<Map<String, String>> agreeList = mainService.getAgreeList(loginUser.getWeUserIdx());
 		List<Map<String, String>> userPointList = mainService.getUserPointList();
 
 		//model.addAttribute("myActionList", myActionList); // 내 활동 내역 사용안함 
@@ -275,10 +275,11 @@ public class MainController {
 	 * @throws Throwable
 	 */
 	@RequestMapping(value="/moreitem/{type}", method = RequestMethod.GET)
-	public ModelAndView moreItem(@PathVariable("type") String type, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
+	public ModelAndView moreItem(@PathVariable("type") String type, @LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
 		Map<String, Object> param = new HashMap<String, Object>();
 		
-		Integer userIdx = Integer.parseInt(request.getParameter("userIdx"));
+		// R-043: 회원 번호는 요청 값(userIdx)이 아니라 로그인 세션에서 가져온다(남의 번호로 그 사람이 볼 수 있는 목록을 받지 못하게)
+		Integer userIdx = loginUser.getWeUserIdx();
 		Integer startRow = Integer.parseInt(request.getParameter("startRow"));
 		Integer endRow = Integer.parseInt(request.getParameter("endRow"));
 		List<Map<String, String>> recentList = null;
@@ -295,7 +296,7 @@ public class MainController {
 				recentList = mainService.getMyNotiList(userIdx, startRow, endRow);
 			} else if(type.equals("update")) {
 				// 최근 업데이트
-				recentList = mainService.getUpdatedList(startRow, endRow);
+				recentList = mainService.getUpdatedList(userIdx, startRow, endRow);
 			} 
 			
 			if(recentList.size() == 0) {

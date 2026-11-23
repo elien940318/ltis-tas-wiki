@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.admin.service.AdminWikiService;
 import com.ltis.taswiki.web.space.service.SpaceService;
+import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.wiki.parser.service.WikiFunctionService;
@@ -35,12 +36,17 @@ public class WikiApiController {
 	@Resource(name = "spaceService")
 	private SpaceService spaceService;
 
+	// R-043: 공간 권한의 서버 판정
+	@Resource(name = "spacePermissionService")
+	private SpacePermissionService spacePermissionService;
+
 	/** 공감하기. data: 공감 수(성공), -1 이미 공감, -2 오류, -3 본인 글 */
 	@RequestMapping(value = "/api/wikis/{wikiIdx}/agree", method = RequestMethod.POST)
 	@ResponseBody
 	public Map<String, Object> agree(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx)
 			throws Throwable {
 		ApiResponses.requireLogin(loginUser);
+		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
 		return ApiResponses.ok(wikiFunctionService.updateAgreeUserInsert(wikiIdx, loginUser.getWeUserIdx()));
 	}
 
@@ -50,6 +56,7 @@ public class WikiApiController {
 	public Map<String, Object> report(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx)
 			throws Throwable {
 		ApiResponses.requireLogin(loginUser);
+		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
 		return ApiResponses.message(wikiFunctionService.addWikiQuota(wikiIdx));
 	}
 
@@ -59,6 +66,8 @@ public class WikiApiController {
 	public Map<String, Object> protect(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx)
 			throws Throwable {
 		ApiResponses.requireGrade(loginUser, WIKI_MANAGER_GRADES);
+		// R-043: 등급만으로는 다른 공간의 위키도 잠글 수 있었다. 그 위키의 공간 수정 권한도 필요
+		spacePermissionService.requireEditWiki(loginUser, wikiIdx);
 		return ApiResponses.message(wikiFunctionService.updateWikiProdectStatus(wikiIdx));
 	}
 
@@ -68,6 +77,8 @@ public class WikiApiController {
 	public Map<String, Object> delete(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx,
 			@RequestParam("revision") Integer revision) throws Throwable {
 		ApiResponses.requireGrade(loginUser, WIKI_MANAGER_GRADES);
+		// R-043: 등급만으로는 다른 공간의 위키도 지울 수 있었다. 그 위키의 공간 수정 권한도 필요
+		spacePermissionService.requireEditWiki(loginUser, wikiIdx);
 		return ApiResponses.ok(adminWikiService.entityDeleteWiki(wikiIdx, revision, loginUser.getWeUserIdx()));
 	}
 
@@ -77,6 +88,7 @@ public class WikiApiController {
 	public Map<String, Object> spaceGroupAuthority(@LoginUser MemberSessionVo loginUser,
 			@PathVariable("spaceIdx") Integer spaceIdx) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
+		spacePermissionService.requireManage(loginUser, spaceIdx);
 		return ApiResponses.ok(spaceService.groupSelectedList(spaceIdx));
 	}
 
@@ -86,6 +98,7 @@ public class WikiApiController {
 	public Map<String, Object> spaceUserAuthority(@LoginUser MemberSessionVo loginUser,
 			@PathVariable("spaceIdx") Integer spaceIdx) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
+		spacePermissionService.requireManage(loginUser, spaceIdx);
 		return ApiResponses.ok(spaceService.userSelectedList(spaceIdx));
 	}
 }

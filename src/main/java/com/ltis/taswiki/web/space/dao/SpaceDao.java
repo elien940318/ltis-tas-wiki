@@ -167,10 +167,11 @@ public class SpaceDao extends AutowiredSqlSessionDaoSupport {
 		return checkUser;
 	}
 
-	public List<Map<String, String>> getUpdatedList(int spaceIdx, Integer startRow, Integer endRow) {
+	public List<Map<String, String>> getUpdatedList(int spaceIdx, Integer viewerIdx, Integer startRow, Integer endRow) {
 		List<Map<String, String>> list;
 		Map<String, Object> mapper = Maps.newHashMap();
 		mapper.put("spaceIdx", spaceIdx);
+		mapper.put("viewerIdx", viewerIdx);	// R-043
 		mapper.put("startRow", startRow);
 		mapper.put("endRow", endRow);
 		

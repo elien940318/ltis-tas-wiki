@@ -39,6 +39,8 @@
 		<intercept-url pattern="/admin/**" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/sysinfo" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/list" access="hasRole('ROLE_USER') and leastLevel(9)" />
+		<!-- R-043: 관리자 엑셀 양식 내려받기. 전에는 로그인한 누구나 파일 이름에 ../를 넣어 다른 파일을 읽을 수 있었다 -->
+		<intercept-url pattern="/common/download" access="hasRole('ROLE_USER') and leastLevel(9)" />
 
 		<!-- 로그인·가입 (비로그인) -->
 		<intercept-url pattern="/" access="permitAll" />

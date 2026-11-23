@@ -54,9 +54,11 @@ public class CommonDaoImpl extends AutowiredSqlSessionDaoSupport implements  Com
 
 	
 	@Override
-	public List<WikiVo> getWikiSearchList(String wiki_text) throws Throwable {
-		Map<String, String> mapper = new HashMap<String, String>();
+	public List<WikiVo> getWikiSearchList(String wiki_text, Integer viewerIdx) throws Throwable {
+		Map<String, Object> mapper = new HashMap<String, Object>();
 		mapper.put("wiki_text", wiki_text);
+		mapper.put("viewerIdx", viewerIdx);	// R-043: 볼 수 있는 공간만
+
 		
 		return getSqlSession().selectList("CommonManage.getWikiSearchList", mapper);
 	}

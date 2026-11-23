@@ -4,4 +4,5 @@
 	<comment>exceptions.properties</comment>
 	<entry key="exception.default.message">오류가 발생하였습니다. 관리자에게 문의해 주십시오.</entry>
 	<entry key="exception.resource_not_found.message">{0} 자원이 존재하지 않습니다.</entry>
+	<entry key="exception.space_access_denied.message">이 공간에 대한 권한이 없습니다.</entry>
 </properties>

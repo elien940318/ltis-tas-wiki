@@ -48,7 +48,7 @@ public interface CommonDao {
 	 * @param weWikiText
 	 * @return
 	 */
-	List<WikiVo> getWikiSearchList(String wiki_text) throws Throwable;
+	List<WikiVo> getWikiSearchList(String wiki_text, Integer viewerIdx) throws Throwable;
 
 	/**
 	 * @param domain

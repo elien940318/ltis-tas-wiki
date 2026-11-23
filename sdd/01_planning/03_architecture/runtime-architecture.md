@@ -78,6 +78,15 @@
 - JS에서 서버 응답(JSON)으로 HTML 문자열을 만들 때: `GliderWiki.Utils.escapeHtml(값)`(`wiki.js`, 모든 레이아웃). JSON을 `<script>`에 넣을 때는 `eval('…')`로 감싸지 않고 그대로 대입한다.
 - 예외: 위키 본문(`we_wiki_markup`)과 그 목차 제목(`we_summary_title`, 파서가 `"`를 `&#34;`로 저장하고 앵커 `id`와 맞춰 씀)은 그대로 출력한다. 8단계(새니타이저)에서 다룬다. Spring 폼 태그(`form:input` 등)는 스스로 이스케이프하므로 감싸지 않는다.
 
+## 공간 권한 (2026-11-23, R-043)
+- 공간의 조회·수정 권한은 각각 `ALLGROUP`(로그인한 모두) / `GROUP`(지정 그룹) / `USER`(지정 회원)이고, 개설자는 `we_admin_idx`다. **서버가 판정한다**: `SpacePermissionService`(`web/space/service`). 화면 메뉴의 확인(`/api/authority/wiki`, `/space/checkSearchSpaceInfo`)도 같은 판정을 쓰지만 표시용일 뿐이다.
+  - 관리: 등급 9, 개설자 / 수정: 관리 + 수정 `ALLGROUP` + 수정 권한 행 / 조회: 수정 + 조회 `ALLGROUP` + 조회 권한 행
+  - 조회 권한: 보기, 내보내기, 첨부 내려받기, 즐겨찾기, 공감·신고, 위키 댓글·게시판 글·댓글 쓰기. 수정 권한: 위키 작성·수정·삭제·잠금, 첨부 삭제, 리비전 되돌리기. 관리: 공간 설정, 가입 관리, 초대, 권한 목록. 글·댓글 수정·삭제는 작성자·개설자·등급 9, 템플릿 삭제는 작성자·등급 9.
+- **대상의 공간은 서버가 찾는다**(`spaceOfWiki`, `spaceOfBoard`, `wikiOfFile`). 폼이나 경로의 `spaceIdx`를 믿지 않는다. 게시판 경로의 공간과 글의 공간이 다르면 404. 위키 수정은 위키의 실제 공간으로 덮어쓴다.
+- 거부는 `SpaceAccessDeniedException`(403). 화면은 403 화면, 화면 경로의 POST는 레이아웃 없는 403, `/api/**`는 403 `FORBIDDEN`. 없는 대상은 `ResourceNotFoundException`(404).
+- **여러 공간을 가로지르는 목록**은 SQL 조각 `SpaceManage.viewableSpace`로 거른다(`<include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>`, 매퍼 인자 `viewerIdx` = 로그인 회원 번호). 적용: 대시보드·최근 업데이트·즐겨찾기·공감 목록, 검색. 태그 결과는 컨트롤러에서 거른다.
+- 자체 ORM(`entityService.getRowEntity`)은 값이 있는 필드로만 조건을 만든다. 번호가 `null`이면 아무 행이나 돌아올 수 있으니 조회 전에 확인한다.
+
 ## CSRF (2026-11-23, R-026)
 - GET·HEAD·OPTIONS·TRACE 외의 **모든 요청에 토큰이 필요하다**. 예외 경로는 없다(로그인·가입·아이디 찾기도). 없거나 틀리면 403(`/api/**`는 `CSRF_INVALID` JSON, 그 밖의 POST는 레이아웃 없는 403 화면).
 - 토큰은 쿠키 `XSRF-TOKEN`(`CookieCsrfTokenRepository`, JS가 읽도록 HttpOnly 끔)에 있다. 헤더 `X-XSRF-TOKEN` 또는 파라미터 `_csrf`로 보낸다. 로그인하면 토큰이 바뀐다. React(7단계)도 같은 쿠키·헤더를 쓴다.

@@ -21,6 +21,9 @@ import javax.servlet.http.HttpServletResponse;
 import net.sf.json.JSONArray;
 
 import com.ltis.taswiki.framework.exception.DBHandleException;
+import com.ltis.taswiki.framework.exception.ResourceNotFoundException;
+import com.ltis.taswiki.framework.exception.SpaceAccessDeniedException;
+import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.util.GliderTagParser;
 import com.ltis.taswiki.web.common.service.EntityService;
@@ -72,6 +75,10 @@ public class TemplateController {
 	
 	@Autowired
 	private CommonService commonService;
+
+	// R-043: 등급 판정(isAdmin)
+	@Autowired
+	private SpacePermissionService spacePermissionService;
 	
 	
 	/**
@@ -248,6 +255,13 @@ public class TemplateController {
 		temp.setWe_template_idx(weTemplateIdx);
 		
 		WeTemplate domain = (WeTemplate) entityService.getRowEntity(temp);
+		// R-043: 템플릿은 작성자와 등급 9만 지운다(전에는 번호만 알면 누구나)
+		if (domain == null) {
+			throw new ResourceNotFoundException(WeTemplate.class, weTemplateIdx);
+		}
+		if (!spacePermissionService.isAdmin(loginUser) && (domain.getWe_ins_user() == null || !domain.getWe_ins_user().equals(loginUser.getWeUserIdx()))) {
+			throw new SpaceAccessDeniedException("템플릿 작성자가 아님: template=" + weTemplateIdx + ", user=" + loginUser.getWeUserIdx());
+		}
 		domain.setWe_use_yn("N");
 
 		JsonResponse res = new JsonResponse();

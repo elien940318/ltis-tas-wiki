@@ -121,16 +121,16 @@ public class MainService {
 	 * @param endRow
 	 * @return
 	 */
-	public List<Map<String, String>> getUpdatedList(Integer startRow, Integer endRow) {
-		return mainDao.getUpdatedList(startRow, endRow);
+	public List<Map<String, String>> getUpdatedList(Integer viewerIdx, Integer startRow, Integer endRow) {
+		return mainDao.getUpdatedList(viewerIdx, startRow, endRow);
 	}
 
-	public List<Map<String, String>> getFavorList() {
-		return mainDao.getFavorList();
+	public List<Map<String, String>> getFavorList(Integer viewerIdx) {
+		return mainDao.getFavorList(viewerIdx);
 	}
 
-	public List<Map<String, String>> getAgreeList() {
-		return mainDao.getAgreeList();
+	public List<Map<String, String>> getAgreeList(Integer viewerIdx) {
+		return mainDao.getAgreeList(viewerIdx);
 	}
 
 	public List<Map<String, String>> getUserPointList() {

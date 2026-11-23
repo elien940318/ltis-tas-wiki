@@ -20,6 +20,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 
 import com.ltis.taswiki.framework.exception.GliderwikiException;
+import com.ltis.taswiki.framework.exception.ResourceNotFoundException;
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.util.PageNavigation;
 import com.ltis.taswiki.util.RequestManager;
@@ -28,6 +29,7 @@ import com.ltis.taswiki.web.domain.WeBbs;
 import com.ltis.taswiki.web.domain.WeBbsComment;
 import com.ltis.taswiki.web.space.service.BoardService;
 import com.ltis.taswiki.web.space.service.SpaceService;
+import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.SystemConst;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
@@ -74,8 +76,21 @@ public class BoardController {
 	@Autowired
 	private RequestManager requestManager;
 
+	// R-043: 공간 권한의 서버 판정
+	@Resource(name = "spacePermissionService")
+	private SpacePermissionService spacePermissionService;
+
+	/** 글·댓글의 수정·삭제: 작성자, 등급 9, 공간 개설자 */
+	private void requireAuthorOrManager(MemberSessionVo loginUser, Integer insUser, int spaceIdx) throws Throwable {
+		if (insUser != null && insUser.equals(loginUser.getWeUserIdx())) {
+			return;
+		}
+		spacePermissionService.requireManage(loginUser, spaceIdx);
+	}
+
 	@RequestMapping(value = "", method = RequestMethod.GET)
 	public String list(HttpServletRequest request, @PathVariable("spaceIdx") Integer spaceIdx, @LoginUser MemberSessionVo loginUser, ModelMap model) throws Throwable {
+		spacePermissionService.requireView(loginUser, spaceIdx);
 		int nowPage = 1;
 
 		//현재 페이지값 세팅
@@ -108,7 +123,8 @@ public class BoardController {
 
 	@RequestMapping(value = "/form", method = RequestMethod.GET)
 	public String createForm(@PathVariable("spaceIdx") Integer spaceIdx, @LoginUser MemberSessionVo loginUser,
-			ModelMap model) {
+			ModelMap model) throws Throwable {
+		spacePermissionService.requireView(loginUser, spaceIdx);
 
 		if(loginUser.isGuest()) {
 			throw new GliderwikiException("로그인 정보가 올바르지 않습니다");
@@ -130,7 +146,9 @@ public class BoardController {
 
 	@RequestMapping(value = "/{boardIdx}/form", method = RequestMethod.GET)
 	public String updateForm(@PathVariable("spaceIdx") Integer spaceIdx, @PathVariable("boardIdx") Integer boardIdx, @LoginUser MemberSessionVo loginUser,
-			ModelMap model) {
+			ModelMap model) throws Throwable {
+		spacePermissionService.requireBoardInSpace(spaceIdx, boardIdx);
+		spacePermissionService.requireView(loginUser, spaceIdx);
 
 		if(loginUser.isGuest()) {
 			throw new GliderwikiException("로그인 정보가 올바르지 않습니다");
@@ -138,9 +156,8 @@ public class BoardController {
 		
 		WeBbs board = boardService.show(boardIdx);
 		
-		if(board.getWe_ins_user() != loginUser.getWeUserIdx()) {
-			throw new GliderwikiException("수정권한이 없습니다.");
-		}
+		// R-043: 수정 저장(PUT)과 같은 기준: 작성자, 공간 개설자, 등급 9
+		requireAuthorOrManager(loginUser, board.getWe_ins_user(), spaceIdx);
 		
 		String randomKey = StringUtil.getRandomKey();
 		
@@ -153,7 +170,10 @@ public class BoardController {
 	}
 
 	@RequestMapping(value = "/{boardIdx}", method = RequestMethod.GET)
-	public String show(@PathVariable("spaceIdx") Integer spaceIdx, @PathVariable("boardIdx") Integer boardIdx, @LoginUser MemberSessionVo loginUser, ModelMap model) {
+	public String show(@PathVariable("spaceIdx") Integer spaceIdx, @PathVariable("boardIdx") Integer boardIdx, @LoginUser MemberSessionVo loginUser, ModelMap model) throws Throwable {
+		// R-043: 경로의 공간과 글의 공간이 같아야 하고(다른 공간 경로로 비공개 글을 열지 못하게), 그 공간을 볼 수 있어야 한다
+		spacePermissionService.requireBoardInSpace(spaceIdx, boardIdx);
+		spacePermissionService.requireView(loginUser, spaceIdx);
 		boardService.updateHitCount(boardIdx);
 
 		String randomKey = StringUtil.getRandomKey();
@@ -180,7 +200,8 @@ public class BoardController {
 
 
 	@RequestMapping(value = "/create", method = RequestMethod.POST)
-	public String create(HttpServletRequest request, @LoginUser MemberSessionVo loginUser, @Valid WeBbs weBbs) {
+	public String create(HttpServletRequest request, @LoginUser MemberSessionVo loginUser, @Valid WeBbs weBbs) throws Throwable {
+		spacePermissionService.requireView(loginUser, weBbs.getWe_space_idx());
 		
 		if(loginUser.isGuest()) {
 			throw new GliderwikiException("로그인 정보가 올바르지 않습니다");
@@ -195,7 +216,14 @@ public class BoardController {
 	}
 
 	@RequestMapping(value = "/create", method = RequestMethod.PUT)
-	public String update(@LoginUser MemberSessionVo loginUser, @Valid WeBbs weBbs) {
+	public String update(@LoginUser MemberSessionVo loginUser, @Valid WeBbs weBbs) throws Throwable {
+		// R-043: 전에는 누구나 남의 글을 고칠 수 있었다. 원래 글의 공간을 쓴다(폼의 공간 번호를 믿지 않음)
+		WeBbs origin = boardService.show(weBbs.getWe_bbs_idx());
+		if (origin == null) {
+			throw new ResourceNotFoundException(WeBbs.class, weBbs.getWe_bbs_idx());
+		}
+		requireAuthorOrManager(loginUser, origin.getWe_ins_user(), origin.getWe_space_idx());
+		weBbs.setWe_space_idx(origin.getWe_space_idx());
 
 		if(loginUser.isGuest()) {
 			throw new GliderwikiException("로그인 정보가 올바르지 않습니다");
@@ -208,7 +236,14 @@ public class BoardController {
 	}
 
 	@RequestMapping(value = "/delete", method = RequestMethod.POST)
-	public String delete(@LoginUser MemberSessionVo loginUser, @RequestParam("boardIdx") int boardIdx, @RequestParam("spaceIdx") int spaceIdx) {
+	public String delete(@LoginUser MemberSessionVo loginUser, @RequestParam("boardIdx") int boardIdx, @RequestParam("spaceIdx") int spaceIdx) throws Throwable {
+		// R-043: 전에는 누구나 남의 글을 지울 수 있었다
+		WeBbs origin = boardService.show(boardIdx);
+		if (origin == null) {
+			throw new ResourceNotFoundException(WeBbs.class, boardIdx);
+		}
+		requireAuthorOrManager(loginUser, origin.getWe_ins_user(), origin.getWe_space_idx());
+		spaceIdx = origin.getWe_space_idx();
 
 		if(loginUser.isGuest()) {
 			throw new GliderwikiException("로그인 정보가 올바르지 않습니다");
@@ -229,7 +264,9 @@ public class BoardController {
 	 */
 	@RequestMapping(value = "/{boardIdx}/insertComment", method = RequestMethod.POST)
 	public String insertComment(HttpServletRequest request, @PathVariable("spaceIdx") Integer spaceIdx, 
-			@PathVariable("boardIdx") Integer boardIdx, @LoginUser MemberSessionVo loginUser, @Valid WeBbsComment weBbsComment) {
+			@PathVariable("boardIdx") Integer boardIdx, @LoginUser MemberSessionVo loginUser, @Valid WeBbsComment weBbsComment) throws Throwable {
+		spacePermissionService.requireBoardInSpace(spaceIdx, boardIdx);
+		spacePermissionService.requireView(loginUser, spaceIdx);
 		
 		String noSpam = StringUtil.strNull(request.getParameter("noSpam"));
 		String randomKey = StringUtil.strNull(request.getParameter("randomKey"));
@@ -265,13 +302,18 @@ public class BoardController {
 	 * @throws Throwable
 	 */
 	@RequestMapping(value = "/{boardIdx}/updateComment", method = RequestMethod.POST)
-	public ModelAndView updateComment(@PathVariable("boardIdx") Integer boardIdx, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
+	public ModelAndView updateComment(@PathVariable("boardIdx") Integer boardIdx, @LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
 		logger.debug("##updateComment");
 		String weBbsCommentIdx = request.getParameter("weBbsCommentIdx");
 		String weBbsText = request.getParameter("weBbsText");
 		
 		WeBbsComment domain = new WeBbsComment();
 		domain = commonService.getWeBbsComment(weBbsCommentIdx);
+		// R-043: 전에는 누구나 남의 댓글을 고칠 수 있었다. 댓글이 이 글의 것이고 작성자(또는 개설자·등급 9)여야 한다
+		if (domain == null || !boardIdx.equals(domain.getWe_bbs_idx())) {
+			throw new ResourceNotFoundException(WeBbsComment.class, weBbsCommentIdx);
+		}
+		requireAuthorOrManager(loginUser, domain.getWe_ins_user(), spacePermissionService.spaceOfBoard(boardIdx));
 		
 		domain.setWe_ins_date(new Date());
 		domain.setWe_bbs_idx(boardIdx);
@@ -312,7 +354,12 @@ public class BoardController {
 		
 		int result = 0;
 		Map<String, Object> param = new HashMap<String, Object>();
-		if(domain.getWe_ins_user() == Integer.parseInt(weUserIdx) || loginUser.getWeGrade() == 9) {
+		// R-043: 화면이 보낸 회원 번호(weUserIdx)가 아니라 로그인 사용자로 판정한다(전에는 값을 바꾸면 남의 댓글을 지울 수 있었다)
+		if (domain == null || !boardIdx.equals(domain.getWe_bbs_idx())) {
+			throw new ResourceNotFoundException(WeBbsComment.class, weBbsCommentIdx);
+		}
+		requireAuthorOrManager(loginUser, domain.getWe_ins_user(), spacePermissionService.spaceOfBoard(boardIdx));
+		{
 			domain.setWe_use_yn("N");
 			domain.setWe_ins_user(loginUser.getWeUserIdx());
 			domain.setWe_ins_date(new Date());
@@ -335,10 +382,11 @@ public class BoardController {
 	
 	@RequestMapping(value = "/getComment", method = RequestMethod.GET)
 	public ModelAndView getComment(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, 
-			HttpServletResponse response, ModelAndView modelAndView) {
+			HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
 		String weBbsCommentIdx = StringUtil.strNull(request.getParameter("weBbsCommentIdx"));
 		String weUserIdx = StringUtil.strNull(request.getParameter("weUserIdx"));
 		String weBbsIdx = StringUtil.strNull(request.getParameter("weBbsIdx"));
+		spacePermissionService.requireView(loginUser, spacePermissionService.spaceOfBoard(Integer.parseInt(weBbsIdx)));
 		
 
 		if(loginUser.isGuest()) {

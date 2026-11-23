@@ -1,0 +1,24 @@
+# 공간 권한 확인 (curl 권한 행렬)
+
+공간의 조회·수정·관리 권한을 서버가 검사하는지 역할별로 확인한다(R-043, 2026-11-23). 개발 DB에 시험 회원과 비공개 공간을 만들고, 끝나면 주어진 백업으로 되돌린다.
+
+| 파일 | 내용 |
+|---|---|
+| `setup.sql` | 시험 데이터: 회원 3(조회만)·4(수정 가능)·5(권한 없음)는 회원 2(user@)를 복제(같은 비밀번호), 공간 2는 회원 2가 개설한 비공개 공간(조회·수정 `USER`), 회원 5의 가입 신청 |
+| `lib.sh` | `pc`(CSRF 토큰을 붙이는 curl), `login`, `q`(DB 조회) |
+| `read.sh` | 조회 경로 28개를 역할 5개(stranger·viewer·editor·owner·admin)로 부른 표 |
+| `write.sh` | 변경 요청 38개. 권한 없는 역할로 먼저 보내 403·404를 확인하고, 권한 있는 역할로 성공을 확인한다. 끝에 DB 상태 |
+| `lists.sh` | 목록 화면 23개에 권한 없는 회원(stranger)에게 비공개 공간의 이름·제목이 나오는지 |
+| `all.sh` | 백업으로 되돌리기 → `setup.sql` → 개설자로 위키·게시글·댓글·템플릿·즐겨찾기 만들기 → 위 셋 → 백업으로 되돌리기 |
+
+## 실행
+앱을 띄운 상태에서 저장소 루트에서(Git Bash).
+```bash
+docker compose exec -T mysql mysqldump -uroot -ppass --single-transaction --default-character-set=utf8 glider > backup.sql
+bash sdd/99_toolchain/permission/all.sh backup.sql | tee result.txt
+grep -c '^OK ' result.txt; grep '^!!' result.txt     # 38, 없음
+```
+판정(2026-11-23 기준): 조회 표는 stranger 403(다른 공간 경로는 모두 404), viewer는 보기만, editor는 보기·수정, owner·admin은 모두(공간 설정 화면은 보안 설정의 등급 3 규칙 때문에 등급 1인 owner도 403). 변경 행렬 `OK` 38·`!!` 0. 목록은 stranger 칸이 비어 있음(`/user/myspace`는 본인이 가입 신청한 공간이라 나오는 것이 정상).
+
+- 첨부 내려받기는 가짜 첨부(`/x/r043.txt`)라 권한 통과 뒤 파일이 없다는 로그가 남는다(정상).
+- 앱이 막 떴을 때 실행하면 로그인이 실패할 수 있다. 첫 화면이 200이 된 뒤 몇 초 기다린다.

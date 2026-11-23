@@ -11,6 +11,9 @@ import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WeWikiBak;
 import com.ltis.taswiki.web.space.service.SpaceService;
+import com.ltis.taswiki.web.space.service.SpacePermissionService;
+import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
+import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.SpaceInfoVo;
 import com.ltis.taswiki.web.wiki.engine.service.WikiEngineService;
 import com.ltis.taswiki.web.wiki.parser.service.WikiService;
@@ -44,6 +47,10 @@ public class EngineController {
 	@Autowired
 	private EntityService entityService;
 
+	// R-043: 공간 권한의 서버 판정
+	@Resource(name = "spacePermissionService")
+	private SpacePermissionService spacePermissionService;
+
 
 	/**
 	 * 리비전 리스트
@@ -56,8 +63,9 @@ public class EngineController {
 	@RequestMapping(value = "/wiki/engine/{wikiIdx}")
 	public String list(
 				Model model,
-//				@LoginUser MemberSessionVo loginUser,
+				@LoginUser MemberSessionVo loginUser,
 				@PathVariable(value = "wikiIdx" ) int wikiIdx) throws Throwable {
+		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
 		// 위키 리스트
 		List<WeWiki> wikiList = new LinkedList<WeWiki>();
 
@@ -123,10 +131,11 @@ public class EngineController {
 	@RequestMapping(value = "/wiki/diff/{wikiIdx}/{wikiRev}/{wikiBakRev}")
 	public String diffContent(
 						Model model,
-//						@LoginUser MemberSessionVo loginUser,
+						@LoginUser MemberSessionVo loginUser,
 						@PathVariable(value = "wikiIdx" ) int wikiIdx,
 						@PathVariable(value = "wikiRev" ) int wikiRev,
-						@PathVariable(value = "wikiBakRev") int wikiBakRev) {
+						@PathVariable(value = "wikiBakRev") int wikiBakRev) throws Throwable {
+		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
 		int wikiBaseRev = 0;
 		WeWiki weWiki = null;
 		WeWikiBak wikiBak = null;
@@ -203,10 +212,12 @@ public class EngineController {
 	@RequestMapping(value = "/wiki/replace/{wikiIdx}/{wikiRev}/{wikiBakRev}", method = RequestMethod.POST)
 	public String replace(
 						Model model,
-//						@LoginUser MemberSessionVo loginUser,
+						@LoginUser MemberSessionVo loginUser,
 						@PathVariable(value = "wikiIdx") int wikiIdx,
 						@PathVariable(value = "wikiRev") int wikiRev,
 						@PathVariable(value = "wikiBakRev") int wikiBakRev) throws Throwable {
+		// R-043: 리비전 되돌리기는 위키의 공간 수정 권한(전에는 로그인만 하면 누구나)
+		spacePermissionService.requireEditWiki(loginUser, wikiIdx);
 /*
 		=================================================
 		 |                    | WE_BAK_IDX       |     |

@@ -526,8 +526,8 @@ public class SpaceService {
 		return result;
 	}
 
-	public List<Map<String, String>> getUpdatedList(int spaceIdx, Integer startRow, Integer endRow) {
-		return spaceDao.getUpdatedList(spaceIdx, startRow, endRow);
+	public List<Map<String, String>> getUpdatedList(int spaceIdx, Integer viewerIdx, Integer startRow, Integer endRow) {
+		return spaceDao.getUpdatedList(spaceIdx, viewerIdx, startRow, endRow);
 	}
 
 	public List<Map<String, String>> getRecentFileList(int spaceIdx) {
@@ -604,41 +604,5 @@ public class SpaceService {
 		}
 
 		return weSpaceImage.getRealImagePath();
-	}
-
-	public WebConstant checkSearchSpaceInfo(AuthorityType type, int spaceIdx, int userIdx, String authorityType) throws Throwable {
-		WeProfile userInfo = commonService.getUserProfileInfo(userIdx);
-		
-		
-		if (StringUtils.equals("GROUP", type.name())) {
-			
-			// 관리자는 권한 검사를 하지 않는다. 
-			if(userInfo.getWe_grade() != 9) {
-				List<Map<String, Object>> result = spaceDao.checkGroupIntoMe(spaceIdx, userIdx, authorityType);
-
-				if (CollectionUtils.isEmpty(result)) {
-					return WebConstant.FAIL;
-				}
-			}
-			
-
-			return WebConstant.SUCCESS;
-		}
-
-		if (StringUtils.equals("USER", type.name())) {
-			logger.debug("loglog : {}{}", spaceIdx, userIdx);
-			
-			if(userInfo.getWe_grade() != 9) {
-				Integer result = spaceDao.checkUserIntoMe(spaceIdx, userIdx, authorityType);
-
-				if (result == 0) {
-					return WebConstant.FAIL;
-				}
-			}
-			
-			return WebConstant.SUCCESS;
-		}
-
-		return WebConstant.FAIL;
 	}
 }

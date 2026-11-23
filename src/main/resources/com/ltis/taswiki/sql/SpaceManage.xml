@@ -6,6 +6,27 @@
 
 <mapper namespace="SpaceManage">
 
+	<!--
+		R-043: viewerIdx(로그인 회원 번호)가 볼 수 있는 공간인지. SpacePermissionService.canView와 같은 기준이다
+		(조회 또는 수정 ALLGROUP, 개설자, 등급 9, 공개 설정에 맞는 조회·수정 권한 행). 여러 공간을 가로지르는 목록 쿼리에 넣는다.
+		사용: <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
+		viewerIdx가 없으면 ALLGROUP 공간만 남는다(빠뜨려도 전체가 보이지 않게)
+	-->
+	<sql id="SpaceManage.viewableSpace">
+		EXISTS (
+			SELECT 1 FROM we_space vs
+			WHERE vs.we_space_idx = ${spaceCol}
+			AND ( vs.we_view_privacy = 'ALLGROUP' OR vs.we_edit_privacy = 'ALLGROUP'
+				OR vs.we_admin_idx = #{viewerIdx}
+				OR EXISTS (SELECT 1 FROM we_profile vp WHERE vp.we_user_idx = #{viewerIdx} AND vp.we_grade = 9)
+				OR (vs.we_view_privacy = 'USER' AND EXISTS (SELECT 1 FROM we_space_user vu WHERE vu.we_space_idx = vs.we_space_idx AND vu.we_user_idx = #{viewerIdx} AND vu.we_view_permit = '1'))
+				OR (vs.we_edit_privacy = 'USER' AND EXISTS (SELECT 1 FROM we_space_user vu WHERE vu.we_space_idx = vs.we_space_idx AND vu.we_user_idx = #{viewerIdx} AND vu.we_edit_permit = '1'))
+				OR (vs.we_view_privacy = 'GROUP' AND EXISTS (SELECT 1 FROM we_space_group vg INNER JOIN we_group_user vgu ON vg.we_group_idx = vgu.we_group_idx WHERE vg.we_space_idx = vs.we_space_idx AND vgu.we_user_idx = #{viewerIdx} AND vg.we_view_permit = 1))
+				OR (vs.we_edit_privacy = 'GROUP' AND EXISTS (SELECT 1 FROM we_space_group vg INNER JOIN we_group_user vgu ON vg.we_group_idx = vgu.we_group_idx WHERE vg.we_space_idx = vs.we_space_idx AND vgu.we_user_idx = #{viewerIdx} AND vg.we_edit_permit = 1))
+			)
+		)
+	</sql>
+
 	<!-- 그룹에 속한 사용자 리스트 조회 -->
 	<select id="SpaceManage.getGroupUserList" parameterType="int" resultType="groupUserVo">
 		select /* AdminManage.getGroupUserList - 그룹에 속한 사용자 리스트 조회 */

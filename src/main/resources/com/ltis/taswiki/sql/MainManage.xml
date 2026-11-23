@@ -62,7 +62,8 @@
 		ON a.we_ins_user = c.we_user_idx
 		LEFT JOIN (SELECT we_wiki_idx,we_space_idx FROM we_favorite WHERE we_user_idx=#{userIdx} AND we_favorite_type='WIKI' AND we_use_yn='Y') d
 		ON a.we_space_idx = d.we_space_idx AND a.we_wiki_idx = d.we_wiki_idx
-		WHERE  a.WE_USE_YN = 'Y' 
+		WHERE  a.WE_USE_YN = 'Y'
+		AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="a.we_space_idx"/></include>
 		GROUP BY a.we_wiki_title
 			   , a.we_ins_date
 		<choose>
@@ -104,6 +105,7 @@
 			INNER JOIN we_user d
 			ON a.we_user_idx=d.we_user_idx AND b.we_ins_user=d.we_user_idx AND c.we_user_idx=d.we_user_idx
 			WHERE a.we_wiki_status='S'
+			AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
 			<if test="spaceIdx != null">
 			AND b.we_space_idx=#{spaceIdx}
 			</if>
@@ -131,15 +133,17 @@
 		INNER JOIN we_wiki b
 		ON a.we_wiki_idx = b.we_wiki_idx
 		and b.WE_USE_YN = 'Y'
+		WHERE <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
 	</select>
 
 	<select id="MainManage.getAgreeList" resultType="java.util.HashMap">
 		SELECT we_wiki_idx
 	         , we_wiki_title
 	         , we_wiki_agree
-		FROM we_wiki
+		FROM we_wiki w
 		WHERE we_wiki_status='S'
 		AND we_use_yn='Y'
+		AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.we_space_idx"/></include>
 		ORDER BY we_wiki_agree DESC
 		LIMIT 5
 	</select>

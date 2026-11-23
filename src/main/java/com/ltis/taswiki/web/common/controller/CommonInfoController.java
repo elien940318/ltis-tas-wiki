@@ -10,6 +10,8 @@
  */
 package com.ltis.taswiki.web.common.controller;
 
+import com.ltis.taswiki.framework.exception.FilePermitMsgException;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -204,6 +206,10 @@ public class CommonInfoController {
 		logger.debug("#realPath : " + realPath);
 		
 		String fileName = StringUtil.strNull(request.getParameter("filaName"));
+		// R-043: 경로 조작 차단. 양식 파일 이름만 받는다
+		if (fileName.isEmpty() || fileName.contains("..") || fileName.contains("/") || fileName.contains("\\")) {
+			throw new FilePermitMsgException("잘못된 파일 이름입니다.");
+		}
 		
 		logger.debug("*************** 파일 다운로드 합니다 *******************");
 		

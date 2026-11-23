@@ -44,6 +44,7 @@ public class MainDao extends AutowiredSqlSessionDaoSupport {
 		Map<String, Object> mapper = Maps.newHashMap();
 		mapper.put("userIdx", userIdx);
 		mapper.put("listType", listType);
+		mapper.put("viewerIdx", userIdx);	// R-043: 볼 수 있는 공간만(SpaceManage.viewableSpace)
 		mapper.put("startRow", startRow);
 		mapper.put("endRow", endRow);
 		
@@ -59,8 +60,9 @@ public class MainDao extends AutowiredSqlSessionDaoSupport {
 	 * @return
 	 */
 	@SuppressWarnings("unchecked")
-	public List<Map<String, String>> getUpdatedList(Integer startRow, Integer endRow) {
+	public List<Map<String, String>> getUpdatedList(Integer viewerIdx, Integer startRow, Integer endRow) {
 		Map<String, Object> mapper = Maps.newHashMap();
+		mapper.put("viewerIdx", viewerIdx);	// R-043
 		
 		mapper.put("startRow", startRow);
 		mapper.put("endRow", endRow);
@@ -71,15 +73,19 @@ public class MainDao extends AutowiredSqlSessionDaoSupport {
 	}
 
 	@SuppressWarnings("unchecked")
-	public List<Map<String, String>> getFavorList() {
-		List<Map<String, String>> favoriteList = getSqlSession().selectList("MainManage.getFavorList");
+	public List<Map<String, String>> getFavorList(Integer viewerIdx) {
+		Map<String, Object> mapper = Maps.newHashMap();
+		mapper.put("viewerIdx", viewerIdx);	// R-043
+		List<Map<String, String>> favoriteList = getSqlSession().selectList("MainManage.getFavorList", mapper);
 
 		return favoriteList;
 	}
 
 	@SuppressWarnings("unchecked")
-	public List<Map<String, String>> getAgreeList() {
-		List<Map<String, String>> agreeList = getSqlSession().selectList("MainManage.getAgreeList");
+	public List<Map<String, String>> getAgreeList(Integer viewerIdx) {
+		Map<String, Object> mapper = Maps.newHashMap();
+		mapper.put("viewerIdx", viewerIdx);	// R-043
+		List<Map<String, String>> agreeList = getSqlSession().selectList("MainManage.getAgreeList", mapper);
 
 		return agreeList;
 	}

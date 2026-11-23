@@ -213,6 +213,7 @@
 		AND 	we_wiki_text  LIKE CONCAT('%', #{wiki_text}, '%')
 		</if>
 		AND     we_use_yn = 'Y'
+		AND     <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
 	</select>
 	
 	<!-- 그룹 목록을 조회한다.  -->

@@ -9,12 +9,18 @@
  */
 package com.ltis.taswiki.web.wiki.keyword.controller;
 
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ltis.taswiki.web.domain.WeSpace;
+import com.ltis.taswiki.web.space.service.SpacePermissionService;
+import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
+import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.WikiTagVo;
 import com.ltis.taswiki.web.vo.WikiVo;
 import com.ltis.taswiki.web.wiki.keyword.service.TagService;
@@ -38,6 +44,10 @@ public class TagController {
 
 	@Autowired
 	private TagService tagService;
+
+	// R-043: 볼 수 없는 공간의 위키는 태그 결과에서 뺀다
+	@Autowired
+	private SpacePermissionService spacePermissionService;
 
 	/**
 	 * 태그 목록을 조회한다.
@@ -70,7 +80,7 @@ public class TagController {
 	 * @throws Throwable
 	 */
 	@RequestMapping(value = "/space/tag/{tagName}", method = RequestMethod.GET)
-	public ModelAndView tagCloud(@PathVariable("tagName") String tagName, HttpServletRequest request,
+	public ModelAndView tagCloud(@PathVariable("tagName") String tagName, @LoginUser MemberSessionVo loginUser, HttpServletRequest request,
 			HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
 		
 		//String queryTagName = new String( tagName.getBytes("ISO-8859-1"),"UTF-8");
@@ -85,6 +95,16 @@ public class TagController {
 		List<WikiTagVo> tagVoList = tagService.getTagList();
 
 		wikiList = tagService.createWikiListWithTag(queryTagName);
+		Map<Integer, Boolean> viewable = new HashMap<Integer, Boolean>();
+		for (Iterator<WikiVo> it = wikiList.iterator(); it.hasNext();) {
+			Integer spaceIdx = it.next().getWeSpaceIdx();
+			if (!viewable.containsKey(spaceIdx)) {
+				viewable.put(spaceIdx, spacePermissionService.canViewSpace(loginUser, spaceIdx));
+			}
+			if (!viewable.get(spaceIdx)) {
+				it.remove();
+			}
+		}
 
 		weSpaceList = tagService.createSpaceListWithTag(wikiList);
 

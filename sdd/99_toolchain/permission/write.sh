@@ -1,0 +1,56 @@
+# 변경 요청 권한 행렬. 각 줄: 역할 기대 실제 경로. 끝에 DB 상태를 확인한다
+. "$(dirname "$0")/lib.sh"
+t(){ role=$1; expect=$2; label=$3; shift 3; c=$(pc $J/$role -o $J/body -w '%{http_code}' "$@"); mark=$([ "$c" = "$expect" ] && echo OK || echo "!!"); printf "%s %-9s 기대 %s 실제 %s  %s %s\n" "$mark" "$role" "$expect" "$c" "$label" "$(head -c 60 $J/body | tr -d '\n')"; }
+echo "== 조회 권한 (공감·즐겨찾기·댓글·게시글)"
+t stranger 403 "공감 API" -X POST $B/api/wikis/3/agree
+t viewer   200 "공감 API" -X POST $B/api/wikis/3/agree
+t stranger 403 "공간 즐겨찾기(공개 공간 번호로 위장)" -d "favoriteType=WIKI&spaceIdx=1&wikiIdx=3" $B/space/addFavorite
+t stranger 403 "위키 즐겨찾기(위장)" -d "spaceIdx=1&wikiIdx=3" $B/wiki/addFavorite
+t stranger 403 "위키 댓글 쓰기" -d "we_bbs_text=x&noSpam=1&randomKey=1" $B/wiki/3/insertComment
+t viewer   302 "위키 댓글 쓰기" -d "we_bbs_text=r043viewercomment&we_ins_name=v&noSpam=1&randomKey=1" $B/wiki/3/insertComment
+t stranger 403 "게시글 쓰기" -d "we_space_idx=2&we_bbs_title=x&we_bbs_text=x&noSpam=1&randomKey=1" $B/space/2/board/create
+t stranger 403 "게시글 쓰기(공개 공간 경로, 폼은 공간 2)" -d "we_space_idx=2&we_bbs_title=x&we_bbs_text=x&noSpam=1&randomKey=1" $B/space/1/board/create
+t viewer   302 "게시글 쓰기" -d "we_space_idx=2&we_bbs_title=r043viewerpost&we_bbs_text=x&noSpam=1&randomKey=1" $B/space/2/board/create
+t stranger 404 "게시판 댓글(다른 공간 경로)" -d "we_bbs_text=x&noSpam=1&randomKey=1" $B/space/1/board/1/insertComment
+echo "== 작성자 (글·댓글 수정·삭제)"
+t viewer   403 "남의 글 수정(PUT)" -d "_method=PUT&we_bbs_idx=1&we_space_idx=2&we_bbs_title=hacked&we_bbs_text=hacked&noSpam=1&randomKey=1" $B/space/2/board/create
+t viewer   403 "남의 글 삭제" -d "boardIdx=1&spaceIdx=2" $B/space/2/board/delete
+t viewer   403 "남의 게시판 댓글 수정" -d "weBbsCommentIdx=1&weBbsText=hacked" $B/space/2/board/1/updateComment
+t viewer   403 "남의 게시판 댓글 삭제(회원 번호 위장)" -d "weBbsCommentIdx=1&weUserIdx=3" $B/space/2/board/1/deleteComment
+t viewer   403 "남의 위키 댓글 수정" -d "weWikiCommentIdx=1&weBbsText=hacked" $B/wiki/3/updateComment
+t viewer   403 "남의 위키 댓글 삭제(회원 번호 위장)" -d "weWikiCommentIdx=1&weUserIdx=3" $B/wiki/3/deleteComment
+t owner    200 "자기 위키 댓글 수정" -d "weWikiCommentIdx=1&weBbsText=r043edited" $B/wiki/3/updateComment
+echo "== 수정 권한 (위키)"
+t stranger 403 "위키 작성" -d "we_space_idx=2&we_wiki_title=x&we_wiki_text=x&we_wiki_markup=x&weTag=" $B/wiki/new
+t viewer   403 "위키 작성" -d "we_space_idx=2&we_wiki_title=x&we_wiki_text=x&we_wiki_markup=x&weTag=" $B/wiki/new
+t editor   200 "위키 작성" -d "we_space_idx=2&we_wiki_title=r043editorwiki&we_wiki_text=x&we_wiki_markup=x&weTag=" $B/wiki/new
+t viewer   403 "위키 수정(공개 공간 번호로 위장)" -d "we_wiki_idx=3&we_space_idx=1&we_ins_user=2&we_wiki_title=hacked&we_wiki_text=hacked&we_wiki_markup=hacked&we_wiki_revision=2&weTag=&weEditText=x" $B/wiki/edit
+t stranger 403 "하위 위키(위장)" -d "we_wiki_parent_idx=3&we_space_idx=1&we_wiki_title=x&we_wiki_text=x&we_wiki_markup=x&weTag=" $B/wiki/sub/3
+t stranger 403 "첨부 삭제" -d "chkType=1&weFileIdx=1" $B/wiki/removeFile
+t viewer   403 "첨부 삭제" -d "chkType=1&weFileIdx=1" $B/wiki/removeFile
+t viewer   403 "리비전 되돌리기" -X POST $B/wiki/replace/3/2/1
+t editor   200 "위키 수정(위장, 공간은 그대로여야 함)" -d "we_wiki_idx=3&we_space_idx=1&we_ins_user=2&we_wiki_title=r043secret&we_wiki_text=byeditor&we_wiki_markup=byeditor&we_wiki_revision=2&weTag=&weEditText=r043" $B/wiki/edit
+t editor   200 "첨부 삭제" -d "chkType=1&weFileIdx=1" $B/wiki/removeFile
+t editor   302 "리비전 되돌리기" -X POST $B/wiki/replace/3/3/1
+echo "== 관리 권한 (공간)"
+t editor   403 "공간 설정 변경(PUT)" -d "_method=PUT&we_space_idx=2&we_space_name=hacked&we_space_desc=x&we_space_exposed=Y&we_view_privacy=ALLGROUP&we_edit_privacy=ALLGROUP" $B/space/create
+t stranger 403 "초대" -d "spaceIdx=2&arrUserIdx=5" $B/space/inviteRequest
+t stranger 403 "가입 승인" -d "spaceIdx=2&userIdx=5&spaceJoinIdx=3" $B/space/entryApprove
+t stranger 403 "가입 거절" -d "spaceJoinIdx=3" $B/space/entryReject
+t editor   403 "권한 회원 삭제" -d "spaceIdx=2&userIdx=3&authorityType=view" $B/space/user/delete
+t owner    200 "가입 승인(신청 번호와 공간이 맞음)" -d "spaceIdx=2&userIdx=5&spaceJoinIdx=3" $B/space/entryApprove
+echo "== 템플릿·다운로드"
+t stranger 403 "남의 템플릿 삭제" -X POST $B/template/delete/1
+t owner    200 "자기 템플릿 삭제" -X POST $B/template/delete/1
+c=$(curl -s -b $J/owner -o /dev/null -w '%{http_code}' "$B/common/download?filaName=../WEB-INF/web.xml"); echo "$([ $c = 403 ] && echo OK || echo !!) owner     기대 403 실제 $c  /common/download 경로 조작(일반 회원)"
+c=$(curl -s -b $J/admin -o $J/body -w '%{http_code}' "$B/common/download?filaName=../WEB-INF/web.xml"); echo "$(grep -q 'web-app' $J/body && echo !! || echo OK) admin     web.xml 내용 없음, 실제 $c  /common/download 경로 조작(관리자)"
+echo "== DB 확인"
+q "select concat('위키3 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision) from we_wiki where we_wiki_idx=3"
+q "select concat('공간2 이름=', we_space_name, ' 조회=', we_view_privacy, ' 수정=', we_edit_privacy) from we_space where we_space_idx=2"
+q "select concat('글1 제목=', we_bbs_title, ' 사용=', we_use_yn) from we_bbs where we_bbs_idx=1"
+q "select concat('게시판댓글1=', we_bbs_text, ' 사용=', we_use_yn) from we_bbs_comment where we_bbs_comment_idx=1"
+q "select concat('위키댓글1=', we_bbs_text, ' 사용=', we_use_yn) from we_wiki_comment where we_wiki_comment_idx=1"
+q "select concat('stranger 쓴 위키·글·댓글 수=', (select count(*) from we_wiki where we_ins_user=5)+(select count(*) from we_bbs where we_ins_user=5)+(select count(*) from we_wiki_comment where we_ins_user=5))"
+q "select concat('가입 신청3 상태=', we_join_status) from we_space_join where we_space_join_idx=3"
+q "select concat('템플릿1 사용=', we_use_yn) from we_template where we_template_idx=1"
+q "select concat('첨부1 사용=', we_use_yn) from we_wiki_file where we_file_idx=1"

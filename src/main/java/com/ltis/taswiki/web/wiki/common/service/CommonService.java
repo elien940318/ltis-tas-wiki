@@ -222,7 +222,7 @@ public interface CommonService {
 	 * @return
 	 * @throws Throwable
 	 */
-	public List<WikiVo> getWikiSearchList(String wiki_text) throws Throwable;
+	public List<WikiVo> getWikiSearchList(String wiki_text, Integer viewerIdx) throws Throwable;
 
 
 	/**

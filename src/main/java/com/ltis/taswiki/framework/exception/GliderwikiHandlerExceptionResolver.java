@@ -60,6 +60,17 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 
 		GliderwikiException gliderwikiException = refineException(ex);
 		logException(gliderwikiException);
+
+		if ((ex instanceof SpaceAccessDeniedException || ex instanceof ResourceNotFoundException) && !"GET".equalsIgnoreCase(request.getMethod())) {
+			// R-043: GET이 아닌 요청(AJAX·폼 제출)은 레이아웃 없는 403/404. 오류 화면을 그리면 레이아웃의 c:import(/menu/*)가
+			// POST로 불려 500이 난다(R-036에서 접근 거부 처리기를 같은 이유로 바꿈)
+			try {
+				response.sendError(gliderwikiException.getHttpStatusCode());
+			} catch (IOException e) {
+				log.error("오류 응답을 쓰지 못함", e);
+			}
+			return new ModelAndView();
+		}
 		ModelAndView mav = generateView(request, gliderwikiException);
 		setHttpResponseStatus(response, gliderwikiException);
 
@@ -80,6 +91,17 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 			code = apiEx.getCode();
 			message = apiEx.getMessage();
 			log.info("API 오류 {} {}: {}", new Object[] { status, code, message });
+		} else if (ex instanceof SpaceAccessDeniedException) {
+			// R-043: 공간 권한 없음
+			status = HttpServletResponse.SC_FORBIDDEN;
+			code = "FORBIDDEN";
+			message = "권한이 없습니다.";
+			log.info("API 권한 없음: {}", ex.getMessage());
+		} else if (ex instanceof ResourceNotFoundException) {
+			status = HttpServletResponse.SC_NOT_FOUND;
+			code = "NOT_FOUND";
+			message = "대상을 찾을 수 없습니다.";
+			log.info("API 대상 없음: {}", ex.getMessage());
 		} else if (ex instanceof MissingServletRequestParameterException || ex instanceof TypeMismatchException
 				|| ex instanceof HttpMessageNotReadableException || ex instanceof IllegalArgumentException) {
 			status = HttpServletResponse.SC_BAD_REQUEST;
@@ -114,6 +136,11 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 	}
 
 	protected void logException(GliderwikiException ex) {
+		if (ex instanceof SpaceAccessDeniedException) {
+			// R-043: 권한 거부는 정상 흐름이라 스택 없이 한 줄만 남긴다
+			log.info(ex.getMessage());
+			return;
+		}
 		switch (ex.getLogLevel()) {
 		case TRACE:
 			log.trace(ex.getMessage(), ex);

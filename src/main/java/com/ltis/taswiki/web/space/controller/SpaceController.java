@@ -22,11 +22,13 @@ import com.ltis.taswiki.web.domain.FavorityType;
 import com.ltis.taswiki.web.domain.ImageInfo;
 import com.ltis.taswiki.web.domain.WeGroupInfo;
 import com.ltis.taswiki.web.domain.WeSpace;
+import com.ltis.taswiki.web.domain.WeSpaceJoin;
 import com.ltis.taswiki.web.domain.WeSpaceUser;
 import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WebConstant;
 import com.ltis.taswiki.web.space.service.BoardService;
 import com.ltis.taswiki.web.space.service.SpaceService;
+import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.GroupUserVo;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
@@ -70,6 +72,10 @@ public class SpaceController {
 	@Resource(name = "boardService")
 	private BoardService boardService;
 
+	// R-043: 공간 권한의 서버 판정
+	@Resource(name = "spacePermissionService")
+	private SpacePermissionService spacePermissionService;
+
 
 	@RequestMapping(value = "", method = RequestMethod.GET)
 	public ModelAndView list(@LoginUser MemberSessionVo loginUser,  HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
@@ -86,13 +92,14 @@ public class SpaceController {
 	@RequestMapping(value = "/main/{spaceIdx}", method = RequestMethod.GET)
 	public String main(@PathVariable("spaceIdx") int spaceIdx, @LoginUser MemberSessionVo loginUser, ModelMap model)
 			throws Throwable {
+		spacePermissionService.requireView(loginUser, spaceIdx);
 		SpaceInfoVo spaceInfoVo = spaceService.getSpaceInfo(spaceIdx);
 		List<WeWiki> wikiList = wikiService.getWikiList(spaceInfoVo.getSpaceIdx());
 
 		model.addAttribute("spaceInfo", spaceInfoVo);
 		model.addAttribute("wikiList", wikiList);
 		model.addAttribute("boardList", boardService.getRecentList(spaceIdx));
-		model.addAttribute("updatedList", spaceService.getUpdatedList(spaceIdx, 0, 5));
+		model.addAttribute("updatedList", spaceService.getUpdatedList(spaceIdx, loginUser.getWeUserIdx(), 0, 5));
 		model.addAttribute("fileList", spaceService.getRecentFileList(spaceIdx));
 
 		return "/space/main";
@@ -123,6 +130,7 @@ public class SpaceController {
 	@RequestMapping(value = "/{spaceIdx}", method = RequestMethod.GET)
 	public String show(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") int spaceIdx, ModelMap model)
 			throws Throwable {
+		spacePermissionService.requireView(loginUser, spaceIdx);
 		SpaceInfoVo spaceInfoVo = spaceService.getSpaceInfo(spaceIdx);
 
 		model.addAttribute("we_space_idx", spaceIdx);
@@ -143,6 +151,7 @@ public class SpaceController {
 	@RequestMapping(value = "/{spaceIdx}/form", method = RequestMethod.GET)
 	public String updateForm(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") int spaceIdx,
 			ModelMap model) throws Throwable {
+		spacePermissionService.requireManage(loginUser, spaceIdx);
 		WeSpace weSpace = spaceService.getWeSpaceInfo(spaceIdx);
 
 		Map<String, String> policyData = spaceService.getAuthorityData(weSpace);
@@ -198,6 +207,8 @@ public class SpaceController {
 		ImageInfo imageInfo = new ImageInfo(tempImgPath, realImgPath);
 		logger.debug("임시업로드루트 : {}, 실제업로드루트 : {}", tempImgPath, realImgPath);
 
+		// R-043: 전에는 누구나 남의 공간 설정(이름·공개 범위)을 바꿀 수 있었다
+		spacePermissionService.requireManage(loginUser, weSpace.getWe_space_idx());
 		spaceService.update(weSpace, loginUser.getWeUserIdx(), imageInfo);
 
 		return "redirect:/space";
@@ -243,6 +254,7 @@ public class SpaceController {
 	public int userDelete(@LoginUser MemberSessionVo loginUser, @RequestParam(value = "spaceIdx") int spaceIdx,
 			@RequestParam(value = "userIdx") int userIdx, @RequestParam(value = "authorityType") String type)
 			throws Throwable {
+		spacePermissionService.requireManage(loginUser, spaceIdx);
 		int result = spaceService.userDeleted(spaceIdx, userIdx, type);
 
 		return result;
@@ -253,6 +265,7 @@ public class SpaceController {
 	public int groupDelete(@LoginUser MemberSessionVo loginUser, @RequestParam(value = "spaceIdx") int spaceIdx,
 			@RequestParam(value = "groupIdx") int groupIdx, @RequestParam(value = "authorityType") String type)
 			throws Throwable {
+		spacePermissionService.requireManage(loginUser, spaceIdx);
 		logger.debug("spaceIdx, groupIdx : {}{}", spaceIdx, groupIdx);
 		int result = spaceService.groupDeleted(spaceIdx, groupIdx, type);
 
@@ -263,6 +276,10 @@ public class SpaceController {
 	@ResponseBody
 	public int addFavorite(@LoginUser MemberSessionVo loginUser, @RequestParam(value = "favoriteType") FavorityType type,
 			@RequestParam(value = "spaceIdx") int spaceIdx,@RequestParam(value = "wikiIdx", required=false) int wikiIdx) throws Throwable {
+		if (type == FavorityType.WIKI && wikiIdx > 0) {
+			spaceIdx = spacePermissionService.spaceOfWiki(wikiIdx);
+		}
+		spacePermissionService.requireView(loginUser, spaceIdx);
 		int result = commonService.addFavorite(loginUser.getWeUserIdx(), type, spaceIdx, wikiIdx);
 
 		return result;
@@ -282,6 +299,7 @@ public class SpaceController {
 	public WebConstant inviteRequest(@LoginUser MemberSessionVo loginUser,
 			@RequestParam(value = "arrUserIdx") String arrUserIdx, @RequestParam(value = "spaceIdx") int spaceIdx)
 			throws Throwable {
+		spacePermissionService.requireManage(loginUser, spaceIdx);
 		WebConstant result = spaceService.inviteRequest(loginUser.getWeUserIdx(), spaceIdx, arrUserIdx);
 
 		return result;
@@ -366,7 +384,8 @@ public class SpaceController {
 
 	@RequestMapping(value = "/joinManage/{spaceIdx}", method = RequestMethod.GET)
 	public String joinManage(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") int spaceIdx,
-			ModelMap model) {
+			ModelMap model) throws Throwable {
+		spacePermissionService.requireManage(loginUser, spaceIdx);
 
 		model.addAttribute("entryList", spaceService.getMyEntryRequestedList(spaceIdx));
 		model.addAttribute("inviteList", spaceService.getMyInviteList(spaceIdx));
@@ -376,7 +395,8 @@ public class SpaceController {
 
 	@RequestMapping(value = "/entryReject", method = RequestMethod.POST)
 	@ResponseBody
-	public WebConstant entryReject(@RequestParam(value = "spaceJoinIdx") int spaceJoinIdx) {
+	public WebConstant entryReject(@LoginUser MemberSessionVo loginUser, @RequestParam(value = "spaceJoinIdx") int spaceJoinIdx) throws Throwable {
+		spacePermissionService.requireManageJoin(loginUser, spaceJoinIdx);
 
 		int result = spaceService.entryReject(spaceJoinIdx);
 
@@ -391,7 +411,12 @@ public class SpaceController {
 	@ResponseBody
 	public WebConstant entryApprove(@LoginUser MemberSessionVo loginUser,
 			@RequestParam(value = "spaceIdx") Integer spaceIdx, @RequestParam(value = "userIdx") Integer userIdx,
-			@RequestParam(value = "spaceJoinIdx") Integer spaceJoinIdx) {
+			@RequestParam(value = "spaceJoinIdx") Integer spaceJoinIdx) throws Throwable {
+		// 신청 행의 공간·회원과 요청 값이 같아야 한다(다른 공간의 신청 번호로 회원을 넣지 못하게)
+		WeSpaceJoin join = spacePermissionService.requireManageJoin(loginUser, spaceJoinIdx);
+		if (!spaceIdx.equals(join.getWe_space_idx()) || !userIdx.equals(join.getWe_user_idx())) {
+			return WebConstant.FAIL;
+		}
 		WeSpaceUser weSpaceUser = new WeSpaceUser(spaceIdx, userIdx, false, false, true);
 		int result = spaceService.entryApprove(spaceJoinIdx, weSpaceUser);
 
@@ -413,10 +438,9 @@ public class SpaceController {
 	@RequestMapping(value = "/checkSearchSpaceInfo", method = RequestMethod.POST)
 	@ResponseBody
 	public WebConstant nameDuplicateCheck(@LoginUser MemberSessionVo loginUser,
-			@RequestParam(value = "authorityType") AuthorityType type, @RequestParam(value = "spaceIdx") int spaceIdx) throws Throwable {
-		WebConstant result = spaceService.checkSearchSpaceInfo(type, spaceIdx, loginUser.getWeUserIdx(), "view");
-
-		return result;
+			@RequestParam(value = "spaceIdx") int spaceIdx) throws Throwable {
+		// R-043: 화면이 보낸 공개 설정 값(authorityType)을 믿지 않고 공간의 실제 설정으로 판정한다
+		return spacePermissionService.canView(loginUser, spacePermissionService.getSpace(spaceIdx)) ? WebConstant.SUCCESS : WebConstant.FAIL;
 	}
 
 	@RequestMapping(value = "/createSpaceCheck", method = RequestMethod.GET)

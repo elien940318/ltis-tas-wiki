@@ -9,6 +9,8 @@
  */
 package com.ltis.taswiki.web.wiki.parser.controller;
 
+import javax.annotation.Resource;
+
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
@@ -37,6 +39,8 @@ import org.apache.commons.lang.StringUtils;
 import com.ltis.taswiki.framework.exception.DBHandleException;
 import com.ltis.taswiki.framework.exception.FilePermitMsgException;
 import com.ltis.taswiki.framework.exception.GliderwikiException;
+import com.ltis.taswiki.framework.exception.ResourceNotFoundException;
+import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.framework.util.DateUtil;
 import com.ltis.taswiki.framework.util.FileUploader;
 import com.ltis.taswiki.framework.util.GliderFileUtils;
@@ -120,6 +124,21 @@ public class WikiController {
 	@Autowired
 	private RequestManager requestManager;
 
+	// R-043: 공간 권한의 서버 판정
+	@Resource(name = "spacePermissionService")
+	private SpacePermissionService spacePermissionService;
+
+	/** 위키 댓글의 수정·삭제: 댓글이 이 위키의 것이고, 작성자 또는 공간 개설자·등급 9 (R-043) */
+	private void requireCommentAuthorOrManager(MemberSessionVo loginUser, WeWikiComment comment, Integer wikiIdx, String commentIdx) throws Throwable {
+		if (comment == null || wikiIdx == null || !wikiIdx.equals(comment.getWe_wiki_idx())) {
+			throw new ResourceNotFoundException(WeWikiComment.class, commentIdx);
+		}
+		if (comment.getWe_ins_user() != null && comment.getWe_ins_user().equals(loginUser.getWeUserIdx())) {
+			return;
+		}
+		spacePermissionService.requireManage(loginUser, spacePermissionService.spaceOfWiki(wikiIdx));
+	}
+
 	/**
 	 * 위키 신규 페이지를 생성한다.
 	 *
@@ -133,6 +152,7 @@ public class WikiController {
 	@RequestMapping(value = "/editor/{spaceIdx}", method = RequestMethod.GET)
 	public String editor(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@ModelAttribute("wikiForm") WeWiki wikiForm, Model model) throws Throwable {
+		spacePermissionService.requireEdit(loginUser, spaceIdx);
 		logger.debug("#### spaceIdx : {}", spaceIdx);
 
 		// 템플릿 정보 조회
@@ -223,7 +243,8 @@ public class WikiController {
 	 * @throws Throwable
 	 */
 	@RequestMapping(value = "/list/{spaceIdx}", method = RequestMethod.GET)
-	public String list(@PathVariable("spaceIdx") Integer spaceIdx, Model model) throws Throwable {
+	public String list(@PathVariable("spaceIdx") Integer spaceIdx, @LoginUser MemberSessionVo loginUser, Model model) throws Throwable {
+		spacePermissionService.requireView(loginUser, spaceIdx);
 
 		// 공간에 속한 위키 목록 조회함.
 
@@ -247,6 +268,7 @@ public class WikiController {
 	@RequestMapping(value = { "/{weWikiIdx}", "/pdf/{weWikiIdx}" }, method = RequestMethod.GET)
 	public String view(HttpServletRequest request, @LoginUser MemberSessionVo loginUser, @PathVariable("weWikiIdx") Integer weWikiIdx,
 			ModelMap model, @RequestParam(value = "pdfView", required = false) String pdfView) throws Throwable {
+		spacePermissionService.requireViewWiki(loginUser, weWikiIdx);
 
 		logger.debug("###loginUser : " + loginUser.toString());
 
@@ -372,6 +394,7 @@ public class WikiController {
 	@RequestMapping(value = "/new/{spaceIdx}", method = RequestMethod.GET)
 	public String newForm(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@ModelAttribute("wikiForm") WeWiki wikiForm, Model model) throws Throwable {
+		spacePermissionService.requireEdit(loginUser, spaceIdx);
 		logger.debug("#### spaceIdx : {}", spaceIdx);
 
 		// 템플릿 정보 조회
@@ -435,6 +458,9 @@ public class WikiController {
 
 		List<WeTemplate> template = wikiService.getWeTemplateIdx(temp);
 
+		// R-043: 위키의 실제 공간으로 수정 권한을 본다
+		wikiForm.setWe_space_idx(spacePermissionService.spaceOfWiki(wikiIdx));
+		spacePermissionService.requireEdit(loginUser, wikiForm.getWe_space_idx());
 		WeSpace searchSpace = new WeSpace();
 		searchSpace.setWe_use_yn("Y");
 		searchSpace.setWe_space_idx(wikiForm.getWe_space_idx());
@@ -541,6 +567,8 @@ public class WikiController {
 		// 임시저장 안내 - 미리보기를 실행하기 위해 현재 작성된 위키를 임시 저장합니다.
 		// 위키 스페이스 정보 조회
 
+		// R-043: 공간 수정 권한(서버 판정)
+		spacePermissionService.requireEdit(loginUser, wikiForm.getWe_space_idx());
 		WeSpace searchSpace = new WeSpace();
 		searchSpace.setWe_use_yn("Y");
 		searchSpace.setWe_space_idx(wikiForm.getWe_space_idx());
@@ -639,6 +667,9 @@ public class WikiController {
 
 		// 위키 스페이스 정보 조회
 
+		// R-043: 위키의 실제 공간으로 수정 권한을 본다(폼의 공간 번호를 믿지 않음. 다른 공간으로 옮겨지지 않게 덮어씀)
+		wikiForm.setWe_space_idx(spacePermissionService.spaceOfWiki(wikiForm.getWe_wiki_idx()));
+		spacePermissionService.requireEdit(loginUser, wikiForm.getWe_space_idx());
 		WeSpace searchSpace = new WeSpace();
 		searchSpace.setWe_use_yn("Y");
 		searchSpace.setWe_space_idx(wikiForm.getWe_space_idx());
@@ -711,6 +742,11 @@ public class WikiController {
 	@RequestMapping(value = "/new/{spaceIdx}/{parentIdx}", method = RequestMethod.GET)
 	public String replyForm(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@PathVariable("parentIdx") Integer parentIdx, Model model) throws Throwable {
+		// R-043: 부모 위키가 이 공간의 것이고 수정 권한이 있어야 한다
+		if (spacePermissionService.spaceOfWiki(parentIdx) != spaceIdx.intValue()) {
+			throw new ResourceNotFoundException(WeWiki.class, parentIdx);
+		}
+		spacePermissionService.requireEdit(loginUser, spaceIdx);
 
 		// 템플릿 정보 조회
 		WeTemplate temp = new WeTemplate();
@@ -795,6 +831,9 @@ public class WikiController {
 
 		JsonResponse.ResultStatusInfo result = new JsonResponse.ResultStatusInfo();
 
+		// R-043: 부모 위키의 공간으로 수정 권한을 본다(폼의 공간 번호를 믿지 않음)
+		wikiForm.setWe_space_idx(spacePermissionService.spaceOfWiki(wikiForm.getWe_wiki_parent_idx()));
+		spacePermissionService.requireEdit(loginUser, wikiForm.getWe_space_idx());
 		WeSpace searchSpace = new WeSpace();
 		searchSpace.setWe_use_yn("Y");
 		searchSpace.setWe_space_idx(wikiForm.getWe_space_idx());
@@ -1066,7 +1105,7 @@ public class WikiController {
 	 * @throws Throwable
 	 */
 	@RequestMapping(value = "/removeFile", method = RequestMethod.POST)
-	public ModelAndView removeFile(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)
+	public ModelAndView removeFile(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)
 			throws Throwable {
 		String chkType = StringUtil.strNullToSpace(request.getParameter("chkType"), "");
 		Integer weFileIdx = Integer.parseInt(StringUtil.strNullToSpace(request.getParameter("weFileIdx"), "0"));
@@ -1077,6 +1116,13 @@ public class WikiController {
 		logger.debug("### weFileIdx : " + weFileIdx);
 		logger.debug("### targetId : " + targetId);
 		logger.debug("### formId : " + formId);
+
+		// R-043: 위키 첨부는 그 위키의 공간 수정 권한, 저장 전 임시 첨부는 올린 사람만. 전에는 번호만 알면 누구나 지웠다
+		if (chkType.equals("1")) {
+			spacePermissionService.requireEditWiki(loginUser, spacePermissionService.wikiOfFile(weFileIdx));
+		} else {
+			spacePermissionService.requireOwnTempFile(loginUser, weFileIdx);
+		}
 
 		Map<String, Object> param = new HashMap<String, Object>();
 
@@ -1108,8 +1154,9 @@ public class WikiController {
 	}
 
 	@RequestMapping(value = "/export/pdf/{wikiIdx}", method = RequestMethod.GET)
-	public void getPdfFileExport(HttpServletRequest request, HttpServletResponse response,
-			@PathVariable("wikiIdx") String wikiIdx) {
+	public void getPdfFileExport(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response,
+			@PathVariable("wikiIdx") String wikiIdx) throws Throwable {
+		spacePermissionService.requireViewWiki(loginUser, Integer.parseInt(wikiIdx));
 		GliderFileUtils fileUtils = new GliderFileUtils();
 		fileUtils.htmlToPdfExport(request, response, wikiIdx);
 	}
@@ -1124,7 +1171,8 @@ public class WikiController {
 	 */
 	@RequestMapping(value = "/{wikiIdx}/insertComment", method = RequestMethod.POST)
 	public String insertComment(HttpServletRequest request, @PathVariable("wikiIdx") Integer wikiIdx, 
-			@LoginUser MemberSessionVo loginUser, @Valid WeWikiComment weWikiComment) {
+			@LoginUser MemberSessionVo loginUser, @Valid WeWikiComment weWikiComment) throws Throwable {
+		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
 		
 		String noSpam = StringUtil.strNull(request.getParameter("noSpam"));
 		String randomKey = StringUtil.strNull(request.getParameter("randomKey"));
@@ -1164,13 +1212,15 @@ public class WikiController {
 	 * @throws Throwable
 	 */
 	@RequestMapping(value = "/{wikiIdx}/updateComment", method = RequestMethod.POST)
-	public ModelAndView updateComment(@PathVariable("wikiIdx") Integer wikiIdx, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
+	public ModelAndView updateComment(@PathVariable("wikiIdx") Integer wikiIdx, @LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
 		logger.debug("##updateComment");
 		String weWikiCommentIdx = request.getParameter("weWikiCommentIdx");
 		String weBbsText = request.getParameter("weBbsText");
 		
 		WeWikiComment domain = new WeWikiComment();
 		domain = commonService.getWeWikiComment(weWikiCommentIdx);
+		// R-043: 전에는 누구나 남의 댓글을 고칠 수 있었다
+		requireCommentAuthorOrManager(loginUser, domain, wikiIdx, weWikiCommentIdx);
 		
 		domain.setWe_ins_date(new Date());
 		domain.setWe_wiki_idx(wikiIdx);
@@ -1212,7 +1262,9 @@ public class WikiController {
 		
 		int result = 0;
 		Map<String, Object> param = new HashMap<String, Object>();
-		if(domain.getWe_ins_user() == Integer.parseInt(weUserIdx) || loginUser.getWeGrade() == 9) {
+		// R-043: 화면이 보낸 회원 번호(weUserIdx)가 아니라 로그인 사용자로 판정한다
+		requireCommentAuthorOrManager(loginUser, domain, wikiIdx, weWikiCommentIdx);
+		{
 			domain.setWe_use_yn("N");
 			domain.setWe_ins_user(loginUser.getWeUserIdx());
 			domain.setWe_ins_date(new Date());
@@ -1234,7 +1286,8 @@ public class WikiController {
 	
 	@RequestMapping(value = "/{wikiIdx}/getComment", method = RequestMethod.GET)
 	public ModelAndView getComment(@PathVariable("wikiIdx") Integer wikiIdx, @LoginUser MemberSessionVo loginUser, HttpServletRequest request, 
-			HttpServletResponse response, ModelAndView modelAndView) {
+			HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
+		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
 		String weWikiCommentIdx = StringUtil.strNull(request.getParameter("weWikiCommentIdx"));
 		String weUserIdx = StringUtil.strNull(request.getParameter("weUserIdx"));		
 
@@ -1284,7 +1337,7 @@ public class WikiController {
 	 * @throws Throwable
 	 */
 	@RequestMapping("/download")
-	public ModelAndView fileDownload(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)
+	public ModelAndView fileDownload(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)
 			throws Throwable {
 		String realPath = request.getSession().getServletContext().getRealPath("/");
 
@@ -1298,6 +1351,8 @@ public class WikiController {
 
 		logger.debug("*************** 파일 다운로드 합니다 *******************");
 
+		// R-043: 첨부가 속한 위키의 공간을 볼 수 있어야 한다
+		spacePermissionService.requireViewWiki(loginUser, spacePermissionService.wikiOfFile(Integer.parseInt(we_file_idx)));
 		WeWikiFile fileInfo = commonService.getWikiFileInfo(Integer.parseInt(we_file_idx));
 
 		// 다운로드 기본 경로
@@ -1328,6 +1383,8 @@ public class WikiController {
 	@ResponseBody
 	public int addFavorite(@LoginUser MemberSessionVo loginUser, @RequestParam(value = "spaceIdx") int spaceIdx,
 			@RequestParam(value = "wikiIdx") int wikiIdx) throws Throwable {
+		spaceIdx = spacePermissionService.spaceOfWiki(wikiIdx);
+		spacePermissionService.requireView(loginUser, spaceIdx);
 		int result = wikiService.addFavorite(loginUser.getWeUserIdx(), spaceIdx, wikiIdx);
 
 		return result;
@@ -1343,6 +1400,7 @@ public class WikiController {
 		if (we_wiki_idx == null) {
 			throw new FilePermitMsgException("Wiki is not available!!");
 		}
+		spacePermissionService.requireViewWiki(loginUser, Integer.parseInt(we_wiki_idx));
 
 		logger.debug("*************** 파일 다운로드 합니다 *******************");
 		StringBuffer htmlSource = new StringBuffer();
@@ -1472,8 +1530,9 @@ public class WikiController {
 	
 	
 	@RequestMapping(value = "/fullscreen/{wikiIdx}", method = RequestMethod.GET)
-	public ModelAndView getFullScreenView(@PathVariable("wikiIdx") Integer wikiIdx, HttpServletRequest request, 
+	public ModelAndView getFullScreenView(@PathVariable("wikiIdx") Integer wikiIdx, @LoginUser MemberSessionVo loginUser, HttpServletRequest request, 
 			HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
+		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
 		
 		WeWiki wikiVo = new WeWiki();
 		wikiVo.setWe_wiki_idx(wikiIdx);
