@@ -25,6 +25,8 @@ PRIORITY = {"🔴": "반드시", "🟠": "해야 함", "🟡": "여유"}
 OPEN = ("확정", "접수", "진행")
 REQ_ID = re.compile(r"R-\d{3}")
 STAGE_TOKEN = re.compile(r"\d+(?:-\d+)?")
+# 여러 단계에 걸친 요구사항의 단계별 완료: 상태 칸의 "3단계 완료", "3단계 몫 완료" (예: "진행 (3단계 완료)")
+STAGE_DONE = re.compile(r"(\d+(?:-\d+)?)단계(?:\s*몫)?\s*완료")
 
 
 def read(path):
@@ -107,6 +109,7 @@ def parse_ledger(text):
             "priority": PRIORITY.get(c[3].strip(), plain(c[3])),
             "source": plain(c[4]).split("(")[0].strip(),
             "status": plain(c[5]).split(" ")[0].split("(")[0].strip(),
+            "doneStages": STAGE_DONE.findall(plain(c[5])),
             "stage": plain(c[6]), "stageOrder": stage_order(plain(c[6])),
             "decision": empty_dash(c[7]),
             "doc": doc_name(c[8]),
@@ -185,7 +188,15 @@ def build_stages(names, progress, reqs, order):
     rows = []
     for stage, name in names:
         ids = [i for i in members.get(stage, []) if i in reqs]
-        sts = [reqs[i]["status"] for i in ids]
+
+        def status_in(i):
+            # 단계별 완료가 적힌 요구사항: 끝난 단계에서는 완료, 나머지 단계에서는 아직 시작 전(확정)으로 센다
+            done_stages = reqs[i].get("doneStages", [])
+            if not done_stages or reqs[i]["status"] not in OPEN:
+                return reqs[i]["status"]
+            return "완료" if stage in done_stages else "확정"
+
+        sts = [status_in(i) for i in ids]
         done = sts.count("완료")
         if ids and done == len(ids):
             status = "완료"
@@ -198,7 +209,7 @@ def build_stages(names, progress, reqs, order):
         nxt = ""
         if status == "진행":
             for i in ids:
-                if reqs[i]["status"] != "완료":
+                if status_in(i) != "완료":
                     nxt = i + " " + reqs[i]["title"]
                     break
         rows.append({
@@ -213,7 +224,8 @@ def main():
     reqs, order = parse_ledger(read(LEDGER))
     names, progress = parse_roadmap(read(ROADMAP))
     stages = build_stages(names, progress, reqs, order)
-    req_rows = [reqs[i] for i in sorted(order)]
+    # doneStages는 단계 계산에만 쓰고 파일에는 넣지 않는다(대시보드 데이터 형식은 그대로)
+    req_rows = [{k: v for k, v in reqs[i].items() if k != "doneStages"} for i in sorted(order)]
 
     os.makedirs(OUT, exist_ok=True)
     src_l = "sdd/01_planning/01_feature/requirements.md (커밋 " + commit + ")"
