@@ -60,16 +60,6 @@ public class MailSendUserVo extends BaseObjectBean {
 	 * 인증일
 	 */
 	private Date weUserAuthDate;
-	
-	/**
-	 * 메일전송일
-	 */
-	private Date weInsDate;
-	
-	/**
-	 * 전송 결과 상태
-	 */
-	private String weSendStatus;
 
 	/**
 	 * 최종방문일
@@ -188,34 +178,6 @@ public class MailSendUserVo extends BaseObjectBean {
 	 */
 	public void setWeUserAuthDate(Date weUserAuthDate) {
 		this.weUserAuthDate = weUserAuthDate;
-	}
-
-	/**
-	 * @return the weInsdate
-	 */
-	public Date getWeInsDate() {
-		return weInsDate;
-	}
-
-	/**
-	 * @param weInsdate the weInsdate to set
-	 */
-	public void setWeInsDate(Date weInsDate) {
-		this.weInsDate = weInsDate;
-	}
-
-	/**
-	 * @return the weSendStatus
-	 */
-	public String getWeSendStatus() {
-		return weSendStatus;
-	}
-
-	/**
-	 * @param weSendStatus the weSendStatus to set
-	 */
-	public void setWeSendStatus(String weSendStatus) {
-		this.weSendStatus = weSendStatus;
 	}
 
 	/**

@@ -51,17 +51,7 @@
 		            		'				<strong>비밀번호 찾기</strong>',
 		            		'			</div>',
 		            		'			<div class="cont">',
-		            		'				<div class="lab">아이디를 입력하세요</div>',
-		            		'				<div class="row">',
-		            		'					<input type="text" name="userId" id="userId" />',
-		            		'				</div>',
-		            		'				<div class="lab">사용중인 닉네임을 입력하세요.</div>',
-		            		'				<div class="row">',
-		            		'					<input type="text" name="weUserNick" id="weUserNick" />',
-		            		'				</div>',
-		            		'				<button type="button" class="btn-forgot" id="btnSearchPassword">찾기</button>',
-		            		'				<div class="result" id="resultPassword"> * 비밀번호는 이메일로 전송됩니다.',
-		            		'				</div>',
+		            		'				<div class="lab">비밀번호를 잊으셨다면 관리자에게 비밀번호 초기화를 요청하세요.</div>',
 		            		'			</div>',
 		            		'			<div class="wrap_btn">',
 		            		'				<a style="cursor:pointer" id="closePassword" role="button" class="btn">닫기</a>',
@@ -135,45 +125,6 @@
 		}
 	});
 
-
-	// 비밀번호 찾기
-	$("#btnSearchPassword").live("click", function() {
-		// 유효성체크
-		var userId = $("#userId").val();
-		var weUserNick = $("#weUserNick").val();
-		if(userId == '') {
-			$("#resultPassword").html("");
-			$("#resultPassword").html("* 아이디를 입력하세요!");
-			return;
-		} else if(weUserNick == '') {
-			$("#resultPassword").html("");
-			$("#resultPassword").html("* 닉네임을 입력하세요!");
-			return;
-		} else {
-			$.loadingBar();
-			$.post("/findIdPassword", {userId:userId, weUserNick:weUserNick}, function(rtnObj){
-				if(rtnObj != null) {
-					if(rtnObj.rtnCode  == '1' || rtnObj.rtnCode  == '2') {
-						// 비밀번호 전송 완료
-						$("#resultPassword").html("");
-						$("#resultPassword").html(rtnObj.rtnMsg);
-						$.loadingBar.fadeOut();
-					} else  {
-						// 에러 처리
-						$("#resultPassword").html("");
-						$("#resultPassword").html(rtnObj.rtnMsg);
-						$.loadingBar.fadeOut();
-					}
-				} else {
-					$("#resultPassword").html("");
-					$("#resultPassword").html("* 에러 : 정보가  없습니다. <br />다시 시도하세요.");
-					$.loadingBar.fadeOut();
-				}
-			});
-			
-			
-		}
-	});
 
 	function callbackUserId(outData) {
 		if(outData != null) {

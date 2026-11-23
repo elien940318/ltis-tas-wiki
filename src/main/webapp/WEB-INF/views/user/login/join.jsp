@@ -11,7 +11,7 @@
 			<div class="body-cont my">
 				<div class="join">
 					<p class="lab">
-						<span class="tit-sub">이메일</span> 주소를 입력하세요. 메일 인증을 통하여 회원 가입이 이루어집니다.
+						<span class="tit-sub">이메일</span> 주소를 아이디로 입력하세요. 가입 후 관리자가 승인하면 로그인할 수 있습니다.
 					</p>
 					<div class="row">
 						<input type="text" id="we_user_id" name="we_user_id" title="아이디입력" />
@@ -210,17 +210,10 @@
 					if(rtnObj.result == 'SUCCESS') {
 						if (rtnObj.rtnResult == 1) {
 							$.loadingBar.fadeOut();
-							GliderWiki.alert('회원가입 완료', '입력한 메일주소로 인증페이지가 전송되었습니다.\n메일을 확인하여 인증을 거친 후 로그인 하세요.');
+							GliderWiki.alert('회원가입 완료', '가입 신청이 접수되었습니다.\n관리자가 승인하면 로그인할 수 있습니다.');
 							$("#okBtn").on("click", function() {
 								$(location).attr('href',"/index");
 							});				
-						} else if (rtnObj.rtnResult == -3) {
-							$.loadingBar.fadeOut();
-							GliderWiki.alert('회원가입 에러', '결과['+rtnObj.result+'] - 회원 메일 인증에 문제가 발생하였습니다.\n관리자에게 문의하세요.');
-							$(location).attr('href',"/index");
-						} else if (rtnObj.rtnResult == -4) {
-							$.loadingBar.fadeOut();
-							GliderWiki.alert('회원가입 에러','결과['+rtnObj.result+'] - 인증 메일 전송중 메일 서버 연결이 제대로 되지 않아 에러가 발생했습니다.\n다시 시도하세요.');
 						} else {
 							$.loadingBar.fadeOut();
 							GliderWiki.alert('회원가입 에러','결과['+rtnObj.result.rtnResult+'] - 회원 정보 저장이 제대로 되지 않았습니다.\n관리자에게 문의하세요.');
@@ -233,42 +226,13 @@
 				},
 				error:function(rtnObj){
 					$.loadingBar.fadeOut();
-					GliderWiki.alert("에러","통신에러가 발생했습니다. 메일 전송이 제대로 이뤄지지 않았습니다.");
+					GliderWiki.alert("에러","통신에러가 발생했습니다. 다시 시도하세요.");
 					return;
 				}
 			});
 		}
 	}
 
-	
-	/*
-	function RegistUserCallBack(data, status) {
-		if (status == 'success') {
-			if (data.result == 1) {
-				$.loadingBar.fadeOut();
-				GliderWiki.alert('회원가입 완료', '입력한 메일주소로 인증페이지가 전송되었습니다.\n메일을 확인하여 인증을 거친 후 로그인 하세요.');
-				$("#okBtn").on("click", function() {
-
-					$(location).attr('href',"/index");
-				});				
-			} else if (data.result == -3) {
-				$.loadingBar.fadeOut();
-				GliderWiki.alert('회원가입 에러', '결과['+data.result+'] - 회원 메일 인증에 문제가 발생하였습니다.\n관리자에게 문의하세요.');
-				$(location).attr('href',"/index");
-				
-			} else if (data.result == -4) {
-				$.loadingBar.fadeOut();
-				GliderWiki.alert('회원가입 에러','결과['+data.result+'] - 인증 메일 전송중 메일 서버 연결이 제대로 되지 않아 에러가 발생했습니다.\n다시 시도하세요.');
-			} else {
-				GliderWiki.alert('회원가입 에러','결과['+data.result.rtnResult+'] - 회원 정보 저장이 제대로 되지 않았습니다.\n관리자에게 문의하세요.');
-			}
-			$.loadingBar.fadeOut();
-		} else {
-			$.loadingBar.fadeOut();
-			GliderWiki.alert('회원가입 에러','통신에러가 발생하였습니다.');
-		}
-	}
-	*/
 	
 	function emailCheck(values) {
 		var regExp = /([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;

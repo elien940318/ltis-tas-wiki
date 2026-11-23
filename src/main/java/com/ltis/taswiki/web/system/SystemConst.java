@@ -36,7 +36,6 @@ public class SystemConst {
 
 	public static final String WIKI_KEY = "DFtzHGKKiFbdVlVktfrAaCFTNypBvKPOqTinLgyjCIHfJPgWwIaYuvEhxrnKkZiPaFvorJeLXUcQjrsdFDuTsIRxwzTkQQkkRGjvcjtghEIczyZZrAbihhPPChFSoQAE";
 
-	public static final String JOIN_MAIL_ERROR = "JOIN_MAIL_ERROR";
 
 	public static final Integer FETCH_LIMIT_ROW = 21;
 

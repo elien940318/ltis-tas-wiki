@@ -3,6 +3,17 @@
 이 저장소의 설계, 계획, 구현, 검증, 운영 기록은 모두 `sdd/` 아래에 둔다. 별도의 `docs/` 트리는 만들지 않는다.
 작업 흐름은 `.claude/skills/sdd/SKILL.md`를 따른다.
 
+## 진행 현황을 보려면 (여기부터 읽는다)
+| 알고 싶은 것 | 볼 곳 |
+|---|---|
+| 지금 무엇을 하고 있고, 무엇이 끝났나 | **`01_planning/01_feature/requirements.md`** 1장(진행·예정), 2장(완료) |
+| 전체 단계 중 어디까지 왔나 | **`02_plan/03_architecture/06-refactoring-roadmap.md`** 맨 위 "진행 현황" 표 |
+| 사용자가 정해야 할 것 | 요구사항 대장 1장의 "결정할 것" 칸, 로드맵 7장 "미결 사항" |
+| 언제 무엇이 왜 바뀌었나 | 요구사항 대장 5장 "변경 이력" |
+| 하지 않기로 한 것 | 요구사항 대장 3장 "보류·폐기·대체" |
+| 작업 하나의 자세한 기록 | 대장 2장 "기록" 칸의 이름으로 `02_plan`(왜·무엇을) → `03_build`(어떻게 바꿨나) → `04_verify`(어떻게 확인했나, 남은 위험) |
+| 지금 시스템이 어떻게 생겼나 | `01_planning/03_architecture/runtime-architecture.md` |
+
 | 폴더 | 용도 |
 |---|---|
 | `01_planning/` | 기능, 화면, 아키텍처, 데이터, API, IaC, 연동, 비기능, 보안, 테스트 기획 (현재 기준 설계) |
@@ -22,10 +33,12 @@
 - 모든 요구사항은 **`01_planning/01_feature/requirements.md`**(요구사항 대장)에 `R-NNN`으로 등록한다. 진행·예정, 완료, 보류·폐기와 변경 이력이 한 문서에 있다. 끝난 요구사항도 지우지 않는다.
 - 작업 문서(02_plan·03_build·04_verify)의 헤더 표에 `요구사항 | R-NNN`을 적는다.
 
-## 현재 환경 메모 (2026-11-22)
+## 현재 환경 메모 (2026-11-23)
 - 배포 환경(DEV/PROD)이 아직 없다. 로컬에서 리팩토링하는 단계이며, 나중에 Docker로 운영하는 것이 목표다.
+- 사내 내부망 전용이다. **메일 기능은 없고**(R-033), 가입한 계정은 관리자가 승인한다. 로그인은 자체 ID/PW이며 나중에 다른 프로젝트의 계정과 연동한다(R-034, R-035).
 - 빌드는 Maven(`pom.xml`)이다. 로컬에 JDK·Maven이 없어도 앱 컨테이너 이미지(Tomcat 7 + JDK 8 + Maven)로 빌드·테스트·기동한다. 방법은 `04_verify/10_test/README.md`를 참고한다.
 - 로컬 DB와 앱은 `docker compose --profile app up -d`로 띄운다. 개발 계정은 `admin@taswiki.local` / `user@taswiki.local`, 비밀번호 `taswiki1234`이다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
 - 자동화 테스트 묶음(Playwright 등)과 `99_toolchain`의 도구는 아직 없다. 단위 테스트는 `mvn test`로 돌린다(`04_verify/10_test/README.md` B4, 기준선 16건·실패 0).
 - **리팩토링 기준선**: `02_plan/03_architecture/00-refactoring-baseline.md`. 현재 상태와 남은 기술 부채가 정리되어 있다.
 - **리팩토링 로드맵 (개정)**: `02_plan/03_architecture/06-refactoring-roadmap.md`. 단계 순서와 이유, Spring Boot 버전·프런트엔드(Vue 3) 판단 근거, 추가 개선 항목, 단계별 미결 사항.
+- 앱 컨테이너는 다시 시작할 때마다 `mvn clean package`로 새로 빌드한다(지운 클래스가 남지 않도록, 2026-11-23).

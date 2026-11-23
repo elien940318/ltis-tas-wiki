@@ -77,31 +77,43 @@ curl -s -b $A -d 'spaceIdx=1&arrUserIdx=2' $B/space/inviteRequest               
 # 메뉴: '내 정보'(부모 12번) 하위 메뉴는 AJAX로 그려진다
 curl -s -b $A "$B/menu/headerMenu?weMenuIdx=12&menuId=head_12&weUserIdx=1" | grep -o 'we_menu_url[^,]*'
 ```
-### 메일 설정·가입 인증·로그 (2026-11-23, `10-security-cleanup`)
+### 가입·승인, 메일 제거, 로그 (2026-11-23, `10-security-cleanup`, `11-remove-mail`)
 ```bash
 q(){ docker compose exec -T mysql mysql -uroot -ppass glider -N -e "$1" 2>/dev/null; }
 L0=$(docker compose logs app 2>&1 | wc -l)      # 이 시점 이후의 로그만 본다 (위 시나리오보다 먼저 실행)
 
-# F7 메일 설정: 읽기 전용, 비밀번호·키 값이 HTML에 없음, 저장 경로는 404
-curl -s -b $A $B/admin/mail | grep -ciE 'mailUserKey|mailUserPassword|mail/regist|<form'      # 0
-curl -s -b $A -o /dev/null -w '%{http_code}\n' "$B/admin/mail/regist"                          # 404
+# F7 메일 기능 없음, 시스템관리는 접근 제어
+for p in /admin/mail /admin/mail/sendtest /authUser/1-1234; do curl -s -b $A -o /dev/null -w "$p %{http_code}\n" $B$p; done   # 모두 404
+curl -s -b $A -o /dev/null -w '%{http_code}\n' $B/admin/filter                                               # 200
 
-# F9 가입 인증 링크: 틀린 코드는 N 그대로, 맞는 코드(앞자리 0 포함)는 Y
-q "update we_user set we_user_auth='0123', we_user_auth_yn='N' where we_user_idx=2"
-curl -s -o /dev/null $B/authUser/2-9999;  q "select we_user_auth_yn from we_user where we_user_idx=2"   # N
-curl -s -o /dev/null $B/authUser/2-0123;  q "select we_user_auth_yn from we_user where we_user_idx=2"   # Y
-q "update we_user set we_user_auth=NULL where we_user_idx=2"
+# F9 가입 → 승인 대기 → 관리자 승인 → 로그인
+curl -s -d 'we_user_id=newbie@taswiki.local&we_user_name=newbie&we_user_nick=newbie&we_user_pwd=taswiki1234' $B/registUser   # "rtnResult":1
+q "select we_user_idx, we_user_auth_yn from we_user where we_user_id='newbie@taswiki.local'"                 # N
+curl -s -d 'userId=newbie@taswiki.local' $B/checkUesrId                                                      # "status":"FAIL" (승인 대기도 중복)
+N=/tmp/n.jar; curl -s -c $N -b $N -o /dev/null -w '%{redirect_url}\n' --data-urlencode 'spring-security-fail-redirect=/index?login_error=true' \
+  -d 'j_username=newbie@taswiki.local&j_password=taswiki1234' $B/user/login                                  # .../index?login_error=true
+curl -s -b $N "$B/index?login_error=true" | grep -o '관리자 승인을 기다리는 계정입니다'                        # 승인 대기 안내
+IDX=$(q "select we_user_idx from we_user where we_user_id='newbie@taswiki.local'")
+curl -s -o /dev/null -w 'anon %{http_code}\n' -d "weUserIdx=$IDX" $B/admin/user/approve                     # 302 (로그인으로), 승인 안 됨
+curl -s -b $A -d "weUserIdx=$IDX" $B/admin/user/approve                                                      # "result":"SUCCESS"
+curl -s -b $A -d "weUserIdx=$IDX" $B/admin/user/approve                                                      # "result":"FAIL" (이미 승인)
+rm -f $N; curl -s -c $N -b $N -o /dev/null -w '%{http_code}\n' -d 'j_username=newbie@taswiki.local&j_password=taswiki1234' $B/user/login   # 302
+curl -s -b $N $B/user/profile | grep -o "weUserIdx = \"$IDX\""                                               # 로그인됨
+# 정리
+q "delete from we_profile where we_user_idx=$IDX"; q "delete from we_user where we_user_idx=$IDX"
 
 # F5 비밀번호 변경과 원복 (isUpload가 없으면 NPE가 나는 기존 동작이 있어 화면처럼 0을 보낸다)
 curl -s -b $U -d 'weUserIdx=2&weUserName=user&weUserNick=user&isUpload=0&userPassword=taswiki1234&weUserPwd=newpass5678' $B/user/updateUserProfile   # result "1"
 curl -s -b $U -d 'weUserIdx=2&weUserName=user&weUserNick=user&isUpload=0&userPassword=newpass5678&weUserPwd=taswiki1234' $B/user/updateUserProfile   # result "1"
 
-# F10 로그: SQL·조회 결과·비밀번호·키·인증 코드가 없어야 한다
-docker compose logs app 2>&1 | tail -n +$((L0+1)) | grep -cE '\[###SQL|ResultSetCollectorPrinter|WE_USER_KEY|WE_USER_PWD|taswiki1234|newpass5678|0123'   # 0
+# F10 로그: SQL·조회 결과·비밀번호·키가 없어야 한다 (아이디 중복 가입 실패도 한 번 일으켜 SQL 오류 로그를 확인)
+curl -s -d 'we_user_id=admin@taswiki.local&we_user_name=x&we_user_nick=zz&we_user_pwd=taswiki1234' $B/registUser   # "result":"FAIL"
+docker compose logs app 2>&1 | tail -n +$((L0+1)) | grep -cE '\[###SQL|ResultSetCollectorPrinter|WE_USER_KEY|WE_USER_PWD|we_user_pwd|INSERT INTO WE_USER|taswiki1234|newpass5678'   # 0
 ```
 
 알림 기능은 2026-11-22에 제거했다(`03-remove-notification`). `/user/alarm`, `/noti/newNotiCount`가 404이고 `we_alarm_info`에 행이 생기지 않는 것이 정상이다.
 
 ## 한계
 - 화면 자동화 테스트(Playwright 등)는 없다. 화면은 HTML 응답 내용으로만 확인한다.
-- 웹 인스톨러(F8)는 메일 발송이 성공해야 끝나서 로컬에서 완료할 수 없다.
+- 웹 인스톨러(F8)는 개발 DB가 이미 설치된 상태라 로컬에서 처음부터 실행하지 않는다(2026-11-23부터 메일 발송 단계는 없음). 인스톨러는 R-023에서 제거한다.
+- curl에 쿠키·본문 파일 경로를 줄 때 `MSYS_NO_PATHCONV=1`을 켠 Git Bash에서는 `/tmp/...` 같은 경로를 curl(Windows 프로그램)이 읽지 못한다. 그때는 `cygpath -m`으로 바꾼 경로를 쓴다.

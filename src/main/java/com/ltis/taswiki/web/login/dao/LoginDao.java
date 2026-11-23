@@ -26,15 +26,4 @@ public interface LoginDao {
 	 */
 	MemberSessionVo getRowWeUserById(WeUser weUser) throws Throwable;
 
-	/**
-	 * 회원 인증 여부 필드를 수정한다. - 회원인증페이지 
-	 * @param weUser
-	 * @return
-	 */
-	int updateUserAuth(WeUser weUser) throws Throwable;
-
-	/**
-	 * @return
-	 */
-	int getCurrentMailIdx() throws Throwable;
 }

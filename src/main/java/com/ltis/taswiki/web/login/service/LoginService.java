@@ -9,10 +9,8 @@
  */
 package com.ltis.taswiki.web.login.service;
 
-import javax.servlet.http.HttpServletRequest;
 
 import com.ltis.taswiki.web.domain.WeUser;
-import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 
@@ -40,28 +38,12 @@ public interface LoginService {
 	String getEncryptPassword(String passKey, String passVal) throws Throwable;
 
 	/**
-	 * 회원의 메일 주소로 인증페이지를 보낸다.
-	 * @param we_user_idx
-	 * @param we_user_id
-	 */
-	int sendMailAuth(WeUser weUser, HttpServletRequest request) throws Throwable;
-
-	/**
-	 * 회원 가입 후 인증 페이지로 들어왔을 경우 인증여부 필드를 업데이트 한다.
-	 * @param we_user_idx
-	 * @return
+	 * 회원 기본·프로필 정보를 저장한다. 계정은 관리자 승인 전(WE_USER_AUTH_YN = 'N') 상태로 저장한다. (R-033)
+	 * @param weUser
+	 * @return 1이면 성공
 	 * @throws Throwable
 	 */
-	int updateUserAuth(String code) throws Throwable;
-
-	/**
-	 * 사용자의 패스워드를 찾아온다.
-	 * @param userId
-	 * @param userName
-	 * @return
-	 * @throws Throwable
-	 */
-	BaseObjectBean findUserPassword(String userId, String userNick, HttpServletRequest request) throws Throwable;
+	int registUser(WeUser weUser) throws Throwable;
 
 	/**
 	 * 사용자의 아이디를 찾아온다.

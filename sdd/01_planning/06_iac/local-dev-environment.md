@@ -16,7 +16,7 @@ docker-compose.yml
  │         03 기본 데이터 ← src/main/webapp/WEB-INF/databases/mysql/data_insert.sql (인스톨러와 같은 데이터)
  │         04 개발 추가   ← docker/mysql/initdb/04-dev-extras.sql (테스트 사용자 기본 그룹 가입)
  └─ app    (profile: app) Tomcat 7 + JDK 8 + Maven (docker/app/Dockerfile), 호스트 포트 8080
-      └─ 소스를 읽기 전용으로 마운트 → 컨테이너 안에서 mvn package(테스트 생략) → 펼친 웹앱을 ROOT로 배포
+      └─ 소스를 읽기 전용으로 마운트 → 컨테이너 안에서 mvn clean package(테스트 생략) → 펼친 웹앱을 ROOT로 배포
          Maven 로컬 저장소는 named volume m2-cache에 캐시
          JDBC 호스트만 컨테이너 안의 복사본에서 mysql로 바꿈
 ```

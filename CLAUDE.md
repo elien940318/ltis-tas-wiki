@@ -36,4 +36,4 @@
 - **결과를 HashMap으로 받는 MyBatis 쿼리는 파생 테이블 컬럼에 별칭을 붙인다**(`a.col AS col`). MySQL 5.7의 `derived_merge` 때문에 키가 대문자가 되어 JSP에서 값이 비어 보인다.
 - curl로 한글을 보낼 때는 UTF-8로 퍼센트 인코딩한 본문을 `--data-binary @file`로 보낸다. Windows 명령줄 인자는 CP949로 넘어간다.
 - 검증 명령은 `docker compose`로 실행해서 OS와 셸에 관계없이 같다. 시나리오의 curl 명령만 Git Bash 기준이다.
-- 시크릿(메일 비밀번호, `we.active.key`, `activekey.txt`)이 저장소에 있다. 새로 추가하지 말고, 외부 서비스로 보내지 않는다.
+- 시크릿(`we.active.key`, `activekey.txt`, git 이력의 메일 비밀번호)이 저장소에 있다. 새로 추가하지 말고, 외부 서비스로 보내지 않는다. 메일 기능은 없다(R-033). 다시 넣지 않는다.

@@ -26,30 +26,6 @@ import com.ltis.taswiki.web.system.SystemConst;
 public class PropertyUtil {
 
 	/**
-	 * 메일 전송 정보를 읽어온다. 
-	 * @param svcPath
-	 * @return
-	 * @throws IOException
-	 */
-	public static Properties getMailPropertyInfo(String svcPath) throws IOException {
-		Properties props = null;
-		File file = null;
-		InputStream ins = null;
-		try {
-			file = new File(svcPath);
-			props = new Properties();
-			ins = new FileInputStream(svcPath+"/mail.properties");
-			props.load(ins);
-			ins.close();
-		} catch (Exception e) {
-			e.printStackTrace();
-		} finally {
-			ins.close();
-		}
-		return props;
-	}
-	
-	/**
 	 * 지정된 properties 파일을 읽어온다.
 	 * @param svcPath
 	 * @return

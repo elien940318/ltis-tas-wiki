@@ -6,11 +6,12 @@
 
 ## 주요 기능
 
+- **회원**: 가입 신청 후 관리자 승인으로 로그인 (메일 기능 없음, 사내 내부망 전용)
 - **공간**: 공간 개설, 공개 범위(전체·그룹·구성원) 설정, 가입 신청과 초대, 게시판
 - **위키**: 위키 문법 작성·수정, 리비전 관리, 태그, 첨부 파일, HTML·PDF 내보내기
 - **사용자 간 기능**: 공감, 즐겨찾기(공간·위키), 관심 인맥
 - **내 정보**: 프로필, 활동 내역, 즐겨찾기 목록, 공간 가입·초대 목록, 인맥
-- **관리자**: 메뉴, 사용자·그룹, 공간·위키, 메일 설정 관리
+- **관리자**: 메뉴, 사용자·그룹(가입 승인), 공간·위키, 접근 제어
 - **웹 인스톨러**: 최초 설치 시 DB 연결, 테이블 생성, 관리자 계정 생성 (`/admin/install`)
 
 ## 기술 스택
@@ -36,7 +37,7 @@
 │   │   └─ webapp/
 │   │       ├─ WEB-INF/
 │   │       │   ├─ views/           JSP 화면
-│   │       │   ├─ spring/          Spring 설정, properties (DB, 메일, 앱 설정)
+│   │       │   ├─ spring/          Spring 설정, properties (DB, 앱 설정)
 │   │       │   └─ databases/mysql/ DDL, 기본 데이터, 마이그레이션 SQL (migration/)
 │   │       └─ resource/    JS, CSS, 이미지
 │   └─ test/                단위 테스트 (java/, resources/)
@@ -123,13 +124,16 @@ DEBUG_PORT=8001
 | 패키지 이름 변경 | `org.gliderwiki` → `com.ltis.taswiki` | `sdd/*/03_architecture/08-rename-package.md` |
 | 테스트 정리 | 테스트가 아닌 파일 삭제, 남은 테스트를 대상 패키지로, 실패 0·실패 시 빌드 중단 | `sdd/*/10_test/09-test-cleanup.md` |
 | 요구사항 대장 | 요구사항을 ID로 등록하고 완료 건도 이력으로 유지 | `sdd/01_planning/01_feature/requirements.md` |
+| 보안 정리 | 로그의 비밀번호·키 제거, 매퍼 `${}` 수정 | `sdd/*/09_security/10-security-cleanup.md` |
+| 메일 기능 제거 | 가입 인증 메일·비밀번호 찾기·메일 설정 제거, 가입은 관리자 승인으로 | `sdd/*/01_feature/11-remove-mail.md` |
 
-**예정**: Boot 이전 사전 정리(DWR·웹 인스톨러 제거, REST API 규칙) → Java 11 + Spring 5.3 → Spring Boot 2.7.18 → 비밀번호 단방향 암호화(BCrypt) → Vue 3 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 Vue 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
+**예정**: Boot 이전 사전 정리(DWR·웹 인스톨러 제거, REST API 규칙, XSS 최소 조치) → Java 11 + Spring 5.3 → Spring Boot 2.7.18 → 비밀번호 단방향 암호화(BCrypt)·관리자 비밀번호 초기화 → (미정) 외부 계정 연동 → Vue 3 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 Vue 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
 
 ## 알려진 제약
 
 - 기존 DB에는 알림 기능 제거에 따른 메뉴 정리 SQL을 한 번 실행해야 합니다: `src/main/webapp/WEB-INF/databases/mysql/migration/20261122_hide_alarm_menu.sql`
-- 메일 계정, 암호화 키 같은 시크릿이 properties 파일에 들어 있습니다. 분리 작업 전까지 외부에 공개하지 마세요.
+- 암호화 키 같은 시크릿이 properties 파일에 들어 있습니다(메일 계정은 파일에서는 지웠지만 git 이력에 남아 있음). 분리 작업 전까지 외부에 공개하지 마세요.
+- 비밀번호 찾기 기능이 없습니다. 관리자 비밀번호 초기화는 6단계(R-034)에서 만듭니다.
 - 그 밖의 기술 부채는 `sdd/01_planning/03_architecture/runtime-architecture.md`의 "알려진 기술 부채"를 참고하세요.
 
 ## 라이선스

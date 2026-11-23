@@ -70,4 +70,11 @@ public interface AdminUserService {
 	 */	
 	int insertProfile(Integer weUserIdx) throws Throwable;
 	
+	/**
+	 * 승인 대기(WE_USER_AUTH_YN = 'N') 회원을 승인한다. (R-033)
+	 * @param weUserIdx
+	 * @return 바뀐 행 수. 승인 대기가 아니면 0
+	 */
+	int approveUser(Integer weUserIdx) throws Throwable;
+
 }

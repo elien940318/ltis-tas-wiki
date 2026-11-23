@@ -4,7 +4,6 @@
 	<excludes>
 		<pattern>/admin/*</pattern>
 		<pattern>/resource/*</pattern>
-		<pattern>/authUser/*</pattern>
 		<pattern>/space/*/list*</pattern>
 		<pattern>/wiki/pdf/*</pattern>
 		<pattern>/service/*/*</pattern>

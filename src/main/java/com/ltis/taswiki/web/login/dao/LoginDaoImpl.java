@@ -35,16 +35,5 @@ public class LoginDaoImpl extends SqlSessionDaoSupport implements LoginDao {
 	}
 
 
-	@Override
-	public int updateUserAuth(WeUser weUser) throws Throwable {
-		return getSqlSession().update("MemberManage.updateUserAuth", weUser);
-	}
-
-
-	@Override
-	public int getCurrentMailIdx() throws Throwable {
-		return (Integer) getSqlSession().selectOne("MemberManage.getCurrentMailIdx");
-	}
-
 	
 }

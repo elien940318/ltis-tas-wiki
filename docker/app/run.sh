@@ -8,9 +8,10 @@ APP=/usr/local/tomcat/webapps/ROOT
 BUILD=/tmp/target            # 소스가 읽기 전용이라 빌드 출력은 컨테이너 안에 둔다 (pom.xml의 build.dir)
 DB_HOST="${DB_HOST:-mysql}"
 
-echo "[taswiki] build (mvn package, 테스트 생략)"
+echo "[taswiki] build (mvn clean package, 테스트 생략)"
 rc=0
-mvn -B -q -f "${SRC}/pom.xml" -Dbuild.dir="${BUILD}" -DskipTests package > /tmp/mvn.log 2>&1 || rc=$?
+# clean: 지운 소스의 .class가 이전 빌드 출력(${BUILD})에 남아 기동이 깨지지 않도록 매번 새로 빌드한다 (2026-11-23, R-033)
+mvn -B -q -f "${SRC}/pom.xml" -Dbuild.dir="${BUILD}" -DskipTests clean package > /tmp/mvn.log 2>&1 || rc=$?
 if [ "${rc}" -ne 0 ]; then
   grep -E "ERROR|BUILD FAILURE" /tmp/mvn.log | head -40 || cat /tmp/mvn.log
   # 일부 클래스만 있는 상태로 Tomcat을 띄우지 않는다. 위 에러를 고친 뒤 다시 실행한다.

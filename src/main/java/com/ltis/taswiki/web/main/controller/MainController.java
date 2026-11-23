@@ -21,7 +21,6 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.dbcp.BasicDataSource;
 import org.apache.commons.lang.StringUtils;
 import com.ltis.taswiki.framework.util.StringUtil;
-import com.ltis.taswiki.util.CommonUtil;
 import com.ltis.taswiki.web.domain.FavorityType;
 import com.ltis.taswiki.web.domain.WeSpace;
 import com.ltis.taswiki.web.main.service.MainService;
@@ -88,15 +87,6 @@ public class MainController {
 		dbUrl = defaultDataSource.getUrl();
 		driverClassName = defaultDataSource.getDriverClassName();
 		Cookie[] cookies = request.getCookies();
-		String domain = CommonUtil.getClientDomain(request);
-		logger.debug("##domain : " + domain);
-		
-		if(domain.startsWith("http://www.gliderwiki") || domain.startsWith("http://gliderwiki")) {
-			model.addAttribute("linkYn", "Y");
-		} else { 
-			model.addAttribute("linkYn", "N");
-		}
-		// 클라이언트 도메인에 따라 다운로드 버튼의 경로 변경
 		
 		
 		logger.debug("##cookies : " + cookies);

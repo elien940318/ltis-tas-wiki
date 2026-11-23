@@ -15,9 +15,6 @@
 		<intercept-url pattern="/admin/install/*" filters="none" />
 		<intercept-url pattern="/admin/installUpload" filters="none" />
 		<intercept-url pattern="/resource/**" filters="none" />
-		<intercept-url pattern="/download/**" filters="none" />
-		<intercept-url pattern="/downloadComplete" filters="none" />
-		<intercept-url pattern="/downloadWiki" filters="none" />
 		<intercept-url pattern="/wiki/htmlDownload" filters="none" />
 		<intercept-url pattern="/wiki/getHtmlFile" filters="none" />
 		
@@ -27,9 +24,6 @@
 		<intercept-url pattern="/login" access="permitAll" />
 		<intercept-url pattern="/search/*" access="permitAll" />
 
-		<!-- 회원인증  -->
-		<intercept-url pattern="/authUser/*" method="GET" access="permitAll" />
-		<intercept-url pattern="/download" method="GET" access="permitAll" />
 
 		<!-- 내 정보 -->
 		<intercept-url pattern="/user/action" method="GET" access="hasRole('ROLE_USER')" />
@@ -66,9 +60,9 @@
 		<intercept-url pattern="/admin/space" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/admin/wiki" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/admin/user" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
+		<intercept-url pattern="/admin/user/approve" method="POST" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/admin/group" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/admin/board" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
-		<intercept-url pattern="/admin/mail" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/admin/filter" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/admin/menu" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/admin/patch" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />

@@ -32,7 +32,7 @@
 					<li class="bar">|</li> 
 					<li><a href="/admin/space" <c:if test="${menu eq '2'}"> class="active" </c:if>>컨텐츠관리</a></li>
 					<li class="bar">|</li>
-					<li><a href="/admin/mail" <c:if test="${menu eq '3'}"> class="active" </c:if>>시스템관리</a></li>
+					<li><a href="/admin/filter" <c:if test="${menu eq '3'}"> class="active" </c:if>>시스템관리</a></li>
 					<li class="bar">|</li>
 					<li><a href="/admin/patch" <c:if test="${menu eq '4'}"> class="active" </c:if>>정보관리</a></li>
 					<li class="bar">|</li>
@@ -60,8 +60,6 @@
 							<li><a href="/admin/board" <c:if test="${menuCode eq '6'}"> class="active" </c:if>>게시판 관리</a></li>
 						</c:when>
 						<c:when test="${menu == 3}">
-							<li><a href="/admin/mail" <c:if test="${menuCode eq '7'}"> class="active" </c:if>>전송 메일 계정설정</a></li>
-							<li class="bar">|</li>
 							<li><a href="/admin/filter" <c:if test="${menuCode eq '8'}"> class="active" </c:if>>접근 제어</a></li>
 							<!-- 
 							<li class="bar">|</li>

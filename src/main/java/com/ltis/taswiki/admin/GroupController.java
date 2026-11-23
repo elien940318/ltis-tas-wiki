@@ -36,6 +36,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 
@@ -165,6 +166,44 @@ public class GroupController {
 		return new ModelAndView("json_").addObject("param", param);
 	}
 	
+	/**
+	 * 승인 대기 회원을 승인한다. (R-033: 메일 인증 대신 관리자 승인)
+	 * 보안 설정(leastLevel(9))과 별도로 여기서도 관리자 등급을 확인한다.
+	 * @param loginUser
+	 * @param weUserIdx 승인할 회원 번호
+	 * @return json_ (result: SUCCESS | FAIL | FORBIDDEN, rtnResult: 바뀐 행 수)
+	 */
+	@RequestMapping(value="/admin/user/approve", method = RequestMethod.POST)
+	public ModelAndView approveUser(@LoginUser MemberSessionVo loginUser, @RequestParam("weUserIdx") Integer weUserIdx,
+			HttpServletResponse response) throws Throwable {
+		Map<String, Object> param = new HashMap<String, Object>();
+
+		if(loginUser == null || loginUser.getWeGrade() == null || loginUser.getWeGrade() < 9) {
+			response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+			param.put("result", "FORBIDDEN");
+			param.put("status", SystemConst.CALL_FAIL);
+			param.put("rtnResult", -1);
+			param.put("rtnMsg", "권한이 없습니다.");
+			return new ModelAndView("json_").addObject("param", param);
+		}
+
+		int result = adminUserService.approveUser(weUserIdx);
+		logger.info("회원 승인 : weUserIdx=" + weUserIdx + ", result=" + result + ", 처리자=" + loginUser.getWeUserIdx());
+
+		if(result == 1) {
+			param.put("result", "SUCCESS");
+			param.put("status", SystemConst.CALL_SUCCESS);
+			param.put("rtnMsg", "승인되었습니다.");
+		} else {
+			param.put("result", "FAIL");
+			param.put("status", SystemConst.CALL_FAIL);
+			param.put("rtnMsg", "승인 대기 중인 회원이 아닙니다.");
+		}
+		param.put("rtnResult", result);
+
+		return new ModelAndView("json_").addObject("param", param);
+	}
+
 	/**
 	 * @param weUser
 	 * @return

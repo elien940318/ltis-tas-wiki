@@ -78,4 +78,9 @@ public class AdminUserDaoImpl extends SqlSessionDaoSupport implements AdminUserD
 	}
 	
 	
+	@Override
+	public int approveUser(Integer weUserIdx) throws Throwable {
+		return getSqlSession().update("AdminManage.approveUser", weUserIdx);
+	}
+
 }

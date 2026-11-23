@@ -25,12 +25,10 @@ import com.ltis.taswiki.framework.util.Base64Coder;
 import com.ltis.taswiki.framework.util.DateUtil;
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.util.PropertyUtil;
-import com.ltis.taswiki.util.SendMailSMTP;
 import com.ltis.taswiki.util.SessionUtil;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeAccess;
 import com.ltis.taswiki.web.domain.WeMenu;
-import com.ltis.taswiki.web.domain.WeSendMail;
 import com.ltis.taswiki.web.system.SystemConst;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
@@ -81,112 +79,6 @@ public class SystemController {
 	}
 
 
-
-	/**
-	 * mail.properties 를 읽어 화면에 보여 준다 (읽기 전용). 비밀번호와 키는 화면으로 보내지 않는다.
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
-	 */
-	@RequestMapping(value="/admin/mail", method = RequestMethod.GET)
-	public ModelAndView adminMail(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		logger.debug("### Mail properties 설정 ###");
-		
-		// 변경된 정보를 읽어오기 위해서 새 프로퍼티를 선언하여 호출한다. 
-		String svcPath = request.getSession().getServletContext().getRealPath(SystemConst.PROPERTY_FULL_PATH + "config");
-		Properties props = PropertyUtil.getMailPropertyInfo(svcPath);
-		
-		String mailUserId 		= props.getProperty("mail.user.id");
-		boolean mailPasswordSet = !"".equals(StringUtil.strNull(props.getProperty("mail.user.password")));
-		String smtpHostName 	= props.getProperty("smtp.host.name");
-		String smtpServerPort   = props.getProperty("smtp.server.port");
-		String mailCharset 		= props.getProperty("mail.charset");
-		String siteDomain	 	= props.getProperty("mail.site.domain");
-		String siteOwner	 	= props.getProperty("mail.site.owner");
-	
-		
-		logger.debug(" mailUserId : " + mailUserId );
-		logger.debug(" smtpHostName : " + smtpHostName );
-		logger.debug(" smtpServerPort : " + smtpServerPort );
-		logger.debug(" mailCharset : " + mailCharset );
-		logger.debug(" siteDomain : " + siteDomain );
-		logger.debug(" siteOwner : " + siteOwner );
-				
-		modelAndView.addObject("mailUserId", mailUserId);
-		modelAndView.addObject("mailPasswordSet", mailPasswordSet);
-		modelAndView.addObject("smtpHostName", smtpHostName);
-		modelAndView.addObject("smtpServerPort", smtpServerPort);
-		modelAndView.addObject("mailCharset", mailCharset);
-		modelAndView.addObject("siteDomain", siteDomain);
-		modelAndView.addObject("siteOwner", siteOwner);
-		modelAndView.addObject("menu", "3");
-		modelAndView.addObject("menuCode", "7");
-		modelAndView.setViewName("admin/system/mailMgr");
-		return modelAndView;
-	}
-
-
-	
-	
-	@RequestMapping(value="/admin/mail/sendtest", method = RequestMethod.GET)
-	public ModelAndView adminMailSendTest(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		
-		String testUserMail	= StringUtil.strNull(request.getParameter("testUserMail"));
-		
-		String svcPath = request.getSession().getServletContext().getRealPath(SystemConst.PROPERTY_FULL_PATH + "config");
-		Properties props = PropertyUtil.getMailPropertyInfo(svcPath);
-		
-		String mailUserId 		= props.getProperty("mail.user.id");
-		String mailUserPassword = props.getProperty("mail.user.password");
-		String mailUserKey 		= props.getProperty("mail.user.key");
-		String smtpHostName 	= props.getProperty("smtp.host.name");
-		String smtpServerPort   = props.getProperty("smtp.server.port");
-		String mailCharset 		= props.getProperty("mail.charset");
-		String siteDomain	 	= props.getProperty("mail.site.domain");
-		String siteOwner	 	= props.getProperty("mail.site.owner");
-	
-		String emailMsgTxt = "안녕하세요. " + siteOwner +" 입니다. <br><br>" +
-				"관리자 모드에서 보내는 테스트 메일 입니다.<br><br>";
-
-		String emailTitle = siteOwner + " Wiki 안내 메일입니다.";		// 제목
-		
-
-		Map<String, Object> param = new HashMap<String, Object>();
-		
-		int result = 0;
-		try {
-			SendMailSMTP sender = new SendMailSMTP();
-			result = sender.sendSimpleMail(testUserMail, emailTitle, emailMsgTxt, request);
-
-			logger.debug("###result : " + result);
-			
-			if(result > 0) {
-				param.put("result", "SUCCESS");
-				param.put("status", SystemConst.CALL_SUCCESS);
-				param.put("rtnResult", result);
-				param.put("rtnMsg", "전송 되었습니다.");
-				
-			} else {
-				param.put("result", "FAIL");
-				param.put("status", SystemConst.CALL_FAIL);
-				param.put("rtnResult", -1);
-				param.put("rtnMsg", "전송 실패 하였습니다. 메일 설정 정보를 확인한 후  다시 시도 하세요");
-			}
-			
-			
-		} catch (UnsupportedEncodingException e) {
-			result = -1;
-			param.put("result", "FAIL");
-			param.put("status", SystemConst.CALL_FAIL);
-			param.put("rtnResult", -2);
-			param.put("rtnMsg", "에러가 발생하였습니다.");
-		}
-		
-		return new ModelAndView("json_").addObject("param", param);
-	}
-	
 	/**
 	 * 사용자 접근 제어
 	 * @param request

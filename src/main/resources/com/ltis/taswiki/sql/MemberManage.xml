@@ -39,14 +39,6 @@
 
 
 
-	<!-- 회원 인증값을 변경한다. -->
-	<update id="MemberManage.updateUserAuth" parameterType="weUser">
-		UPDATE we_user /* MemberManage.updateUserAuth - 회원인증여부 수정*/
-		SET    we_user_auth_yn = 'Y', we_user_auth_date = now()
-	    WHERE  we_user_idx = #{we_user_idx}
-	    AND    we_user_auth = #{we_user_auth}
-	</update>
-
 	<!-- 내 활동 내역 목록을 조회한다.  -->
 	<select id="MemberManage.getMyWikiLogAction" parameterType="memberSessionVo" resultType="wikiLogVo">
 	    select /* MemberManage.getMyWikiLogAction - 내 활동 내역 목록을 조회한다.  */
@@ -261,12 +253,6 @@
                 WHERE WE_USER_IDX > #{we_user_idx}
 	</update>
 	
-	
-	<!-- 현재 입력된 메일 IDX조회  -->
-	<select id="MemberManage.getCurrentMailIdx" resultType="Integer">
-		SELECT IFNULL(MAX(LAST_INSERT_ID(we_mail_idx)), 1) as mailIdx 
-		FROM   WE_SEND_MAIL
-	</select>
 	
 	
 </mapper>

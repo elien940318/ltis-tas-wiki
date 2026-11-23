@@ -9,7 +9,6 @@
  */
 package com.ltis.taswiki.install;
 
-import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -26,7 +25,6 @@ import com.ltis.taswiki.framework.util.SecretKeyPBECipher;
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.util.CommonUtil;
 import com.ltis.taswiki.util.PropertyUtil;
-import com.ltis.taswiki.util.SendMailSMTP;
 import com.ltis.taswiki.web.domain.WeInstallUser;
 import com.ltis.taswiki.web.domain.WeProfile;
 import com.ltis.taswiki.web.domain.WeUser;
@@ -637,9 +635,10 @@ public class InstallController {
 		return new ModelAndView("json_").addObject("param", param);
 	}
 
-	
 	/**
-	 * TODOLIST 메일 전송 완료 후 앞단에서 버튼 클릭시 인스톨 여부 기록하여 더 이상 접근 못하도록 막아야 함 
+	 * 인스톨 마지막 단계. config.properties를 만들고 설치 완료(init.properties)로 표시한다.
+	 * 메일 설정 저장과 확인 메일 발송은 R-033에서 제거했다. 인스톨러 자체는 R-023에서 제거한다.
+	 * (URL은 인스톨 화면이 쓰고 있어서 그대로 둔다)
 	 * @param request
 	 * @param response
 	 * @param modelAndView
@@ -647,88 +646,29 @@ public class InstallController {
 	 * @throws Throwable
 	 */
 	@RequestMapping(value="/admin/install/mailSend", method = RequestMethod.POST)
-	public ModelAndView mailSend(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
+	public ModelAndView finishInstall(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
 		logger.debug("### installStep5 ");
-		String testUserMail	= StringUtil.strNull(request.getParameter("testUserMail"));
 		String mailUserId 		= StringUtil.strNull(request.getParameter("mailUserId"));
-		String mailUserPassword = StringUtil.strNull(request.getParameter("mailUserPassword"));
-		String mailUserKey 		= StringUtil.strNull(request.getParameter("mailUserKey"));		// mailUserKey
-		String smtpHostName 	= StringUtil.strNull(request.getParameter("smtpHostName"));
-		String smtpServerPort   = StringUtil.strNull(request.getParameter("smtpServerPort"));
-		String mailCharset 		= StringUtil.strNull(request.getParameter("mailCharset"));
+		String mailUserKey 		= StringUtil.strNull(request.getParameter("mailUserKey"));
 		String siteDomain 		= StringUtil.strNull(request.getParameter("siteDomain"));
-		String siteOwner 		= StringUtil.strNull(request.getParameter("siteOwner"));
-		
-		
-		// /WEB-INF/spring/properties/config 하위 디렉토리에 mail.properties 파일을 저장한다. 
+
 		String configPath = request.getSession().getServletContext().getRealPath(SystemConst.PROPERTY_FULL_PATH + "config");
-		
-		// 패스워드 암호화 
-		String passwd = SecretKeyPBECipher.setUserPassword(mailUserPassword, mailUserKey);
-		
+
 		InstallPropertyUtil property = new InstallPropertyUtil();
-		
-		int result = property.CreateMailProperties(mailUserId, passwd, mailUserKey, smtpHostName, smtpServerPort, mailCharset, siteDomain, siteOwner, configPath);
-		
-		
-		Map<String, Object> param = new HashMap<String, Object>();
-		
-		String domain = CommonUtil.getClientDomain(request);
-		
-		String adminUrl =  domain+"admin/wikiadminlogin";
-		
-		// 결과에 상관없이 암호화 모듈때문에 properties는 생성되어야 한다. 
+
+		// 암호화 모듈 때문에 config.properties는 만들어야 한다.
 		property.CreateCionfigProperties(mailUserId, mailUserKey, siteDomain, configPath);
-		
-		
-		if(result == 1 ) {
-			// 메일을 전송한다. 
-			String emailMsgTxt = "안녕하세요. " + siteOwner +" 입니다. <br><br>" +
-					"관리자 모드에서 보내는 테스트 메일 입니다.<br><br>" +
-					"어드민 모드는 " + adminUrl + "을 통해서 입력한 계정으로 로그인 할 수 있습니다.<br><br>" + 
-					"계정 정보는 아래와 같습니다.<br><br>" +
-					"ID : " + this.getAdminMailId() + "  /   Password : " + this.getAdminPass() + 
-					"<br><br> 비밀번호 분실시 초기화 할 수 없으므로 반드시 기억하시기 바랍니다. 회원 프로필 정보에서 추후 비밀번호는 변경이 가능합니다.";
 
-			String emailTitle = siteOwner + " Wiki 안내 메일입니다.";		// 제목
-			
-			try {
-				SendMailSMTP sender = new SendMailSMTP();
-				result = sender.sendSimpleMail(testUserMail, emailTitle, emailMsgTxt, request);
+		// init.properties 파일의 인스톨 상태값을 Y로 변경한다.
+		Properties props = PropertyUtil.getPropertyInfo(configPath, SystemConst.INIT_NAME);
+		String version = props.getProperty("install.version");
+		property.createInitProperties("Y", version, configPath);
 
-				logger.debug("###result : " + result);
-				if(result > 0) {
-					// init.properties 파일의 인스톨 상태값을 Y로 변경한다. 
-					String initPath = request.getSession().getServletContext().getRealPath(SystemConst.PROPERTY_FULL_PATH + "config");
-					Properties props = PropertyUtil.getPropertyInfo(initPath, SystemConst.INIT_NAME);
-					
-					String installYn 		= "Y";
-					String version 			= props.getProperty("install.version");
-					
-					property.createInitProperties(installYn, version, initPath);
-					
-					param.put("result", "SUCCESS");
-					param.put("status", SystemConst.CALL_SUCCESS);
-					param.put("rtnResult", result);
-					
-				} else {
-					param.put("result", "FAIL");
-					param.put("status", SystemConst.CALL_FAIL);
-					param.put("rtnResult", -1);
-				}
-			} catch (UnsupportedEncodingException e) {
-				param.put("result", "FAIL");
-				param.put("status", SystemConst.CALL_FAIL);
-				param.put("rtnResult", -4);
-			}
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("result", "SUCCESS");
+		param.put("status", SystemConst.CALL_SUCCESS);
+		param.put("rtnResult", 1);
 
-		} else { 
-			// Properties 생성 중 에러 발생 
-			param.put("result", "FAIL");
-			param.put("status", SystemConst.CALL_FAIL);
-			param.put("rtnResult", -3);
-		}
-				
 		return new ModelAndView("json_").addObject("param", param);
 	}
 }

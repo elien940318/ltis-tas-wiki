@@ -139,4 +139,9 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 	public int insertProfile(Integer weUserIdx ) throws Throwable {
 		return adminUserDao.insertProfile(weUserIdx);
 	}	
+
+	@Override
+	public int approveUser(Integer weUserIdx) throws Throwable {
+		return adminUserDao.approveUser(weUserIdx);
+	}
 }

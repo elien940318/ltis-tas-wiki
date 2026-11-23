@@ -5,7 +5,7 @@
  * @작성자      : @author yion
 
  * @변경이력    :
- * @프로그램 설명 : 회원 정보 가입 및 로그인, 비밀번호 찾기, 아이디 찾기
+ * @프로그램 설명 : 회원 가입(관리자 승인), 아이디·닉네임 중복 확인, 로그아웃
  */
 package com.ltis.taswiki.web.login.controller;
 
@@ -17,7 +17,6 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import com.ltis.taswiki.framework.exception.UserNotFoundException;
 import com.ltis.taswiki.framework.util.DateUtil;
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.util.SessionUtil;
@@ -26,7 +25,6 @@ import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.login.service.LoginService;
 import com.ltis.taswiki.web.system.SessionService;
 import com.ltis.taswiki.web.system.SystemConst;
-import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.JsonResponse;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.JsonResponse.ResponseStatus;
@@ -36,7 +34,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -88,7 +85,6 @@ public class LoginController {
 		
 		WeUser domain = new WeUser();
 		domain.setWe_user_id(userId);
-		domain.setWe_user_auth_yn("Y");
 		
 		int checkDupId = 0;
 		try {
@@ -119,7 +115,6 @@ public class LoginController {
 		
 		WeUser domain = new WeUser();
 		domain.setWe_user_nick(userNickName);
-		domain.setWe_user_auth_yn("Y");
 		
 		int checkDupNick = 0;
 		try {
@@ -142,20 +137,6 @@ public class LoginController {
 	
 	
 
-	@RequestMapping(value = "/authUser/{code}", method = RequestMethod.GET)
-	public ModelAndView authUser(@PathVariable("code") String code, ModelAndView modelAndView) throws Exception {
-		logger.debug("### 회원 인증 ");
-		int result = 0;
-		try {
-			result = loginService.updateUserAuth(code);
-		} catch (Throwable e) {
-			throw new UserNotFoundException(e.getMessage());
-		}
-		modelAndView.addObject("result", result);
-		modelAndView.setViewName("user/login/userAuth");
-		return modelAndView;
-	}
-
 
 	@RequestMapping(value="/registUser", method = RequestMethod.POST)
 	public ModelAndView registUser(@RequestParam(value = "we_user_id") String we_user_id,
@@ -173,15 +154,12 @@ public class LoginController {
 
 		String password = loginService.getEncryptPassword(passKey, we_user_pwd);
 
-		String temp = String.valueOf(System.nanoTime());
-		String randomKey = temp.substring(temp.length() -8, temp.length()-4);
-		
 		WeUser weUser = new WeUser();
 		// 회원 가입 저장
 		weUser.setWe_user_key(passKey);					// 패스워드 키 세팅
 		weUser.setWe_user_pwd(password);				// 비밀번호 
 		weUser.setWe_user_join_date(new Date());		// 기본값 세팅
-		weUser.setWe_user_auth(randomKey);				// 인증전송 값 
+		weUser.setWe_user_auth_yn("N");				// 관리자 승인 전 (R-033)
 		weUser.setWe_user_id(we_user_id);
 		weUser.setWe_user_name(we_user_name);
 		weUser.setWe_user_pwd(password);
@@ -190,7 +168,7 @@ public class LoginController {
 		int rtnResult = 0;
 		Map<String, Object> param = new HashMap<String, Object>();
 		try {
-			rtnResult = loginService.sendMailAuth(weUser, request);
+			rtnResult = loginService.registUser(weUser);
 			
 			param.put("result", "SUCCESS");
 			param.put("status", SystemConst.CALL_SUCCESS);
@@ -200,8 +178,7 @@ public class LoginController {
 			param.put("result", "FAIL");
 			param.put("status", SystemConst.CALL_FAIL);
 			
-			// 익셉션일 경우 Log 적재 - 추후 어드민에서 재전송 가능하도록
-			logger.debug("======메일 전송 에러", e.getCause());
+			logger.debug("======회원가입 에러", e.getCause());
 			e.printStackTrace();
 		}
 
@@ -212,36 +189,6 @@ public class LoginController {
 		return new ModelAndView("json_").addObject("param", param);
 	}
 
-	
-	@RequestMapping(value="/findIdPassword", method = RequestMethod.POST)
-	public ModelAndView findIdPassword(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		
-		String userId = request.getParameter("userId");
-		String userNick = request.getParameter("weUserNick");
-		
-		Map<String, Object> param = new HashMap<String, Object>();
-
-		BaseObjectBean resultBean = null;
-		try {
-			
-			resultBean = loginService.findUserPassword(userId, userNick, request);
-
-			param.put("result", "SUCCESS");
-			param.put("status", SystemConst.CALL_SUCCESS);
-			param.put("rtnCode", resultBean.getRtnResult());
-			param.put("rtnMsg", resultBean.getRtnMsg());
-			
-				
-		} catch (Exception e) {
-			param.put("result", "FAIL");
-			param.put("status", SystemConst.CALL_FAIL);
-			param.put("rtnCode", resultBean.getRtnResult());
-			param.put("rtnMsg", resultBean.getRtnMsg());
-			
-		}
-
-		return new ModelAndView("json_").addObject("param", param);
-	}
 	
 	/**
 	 * 로그 아웃 

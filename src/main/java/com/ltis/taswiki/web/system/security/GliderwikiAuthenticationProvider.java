@@ -19,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -80,8 +81,10 @@ public class GliderwikiAuthenticationProvider implements AuthenticationProvider,
 		} catch (PasswordMismatchException e) {
 			throw new BadCredentialsException(e.getMessage(), e);
 		} catch(AuthenticationNotException e) {
+			// 승인 대기 계정 (R-033). Spring Security의 인증 예외로 바꿔야 실패 처리기가 받는다
+			// (RuntimeException을 그대로 던지면 500 오류가 난다).
 			logger.debug("#### AuthenticationNotException : " + e.getMessage());
-			throw new AuthenticationNotException(e.getMessage(), e);
+			throw new DisabledException(e.getMessage(), e);
 		} catch (Throwable e) {
 			throw new GliderwikiException("사용자정보 조회중 오류", e);
 		}

@@ -14,7 +14,7 @@
 						<button type="button" class="btn-down" onclick="javascript:downloadFileServer('user_sample.xlsx');">회원샘플.xls</button>
 						<button type="button" class="btn-down" onclick="divOpen()">회원일괄등록</button>
 						<button type="button" class="btn-down" id="awayUser">탈퇴회원보기</button>
-						<button type="button" class="btn-down" style="width: 100px;" id="notAuthUser">미인증회원보기</button>
+						<button type="button" class="btn-down" style="width: 100px;" id="notAuthUser">승인대기회원보기</button>
 					</div>
 					<div id="excelUpload" style="display:none">
 						<form id="frmFile" name="frmFile" method="post" enctype="multipart/form-data">
@@ -92,7 +92,7 @@
 								<th>가입일</th>
 								<th width="50">등급</th>
 								<th width="50">포인트</th>
-								<th width="50">인증</th>
+								<th width="50">승인</th>
 								<th width="120">구분</th>
 							</tr>
 						</thead>
@@ -113,7 +113,7 @@
 								<td>${mailUserList.weGrade }</td>
 								<td>${mailUserList.wePoint }</td>
 								<td>${mailUserList.weUserAuthYn }</td>
-								<td>${mailUserList.weSendStatus }</td>
+								<td></td>
 							</tr>
 							</c:forEach>
 							</c:otherwise>
@@ -121,11 +121,6 @@
 							
 						</tbody>
 					</table>
-					<!-- 
-					<div class="wrap-btn">
-						<a style="cursor:pointer" class="btn" id="sendMail" style="display:none;">가입메일재전송</a>
-					</div>
-					  -->
 					  
 					<div class="mem-info" id="mem-info">
 						
@@ -191,13 +186,6 @@ $(document).ready(function() {
 	});
 
 	/**
-	 * 04.인증 메일 재전송 
-	 */
-	$("#saveBtn").click(function() {
-		
-	});
-
-	/**
 	 * 05.회원 강제 탈퇴 
 	 */
 	$("#we_user_away_ok").click(function() {
@@ -233,10 +221,29 @@ $(document).ready(function() {
 	});
 	
 	/**
-	 * 08. 강제 인증 처리 
+	 * 08. 가입 승인 (R-033: 메일 인증 대신 관리자 승인)
+	 * 버튼은 회원 상세(callBackUserDetail)가 나중에 그리므로 live로 연결한다.
 	 */
-	$("#we_user_auth_ok").click(function() {
-		
+	$("#we_user_auth_ok").live("click", function() {
+		var userIdx = $("#we_user_idx").val();
+		if(!confirm('이 회원의 가입을 승인하시겠습니까?')) {
+			return;
+		}
+		$.ajax({
+			type:"POST"
+			,url:"/admin/user/approve"
+			,data:{"weUserIdx":userIdx}
+			,dataType:"json"
+			,success:function(rtnObj){
+				alert(rtnObj.rtnMsg);
+				if(rtnObj.result == 'SUCCESS') {
+					userDetailData('userId_' + userIdx, userIdx);
+				}
+			}
+			,error:function(){
+				alert('승인 처리 중 에러가 발생했습니다. 다시 시도하세요.');
+			}
+		});
 	});
 	
 	
@@ -350,12 +357,12 @@ function callBackUserDetail(obj) {
 		inHtml += "        <td><input type=\"text\" name=\"we_point\" id=\"we_point\" value=\""+weProfile.we_point+"\"/></td>";
 		inHtml += "    </tr>";
 		inHtml += "	   <tr>";
-		inHtml += "        <th>인증여부</th>";
+		inHtml += "        <th>가입승인</th>";
 		inHtml += "        <td>";
 		if(weUser.we_user_auth_yn == 'N') {
-			inHtml += "   미인증 <button type=\"button\" class=\"btn-down\" id=\"we_user_auth_ok\">인증처리</button></td>";
+			inHtml += "   승인 대기 <button type=\"button\" class=\"btn-down\" id=\"we_user_auth_ok\">승인</button>";
 		} else if(weUser.we_user_auth_yn == 'Y') {
-			inHtml += "   인증완료";
+			inHtml += "   승인 완료";
 		}
 		inHtml += "        </td>";
 		inHtml += "    </tr>";
@@ -411,19 +418,10 @@ function callBackUserGradeList(obj) {
 			inHtml += "	   <td>"+weUserList[i].weGrade+"</td>";
 			inHtml += "	   <td>"+weUserList[i].wePoint+"</td>";
 			inHtml += "	   <td>"+weUserList[i].weUserAuthYn+"</td>";
-			if(weUserList[i].weSendStatus == null) {
-				if(weUserList[i].weGrade == '9') {
-					inHtml += "	   <td></td>";
-				} else {
-					inHtml += "	   <td><button type=\"button\" class=\"btn-down\" id=\"weUserAway\">강제탈퇴</button></td>";	
-				}
-				
+			if(weUserList[i].weGrade == '9') {
+				inHtml += "	   <td></td>";
 			} else {
-				if(weUserList[i].weGrade == '9') {
-					inHtml += "	   <td></td>";
-				} else {
-					inHtml += "	   <td>"+weUserList[i].weSendStatus+" <button type=\"button\" class=\"btn-down\" id=\"weUserAway\">강제탈퇴</button></td>";
-				}
+				inHtml += "	   <td><button type=\"button\" class=\"btn-down\" id=\"weUserAway\">강제탈퇴</button></td>";
 			}
 			inHtml += "</tr>";
 		

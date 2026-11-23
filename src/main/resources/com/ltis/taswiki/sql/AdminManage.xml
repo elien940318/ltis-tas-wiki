@@ -56,14 +56,6 @@
 			   , b.we_point				as wePoint
 			   , b.we_visit_date		as weVisitDate
 			   , b.we_tech_yn			as weTechYn
-			   , (select c.we_ins_date from we_send_mail c
-                   where c.we_user_idx = a.we_user_idx ) as weInsDate
-			   , (select case when d.we_send_status = '0' then '전송완료' 
-			             when d.we_send_status = '1' then '전송실패' 
-			             when d.we_send_status = '2' then '관리자재전송' 
-			             when d.we_send_status = '3' then '관리자재전송실패' 
-                         end from we_send_mail d
-                      where d.we_user_idx = a.we_user_idx ) as weSendStatus
 		  from we_user a, we_profile b
 		 where a.we_user_idx = b.we_user_idx
 		   and b.we_away_yn = 'N'
@@ -95,14 +87,6 @@
 			   , b.we_point				as wePoint
 			   , b.we_visit_date		as weVisitDate
 			   , b.we_tech_yn			as weTechYn
-			   , (select c.we_ins_date from we_send_mail c
-                   where c.we_user_idx = a.we_user_idx ) as weInsDate
-			   , (select case when d.we_send_status = '0' then '전송완료' 
-			             when d.we_send_status = '1' then '전송실패' 
-			             when d.we_send_status = '2' then '관리자재전송' 
-			             when d.we_send_status = '3' then '관리자재전송실패' 
-                         end from we_send_mail d
-                      where d.we_user_idx = a.we_user_idx ) as weSendStatus
 		  from we_user a, we_profile b
 		 where a.we_user_idx = b.we_user_idx
 		   <if test="we_away_yn != null and we_away_yn != '' ">
@@ -128,14 +112,6 @@
 			   , b.we_point				as wePoint
 			   , b.we_visit_date		as weVisitDate
 			   , b.we_tech_yn			as weTechYn
-			   , (select c.we_ins_date from we_send_mail c
-                   where c.we_user_idx = a.we_user_idx ) as weInsDate
-			   , (select case when d.we_send_status = '0' then '전송완료' 
-			             when d.we_send_status = '1' then '전송실패' 
-			             when d.we_send_status = '2' then '관리자재전송' 
-			             when d.we_send_status = '3' then '관리자재전송실패' 
-                         end from we_send_mail d
-                      where d.we_user_idx = a.we_user_idx ) as weSendStatus
 		  from we_user a, we_profile b, we_group_user c
 		 where a.we_user_idx = b.we_user_idx
 		   and a.we_user_idx = c.we_user_idx
@@ -597,14 +573,6 @@
 			   , b.we_point				as wePoint
 			   , b.we_visit_date		as weVisitDate
 			   , b.we_tech_yn			as weTechYn
-			   , (select c.we_ins_date from we_send_mail c
-                   where c.we_user_idx = a.we_user_idx ) as weInsDate
-			   , (select case when d.we_send_status = '0' then '전송완료' 
-			             when d.we_send_status = '1' then '전송실패' 
-			             when d.we_send_status = '2' then '관리자재전송' 
-			             when d.we_send_status = '3' then '관리자재전송실패' 
-                         end from we_send_mail d
-                      where d.we_user_idx = a.we_user_idx ) as weSendStatus
 		  from we_user a, we_profile b
 		 where a.we_user_idx = b.we_user_idx
 		   <if test="weAwayYn != null and weAwayYn != '' ">
@@ -663,4 +631,12 @@
 				WE_SPACE_IDX = #{weSpaceIdx}
 	</update>
 	
+	<!-- 승인 대기 회원을 승인한다 (R-033) -->
+	<update id="AdminManage.approveUser" parameterType="Integer">
+		UPDATE we_user /* AdminManage.approveUser - 회원 가입 승인 */
+		SET    we_user_auth_yn = 'Y', we_user_auth_date = now()
+		WHERE  we_user_idx = #{weUserIdx}
+		AND    we_user_auth_yn = 'N'
+	</update>
+
 </mapper>

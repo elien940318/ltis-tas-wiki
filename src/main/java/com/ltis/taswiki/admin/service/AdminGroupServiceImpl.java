@@ -374,7 +374,11 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 	@Override
 	@RemoteMethod
 	public Object[] getUserProfileInfo(Integer weUserIdx, String attrId) throws Throwable {
-		WeUser weUser = commonService.getUserInfo(weUserIdx);
+		// 관리자 회원 상세는 승인 대기 회원도 보여야 승인할 수 있다 (R-033).
+		// commonService.getUserInfo는 승인된 회원(WE_USER_AUTH_YN = 'Y')만 조회하므로 쓰지 않는다.
+		WeUser userCondition = new WeUser();
+		userCondition.setWe_user_idx(weUserIdx);
+		WeUser weUser = (WeUser) entityService.getRowEntity(userCondition);
 		WeProfile weProfile = commonService.getUserProfileInfo(weUserIdx);
 		List<WeGroupInfo> weGroupInfoList = adminGroupDao.getUserJoinGroupList(weUserIdx);
 		
