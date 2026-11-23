@@ -210,8 +210,17 @@
             return form;
         };
         return {
+            // GET 이동. 전에는 POST 폼에 _method=get을 넣어 보냈고 Spring 3의 HiddenHttpMethodFilter가 GET으로 바꿨다.
+            // Spring 5는 _method로 PUT·DELETE·PATCH만 바꿔서 GET만 받는 주소가 405가 됐다(R-015). 그래서 실제 GET으로 보낸다
             get: function(url, params) {
-            	createForm('get', url, params).submit();
+            	if (!params) {
+            		location.href = url;
+            		return;
+            	}
+            	var form = createForm('get', url, params);
+            	form.attr('method', 'get');
+            	form.find('input[name=_method]').remove();
+            	form.submit();
             },
             post: function(url, params) {
                 createForm('post', url, params).submit();

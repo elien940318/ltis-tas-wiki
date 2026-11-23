@@ -67,6 +67,7 @@
 - **DAO**: `AutowiredSqlSessionDaoSupport`를 상속한다(mybatis-spring 2는 `SqlSessionFactory`를 스스로 주입하지 않는다). `selectList`는 제네릭이라 `(List<X>)` 형변환이 필요 없다.
 - **MyBatis 3.5 동적 SQL**: `Date` 값을 `''`와 비교하면 예외다. 날짜는 `!= null`만 확인한다.
 - **Security 5.7**: 폼 파라미터는 `j_username`·`j_password`·`_spring_security_remember_me`(3.0 이름을 설정으로 유지), `spring-security-redirect`는 성공·로그아웃 처리기의 `targetUrlParameter`. 보안 헤더 기본값(`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, 보호된 응답의 `Cache-Control: no-store`). `leastLevel(n)`은 `GliderwikiWebSecurityExpressionHandler`(`<expression-handler>`, JSP `sec:authorize`도 사용). **CSRF는 R-026(4단계 다음 작업)까지 꺼 둔다.**
+- **`_method` 파라미터**: Spring 5의 `HiddenHttpMethodFilter`는 PUT·DELETE·PATCH만 바꾼다(3.0은 GET도 바꿨다). 화면에서 GET 이동은 `$.form.get(url)`(`wiki.js`, `location.href`로 이동)을 쓰고, POST 폼에 `_method=get`을 넣지 않는다.
 - **세션**: 쿠키로만 추적한다(`web.xml` `tracking-mode`). 주소에 `;jsessionid=`가 붙지 않고, 붙은 주소는 `StrictHttpFirewall`이 거부한다.
 
 ## 출력 이스케이프 (2026-11-23, R-025 3단계 몫)
