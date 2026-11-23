@@ -63,7 +63,7 @@
 
 ## 실행 체크리스트
 - [x] 1. 조사, 계획, 대장(R-015 5단계 진행)
-- [x] 2. 5-1 Boot 기동 (구현·중간 검증, 브라우저 rest 미확정)
+- [x] 2. 5-1 Boot 기동 (구현·검증. 브라우저 rest는 두 번째 PC에서 확인)
 - [x] 3. 5-2 설정·데이터 폴더 외부화 (구현·중간 검증)
 - [ ] 4. 5-3 Flyway ← 다음
 - [ ] 5. 5-4 Docker·문서·회귀, sdd 기록, 커밋·푸시
@@ -73,6 +73,7 @@
 - 2026-11-24: 버전 고정은 `*.version` 속성 대신 BOM import 순서로 했다(framework → security → jackson → boot).
 - 2026-11-24: 기동하며 고친 것 — 커넥터 좌표(`com.mysql:mysql-connector-j`), 트랜잭션·Gson 자동 설정 제외, 보안 필터 빈 자동 등록 끄기(정적 파일 500), `getRealPath` null(`/` 404) → `TasWikiPaths`, XML `mvc:resources` 404 → Java 핸들러 매핑, 커넥터 8의 `LocalDateTime`(JSP 500) → `LegacyDateTimeTypeHandler`. 자세한 내용은 구현 기록.
 - 2026-11-24: 5-1·5-2를 중간 커밋했다(다른 PC에서 이어 하려고). 브라우저 rest 확인이 끝나지 않았다(검증 기록 "미확정").
+- 2026-11-24 (두 번째 PC): 이어서 1~4를 확인했다. 기동·health UP, 테스트 33건, 브라우저 join·main·rest를 깨끗한 데이터에서 한 번에 실행해 모두 통과(미확정 해소), 권한 행렬 OK 38. 권한 행렬 도구가 시험 데이터 번호를 고정해 DB 상태에 따라 실패하던 것을 고쳤다. 다음은 5-3 Flyway.
 
 ## 다른 PC에서 이어서
 1. `git pull origin community` → Docker Desktop 실행 → `docker compose --profile app up -d` → `docker compose logs -f app`에서 `Started TasWikiApplication`, `curl -s localhost:8080/actuator/health`가 UP인지 본다. 앱 이미지가 JDK 8이면 `docker compose --profile app build app`.

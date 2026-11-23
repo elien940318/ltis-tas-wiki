@@ -9,15 +9,24 @@ pc $J/owner -o /dev/null -d 'we_space_idx=2&we_wiki_title=r043secret&we_wiki_tex
 W=$(q "select max(we_wiki_idx) from we_wiki where we_space_idx=2")
 pc $J/owner -o /dev/null -d "we_wiki_idx=$W&we_space_idx=2&we_ins_user=2&we_wiki_title=r043secret&we_wiki_text=secretbody2&we_wiki_markup=secretbody2&we_wiki_revision=1&weTag=r043tag&weEditText=r043" $B/wiki/edit
 pc $J/owner -o /dev/null -d 'we_space_idx=2&we_bbs_title=r043secretpost&we_bbs_text=secretpostbody&noSpam=1&randomKey=1' $B/space/2/board/create
+BBS=$(q "select max(we_bbs_idx) from we_bbs where we_space_idx=2")
 pc $J/owner -o /dev/null -d "we_bbs_text=r043wcomment&we_ins_name=tester&noSpam=1&randomKey=1" $B/wiki/$W/insertComment
-pc $J/owner -o /dev/null -d "we_bbs_text=r043bcomment&we_ins_name=tester&noSpam=1&randomKey=1" $B/space/2/board/1/insertComment
+pc $J/owner -o /dev/null -d "we_bbs_text=r043bcomment&we_ins_name=tester&noSpam=1&randomKey=1" $B/space/2/board/$BBS/insertComment
+# 시험 데이터의 번호는 DB에 이미 있던 행 수에 따라 달라지므로 조회해서 read.sh·write.sh에 넘긴다(2026-11-24)
+WC=$(q "select max(we_wiki_comment_idx) from we_wiki_comment where we_wiki_idx=$W")
+BC=$(q "select max(we_bbs_comment_idx) from we_bbs_comment where we_bbs_idx=$BBS")
+SJ=$(q "select max(we_space_join_idx) from we_space_join where we_space_idx=2 and we_user_idx=5")
+WF=""   # 첨부는 아래에서 넣은 뒤 조회
+export W BBS WC BC SJ
 pc $J/owner -o /dev/null -d 'we_wiki_title=r043tpl&we_wiki_text=tplbody&we_wiki_markup=tplbody' $B/template/new/save
+TPL=$(q "select max(we_template_idx) from we_template"); export TPL
 pc $J/owner -o /dev/null -d "spaceIdx=2&wikiIdx=$W" $B/wiki/addFavorite
 q "insert into we_wiki_file (we_wiki_idx, we_file_real_name, we_file_save_name, we_file_save_path, we_file_type, we_file_size, we_wiki_revision, we_file_down, we_use_yn) values ($W,'r043.txt','r043.txt','/x/','txt',1,2,0,'Y')"
-echo "데이터: wiki=$W $(q "select concat('bbs=',max(we_bbs_idx)) from we_bbs") $(q "select concat('tag=',count(*)) from we_wiki_tag where we_wiki_idx=$W") $(q "select concat('fav=',count(*)) from we_favorite where we_wiki_idx=$W")"
+WF=$(q "select max(we_file_idx) from we_wiki_file where we_wiki_idx=$W"); export WF
+echo "데이터: wiki=$W bbs=$BBS wikiComment=$WC bbsComment=$BC join=$SJ $(q "select concat('tag=',count(*)) from we_wiki_tag where we_wiki_idx=$W") $(q "select concat('fav=',count(*)) from we_favorite where we_wiki_idx=$W")"
 echo; echo "######## 조회 행렬"; bash "$D/read.sh"
 echo; echo "######## 변경 행렬"; bash "$D/write.sh"
-q "delete from we_space_user where we_user_idx=5; update we_space_join set we_join_status='REQUEST' where we_space_join_idx=3"
+q "delete from we_space_user where we_user_idx=5; update we_space_join set we_join_status='REQUEST' where we_space_join_idx=$SJ"
 echo; echo "######## 목록 실측 (stranger에 비공개 이름·제목이 없어야 함)"; bash "$D/lists.sh"
 # 끝나면 백업으로 되돌린다(시험 회원·공간·위키 없음)
 MSYS_NO_PATHCONV=1 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < "$(cygpath -w "$1" 2>/dev/null || echo "$1")" 2>/dev/null
