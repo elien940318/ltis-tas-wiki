@@ -9,6 +9,8 @@
  */
 package com.ltis.taswiki.web.domain;
 
+import com.ltis.taswiki.web.system.TasWikiPaths;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -55,7 +57,7 @@ public class VisitCounter {
 	public VisitCounter(HttpServletRequest request) {
 		this.request = request;
 		this.df = new SimpleDateFormat("yyyy/MM/dd");
-		this.visitCacheFile = new File(this.request.getSession().getServletContext().getRealPath(VISIT_CACHE_FILE_PATH));
+		this.visitCacheFile = TasWikiPaths.visitCacheFile();
 	}
 
 	public Map<String, Integer> getAllVisitCountInfo() {

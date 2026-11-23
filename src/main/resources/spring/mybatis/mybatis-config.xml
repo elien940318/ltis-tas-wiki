@@ -39,6 +39,11 @@
 		<typeAlias type="com.ltis.taswiki.web.domain.WeInstallUser" alias="weInstallUser" />
 	</typeAliases>
 
+	<!-- R-015 5단계: 커넥터 8의 DATETIME(LocalDateTime)을 예전처럼 Timestamp로(HashMap 결과의 JSP fmt:formatDate) -->
+	<typeHandlers>
+		<typeHandler javaType="java.time.LocalDateTime" handler="com.ltis.taswiki.framework.mybatis.LegacyDateTimeTypeHandler" />
+	</typeHandlers>
+
 	<!--======= Difinition of MAPPER Path =======-->
 	<mappers>
 		<mapper resource="com/ltis/taswiki/sql/MemberManage.xml" />

@@ -19,7 +19,7 @@ bash sdd/99_toolchain/browser/run.sh rest WIKI=<위키 번호> NEWUSER=<회원 �
 
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
 ```
-- 업로드한 파일은 앱 컨테이너의 `/usr/local/tomcat/webapps/ROOT/resource/real`에 남는다(앱을 다시 빌드하면 사라진다).
+- 업로드한 파일은 데이터 폴더(앱 컨테이너 `/data/real`, 볼륨 `app-data`)에 남는다. 앱을 다시 빌드해도 남으므로 필요하면 지운다(5단계, R-030).
 - compose 프로젝트 이름이 달라 네트워크 이름이 `ltis-tas-wiki_default`가 아니면 `NET=<네트워크> bash .../run.sh ...`.
 - 판정 예(2026-11-23): join 3건, main 14건, rest 10건 모두 "403 또는 토큰 없음 0".
 

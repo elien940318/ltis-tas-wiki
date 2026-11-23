@@ -9,6 +9,8 @@
  */
 package com.ltis.taswiki.web.system.interceptor;
 
+import com.ltis.taswiki.web.system.TasWikiPaths;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -68,8 +70,8 @@ public class GlobalRequestAttributesInterceptor extends HandlerInterceptorAdapte
 	 * @param request
 	 */
 	private void setUploadImgPath(HttpServletRequest request) {
-		String tempImgRootPath = request.getSession().getServletContext().getRealPath("/resource/temp");
-		String realImgRootPath = request.getSession().getServletContext().getRealPath("/resource/real");
+		String tempImgRootPath = TasWikiPaths.tempRoot();
+		String realImgRootPath = TasWikiPaths.realRoot();
 
 		request.setAttribute(IMG_TEMP_UPLOAD_ROOT_PATH_ATTR_NAME, tempImgRootPath);
 		request.setAttribute(IMG_REAL_UPLOAD_ROOT_PATH_ATTR_NAME, realImgRootPath);

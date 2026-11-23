@@ -13,6 +13,9 @@
  */
 package com.ltis.taswiki.web.user.controller;
 
+import com.ltis.taswiki.web.system.TasWikiPaths;
+import java.io.File;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -126,9 +129,7 @@ public class MyInfoController {
 	@RequestMapping(value = "/user/profileUpload", method = RequestMethod.POST)
 	public ModelAndView profileUpload(@LoginUser MemberSessionVo loginUser, @ModelAttribute("frmFile") TempUploadVo fileVo,
 			HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)  throws Throwable {
-		logger.debug("##root path : " + request.getServletContext().getRealPath("/"));
-		logger.debug("##request.getSession() : " + request.getSession().getServletContext().getRealPath("/resource/temp/"));
-		String svcPath = request.getSession().getServletContext().getRealPath("/resource/temp/");
+		String svcPath = TasWikiPaths.tempRoot() + File.separator;
 
 
 		//업로드 날짜 및 파일명 구성

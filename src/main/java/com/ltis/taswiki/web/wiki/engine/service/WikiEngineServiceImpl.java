@@ -10,7 +10,8 @@ package com.ltis.taswiki.web.wiki.engine.service;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.ltis.taswiki.framework.exception.GliderwikiException;
 import com.ltis.taswiki.web.common.dao.EntityDao;
 import com.ltis.taswiki.web.domain.WeWiki;
@@ -29,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service("engineService")
 public class WikiEngineServiceImpl implements WikiEngineService {
 
-	Logger logger = Logger.getLogger(this.getClass());
+	Logger logger = LoggerFactory.getLogger(this.getClass());
 
 	@Autowired
 	private WikiEngineDao wikiEngineDao;

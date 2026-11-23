@@ -52,6 +52,8 @@
 		<context:include-filter type="annotation" expression="org.springframework.stereotype.Controller" />
 		<context:exclude-filter type="annotation" expression="org.springframework.stereotype.Service" />
 		<context:exclude-filter type="annotation" expression="org.springframework.stereotype.Repository" />
+		<!-- R-015 5단계: Boot 시작·웹 설정 클래스는 TasWikiApplication이 직접 등록한다 -->
+		<context:exclude-filter type="regex" expression="com.ltis.taswiki.TasWiki.*" />
 	</context:component-scan>
 
 
@@ -122,6 +124,10 @@
 	</beans:bean>
 
 	<!-- Interceptor 설정 -->
+	<!-- R-030 (5단계): 업로드 파일(/resource/real/**, /resource/temp/**)은 데이터 폴더에서 내려준다(TasWikiWebConfig.uploadResourceHandlerMapping) -->
+	<!-- 그 밖의 정적 파일(JS·CSS·이미지, 엑셀 양식)과 JSP는 내장 Tomcat의 기본 서블릿이 WAR에서 내려준다 -->
+	<mvc:default-servlet-handler />
+
 	<mvc:interceptors>
 		<beans:bean id="globalRequestAttributesInterceptor" class="com.ltis.taswiki.web.system.interceptor.GlobalRequestAttributesInterceptor">
 			<beans:property name="sessionService" ref="sessionService" />

@@ -18,7 +18,6 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import org.apache.commons.dbcp.BasicDataSource;
 import org.apache.commons.lang.StringUtils;
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.web.domain.FavorityType;
@@ -69,8 +68,6 @@ public class MainController {
 	private CommonService commonService;
 	
 
-	@Autowired
-    private BasicDataSource defaultDataSource;
 	
 	/**
 	 * 인덱스 - 최초 접근시 인스톨 여부 판단하여 인덱스로 리턴한다. 
@@ -81,11 +78,6 @@ public class MainController {
 	 */
 	@RequestMapping(value = { "", "/index" }, method = RequestMethod.GET)
 	public String home(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, ModelMap model) {
-		String dbUrl = "";
-		String driverClassName = "";
-
-		dbUrl = defaultDataSource.getUrl();
-		driverClassName = defaultDataSource.getDriverClassName();
 		Cookie[] cookies = request.getCookies();
 		
 		
@@ -100,13 +92,8 @@ public class MainController {
 		}
 
 		
-		if(dbUrl.startsWith("jdbc:mysql:") && driverClassName.equals("com.mysql.jdbc.Driver")) {
-			// MySQL 인 경우 인스톨 된 상태이므로 인덱스 연결 시도함
-			// URL : jdbc:mysql://localhost:3306/wiki
-			// CLASS NAME : com.mysql.jdbc.Driver
-
-			logger.debug("### MYSQL Connection ###");
-
+		// R-015 5단계: 인스톨러 시절에는 DataSource의 드라이버 이름으로 설치 여부(MySQL·HSQL)를 판단했다. 인스톨러는 R-023에서 지웠다
+		{
 			// R-041: 로그인하지 않은 사용자에게는 위키 제목을 보여 주지 않는다
 			List<Map<String, String>> bestWikiList = loginUser.isGuest() ? null : mainService.getHomeWikiList("best");
 			List<Map<String, String>> recentWikiList = loginUser.isGuest() ? null : mainService.getHomeWikiList("recent");
@@ -126,21 +113,6 @@ public class MainController {
 			model.addAttribute("myPeopleCnt", myPeopleCnt);
 			model.addAttribute("toMePeopleCnt", toMePeopleCnt);
 			model.addAttribute("visitCountInfo", mainService.getVisitCount(request));
-		} else {
-			// HSQL인 경우 아직 인스톨을 안했으므로 DB Skip
-			// URL : jdbc:hsqldb:mem:spring-config
-			// CLASS NAME : org.hsqldb.jdbcDriver
-
-			logger.debug("$$$ HSQL Connection $$$");
-			logger.debug("$$$ dbUrl : " + dbUrl);
-			logger.debug("$$$ driverClassName : " + driverClassName);
-			model.addAttribute("bestWikiList", null);
-			model.addAttribute("recentWikiList", null);
-			model.addAttribute("allWikiCnt", 0);
-			model.addAttribute("allTagCnt", 0);
-			model.addAttribute("myWikiCnt", 0);
-			model.addAttribute("myPeopleCnt", 0);
-			model.addAttribute("toMePeopleCnt", 0);
 		}
 
 

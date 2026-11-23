@@ -14,13 +14,14 @@ import java.util.Enumeration;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 public class SessionUtil {
 
-	Logger logger = Logger.getLogger(this.getClass());
+	Logger logger = LoggerFactory.getLogger(this.getClass());
 
 	HttpSession session = null;
 

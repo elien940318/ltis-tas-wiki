@@ -2,14 +2,15 @@ package com.ltis.taswiki.framework.orm.sql.source;
 import java.util.List;
 
 import org.apache.ibatis.builder.SqlSourceBuilder;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.ltis.taswiki.framework.orm.sql.builder.StaticSqlBuilder;
 import com.ltis.taswiki.framework.orm.sql.util.AnnotationUtil;
 import com.ltis.taswiki.framework.orm.sql.util.ParserUtil;
 
 public class InsertSqlSource extends StaticSqlBuilder {
 
-	private static Logger logger = Logger.getLogger(InsertSqlSource.class);
+	private static Logger logger = LoggerFactory.getLogger(InsertSqlSource.class);
 	
 	public InsertSqlSource(SqlSourceBuilder sqlSourceParser, Class<?> clazz) {
 		super();

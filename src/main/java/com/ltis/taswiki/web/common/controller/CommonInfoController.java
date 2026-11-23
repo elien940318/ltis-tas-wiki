@@ -11,6 +11,8 @@
 package com.ltis.taswiki.web.common.controller;
 
 import com.ltis.taswiki.framework.exception.FilePermitMsgException;
+import java.io.InputStream;
+import org.springframework.util.FileCopyUtils;
 
 import java.util.HashMap;
 import java.util.List;
@@ -201,35 +203,27 @@ public class CommonInfoController {
 	
 	@RequestMapping("/common/download")
 	public ModelAndView fileDownload(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)  throws Throwable {
-		String realPath = request.getSession().getServletContext().getRealPath("/");
-		
-		logger.debug("#realPath : " + realPath);
-		
 		String fileName = StringUtil.strNull(request.getParameter("filaName"));
 		// R-043: 경로 조작 차단. 양식 파일 이름만 받는다
 		if (fileName.isEmpty() || fileName.contains("..") || fileName.contains("/") || fileName.contains("\\")) {
 			throw new FilePermitMsgException("잘못된 파일 이름입니다.");
 		}
-		
-		logger.debug("*************** 파일 다운로드 합니다 *******************");
-		
-		//다운로드 기본 경로 
-		String filePath = realPath+SystemConst.SYSTEM_FILE_DOWNLOAD_PATH;
-		
-		
-		//다운로드 할 파일 정보 취득
 
-		//절대 경로 구하기
-		HttpSession session = request.getSession();
-		String doc_root = filePath + fileName;
-		
-		String type = session.getServletContext().getMimeType(doc_root);
-				
-		DownLoadAction download = new DownLoadAction();
-		
-		// 인자값 (절대경로, 파일이름, response, type)
-		download.getFileDownload(doc_root, fileName, response, type);	
-        
+		// R-030 (5단계): 양식은 WAR 안(/resource/data)에 함께 배포하는 읽기 전용 파일이다. 실행형 WAR에는 펼친 폴더가 없으므로
+		// 파일 경로(getRealPath) 대신 ServletContext에서 스트림으로 읽는다
+		String resourcePath = SystemConst.SYSTEM_FILE_DOWNLOAD_PATH + fileName;
+		InputStream in = request.getServletContext().getResourceAsStream(resourcePath);
+		if (in == null) {
+			throw new FilePermitMsgException("파일이 없습니다: " + fileName);
+		}
+		try {
+			String type = request.getServletContext().getMimeType(resourcePath);
+			response.setContentType((type == null ? "application/octet-stream" : type) + "; charset=utf-8");
+			response.setHeader("Content-Disposition", "attachment; filename=\"" + new String(fileName.getBytes("UTF-8"), "ISO-8859-1") + "\"");
+			FileCopyUtils.copy(in, response.getOutputStream());
+		} finally {
+			in.close();
+		}
 		return null;
     	
 	}

@@ -22,46 +22,14 @@
 		<context:exclude-filter type="annotation" expression="org.springframework.stereotype.Controller"/>
 	</context:component-scan>
 
-	<!-- 위의 스키마 설정은 aop, tx 등을 이용하여 테스트를 진행하려고 선언한것이므로 빼도 무방하다. -->
-	<bean id="propertyConfigurer" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
-		<property name="locations">
-			<list>
-				<value>/WEB-INF/spring/properties/jdbc/jdbc.properties</value>
-			</list>
-		</property>
-	</bean>
-
- 	<bean id="dataSource-common" class="org.apache.commons.dbcp.BasicDataSource" destroy-method="close">
-		<property name="driverClassName" value="${jdbc.driverClassName}"/>
-		<property name="url" value="${jdbc.url}"/>
-		<property name="username" value="${jdbc.username}"/>
-		<property name="password" value="${jdbc.password}"/>
-		<property name="validationQuery" value="select 1"/>
-		<property name="connectionProperties" value="autoReconnect=true;"/>
-		<property name="initialSize" value="20"/>
-        <property name="maxActive" value="128"/>
-        <property name="maxIdle" value="50" />
-        <property name="minIdle" value="5" />
-        <property name="maxWait" value="60000" />
-        <property name="removeAbandoned" value="true" />
-        <property name="removeAbandonedTimeout" value="60" />
-	</bean>
-
-	<!-- sql spy print console -->
-	<bean id="dataSource" class="net.sf.log4jdbc.Log4jdbcProxyDataSource">
-		<constructor-arg ref="dataSource-common" />
-		<property name="logFormatter">
-			<bean class="net.sf.log4jdbc.tools.Log4JdbcCustomFormatter">
-				<property name="loggingType" value="MULTI_LINE" />
-				<!-- property name="margin" value="19" /> -->
-				<property name="sqlPrefix" value="[###SQL ::::]  " />
-			</bean>
-		</property>
-	</bean>
+	<!--
+		R-015 5단계 (2026-11-24): DataSource는 Spring Boot가 만든다(HikariCP, application.yml의 spring.datasource.*, 빈 이름 dataSource).
+		전에는 이 파일에 PropertyPlaceholderConfigurer(jdbc.properties), DBCP 1, log4jdbc 프록시(SQL 로그, R-024에서 기본으로 끔)가 있었다.
+	-->
 
 	<bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
 		<property name="dataSource" ref="dataSource" />
-		<property name="configLocation" value="/WEB-INF/spring/mybatis/mybatis-config.xml"/>
+		<property name="configLocation" value="classpath:spring/mybatis/mybatis-config.xml"/>
 	</bean>
 
 	<bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
@@ -70,7 +38,7 @@
 
 	<tx:annotation-driven transaction-manager="transactionManager"/>
 
-	<!-- 요청이 끝날 때 스레드에 남은 트랜잭션을 정리하는 안전망 (R-040). web.xml의 DelegatingFilterProxy가 쓴다 -->
+	<!-- 요청이 끝날 때 스레드에 남은 트랜잭션을 정리하는 안전망 (R-040). 서블릿 필터 등록은 TasWikiWebConfig -->
 	<bean id="transactionLeakGuardFilter" class="com.ltis.taswiki.framework.filter.TransactionLeakGuardFilter">
 		<property name="dataSource" ref="dataSource" />
 	</bean>

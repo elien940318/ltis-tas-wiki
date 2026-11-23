@@ -2,11 +2,12 @@ package com.ltis.taswiki.framework.orm.sql.builder;
 import org.apache.ibatis.builder.SqlSourceBuilder;
 import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.mapping.SqlSource;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public abstract class StaticSqlBuilder implements SqlSource {
 
-	private static Logger logger = Logger.getLogger(StaticSqlBuilder.class);
+	private static Logger logger = LoggerFactory.getLogger(StaticSqlBuilder.class);
 	
 	private SqlSource sqlSource;
 	

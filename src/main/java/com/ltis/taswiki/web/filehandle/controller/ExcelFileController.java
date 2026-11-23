@@ -9,6 +9,8 @@
  */
 package com.ltis.taswiki.web.filehandle.controller;
 
+import com.ltis.taswiki.web.system.TasWikiPaths;
+
 import java.io.File;
 import java.io.FileInputStream;
 
@@ -74,9 +76,7 @@ public class ExcelFileController {
 	public ModelAndView excelUpload(@ModelAttribute("frmFile") TempUploadVo fileVo, 
 			HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)  throws Throwable {
 		
-		logger.debug("##root path : " + request.getServletContext().getRealPath("/"));
-		logger.debug("##request.getSession() : " + request.getSession().getServletContext().getRealPath("/resource/temp/"));
-		String svcPath = request.getSession().getServletContext().getRealPath("/resource/temp/");
+		String svcPath = TasWikiPaths.tempRoot() + File.separator;
 		String dataType = request.getParameter("dataType");
 		logger.debug("## dataType : " + dataType);
 		
@@ -136,7 +136,6 @@ public class ExcelFileController {
 	    	param.put("tmpsrc", svcPath);
 	    	param.put("fileIndex", weFile.getWe_file_idx()+"");		    	
 	    	
-			logger.debug("****** getWe_file_real_name : " +request.getServletContext().getRealPath("/"));
 			logger.debug("****** svcPath : " +svcPath);
 			logger.debug("****** getWe_file_real_name : " +weFile.getWe_file_save_name());
 			logger.debug("****** getWe_file_save_path : " +weFile.getWe_file_save_path());

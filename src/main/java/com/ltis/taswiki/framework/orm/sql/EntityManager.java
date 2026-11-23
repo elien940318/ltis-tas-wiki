@@ -11,7 +11,8 @@ import org.apache.ibatis.mapping.SqlCommandType;
 import org.apache.ibatis.mapping.SqlSource;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSession;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.ltis.taswiki.framework.orm.sql.source.DeleteSqlSource;
 import com.ltis.taswiki.framework.orm.sql.source.InsertSqlSource;
 import com.ltis.taswiki.framework.orm.sql.source.SelectCountSqlSource;
@@ -31,7 +32,7 @@ public class EntityManager {
 	private static final String PREFIX_LIST = "DRM_List_";
 	private static final String PREFIX_COUNT = "DRM_Count_";
 	
-	private static Logger logger = Logger.getLogger(EntityManager.class);
+	private static Logger logger = LoggerFactory.getLogger(EntityManager.class);
 	
 	private SqlSession sqlSession;
 	private Configuration configuration;

@@ -9,6 +9,8 @@
  */
 package com.ltis.taswiki.web.wiki.parser.controller;
 
+import com.ltis.taswiki.web.system.TasWikiPaths;
+
 import javax.annotation.Resource;
 
 import java.io.BufferedWriter;
@@ -1339,9 +1341,7 @@ public class WikiController {
 	@RequestMapping("/download")
 	public ModelAndView fileDownload(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)
 			throws Throwable {
-		String realPath = request.getSession().getServletContext().getRealPath("/");
 
-		logger.debug("#realPath : " + realPath);
 
 		String we_file_idx = request.getParameter("we_file_idx");
 
@@ -1356,7 +1356,7 @@ public class WikiController {
 		WeWikiFile fileInfo = commonService.getWikiFileInfo(Integer.parseInt(we_file_idx));
 
 		// 다운로드 기본 경로
-		String filePath = realPath + SystemConst.WIKI_FILE_DOWNLOAD_PATH;
+		String filePath = TasWikiPaths.realRoot() + File.separator;
 
 		// 다운로드 할 파일 정보 취득
 
@@ -1418,13 +1418,11 @@ public class WikiController {
 			html = htmlSource.toString();
 		}
 		
-		String realPath = request.getSession().getServletContext().getRealPath("/");
 		
-		logger.debug("#realPath : " + realPath);
 		logger.debug("*************** 파일 다운로드 합니다 *******************");
 		
 		//다운로드 기본 경로 
-		String filePath = realPath+SystemConst.WIKI_HTML_DOWNLOAD_PATH;
+		String filePath = TasWikiPaths.tempRoot() + File.separator;
 		
 		logger.debug("## filePath : " + filePath);
 		String fileName = millSec+".html";
@@ -1474,8 +1472,6 @@ public class WikiController {
 
 	@RequestMapping("/getHtmlFile") 
 	public void getHtmlFile(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		String realPath = request.getSession().getServletContext().getRealPath("/");
-		logger.debug("#realPath : " + realPath);
 
 		String file_name = request.getParameter("file_name");
 		// R-041: htmlDownload가 만든 이름(숫자.html)만 받는다. "../" 등으로 다른 파일을 내려받지 못하게
@@ -1488,7 +1484,7 @@ public class WikiController {
 		logger.debug("*************** 파일 다운로드 합니다 *******************");
 		
 		// 다운로드 기본 경로
-		String filePath = realPath+SystemConst.WIKI_HTML_DOWNLOAD_PATH;
+		String filePath = TasWikiPaths.tempRoot() + File.separator;
 
 		String fileName = file_name;
 		String fullPath = filePath + "/" + fileName;

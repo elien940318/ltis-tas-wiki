@@ -9,6 +9,8 @@
  */
 package com.ltis.taswiki.web.wiki.parser.service;
 
+import com.ltis.taswiki.web.system.TasWikiPaths;
+
 import com.ltis.taswiki.framework.util.TransactionUtil;
 import java.io.File;
 import java.util.Date;
@@ -234,8 +236,8 @@ public class WikiServiceImpl implements WikiService {
 					boolean fileRemove = false;
 					WeFile weFile = new WeFile();
 					weFile = commonService.getUserFileInfo(Integer.parseInt(weFileIdx[0]));
-					String fromFilePath = request.getSession().getServletContext().getRealPath("/resource/temp");
-					String toFilePath = request.getSession().getServletContext().getRealPath("/resource/real");
+					String fromFilePath = TasWikiPaths.tempRoot();
+					String toFilePath = TasWikiPaths.realRoot();
 					File fromFile = new File(fromFilePath + weFile.getWe_file_save_path());
 					File toFile = new File(toFilePath + weFile.getWe_file_save_path());
 
@@ -880,8 +882,8 @@ public class WikiServiceImpl implements WikiService {
 
 					logger.debug("###weFile : " + weFile.toString());
 
-					String fromFilePath = request.getSession().getServletContext().getRealPath("/resource/temp");
-					String toFilePath = request.getSession().getServletContext().getRealPath("/resource/real");
+					String fromFilePath = TasWikiPaths.tempRoot();
+					String toFilePath = TasWikiPaths.realRoot();
 
 					try {
 						File fromFile = new File(fromFilePath + weFile.getWe_file_save_path());

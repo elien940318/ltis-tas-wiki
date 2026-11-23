@@ -42,6 +42,9 @@
 		<!-- R-043: 관리자 엑셀 양식 내려받기. 전에는 로그인한 누구나 파일 이름에 ../를 넣어 다른 파일을 읽을 수 있었다 -->
 		<intercept-url pattern="/common/download" access="hasRole('ROLE_USER') and leastLevel(9)" />
 
+		<!-- R-015 5단계: Docker 헬스 체크(actuator). health 외의 끝점은 application.yml에서 끈다 -->
+		<intercept-url pattern="/actuator/health" method="GET" access="permitAll" />
+
 		<!-- 로그인·가입 (비로그인) -->
 		<intercept-url pattern="/" access="permitAll" />
 		<intercept-url pattern="/index" method="GET" access="permitAll" />

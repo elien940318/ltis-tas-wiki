@@ -9,6 +9,8 @@
  */
 package com.ltis.taswiki.web.user.service;
 
+import com.ltis.taswiki.web.system.TasWikiPaths;
+
 import com.ltis.taswiki.framework.util.TransactionUtil;
 import java.io.File;
 import java.util.Date;
@@ -156,8 +158,8 @@ public class UserProfileServiceImpl implements UserProfileService {
 					
 					// 첨부파일이 존재할 경우 파일 remove 해야 한다. 
 				
-					String fromFilePath = request.getSession().getServletContext().getRealPath("/resource/temp");
-					String toFilePath = request.getSession().getServletContext().getRealPath("/resource/real");
+					String fromFilePath = TasWikiPaths.tempRoot();
+					String toFilePath = TasWikiPaths.realRoot();
 					File fromFile = new File(fromFilePath+weFile.getWe_file_save_path());
 					File toFile = new File(toFilePath+weFile.getWe_file_save_path());
 					

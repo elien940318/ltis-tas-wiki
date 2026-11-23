@@ -45,7 +45,6 @@ public class SystemConst {
 	
 	public static final String WIKI_HTML_DOWNLOAD_PATH = "resource/temp/";
 		
-	public static final String PROPERTY_FULL_PATH = "/WEB-INF/spring/properties/";
 	
 	public static final String CONFIG_NAME = "config.properties";
 	

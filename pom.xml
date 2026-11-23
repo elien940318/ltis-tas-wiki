@@ -31,7 +31,9 @@
 
     <spring.version>5.3.39</spring.version>
     <spring-security.version>5.7.14</spring-security.version>
-    <slf4j.version>1.6.4</slf4j.version>
+    <!-- Spring Boot (2026-11-24 5단계, R-015). BOM은 Spring 5.3.31·Security 5.7.11이지만 위 버전(4단계)을 유지한다 -->
+    <spring-boot.version>2.7.18</spring-boot.version>
+    <jackson.version>2.15.4</jackson.version>
     <poi.version>3.8</poi.version>
   </properties>
 
@@ -55,15 +57,28 @@
       <dependency><groupId>commons-codec</groupId><artifactId>commons-codec</artifactId><version>1.6</version></dependency>
       <dependency><groupId>commons-io</groupId><artifactId>commons-io</artifactId><version>1.4</version></dependency>
       <dependency><groupId>aopalliance</groupId><artifactId>aopalliance</artifactId><version>1.0</version></dependency>
-      <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId><version>${slf4j.version}</version></dependency>
       <dependency><groupId>javax.activation</groupId><artifactId>activation</artifactId><version>1.1.1</version></dependency>
+      <!-- BOM: 먼저 둔 것이 이긴다. Spring·Security·Jackson은 4단계 버전, 나머지는 Spring Boot 2.7.18 -->
+      <dependency><groupId>org.springframework</groupId><artifactId>spring-framework-bom</artifactId><version>${spring.version}</version><type>pom</type><scope>import</scope></dependency>
+      <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-bom</artifactId><version>${spring-security.version}</version><type>pom</type><scope>import</scope></dependency>
+      <dependency><groupId>com.fasterxml.jackson</groupId><artifactId>jackson-bom</artifactId><version>${jackson.version}</version><type>pom</type><scope>import</scope></dependency>
+      <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-dependencies</artifactId><version>${spring-boot.version}</version><type>pom</type><scope>import</scope></dependency>
     </dependencies>
   </dependencyManagement>
 
   <dependencies>
-    <!-- ===== 컨테이너 제공 (Tomcat 9) ===== -->
-    <dependency><groupId>javax.servlet</groupId><artifactId>javax.servlet-api</artifactId><version>4.0.1</version><scope>provided</scope></dependency>
-    <dependency><groupId>javax.servlet.jsp</groupId><artifactId>javax.servlet.jsp-api</artifactId><version>2.3.3</version><scope>provided</scope></dependency>
+    <!-- ===== Spring Boot (5단계, R-015): 실행형 WAR, 내장 Tomcat + JSP ===== -->
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId>
+      <exclusions>
+        <!-- 내장 Tomcat은 아래에서 provided로 둔다(실행형 WAR의 WEB-INF/lib-provided) -->
+        <exclusion><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-tomcat</artifactId></exclusion>
+      </exclusions>
+    </dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-tomcat</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>org.apache.tomcat.embed</groupId><artifactId>tomcat-embed-jasper</artifactId><scope>provided</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>
+    <!-- /actuator/health (Docker 헬스 체크). 다른 끝점은 application.yml에서 끈다 -->
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
 
     <!-- ===== Spring 5.3 ===== -->
     <dependency><groupId>org.springframework</groupId><artifactId>spring-core</artifactId><version>${spring.version}</version></dependency>
@@ -98,11 +113,8 @@
     <!-- ===== 데이터 접근 ===== -->
     <dependency><groupId>org.mybatis</groupId><artifactId>mybatis</artifactId><version>3.5.16</version></dependency>
     <dependency><groupId>org.mybatis</groupId><artifactId>mybatis-spring</artifactId><version>2.1.2</version></dependency>
-    <dependency><groupId>mysql</groupId><artifactId>mysql-connector-java</artifactId><version>5.1.49</version></dependency>
-    <dependency><groupId>commons-dbcp</groupId><artifactId>commons-dbcp</artifactId><version>1.4</version></dependency>
-    <dependency><groupId>commons-pool</groupId><artifactId>commons-pool</artifactId><version>1.5.4</version></dependency>
-    <!-- SQL 로그 프록시 (applicationContext-jdbc.xml의 Log4jdbcProxyDataSource) -->
-    <dependency><groupId>org.lazyluke</groupId><artifactId>log4jdbc-remix</artifactId><version>0.2.5</version></dependency>
+    <!-- MySQL 커넥터 8 (5단계. 5.1.49에서 올림, 드라이버 com.mysql.cj.jdbc.Driver). 커넥션 풀은 HikariCP(starter-jdbc). DBCP 1·log4jdbc는 지움 -->
+    <dependency><groupId>com.mysql</groupId><artifactId>mysql-connector-j</artifactId></dependency>
 
     <!-- ===== 웹 ===== -->
     <dependency><groupId>opensymphony</groupId><artifactId>sitemesh</artifactId><version>2.4.2</version></dependency>
@@ -144,17 +156,8 @@
     <dependency><groupId>org.apache.poi</groupId><artifactId>poi-scratchpad</artifactId><version>${poi.version}</version></dependency>
 
     <!-- ===== 로깅 ===== -->
+    <!-- logback (spring-boot-starter-logging). 5단계에서 log4j 1.2를 지움 -->
     <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId></dependency>
-    <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-log4j12</artifactId><version>${slf4j.version}</version></dependency>
-    <dependency><groupId>log4j</groupId><artifactId>log4j</artifactId><version>1.2.15</version>
-      <exclusions>
-        <!-- 1.2.15의 pom이 선언한 선택 기능용 의존성. Central에서 받을 수 없거나 쓰지 않는다 -->
-        <exclusion><groupId>javax.mail</groupId><artifactId>mail</artifactId></exclusion>
-        <exclusion><groupId>javax.jms</groupId><artifactId>jms</artifactId></exclusion>
-        <exclusion><groupId>com.sun.jdmk</groupId><artifactId>jmxtools</artifactId></exclusion>
-        <exclusion><groupId>com.sun.jmx</groupId><artifactId>jmxri</artifactId></exclusion>
-      </exclusions>
-    </dependency>
 
     <!-- ===== 테스트 ===== -->
     <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope></dependency>
@@ -192,6 +195,14 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-war-plugin</artifactId>
         <version>3.4.0</version>
+      </plugin>
+      <!-- 실행형 WAR (java -jar). 5단계 -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <version>${spring-boot.version}</version>
+        <configuration><mainClass>com.ltis.taswiki.TasWikiApplication</mainClass></configuration>
+        <executions><execution><goals><goal>repackage</goal></goals></execution></executions>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

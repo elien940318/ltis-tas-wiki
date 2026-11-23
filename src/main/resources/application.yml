@@ -1,0 +1,63 @@
+# TAS Wiki 설정 (R-015 5단계, sdd/02_plan/03_architecture/24-spring-boot.md)
+# 프로필: local(기본, Docker 개발 환경) / prod. 값은 환경 변수로 덮어쓴다(예: SPRING_DATASOURCE_URL, SPRING_DATASOURCE_PASSWORD).
+# 시크릿을 이 파일에 새로 넣지 않는다(시크릿 분리는 10단계 R-028).
+
+spring:
+  profiles:
+    default: local
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 커넥터 8: zeroDateTimeBehavior 값이 CONVERT_TO_NULL로 바뀜. characterEncoding은 DB 기본(utf8)과 같게
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:glider}?zeroDateTimeBehavior=CONVERT_TO_NULL&useSSL=false&sendFractionalSeconds=false&characterEncoding=UTF-8&serverTimezone=Asia/Seoul
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:pass}
+    hikari:
+      maximum-pool-size: 20
+      connection-test-query: select 1
+  security:
+    filter:
+      # web.xml과 같이 화면 요청에만 보안 필터를 건다(오류 페이지 포워드는 다시 검사하지 않음)
+      dispatcher-types: request
+  main:
+    banner-mode: "off"
+
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+    session:
+      # 주소에 ;jsessionid가 붙지 않게(R-015 4단계와 같음)
+      tracking-modes: cookie
+    # JSP·정적 파일(webapp)을 내장 Tomcat의 기본 서블릿이 내려준다
+    register-default-servlet: true
+
+taswiki:
+  # 업로드·임시 파일·방문 기록을 두는 데이터 폴더(R-030). Docker는 볼륨을 붙인다
+  data-dir: ${TASWIKI_DATA_DIR:./data}
+
+management:
+  endpoints:
+    enabled-by-default: false
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      enabled: true
+
+logging:
+  level:
+    root: info
+    com.ltis.taswiki: info
+    org.springframework.web: info
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+logging:
+  level:
+    com.ltis.taswiki: warn

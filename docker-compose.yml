@@ -40,7 +40,7 @@ services:
       retries: 30
 
   app:
-    # Tomcat 9 + JDK 11 + Maven (docker/app/Dockerfile). 저장소를 /src로 마운트하고 run.sh가 Maven으로 빌드·배포한다
+    # JDK 11 + Maven (docker/app/Dockerfile). 저장소를 /src로 마운트하고 run.sh가 Maven으로 빌드한 실행형 WAR(Spring Boot)를 java -jar로 실행한다(5단계)
     build: ./docker/app
     image: ltis-tas-wiki-dev-app
     profiles: ["app"]
@@ -49,6 +49,8 @@ services:
         condition: service_healthy
     environment:
       DB_HOST: mysql
+      # 업로드·임시 파일·방문 기록(R-030). 앱을 다시 빌드해도 남도록 볼륨에 둔다
+      TASWIKI_DATA_DIR: /data
       TZ: Asia/Seoul
       TASWIKI_DEBUG: "${TASWIKI_DEBUG:-true}"   # 원격 디버깅(JPDA) 켜기. 끄려면 TASWIKI_DEBUG=false
       # 사용자가 한 명도 없는 DB에서만 관리자(1번 사용자)를 만든다(InitialAdminCreator, R-023). 로컬은 시드(02-dev-users.sql)가 만들어서 보통 비워 둔다
@@ -60,9 +62,18 @@ services:
     volumes:
       - .:/src:ro
       - m2-cache:/root/.m2   # Maven 로컬 저장소 캐시 (재시작할 때마다 의존성을 다시 받지 않게)
+      - app-data:/data
     # Windows에서 체크아웃하면 CRLF가 될 수 있어서 CR을 지운 복사본을 실행함
     command: ["bash", "-c", "tr -d '\\r' < /src/docker/app/run.sh > /tmp/run.sh && exec bash /tmp/run.sh"]
+    # 5단계: Spring Boot actuator. 빌드 시간을 고려해 시작 대기를 길게 둔다
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 180s
+      retries: 5
 
 volumes:
   mysql-data:
   m2-cache:
+  app-data:
