@@ -6,6 +6,7 @@
 ## 진행 현황을 보려면 (여기부터 읽는다)
 | 알고 싶은 것 | 볼 곳 |
 |---|---|
+| 한 화면으로 보기 | **진행 현황 대시보드** https://claude.ai/artifact/K1CS8YwHHcBFDqpuViujWt (비공개, 공유받은 사람만). 아래 문서들의 스냅숏이라 갱신해야 최신이 된다. 원본과 갱신 방법은 `99_toolchain/dashboard/README.md` |
 | 지금 무엇을 하고 있고, 무엇이 끝났나 | **`01_planning/01_feature/requirements.md`** 1장(진행·예정), 2장(완료) |
 | 전체 단계 중 어디까지 왔나 | **`02_plan/03_architecture/06-refactoring-roadmap.md`** 맨 위 "진행 현황" 표 |
 | 사용자가 정해야 할 것 | 요구사항 대장 1장의 "결정할 것" 칸, 로드맵 7장 "미결 사항" |

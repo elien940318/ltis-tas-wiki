@@ -18,3 +18,6 @@ build/
 
 # 이전(Maven 도입 전) VS Code 설정이 만들던 서블릿 API jar 폴더. 지금은 pom.xml의 provided 의존성으로 대체
 .vscode/lib/
+
+# 진행 현황 대시보드 생성 결과 (sdd/99_toolchain/dashboard/build_data.py가 만듦)
+sdd/99_toolchain/dashboard/out/

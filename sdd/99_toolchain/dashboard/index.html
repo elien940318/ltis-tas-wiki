@@ -1,0 +1,317 @@
+<meta name="dash-one-writer">
+<style>
+.tw { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.tw-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.tw-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+.tw-lede { font-size: var(--cds-font-size-heading); line-height: 1.55; max-width: 64ch; margin: var(--cds-gap-md) 0 0; text-wrap: pretty; }
+.tw-lede b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.tw-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: var(--cds-gap-md); }
+.tw-kpi { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+.tw-kpi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+.tw-kpi-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2.25rem; line-height: 1.1; font-variant-numeric: tabular-nums; min-height: 1.1em; }
+.tw-kpi-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tw-section h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.tw-desc { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); max-width: 70ch; }
+.tw-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(176px, 100%), 1fr)); gap: var(--cds-gap-sm); min-height: 96px; }
+.tw-stage { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; background: var(--color-bg); }
+.tw-stage-top { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-xs); }
+.tw-stage-no { font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tw-stage-name { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); line-height: 1.35; }
+.tw-stage-reqs { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tw-stage-next { font-size: var(--cds-font-size-caption); }
+.tw-progress { display: flex; align-items: center; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.tw-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--cds-chart-grid); overflow: hidden; }
+.tw-bar > span { display: block; height: 100%; }
+.tw-pill { font-size: var(--cds-font-size-caption); padding: 1px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); white-space: nowrap; color: var(--color-fg-muted); }
+.tw-pill[data-s="완료"] { color: var(--color-ok); border-color: var(--color-ok); }
+.tw-pill[data-s="진행"] { color: var(--color-fg); border-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.tw-pill[data-s="접수"] { color: var(--color-warn); border-color: var(--color-warn); }
+.tw-pill[data-s="대체"] { text-decoration: line-through; }
+.tw-tablewrap { overflow-x: auto; }
+.tw-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); }
+.tw-table th { text-align: left; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.tw-table td { padding: 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.tw-table td.tw-id { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: var(--cds-font-weight-medium); }
+.tw-table td.tw-nowrap { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tw-table td.tw-muted { color: var(--color-fg-muted); }
+.tw-chart { position: relative; min-height: 200px; }
+.tw-chart svg { display: block; }
+.tw-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.tw-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); white-space: nowrap; color: var(--color-fg); }
+.tw-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
+.tw-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--cds-chart-muted); }
+.tw-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tw-foot summary { cursor: pointer; }
+.tw-foot dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: var(--cds-gap-sm) 0 0; }
+.tw-foot dt { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+.tw-foot dd { margin: 0; }
+</style>
+
+<div class="tw">
+  <header class="tw-head" id="overview">
+    <h1>TAS Wiki 리팩토링 현황</h1>
+    <p class="tw-sub">사내 위키(ltis-tas-wiki)를 Spring Boot·Vue 3·Docker 운영으로 옮기는 작업. 요구사항 대장과 로드맵에서 만든 스냅숏입니다.</p>
+    <p class="tw-lede" data-read lang="ko">요구사항 <b data-draw="n-total" data-source="summary" data-field="total" data-row="0">—</b>건 중 <b data-draw="n-done" data-source="summary" data-field="done" data-row="0">—</b>건을 끝냈습니다. 지금은 <b data-draw="cur-stage" data-source="stages" data-field="stage" data-where="status=진행">—</b>단계 <b data-draw="cur-name" data-source="stages" data-field="name" data-where="status=진행">—</b> 중이고(<b data-draw="cur-done" data-source="stages" data-field="doneReqs" data-where="status=진행">—</b>/<b data-draw="cur-total" data-source="stages" data-field="totalReqs" data-where="status=진행">—</b>건 완료), 다음 작업은 <b data-draw="cur-next" data-source="stages" data-field="next" data-where="status=진행">—</b>입니다.</p>
+  </header>
+
+  <section class="tw-kpis" id="summary" aria-label="요약">
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">완료</span>
+      <span class="tw-kpi-value" data-draw="k-done" data-source="summary" data-field="done" data-row="0">—</span>
+      <span class="tw-kpi-note">검증하고 커밋·푸시한 요구사항</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">남은 요구사항</span>
+      <span class="tw-kpi-value" data-draw="k-open" data-source="summary" data-field="open" data-row="0">—</span>
+      <span class="tw-kpi-note">확정·접수·진행 상태</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">결정이 필요한 것</span>
+      <span class="tw-kpi-value" data-draw="k-dec" data-source="summary" data-field="decisions" data-row="0">—</span>
+      <span class="tw-kpi-note">사용자가 정해야 진행할 수 있는 요구사항</span>
+    </div>
+    <div class="tw-kpi">
+      <span class="tw-kpi-label">대체·보류·폐기</span>
+      <span class="tw-kpi-value" data-draw="k-rep" data-source="summary" data-field="replaced" data-row="0">—</span>
+      <span class="tw-kpi-note">하지 않기로 했거나 다른 요구사항으로 바뀜</span>
+    </div>
+  </section>
+
+  <section class="tw-section" id="stages">
+    <h2>로드맵 단계</h2>
+    <p class="tw-desc">12단계 로드맵입니다. 6-1과 8-1은 하위 단계이고, 6-1(외부 계정 연동)은 연동 방식이 정해지면 위치를 확정합니다.</p>
+    <ol class="tw-stages" data-draw="stages" data-source="stages"></ol>
+  </section>
+
+  <section class="tw-section" id="decisions">
+    <h2>결정이 필요한 것</h2>
+    <p class="tw-desc">해당 단계를 시작하기 전에 사용자가 정해야 하는 것입니다. 단계 순서로 정렬했습니다.</p>
+    <div class="tw-tablewrap">
+      <table class="tw-table" data-source="reqs" data-row-key="id">
+        <thead><tr><th data-field="id">ID</th><th data-field="title">요구사항</th><th data-field="decision">결정할 것</th><th data-field="stage">단계</th></tr></thead>
+        <tbody data-draw="decisions-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tw-section" id="categories">
+    <h2>분류별 진행</h2>
+    <p class="tw-desc">분류마다 끝낸 요구사항과 남은 요구사항의 수입니다. 대체된 요구사항은 빼고 셉니다.</p>
+    <div class="tw-legend"><span><i class="tw-sw" data-sw="done"></i>완료</span><span><i class="tw-sw"></i>남음</span></div>
+    <div class="tw-chart" data-draw="cat-chart" data-source="bycat"></div>
+  </section>
+
+  <section class="tw-section" id="open">
+    <h2>남은 요구사항</h2>
+    <p class="tw-desc">로드맵 단계 순서입니다. 우선순위는 반드시 / 해야 함 / 여유 있을 때 순입니다.</p>
+    <div class="tw-tablewrap">
+      <table class="tw-table" data-source="reqs" data-row-key="id">
+        <thead><tr><th data-field="id">ID</th><th data-field="title">요구사항</th><th data-field="category">분류</th><th data-field="priority">우선</th><th data-field="status">상태</th><th data-field="stage">단계</th></tr></thead>
+        <tbody data-draw="open-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tw-section" id="done">
+    <h2>끝난 요구사항</h2>
+    <p class="tw-desc">최근에 끝낸 것부터. 자세한 기록은 저장소의 <code>sdd/</code>에서 같은 이름의 계획·구현·검증 문서를 보면 됩니다.</p>
+    <div class="tw-tablewrap">
+      <table class="tw-table" data-source="reqs" data-row-key="id">
+        <thead><tr><th data-field="id">ID</th><th data-field="title">요구사항</th><th data-field="doneDate">완료일</th><th data-field="commit">커밋</th><th data-field="doc">기록</th></tr></thead>
+        <tbody data-draw="done-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="tw-foot" id="notes">
+    <summary>상태의 뜻과 이 페이지의 데이터</summary>
+    <dl>
+      <dt>접수</dt><dd>요청이 들어왔고 범위나 방식을 아직 정하지 않음</dd>
+      <dt>확정</dt><dd>범위와 방식이 정해지고 로드맵 단계에 배정됨</dd>
+      <dt>진행</dt><dd>작업 문서를 만들고 작업 중</dd>
+      <dt>완료</dt><dd>검증하고 커밋·푸시함</dd>
+      <dt>대체</dt><dd>다른 요구사항으로 바뀜 (보류·폐기도 이 칸에 셈)</dd>
+    </dl>
+    <p>숫자는 저장소의 요구사항 대장(<code>sdd/01_planning/01_feature/requirements.md</code>)과 로드맵에서 <code>sdd/99_toolchain/dashboard/build_data.py</code>로 만든 파일에서 옵니다. 대장이 바뀌면 파일을 다시 만들어 올려야 최신이 됩니다. 이 페이지의 원본은 <code>sdd/99_toolchain/dashboard/index.html</code>입니다.</p>
+  </details>
+</div>
+
+<script>
+  const OPEN = { '확정': 1, '접수': 1, '진행': 1 };
+
+  dash.calc('summary', {
+    inputs: ['reqs'],
+    title: '요구사항 집계',
+    description: '요구사항 대장의 상태별 건수',
+    fn: (reqs) => [{
+      total: reqs.length,
+      done: reqs.filter((r) => r.status === '완료').length,
+      open: reqs.filter((r) => r.status === '확정' || r.status === '접수' || r.status === '진행').length,
+      decisions: reqs.filter((r) => r.decision && (r.status === '확정' || r.status === '접수' || r.status === '진행')).length,
+      replaced: reqs.filter((r) => r.status === '대체' || r.status === '보류' || r.status === '폐기').length
+    }]
+  });
+
+  dash.calc('bycat', {
+    inputs: ['reqs'],
+    title: '분류별 진행',
+    description: '분류마다 완료와 남은 요구사항 수 (대체·보류·폐기 제외)',
+    fn: (reqs) => {
+      const m = new Map();
+      reqs.forEach((r) => {
+        if (r.status === '대체' || r.status === '보류' || r.status === '폐기') return;
+        const c = m.get(r.category) || { category: r.category, done: 0, open: 0 };
+        if (r.status === '완료') c.done += 1; else c.open += 1;
+        m.set(r.category, c);
+      });
+      return Array.from(m.values()).sort((a, b) => (b.done + b.open) - (a.done + a.open) || a.category.localeCompare(b.category));
+    }
+  });
+
+  function value(name, src, field, pick) {
+    dash.draw(name, (el) => {
+      const d = dash.data(src);
+      el.classList.toggle('dash-skeleton', d.status === 'loading');
+      if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
+      const row = pick ? d.data.find(pick) : d.data[0];
+      const v = row ? row[field] : null;
+      el.textContent = (v === null || v === undefined || v === '') ? '—' : String(v);
+    });
+  }
+  const current = (r) => r.status === '진행';
+  value('n-total', 'summary', 'total');
+  value('n-done', 'summary', 'done');
+  value('k-done', 'summary', 'done');
+  value('k-open', 'summary', 'open');
+  value('k-dec', 'summary', 'decisions');
+  value('k-rep', 'summary', 'replaced');
+  value('cur-stage', 'stages', 'stage', current);
+  value('cur-name', 'stages', 'name', current);
+  value('cur-done', 'stages', 'doneReqs', current);
+  value('cur-total', 'stages', 'totalReqs', current);
+  value('cur-next', 'stages', 'next', current);
+
+  document.querySelectorAll('.tw-sw[data-sw="done"]').forEach((el) => { el.style.background = dash.colors[0]; });
+
+  function pill(status) {
+    const s = document.createElement('span');
+    s.className = 'tw-pill';
+    s.setAttribute('data-s', status);
+    s.textContent = status;
+    return s;
+  }
+
+  dash.draw('stages', (ol) => {
+    const d = dash.data('stages');
+    ol.replaceChildren();
+    if (d.status === 'error') { const li = document.createElement('li'); li.textContent = '로드맵 단계를 불러오지 못했습니다.'; ol.appendChild(li); return; }
+    if (d.status !== 'ok') return;
+    d.data.slice().sort((a, b) => Number(a.order) - Number(b.order)).forEach((s) => {
+      const li = document.createElement('li');
+      li.className = 'tw-stage';
+      if (s.status === '진행') li.style.boxShadow = 'inset 0 0 0 1.5px ' + dash.colors[0];
+      const top = document.createElement('div'); top.className = 'tw-stage-top';
+      const no = document.createElement('span'); no.className = 'tw-stage-no'; no.textContent = s.stage + '단계';
+      top.append(no, pill(s.status));
+      const name = document.createElement('div'); name.className = 'tw-stage-name'; name.textContent = s.name;
+      const reqs = document.createElement('div'); reqs.className = 'tw-stage-reqs'; reqs.textContent = s.reqs;
+      const prog = document.createElement('div'); prog.className = 'tw-progress';
+      const bar = document.createElement('div'); bar.className = 'tw-bar';
+      const fill = document.createElement('span');
+      const done = Number(s.doneReqs) || 0, total = Number(s.totalReqs) || 0;
+      fill.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+      fill.style.background = s.status === '완료' ? 'var(--color-ok)' : dash.colors[0];
+      bar.appendChild(fill);
+      const where = 'stage=' + encodeURIComponent(s.stage);
+      const dn = document.createElement('span'); dn.textContent = String(done);
+      dn.setAttribute('data-source', 'stages'); dn.setAttribute('data-field', 'doneReqs'); dn.setAttribute('data-where', where);
+      const sep = document.createTextNode('/');
+      const tn = document.createElement('span'); tn.textContent = String(total);
+      tn.setAttribute('data-source', 'stages'); tn.setAttribute('data-field', 'totalReqs'); tn.setAttribute('data-where', where);
+      prog.append(bar, dn, sep, tn);
+      li.append(top, name, reqs, prog);
+      if (s.next) { const nx = document.createElement('div'); nx.className = 'tw-stage-next'; nx.textContent = '다음: ' + s.next; li.appendChild(nx); }
+      ol.appendChild(li);
+    });
+  });
+
+  function rowsInto(tbody, cols, filter, sort, emptyText) {
+    const d = dash.data('reqs');
+    tbody.replaceChildren();
+    const msg = (text) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols.length; td.className = 'tw-muted'; td.textContent = text; tr.appendChild(td); tbody.appendChild(tr); };
+    if (d.status === 'error') { msg('요구사항을 불러오지 못했습니다.'); return; }
+    if (d.status !== 'ok') return;
+    const rows = d.data.filter(filter).sort(sort);
+    if (!rows.length) { msg(emptyText); return; }
+    rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      cols.forEach((c) => {
+        const td = document.createElement('td');
+        if (c === 'status') td.appendChild(pill(r.status));
+        else td.textContent = r[c] ? String(r[c]) : '—';
+        if (c === 'id') td.className = 'tw-id';
+        else if (c === 'stage' || c === 'doneDate' || c === 'commit' || c === 'priority') td.className = 'tw-nowrap';
+        else if (c === 'doc' || c === 'category') td.className = 'tw-muted';
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+  const byStage = (a, b) => (Number(a.stageOrder) - Number(b.stageOrder)) || a.id.localeCompare(b.id);
+  dash.draw('decisions-body', (tb) => rowsInto(tb, ['id', 'title', 'decision', 'stage'],
+    (r) => r.decision && OPEN[r.status], byStage, '지금은 결정할 것이 없습니다.'));
+  dash.draw('open-body', (tb) => rowsInto(tb, ['id', 'title', 'category', 'priority', 'status', 'stage'],
+    (r) => OPEN[r.status], byStage, '남은 요구사항이 없습니다.'));
+  dash.draw('done-body', (tb) => rowsInto(tb, ['id', 'title', 'doneDate', 'commit', 'doc'],
+    (r) => r.status === '완료', (a, b) => (b.doneDate || '').localeCompare(a.doneDate || '') || b.id.localeCompare(a.id), '아직 끝난 요구사항이 없습니다.'));
+
+  dash.draw('cat-chart', {
+    mount(el) {
+      const svg = d3.select(el).append('svg').attr('role', 'img');
+      const tip = d3.select(el).append('div').attr('class', 'tw-tip').style('display', 'none');
+      return { svg: svg, tip: tip };
+    },
+    update(el, m) {
+      const d = dash.data('bycat');
+      const svg = m.svg;
+      svg.selectAll('*').remove();
+      m.tip.style('display', 'none');
+      const W = Math.max(280, el.clientWidth || 600);
+      if (d.status !== 'ok' || !d.data || !d.data.length) {
+        svg.attr('viewBox', '0 0 ' + W + ' 40').attr('width', '100%').attr('height', 40).attr('aria-label', '분류별 진행');
+        svg.append('text').attr('x', 0).attr('y', 24).text(d.status === 'error' ? '분류별 진행을 불러오지 못했습니다.' : '—');
+        return;
+      }
+      const rows = d.data;
+      const rowH = 30, barH = 16, top = 4;
+      const H = rows.length * rowH + top * 2;
+      svg.attr('viewBox', '0 0 ' + W + ' ' + H).attr('width', '100%').attr('height', H)
+        .attr('aria-label', '분류별 요구사항: ' + rows.map((r) => r.category + ' 완료 ' + r.done + '건, 남음 ' + r.open + '건').join('; '));
+      const labels = svg.append('g').selectAll('text').data(rows).join('text')
+        .attr('x', 0).attr('y', (r, i) => top + i * rowH + rowH / 2 + 4).text((r) => r.category);
+      let lw = 0;
+      labels.each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+      const left = Math.ceil(lw) + 12;
+      const endPad = 52;
+      const max = d3.max(rows, (r) => r.done + r.open) || 1;
+      const x = d3.scaleLinear().domain([0, max]).range([0, Math.max(40, W - left - endPad)]);
+      const g = svg.append('g');
+      rows.forEach((r, i) => {
+        const y = top + i * rowH + (rowH - barH) / 2;
+        const row = g.append('g');
+        row.append('rect').attr('x', left).attr('y', y).attr('width', x(r.done)).attr('height', barH).style('fill', dash.colors[0]);
+        row.append('rect').attr('x', left + x(r.done)).attr('y', y).attr('width', x(r.open)).attr('height', barH).style('fill', 'var(--cds-chart-muted)');
+        row.append('text').attr('x', left + x(r.done + r.open) + 6).attr('y', y + barH / 2 + 4).text(r.done + '/' + (r.done + r.open));
+        row.append('rect').attr('x', 0).attr('y', top + i * rowH).attr('width', W).attr('height', rowH).style('fill', 'transparent')
+          .on('pointerenter pointermove', (ev) => {
+            const p = d3.pointer(ev, el);
+            m.tip.style('display', null).text(r.category + ': 완료 ' + r.done + '건 · 남음 ' + r.open + '건');
+            const tw = m.tip.node().offsetWidth;
+            const lx = Math.min(Math.max(0, p[0] + 12), Math.max(0, el.clientWidth - tw));
+            m.tip.style('left', lx + 'px').style('top', (top + i * rowH - 30) + 'px');
+          })
+          .on('pointerleave', () => m.tip.style('display', 'none'));
+      });
+    }
+  });
+</script>
