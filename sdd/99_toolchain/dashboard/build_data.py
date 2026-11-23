@@ -215,7 +215,23 @@ def build_stages(names, progress, reqs, order):
         rows.append({
             "order": stage_order(stage), "stage": stage, "name": name, "status": status,
             "reqs": ", ".join(ids), "doneReqs": done, "totalReqs": len(ids), "next": nxt,
+            "focus": "", "phase": "",
         })
+    # 첫 문장의 "지금 단계": 진행 중인 첫 단계, 없으면(단계 사이) 끝나지 않은 첫 단계.
+    # 2026-11-23 4단계가 끝나 진행 단계가 없어지자 첫 문장이 비었던 문제(—) 때문에 추가
+    focus = next((r for r in rows if r["status"] == "진행"), None)
+    if focus is None:
+        focus = next((r for r in rows if r["status"] != "완료"), None)
+    if focus is not None:
+        focus["focus"] = "Y"
+        focus["phase"] = "진행 중" if focus["status"] == "진행" else "시작 전"
+        if not focus["next"]:
+            for i in [x.strip() for x in focus["reqs"].split(",") if x.strip()]:
+                ds = reqs[i].get("doneStages", [])
+                done_here = reqs[i]["status"] == "완료" or (ds and reqs[i]["status"] in OPEN and focus["stage"] in ds)
+                if not done_here:
+                    focus["next"] = i + " " + reqs[i]["title"]
+                    break
     return rows
 
 

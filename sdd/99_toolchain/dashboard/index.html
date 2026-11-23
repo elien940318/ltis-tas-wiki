@@ -51,7 +51,7 @@
   <header class="tw-head" id="overview">
     <h1>TAS Wiki 리팩토링 현황</h1>
     <p class="tw-sub">사내 위키(ltis-tas-wiki)를 Spring Boot·React·Docker 운영으로 옮기는 작업. 요구사항 대장과 로드맵에서 만든 스냅숏입니다.</p>
-    <p class="tw-lede" data-read lang="ko">요구사항 <b data-draw="n-total" data-source="summary" data-field="total" data-row="0">—</b>건 중 <b data-draw="n-done" data-source="summary" data-field="done" data-row="0">—</b>건을 끝냈습니다. 지금은 <b data-draw="cur-stage" data-source="stages" data-field="stage" data-where="status=진행">—</b>단계 <b data-draw="cur-name" data-source="stages" data-field="name" data-where="status=진행">—</b> 중이고(<b data-draw="cur-done" data-source="stages" data-field="doneReqs" data-where="status=진행">—</b>/<b data-draw="cur-total" data-source="stages" data-field="totalReqs" data-where="status=진행">—</b>건 완료), 다음 작업은 <b data-draw="cur-next" data-source="stages" data-field="next" data-where="status=진행">—</b>입니다.</p>
+    <p class="tw-lede" data-read lang="ko">요구사항 <b data-draw="n-total" data-source="summary" data-field="total" data-row="0">—</b>건 중 <b data-draw="n-done" data-source="summary" data-field="done" data-row="0">—</b>건을 끝냈습니다. 지금은 <b data-draw="cur-stage" data-source="stages" data-field="stage" data-where="focus=Y">—</b>단계 <b data-draw="cur-name" data-source="stages" data-field="name" data-where="focus=Y">—</b> <span data-draw="cur-phase" data-source="stages" data-field="phase" data-where="focus=Y">—</span>이고(<b data-draw="cur-done" data-source="stages" data-field="doneReqs" data-where="focus=Y">—</b>/<b data-draw="cur-total" data-source="stages" data-field="totalReqs" data-where="focus=Y">—</b>건 완료), 다음 작업은 <b data-draw="cur-next" data-source="stages" data-field="next" data-where="focus=Y">—</b>입니다.</p>
   </header>
 
   <section class="tw-kpis" id="summary" aria-label="요약">
@@ -178,7 +178,8 @@
       el.textContent = (v === null || v === undefined || v === '') ? '—' : String(v);
     });
   }
-  const current = (r) => r.status === '진행';
+  // 지금 단계: 진행 중인 단계, 단계 사이에는 끝나지 않은 첫 단계(build_data.py의 focus)
+  const current = (r) => r.focus === 'Y';
   value('n-total', 'summary', 'total');
   value('n-done', 'summary', 'done');
   value('k-done', 'summary', 'done');
@@ -187,6 +188,7 @@
   value('k-rep', 'summary', 'replaced');
   value('cur-stage', 'stages', 'stage', current);
   value('cur-name', 'stages', 'name', current);
+  value('cur-phase', 'stages', 'phase', current);
   value('cur-done', 'stages', 'doneReqs', current);
   value('cur-total', 'stages', 'totalReqs', current);
   value('cur-next', 'stages', 'next', current);
@@ -209,7 +211,7 @@
     d.data.slice().sort((a, b) => Number(a.order) - Number(b.order)).forEach((s) => {
       const li = document.createElement('li');
       li.className = 'tw-stage';
-      if (s.status === '진행') li.style.boxShadow = 'inset 0 0 0 1.5px ' + dash.colors[0];
+      if (s.focus === 'Y') li.style.boxShadow = 'inset 0 0 0 1.5px ' + dash.colors[0];
       const top = document.createElement('div'); top.className = 'tw-stage-top';
       const no = document.createElement('span'); no.className = 'tw-stage-no'; no.textContent = s.stage + '단계';
       top.append(no, pill(s.status));
