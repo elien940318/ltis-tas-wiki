@@ -9,6 +9,7 @@
  */
 package com.ltis.taswiki.admin.service;
 
+import com.ltis.taswiki.framework.util.TransactionUtil;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -130,6 +131,7 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 		domain.setWe_wiki_protect("9");		// 관리자 삭제 
 		
 		TransactionStatus status = tx.getTransaction(new DefaultTransactionDefinition());
+		try { // R-040: 본문을 try/finally로 감쌈(들여쓰기는 그대로 둠)
 		
 		try {
 			//위키 삭제
@@ -143,13 +145,17 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 			result.put("msg", "실패했습니다. 관리자에게 문의하세요.");
 			result.put("flag", "fail");
 			logger.error("***위키삭제 처리중  Error " + e.getCause());
-			tx.rollback(status);
+			TransactionUtil.rollbackIfActive(tx, status);
 			return result;	// 실패 메시지를 성공으로 덮어쓰던 문제 수정 (R-022)
 		}
 		result.put("msg", "처리 되었습니다.");
 		result.put("flag", "success");
 		
 		return result;
+		} finally {
+			// 어떤 경로로 빠져나가든 끝나지 않은 트랜잭션은 롤백한다 (R-040)
+			TransactionUtil.rollbackIfActive(tx, status);
+		}
 	}
 
 	

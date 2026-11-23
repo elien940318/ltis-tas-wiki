@@ -20,6 +20,15 @@
   <listener>
     <listener-class>org.springframework.web.util.Log4jConfigListener</listener-class>
   </listener>
+  <!-- 요청이 끝날 때 스레드에 남은 트랜잭션을 정리하는 안전망 (R-040). 다른 필터와 서블릿을 모두 감싸도록 맨 앞에 둔다 -->
+  <filter>
+    <filter-name>transactionLeakGuardFilter</filter-name>
+    <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>transactionLeakGuardFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
   <filter>
     <filter-name>CharacterEncodingFilter</filter-name>
     <filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>

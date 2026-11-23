@@ -69,6 +69,11 @@
 	</bean>
 
 	<tx:annotation-driven transaction-manager="transactionManager"/>
+
+	<!-- 요청이 끝날 때 스레드에 남은 트랜잭션을 정리하는 안전망 (R-040). web.xml의 DelegatingFilterProxy가 쓴다 -->
+	<bean id="transactionLeakGuardFilter" class="com.ltis.taswiki.framework.filter.TransactionLeakGuardFilter">
+		<property name="dataSource" ref="dataSource" />
+	</bean>
 </beans>
 
 

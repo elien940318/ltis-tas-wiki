@@ -40,7 +40,7 @@
 - 빌드는 Maven(`pom.xml`)이다. 로컬에 JDK·Maven이 없어도 앱 컨테이너 이미지(Tomcat 7 + JDK 8 + Maven)로 빌드·테스트·기동한다. 방법은 `04_verify/10_test/README.md`를 참고한다.
 - 로컬 DB와 앱은 `docker compose --profile app up -d`로 띄운다. 개발 계정은 `admin@taswiki.local` / `user@taswiki.local`, 비밀번호 `taswiki1234`이다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
 - 웹 인스톨러는 없다(R-023). 새 DB는 SQL 파일로 만들고, 관리자는 앱이 시작될 때 환경 변수로 만든다(`01_planning/04_data/schema-management.md`). Flyway는 5단계에서 넣는다.
-- 자동화 테스트 묶음(Playwright 등)과 `99_toolchain`의 도구는 아직 없다. 단위 테스트는 `mvn test`로 돌린다(`04_verify/10_test/README.md` B4, 기준선 16건·실패 0).
+- 자동화 테스트 묶음(Playwright 등)과 `99_toolchain`의 도구는 아직 없다. 단위 테스트는 `mvn test`로 돌린다(`04_verify/10_test/README.md` B4, 기준선 22건·실패 0).
 - **리팩토링 기준선**: `02_plan/03_architecture/00-refactoring-baseline.md`. 현재 상태와 남은 기술 부채가 정리되어 있다.
 - **리팩토링 로드맵 (개정)**: `02_plan/03_architecture/06-refactoring-roadmap.md`. 단계 순서와 이유, Spring Boot 버전·프런트엔드(Vue 3) 판단 근거, 추가 개선 항목, 단계별 미결 사항.
 - 앱 컨테이너는 다시 시작할 때마다 `mvn clean package`로 새로 빌드한다(지운 클래스가 남지 않도록, 2026-11-23).

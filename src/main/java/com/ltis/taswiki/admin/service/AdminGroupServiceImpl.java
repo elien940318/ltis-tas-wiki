@@ -9,6 +9,7 @@
  */
 package com.ltis.taswiki.admin.service;
 
+import com.ltis.taswiki.framework.util.TransactionUtil;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -394,6 +395,7 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 		int result = 0;
 		
 		TransactionStatus status = tx.getTransaction(new DefaultTransactionDefinition());
+		try { // R-040: 본문을 try/finally로 감쌈(들여쓰기는 그대로 둠)
 		try{
 			// 기본테이블 리셋
 			logger.debug ("UserProfileService :::: insertUser(Map <Integer, Map> map)");
@@ -417,12 +419,16 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 		} catch (Exception e) {
 			result = -1;
 			logger.error("***그룹 일괄 처리중  Error " + e.getCause());
-			tx.rollback(status);
+			TransactionUtil.rollbackIfActive(tx, status);
 			throw new DBHandleException("그룹일괄 처리 중 에러가 발생하였습니다. 관리자에게 문의하세요.", null, result);
 		}
 		
 		
 		return result;
+		} finally {
+			// 어떤 경로로 빠져나가든 끝나지 않은 트랜잭션은 롤백한다 (R-040)
+			TransactionUtil.rollbackIfActive(tx, status);
+		}
 	}
 
 	@Override
@@ -431,6 +437,7 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 		int result = 0;
 		
 		TransactionStatus status = tx.getTransaction(new DefaultTransactionDefinition());
+		try { // R-040: 본문을 try/finally로 감쌈(들여쓰기는 그대로 둠)
 		try{
 			// 기본테이블 리셋
 			logger.debug ("UserProfileService :::: insertUser(Map <Integer, Map> map)");
@@ -452,12 +459,16 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 		} catch (Exception e) {
 			result = -1;
 			logger.error("***그룹 유저일괄 처리중  Error " + e.getCause());
-			tx.rollback(status);
+			TransactionUtil.rollbackIfActive(tx, status);
 			throw new DBHandleException("그룹일괄 처리 중 에러가 발생하였습니다. 관리자에게 문의하세요.", null, result);
 		}
 		
 		
 		return result;
+		} finally {
+			// 어떤 경로로 빠져나가든 끝나지 않은 트랜잭션은 롤백한다 (R-040)
+			TransactionUtil.rollbackIfActive(tx, status);
+		}
 	}
 }
 

@@ -9,6 +9,7 @@
  */
 package com.ltis.taswiki.admin.service;
 
+import com.ltis.taswiki.framework.util.TransactionUtil;
 import java.util.List;
 import java.util.Map;
 
@@ -86,6 +87,7 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 		int maxUserIdx = 0;
 		
 		TransactionStatus status = tx.getTransaction(new DefaultTransactionDefinition());
+		try { // R-040: 본문을 try/finally로 감쌈(들여쓰기는 그대로 둠)
 		try{
 			// 기본테이블 리셋
 			logger.debug ("UserProfileService :::: insertUser(Map <Integer, Map> map)");
@@ -117,12 +119,16 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 		} catch (Exception e) {
 			result = -1;
 			logger.error("***회원 일괄 처리중  Error " + e.getCause());
-			tx.rollback(status);
+			TransactionUtil.rollbackIfActive(tx, status);
 			throw new DBHandleException("회원일괄 처리 중 에러가 발생하였습니다. 관리자에게 문의하세요.", null, result);
 		}
 		
 		
 		return result;
+		} finally {
+			// 어떤 경로로 빠져나가든 끝나지 않은 트랜잭션은 롤백한다 (R-040)
+			TransactionUtil.rollbackIfActive(tx, status);
+		}
 	}
 	
 	@Override
@@ -148,7 +154,7 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 			return result;
 		} catch (Throwable e) {
 			if(!status.isCompleted()) {
-				tx.rollback(status);
+				TransactionUtil.rollbackIfActive(tx, status);
 			}
 			throw e;
 		}

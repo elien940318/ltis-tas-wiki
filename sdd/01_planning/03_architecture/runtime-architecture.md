@@ -46,6 +46,13 @@
 - `CommonService.getUserInfo`는 승인된 회원만 조회한다. 승인 대기 회원을 다뤄야 하는 곳(관리자 회원 상세)은 `entityService`로 직접 조회한다.
 - 로그인 계정은 나중에 다른 프로젝트의 계정과 연동한다(R-035, 방식 미정).
 
+## 트랜잭션 (2026-11-23, R-040)
+- 트랜잭션 관리자는 `DataSourceTransactionManager` 하나다. 공간·게시판·메인 서비스는 선언 방식(`@Transactional`), 위키 저장·수정, 내 정보 수정·탈퇴, 관리자 일괄 등록·위키 삭제, 가입·승인은 프로그램 방식(`tx.getTransaction()`)이다.
+- 이 관리자는 DB 연결을 **Tomcat 작업 스레드에 묶는다**. 프로그램 방식 트랜잭션을 커밋·롤백 없이 빠져나가면 연결이 스레드에 남고, 같은 스레드의 다음 요청들이 그 트랜잭션에 참여해 커밋되지 않는다(저장 유실, 행 잠금).
+- 그래서 프로그램 방식 메서드는 본문을 `try { ... } finally { TransactionUtil.rollbackIfActive(tx, status); }`로 감싼다. 안에서 롤백할 때도 `rollbackIfActive`를 쓴다(이미 끝난 트랜잭션을 다시 롤백하면 `IllegalTransactionStateException`).
+- 안전망: `TransactionLeakGuardFilter`(web.xml 맨 앞 필터)가 요청이 끝날 때 스레드에 남은 트랜잭션 자원을 롤백·반환·분리하고 ERROR 로그(`트랜잭션 누수: ...`)를 남긴다. 이 로그가 보이면 그 요청 경로의 서비스를 고친다.
+- 선언 방식은 기본 설정이라 `RuntimeException`·`Error`에서만 롤백한다. `throws Throwable`인 서비스가 검사 예외를 던지면 커밋된다(5단계에서 `rollbackFor` 정리).
+
 ## 접근 제어 (2026-11-23, R-036)
 - 보안 설정(`applicationContext-web-security.xml`)은 **기본 거부**다. 맨 끝 `/**`가 로그인 필요이고, 비로그인으로 열어 두는 경로만 위에 적는다. 먼저 맞는 규칙이 적용되므로 좁은 규칙(쓰기 화면)을 넓은 허용 규칙(보기)보다 위에 둔다.
 - 비로그인 허용: 로그인·가입, 레이아웃 조각(`/menu/**`, `/user/viewProfile`, `GET /api/authority/wiki`), 메인·검색, 공개 공간·위키 읽기. `/admin/**`·`/sysinfo`·`/list`·`/api/admin/**`는 등급 9.

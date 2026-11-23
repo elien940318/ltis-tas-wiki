@@ -9,6 +9,7 @@
  */
 package com.ltis.taswiki.web.user.service;
 
+import com.ltis.taswiki.framework.util.TransactionUtil;
 import java.io.File;
 import java.util.Date;
 import java.util.Map;
@@ -71,6 +72,7 @@ public class UserProfileServiceImpl implements UserProfileService {
 	public BaseObjectBean updateUserProfile(ProfileVo profileVo, HttpServletRequest request) throws Throwable {
 		// WE_USER, WE_PROFILE 업데이트 Transation 
 		TransactionStatus status = tx.getTransaction(new DefaultTransactionDefinition());
+		try { // R-040: 본문을 try/finally로 감쌈(들여쓰기는 그대로 둠)
 		
 		// 첨부파일이 있는 경우 첨부파일 정보를 조회한다. 
 		WeFile weFile = null;			// 파일 정보 
@@ -178,22 +180,26 @@ public class UserProfileServiceImpl implements UserProfileService {
 			} else {
 				result = 0;
 				logger.error("회원정보수정 Error : updateUserProfile Transation이 제대로 수행되지 않았습니다");
-				tx.rollback(status);
+				TransactionUtil.rollbackIfActive(tx, status);
 				rtnObject.setRtnResult(result);
 				rtnObject.setRtnMsg("회원정보수정 트랜잭션 실패! 관리자에게 문의하세요.");			
 			}
 			
-			tx.commit(status);
+			TransactionUtil.commitIfActive(tx, status);	// 결과가 0이면 위에서 이미 롤백함 (R-040)
 			
 		} catch (Exception e) {
 			result = -1;
 			logger.error("***회원정보수정 Error " + e.getCause());
-			tx.rollback(status);
+			TransactionUtil.rollbackIfActive(tx, status);
 			throw new DBHandleException("회원정보수정  실패! 관리자에게 문의하세요.", null, result);
 		}
 		
 		
 		return rtnObject;
+		} finally {
+			// 어떤 경로로 빠져나가든 끝나지 않은 트랜잭션은 롤백한다 (R-040)
+			TransactionUtil.rollbackIfActive(tx, status);
+		}
 	}
 
 	@Override
@@ -201,6 +207,7 @@ public class UserProfileServiceImpl implements UserProfileService {
 		int result = 0;
 		
 		TransactionStatus status = tx.getTransaction(new DefaultTransactionDefinition());
+		try { // R-040: 본문을 try/finally로 감쌈(들여쓰기는 그대로 둠)
 		
 		try{
 			// 기본테이블 리셋
@@ -209,16 +216,20 @@ public class UserProfileServiceImpl implements UserProfileService {
 			// 프로필 테이블 리셋 
 			result = userProfileDao.updateAwayProfile(weUserIdx);
 			
-			tx.commit(status);
+			TransactionUtil.commitIfActive(tx, status);
 		} catch (Exception e) {
 			result = -1;
 			logger.error("***회원 탈퇴 처리중  Error " + e.getCause());
-			tx.rollback(status);
+			TransactionUtil.rollbackIfActive(tx, status);
 			throw new DBHandleException("회원탈퇴 처리 중 에러가 발생하였습니다. 관리자에게 문의하세요.", null, result);
 		}
 		
 		
 		return result;
+		} finally {
+			// 어떤 경로로 빠져나가든 끝나지 않은 트랜잭션은 롤백한다 (R-040)
+			TransactionUtil.rollbackIfActive(tx, status);
+		}
 	}
 
 }

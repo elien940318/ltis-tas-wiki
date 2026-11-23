@@ -9,6 +9,7 @@
  */
 package com.ltis.taswiki.web.wiki.parser.service;
 
+import com.ltis.taswiki.framework.util.TransactionUtil;
 import java.io.File;
 import java.util.Date;
 import java.util.List;
@@ -97,6 +98,7 @@ public class WikiServiceImpl implements WikiService {
 			HttpServletRequest request) throws Throwable {
 
 		TransactionStatus status = tx.getTransaction(new DefaultTransactionDefinition());
+		try { // R-040: 본문을 try/finally로 감쌈(들여쓰기는 그대로 둠)
 		/**
 		 * 위키 기본정보 저장 위키링크 저장 - 있을 경우 위키태그 저장 - 있을 경우 위키각주 저장 - 있을 경우 위키 컨텐츠요약
 		 * 서머리 저장 - 있을 경우 위키작성로그 저장
@@ -160,7 +162,7 @@ public class WikiServiceImpl implements WikiService {
 			} else {
 				result = -1;
 				logger.info("위키저장 Error  (result=" + result + "}");
-				tx.rollback(status);
+				TransactionUtil.rollbackIfActive(tx, status);
 				throw new DBHandleException("위키저장 에러", null, result);
 			}
 			
@@ -169,7 +171,7 @@ public class WikiServiceImpl implements WikiService {
 				result = this.insertLinks(result, linkList, nextIdx, 1);
 				if (result < 1) {
 					logger.info("***위키저장  에러 롤백!!!! ");
-					tx.rollback(status);
+					TransactionUtil.rollbackIfActive(tx, status);
 				}
 
 			}
@@ -179,7 +181,7 @@ public class WikiServiceImpl implements WikiService {
 				result = this.insertSummary(result, headList, nextIdx, 1);
 				if (result < 1) {
 					logger.info("***위키저장  에러 롤백!!!! ");
-					tx.rollback(status);
+					TransactionUtil.rollbackIfActive(tx, status);
 				}
 
 			}
@@ -189,7 +191,7 @@ public class WikiServiceImpl implements WikiService {
 				result = this.insertNote(result, noteList, nextIdx, 1);
 				if (result < 1) {
 					logger.info("***위키저장 에러 롤백!!!! ");
-					tx.rollback(status);
+					TransactionUtil.rollbackIfActive(tx, status);
 				}
 
 			}
@@ -199,7 +201,7 @@ public class WikiServiceImpl implements WikiService {
 				result = this.insertGraph(result, graphCnt, nextIdx, 1);
 				if (result < 1) {
 					logger.info("***위키저장 에러 롤백!!!! ");
-					tx.rollback(status);
+					TransactionUtil.rollbackIfActive(tx, status);
 				}
 
 			}
@@ -212,7 +214,7 @@ public class WikiServiceImpl implements WikiService {
 																								// 저장
 					if (result < 1) {
 						logger.info("***위키저장 에러 롤백!!!! ");
-						tx.rollback(status);
+						TransactionUtil.rollbackIfActive(tx, status);
 					}
 				}
 
@@ -266,7 +268,7 @@ public class WikiServiceImpl implements WikiService {
 			} else {
 				result = -1;
 				logger.info("위키저장 Error  (result=" + result + "}");
-				tx.rollback(status);
+				TransactionUtil.rollbackIfActive(tx, status);
 				throw new DBHandleException("위키저장 에러", null, result);
 			}
 
@@ -276,11 +278,15 @@ public class WikiServiceImpl implements WikiService {
 			logger.info("***위키저장 Exception " + e.getMessage());
 			logger.info("***위키저장 Exception " + e.getCause());
 			logger.info("***위키저장 Exception " + e.getStatus());
-			tx.rollback(status);
+			TransactionUtil.rollbackIfActive(tx, status);
 			throw new DBHandleException(e.getMessage(), e.getCause(), result);
 		}
 
 		return result;
+		} finally {
+			// 어떤 경로로 빠져나가든 끝나지 않은 트랜잭션은 롤백한다 (R-040)
+			TransactionUtil.rollbackIfActive(tx, status);
+		}
 	}
 
 	/**
@@ -313,6 +319,7 @@ public class WikiServiceImpl implements WikiService {
 			HttpServletRequest request) throws Throwable {
 
 		TransactionStatus status = tx.getTransaction(new DefaultTransactionDefinition());
+		try { // R-040: 본문을 try/finally로 감쌈(들여쓰기는 그대로 둠)
 
 		String maxStep = "";
 		String minStep = "";
@@ -353,7 +360,7 @@ public class WikiServiceImpl implements WikiService {
 			} else {
 				insertResult = -1;
 				logger.info("위키저장 Error  (insertResult=" + insertResult + "}");
-				tx.rollback(status);
+				TransactionUtil.rollbackIfActive(tx, status);
 				throw new DBHandleException("자식 위키저장 에러", null, insertResult);
 			}
 
@@ -363,12 +370,16 @@ public class WikiServiceImpl implements WikiService {
 			logger.info("***자식 위키저장 Exception " + e.getMessage());
 			logger.info("***자식 위키저장 Exception " + e.getCause());
 			logger.info("***자식 위키저장 Exception " + e.getStatus());
-			tx.rollback(status);
+			TransactionUtil.rollbackIfActive(tx, status);
 			throw new DBHandleException(e.getMessage(), e.getCause(), insertResult);
 		}
 
 		return insertResult;
 
+		} finally {
+			// 어떤 경로로 빠져나가든 끝나지 않은 트랜잭션은 롤백한다 (R-040)
+			TransactionUtil.rollbackIfActive(tx, status);
+		}
 	}
 
 	/**
@@ -645,6 +656,7 @@ public class WikiServiceImpl implements WikiService {
 	public int modifiedWikiAndSaveRevision(WeWiki weWiki, WeSpace weSpace, String weTag, MemberSessionVo loginUser,
 			HttpServletRequest request, String[] weFileIdx) throws Throwable {
 		TransactionStatus status = tx.getTransaction(new DefaultTransactionDefinition());
+		try { // R-040: 본문을 try/finally로 감쌈(들여쓰기는 그대로 둠)
 		// 원본 위키를 가져온다
 		logger.debug("#####################################");
 		logger.debug("넘어온 weWikiForm" + weWiki.toString());
@@ -788,7 +800,7 @@ public class WikiServiceImpl implements WikiService {
 				result = this.insertLinks(result, linkList, originalWiki.getWe_wiki_idx(), revision);
 				if (result < 1) {
 					logger.info("***위키수정 에러 롤백!!!! ");
-					tx.rollback(status);
+					TransactionUtil.rollbackIfActive(tx, status);
 				}
 			}
 
@@ -798,7 +810,7 @@ public class WikiServiceImpl implements WikiService {
 				result = this.insertSummary(result, headList, originalWiki.getWe_wiki_idx(), revision);
 				if (result < 1) {
 					logger.info("***위키수정 에러 롤백!!!! ");
-					tx.rollback(status);
+					TransactionUtil.rollbackIfActive(tx, status);
 				}
 			}
 
@@ -808,7 +820,7 @@ public class WikiServiceImpl implements WikiService {
 				result = this.insertNote(result, noteList, originalWiki.getWe_wiki_idx(), revision);
 				if (result < 1) {
 					logger.info("***위키수정 에러 롤백!!!! ");
-					tx.rollback(status);
+					TransactionUtil.rollbackIfActive(tx, status);
 				}
 
 			}
@@ -819,7 +831,7 @@ public class WikiServiceImpl implements WikiService {
 				result = this.insertGraph(result, graphCnt, originalWiki.getWe_wiki_idx(), revision);
 				if (result < 1) {
 					logger.info("***위키수정 에러 롤백!!!! ");
-					tx.rollback(status);
+					TransactionUtil.rollbackIfActive(tx, status);
 				}
 			}
 
@@ -830,7 +842,7 @@ public class WikiServiceImpl implements WikiService {
 																														// 저장
 				if (result < 1) {
 					logger.info("***위키수정 에러 롤백!!!! ");
-					tx.rollback(status);
+					TransactionUtil.rollbackIfActive(tx, status);
 				}
 
 			}
@@ -885,7 +897,7 @@ public class WikiServiceImpl implements WikiService {
 							}
 						}
 					} catch (Exception e) {
-						tx.rollback(status);
+						TransactionUtil.rollbackIfActive(tx, status);
 						result = -1;
 						throw new DBHandleException("위키 파일 업로드 에러", null, result);
 					}
@@ -909,7 +921,7 @@ public class WikiServiceImpl implements WikiService {
 			} else {
 				result = -1;
 				logger.info("위키수정 Error  (result=" + result + "}");
-				tx.rollback(status);
+				TransactionUtil.rollbackIfActive(tx, status);
 				throw new DBHandleException("위키수정 에러", null, result);
 			}
 
@@ -919,11 +931,15 @@ public class WikiServiceImpl implements WikiService {
 			logger.info("***위키수정 Exception " + e.getMessage());
 			logger.info("***위키수정 Exception " + e.getCause());
 			logger.info("***위키수정 Exception " + e.getStatus());
-			tx.rollback(status);
+			TransactionUtil.rollbackIfActive(tx, status);
 			throw new DBHandleException(e.getMessage(), e.getCause(), result);
 		}
 
 		return result;
+		} finally {
+			// 어떤 경로로 빠져나가든 끝나지 않은 트랜잭션은 롤백한다 (R-040)
+			TransactionUtil.rollbackIfActive(tx, status);
+		}
 	}
 
 	@Override
