@@ -639,4 +639,13 @@
 		AND    we_user_auth_yn = 'N'
 	</update>
 
+	<!-- 승인한 회원을 기본 그룹(1번)에 넣는다. 그룹 1에 행이 이미 있으면(사용 중지 포함) 넣지 않는다 (R-038) -->
+	<insert id="AdminManage.insertDefaultGroupUser" parameterType="hashmap">
+		INSERT INTO we_group_user /* AdminManage.insertDefaultGroupUser - 기본 그룹 가입 */
+		       (we_group_idx, we_user_idx, we_use_yn, we_ins_date, we_ins_user)
+		SELECT 1, #{weUserIdx}, 'Y', now(), #{insUserIdx}
+		FROM   dual
+		WHERE  NOT EXISTS (SELECT 1 FROM we_group_user WHERE we_group_idx = 1 AND we_user_idx = #{weUserIdx})
+	</insert>
+
 </mapper>

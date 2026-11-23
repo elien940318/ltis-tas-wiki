@@ -141,7 +141,21 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 	}	
 
 	@Override
-	public int approveUser(Integer weUserIdx) throws Throwable {
-		return adminUserDao.approveUser(weUserIdx);
+	public int approveUser(Integer weUserIdx, Integer approverIdx) throws Throwable {
+		TransactionStatus status = tx.getTransaction(new DefaultTransactionDefinition());
+		try {
+			int result = adminUserDao.approveUser(weUserIdx);
+			if(result == 1) {
+				// 예전 메일 인증 처리처럼 승인 시점에 기본 그룹에 넣는다 (R-038)
+				adminUserDao.insertDefaultGroupUser(weUserIdx, approverIdx);
+			}
+			tx.commit(status);
+			return result;
+		} catch (Throwable e) {
+			if(!status.isCompleted()) {
+				tx.rollback(status);
+			}
+			throw e;
+		}
 	}
 }

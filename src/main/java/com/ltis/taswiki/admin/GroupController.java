@@ -187,7 +187,7 @@ public class GroupController {
 			return new ModelAndView("json_").addObject("param", param);
 		}
 
-		int result = adminUserService.approveUser(weUserIdx);
+		int result = adminUserService.approveUser(weUserIdx, loginUser.getWeUserIdx());
 		logger.info("회원 승인 : weUserIdx=" + weUserIdx + ", result=" + result + ", 처리자=" + loginUser.getWeUserIdx());
 
 		if(result == 1) {

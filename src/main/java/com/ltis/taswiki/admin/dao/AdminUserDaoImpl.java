@@ -83,4 +83,12 @@ public class AdminUserDaoImpl extends SqlSessionDaoSupport implements AdminUserD
 		return getSqlSession().update("AdminManage.approveUser", weUserIdx);
 	}
 
+	@Override
+	public int insertDefaultGroupUser(Integer weUserIdx, Integer insUserIdx) throws Throwable {
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("weUserIdx", weUserIdx);
+		param.put("insUserIdx", insUserIdx);
+		return getSqlSession().insert("AdminManage.insertDefaultGroupUser", param);
+	}
+
 }

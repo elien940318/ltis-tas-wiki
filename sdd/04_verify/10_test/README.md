@@ -96,11 +96,12 @@ curl -s -b $N "$B/index?login_error=true" | grep -o '관리자 승인을 기다�
 IDX=$(q "select we_user_idx from we_user where we_user_id='newbie@taswiki.local'")
 curl -s -o /dev/null -w 'anon %{http_code}\n' -d "weUserIdx=$IDX" $B/admin/user/approve                     # 302 (로그인으로), 승인 안 됨
 curl -s -b $A -d "weUserIdx=$IDX" $B/admin/user/approve                                                      # "result":"SUCCESS"
+q "select we_group_idx, we_use_yn from we_group_user where we_user_idx=$IDX"                              # 1 Y (기본 그룹, R-038)
 curl -s -b $A -d "weUserIdx=$IDX" $B/admin/user/approve                                                      # "result":"FAIL" (이미 승인)
 rm -f $N; curl -s -c $N -b $N -o /dev/null -w '%{http_code}\n' -d 'j_username=newbie@taswiki.local&j_password=taswiki1234' $B/user/login   # 302
 curl -s -b $N $B/user/profile | grep -o "weUserIdx = \"$IDX\""                                               # 로그인됨
 # 정리
-q "delete from we_profile where we_user_idx=$IDX"; q "delete from we_user where we_user_idx=$IDX"
+q "delete from we_group_user where we_user_idx=$IDX"; q "delete from we_profile where we_user_idx=$IDX"; q "delete from we_user where we_user_idx=$IDX"
 
 # F5 비밀번호 변경과 원복 (isUpload가 없으면 NPE가 나는 기존 동작이 있어 화면처럼 0을 보낸다)
 curl -s -b $U -d 'weUserIdx=2&weUserName=user&weUserNick=user&isUpload=0&userPassword=taswiki1234&weUserPwd=newpass5678' $B/user/updateUserProfile   # result "1"

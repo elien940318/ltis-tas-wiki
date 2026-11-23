@@ -40,7 +40,7 @@
 
 ## 회원 가입과 로그인 (2026-11-23, R-033)
 - **메일 기능이 없다.** 가입 인증 메일, 비밀번호 찾기, 관리자 메일 설정, Active Key 다운로드를 모두 제거했다(사내 내부망 전용). `javax.mail` 의존성도 없다.
-- 가입(`POST /registUser`)하면 `WE_USER_AUTH_YN = 'N'`(승인 대기)으로 저장된다. 관리자가 회원 관리 화면의 회원 상세에서 "승인"을 누르면 `POST /admin/user/approve`가 `'Y'`로 바꾼다(보안 설정 `leastLevel(9)`과 컨트롤러의 등급 확인).
+- 가입(`POST /registUser`)하면 `WE_USER_AUTH_YN = 'N'`(승인 대기)으로 저장된다. 관리자가 회원 관리 화면의 회원 상세에서 "승인"을 누르면 `POST /admin/user/approve`가 `'Y'`로 바꾸고, 같은 트랜잭션에서 기본 그룹(1번)에 넣는다(보안 설정 `leastLevel(9)`과 컨트롤러의 등급 확인. 그룹 가입은 2026-11-23 R-038에서 추가).
 - 승인 대기 계정이 로그인하면 `GliderwikiAuthenticationProvider`가 `DisabledException`으로 알리고, 첫 화면이 "관리자 승인을 기다리는 계정입니다"를 보여 준다.
 - 비밀번호를 잊은 사용자는 관리자가 초기화한다(R-034, 6단계 예정. 그 전에는 방법이 없다). 아이디 찾기(DWR `LoginService.findUserIdDWR`)는 남아 있다.
 - `CommonService.getUserInfo`는 승인된 회원만 조회한다. 승인 대기 회원을 다뤄야 하는 곳(관리자 회원 상세)은 `entityService`로 직접 조회한다.

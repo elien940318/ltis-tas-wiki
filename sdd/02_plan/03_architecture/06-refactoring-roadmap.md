@@ -13,7 +13,7 @@
 | 1. Maven 도입 | R-011 | 완료 (2026-11-22) | `07-maven.md` |
 | 2. 패키지 이름 변경 | R-012 | 완료 (2026-11-22), `com.ltis.taswiki` | `08-rename-package.md` |
 | (추가) 단위 테스트 정리 | R-013 | 완료 (2026-11-22), 16건·실패 0·실패 시 빌드 중단 | `02_plan/10_test/09-test-cleanup.md` |
-| 3. Boot 이전 사전 정리 | R-024, R-033, R-023, R-038, R-022, R-025 | 진행 중. R-024·R-033·R-023 완료 (2026-11-23, R-023의 Flyway는 R-039로 5단계), 다음은 R-038(승인 회원 기본 그룹, R-033 회귀) | `09_security/10-security-cleanup.md`, `01_feature/11-remove-mail.md`, `06_iac/13-remove-web-installer.md` |
+| 3. Boot 이전 사전 정리 | R-024, R-033, R-023, R-038, R-022, R-025 | 진행 중. R-024·R-033·R-023·R-038 완료 (2026-11-23, R-023의 Flyway는 R-039로 5단계), 다음은 R-022(DWR 제거) | `09_security/10-security-cleanup.md`, `01_feature/11-remove-mail.md`, `06_iac/13-remove-web-installer.md`, `01_feature/14-approve-default-group.md` |
 
 ## 1. 배경
 사용자가 로드맵을 다음 4단계로 바꾸기로 했다.

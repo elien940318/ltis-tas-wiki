@@ -132,7 +132,7 @@ DEBUG_PORT=8001
 
 ## 알려진 제약
 
-- 기존 DB에는 알림 기능 제거에 따른 메뉴 정리 SQL을 한 번 실행해야 합니다: `src/main/webapp/WEB-INF/databases/mysql/migration/20261122_hide_alarm_menu.sql` (변경 SQL 규칙: `sdd/01_planning/04_data/schema-management.md`)
+- 기존 DB에는 알림 기능 제거에 따른 메뉴 정리 SQL을 한 번 실행해야 합니다: `src/main/webapp/WEB-INF/databases/mysql/migration/20261122_hide_alarm_menu.sql`, `20261123_approved_users_default_group.sql`(승인한 회원의 기본 그룹 가입) (변경 SQL 규칙: `sdd/01_planning/04_data/schema-management.md`)
 - 암호화 키 같은 시크릿이 properties 파일에 들어 있습니다(메일 계정은 파일에서는 지웠지만 git 이력에 남아 있음). 분리 작업 전까지 외부에 공개하지 마세요.
 - 비밀번호 찾기 기능이 없습니다. 관리자 비밀번호 초기화는 6단계(R-034)에서 만듭니다.
 - 그 밖의 기술 부채는 `sdd/01_planning/03_architecture/runtime-architecture.md`의 "알려진 기술 부채"를 참고하세요.

@@ -77,4 +77,12 @@ public interface AdminUserDao {
 	 */
 	int approveUser(Integer weUserIdx) throws Throwable;
 
+	/**
+	 * 회원을 기본 그룹(1번)에 넣는다. 그룹 1에 그 회원의 행이 이미 있으면(사용 중지 'N' 포함) 넣지 않는다. (R-038)
+	 * @param weUserIdx 회원
+	 * @param insUserIdx 입력자
+	 * @return 넣은 행 수 (0 또는 1)
+	 */
+	int insertDefaultGroupUser(Integer weUserIdx, Integer insUserIdx) throws Throwable;
+
 }
