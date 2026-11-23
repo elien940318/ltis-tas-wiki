@@ -20,6 +20,7 @@
 
 - POST·PUT 본문은 JSON으로 통일한다(`@RequestBody`). Spring 3.0이 PUT의 폼 본문을 읽지 못해서 정한 규칙이고, Spring 5.3(2026-11-23 R-015)에서도 그대로 쓴다.
 - **회원 번호는 요청 값으로 받지 않는다.** 로그인 세션(`@LoginUser`)에서 가져온다. DWR은 화면이 보낸 회원 번호를 그대로 믿어서 남의 데이터를 바꿀 수 있었다.
+- **GET 외의 요청에는 CSRF 토큰 헤더가 필요하다**(2026-11-23 R-026). 쿠키 `XSRF-TOKEN`의 값을 헤더 `X-XSRF-TOKEN`으로 보낸다. 화면의 jQuery AJAX(`TasApi` 포함)는 `wiki.js`가 자동으로 붙인다. 상태를 바꾸는 API를 GET으로 만들지 않는다(GET은 CSRF 검사를 받지 않는다). 자세한 내용은 `runtime-architecture.md` "CSRF".
 
 ## 응답
 - 성공: HTTP 200, 본문 `{"data": <결과>}`. 결과가 문장이면 `{"data": {"message": "..."}}`.
@@ -30,6 +31,7 @@
 | 400 | `BAD_REQUEST` | 값이 없거나 형식이 틀림(필수 파라미터, JSON 형식, 숫자 변환) |
 | 401 | `UNAUTHORIZED` | 로그인하지 않음. `/api/**`는 로그인 화면으로 보내지 않는다 |
 | 403 | `FORBIDDEN` | 권한 없음(등급) |
+| 403 | `CSRF_INVALID` | CSRF 토큰이 없거나 틀림(R-026). 화면은 새로고침(토큰 다시 받기) 뒤 다시 시도한다 |
 | 404 | `NOT_FOUND` | 대상 없음. 경로 자체가 없으면 Tomcat 404 화면(JSON 아님) |
 | 405 | `METHOD_NOT_ALLOWED` | 요청 방식이 틀림 |
 | 500 | `INTERNAL_ERROR` | 그 밖의 서버 오류(메시지는 일반 문장, 자세한 내용은 서버 로그) |

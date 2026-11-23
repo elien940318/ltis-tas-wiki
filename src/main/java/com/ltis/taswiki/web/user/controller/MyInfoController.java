@@ -490,7 +490,7 @@ public class MyInfoController {
 	}
 
 
-	@RequestMapping(value="/user/addfriend", method = RequestMethod.GET)
+	@RequestMapping(value="/user/addfriend", method = RequestMethod.POST)
 	public ModelAndView addFiend(@LoginUser MemberSessionVo loginUser,
 			HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
 

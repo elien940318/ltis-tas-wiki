@@ -21,6 +21,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 
 
 /**
@@ -199,7 +200,7 @@ public class EngineController {
 	 * @return
 	 * @throws Throwable
 	 */
-	@RequestMapping(value = "/wiki/replace/{wikiIdx}/{wikiRev}/{wikiBakRev}")
+	@RequestMapping(value = "/wiki/replace/{wikiIdx}/{wikiRev}/{wikiBakRev}", method = RequestMethod.POST)
 	public String replace(
 						Model model,
 //						@LoginUser MemberSessionVo loginUser,

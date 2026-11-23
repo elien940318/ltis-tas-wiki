@@ -14,7 +14,7 @@
 | 2. 패키지 이름 변경 | R-012 | 완료 (2026-11-22), `com.ltis.taswiki` | `08-rename-package.md` |
 | (추가) 단위 테스트 정리 | R-013 | 완료 (2026-11-22), 16건·실패 0·실패 시 빌드 중단 | `02_plan/10_test/09-test-cleanup.md` |
 | 3. Boot 이전 사전 정리 | R-024, R-033, R-023, R-038, R-022, R-036, R-040, R-041, R-025 | **완료 (2026-11-23)**. R-024·R-033·R-023·R-038·R-022·R-036·R-040·R-041·R-025(3단계 몫: 짧은 입력값 출력 이스케이프) 완료. R-023의 Flyway는 R-039로 5단계, R-036은 4단계에서 앞당김, R-025의 위키 본문은 8단계·근본 해결은 9단계. 다음은 4단계(Java 11 + Spring 5.3 / Security 5.7) | `09_security/10-security-cleanup.md`, `01_feature/11-remove-mail.md`, `06_iac/13-remove-web-installer.md`, `01_feature/14-approve-default-group.md`, `05_api/15-remove-dwr.md`, `09_security/16-default-deny.md`, `03_architecture/17-transaction-leak.md`, `09_security/18-guest-read-block.md`, `09_security/19-xss-minimum.md` |
-| 4. Java 11 + Spring 5.3 / Security 5.7 | R-042, R-015, R-026 | 진행. 순서: R-042(원격 패치 기능 제거, 완료) → R-015(플랫폼 교체, 완료 2026-11-23. CSRF는 잠시 끔) → R-026(CSRF, 다음) | `01_feature/20-remove-remote-patch.md`, `03_architecture/21-spring5-java11.md` |
+| 4. Java 11 + Spring 5.3 / Security 5.7 | R-042, R-015, R-026 | **완료 (2026-11-23)**. R-042(원격 패치 기능 제거) → R-015(플랫폼 교체, 4단계 몫) → R-026(CSRF, 토큰 저장소는 쿠키). 다음은 5단계(Spring Boot 2.7.18, R-015 나머지·R-030·R-039) | `01_feature/20-remove-remote-patch.md`, `03_architecture/21-spring5-java11.md`, `09_security/22-csrf.md` |
 
 ## 1. 배경
 사용자가 로드맵을 다음 4단계로 바꾸기로 했다.

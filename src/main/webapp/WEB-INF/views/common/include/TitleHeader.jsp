@@ -39,7 +39,7 @@
 					<li class="bar"> | </li>
 					</c:if>
 					<li>
-						<a href="/logout" title="로그아웃">로그아웃</a>
+						<a href="#" onclick="GliderWiki.logout(); return false;" title="로그아웃">로그아웃</a>
 					</li>
 				</c:when>
 				<c:otherwise>

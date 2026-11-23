@@ -1065,7 +1065,7 @@ public class WikiController {
 	 * @return
 	 * @throws Throwable
 	 */
-	@RequestMapping(value = "/removeFile", method = RequestMethod.GET)
+	@RequestMapping(value = "/removeFile", method = RequestMethod.POST)
 	public ModelAndView removeFile(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)
 			throws Throwable {
 		String chkType = StringUtil.strNullToSpace(request.getParameter("chkType"), "");

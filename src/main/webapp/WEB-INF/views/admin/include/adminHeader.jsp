@@ -34,7 +34,7 @@
 					<li class="bar">|</li>
 					<li><a href="/admin/filter" <c:if test="${menu eq '3'}"> class="active" </c:if>>시스템관리</a></li>
 					<li class="bar">|</li>
-					<li><a href="/logout?spring-security-redirect=/admin/wikiadminlogin">로그아웃</a>
+					<li><a href="#" onclick="GliderWiki.logout('/admin/wikiadminlogin'); return false;">로그아웃</a>
 					</li>
 				</ul>
 			</div>

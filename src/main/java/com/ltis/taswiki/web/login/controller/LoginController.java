@@ -19,7 +19,6 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.ltis.taswiki.framework.util.DateUtil;
 import com.ltis.taswiki.framework.util.StringUtil;
-import com.ltis.taswiki.util.SessionUtil;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.login.service.LoginService;
@@ -189,24 +188,6 @@ public class LoginController {
 		return new ModelAndView("json_").addObject("param", param);
 	}
 
-	
-	/**
-	 * 로그 아웃 
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
-	 */
-	@RequestMapping(value="/logout", method = RequestMethod.GET)
-	public ModelAndView logout(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		logger.debug("### 로그아웃  ");
-		SessionUtil sessions = new SessionUtil(request);
-		sessions.invalidate();
-
-		modelAndView.setViewName("redirect:/index");
-		return modelAndView;
-	}
 	
 	
 }

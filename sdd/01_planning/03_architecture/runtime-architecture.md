@@ -66,7 +66,8 @@
 - **MVC**: `<mvc:annotation-driven>`을 쓰지 않고 `RequestMappingHandlerMapping`·`RequestMappingHandlerAdapter`를 직접 선언한다(`applicationContext-servlet.xml`). 예외 처리기는 자체 `GliderwikiHandlerExceptionResolver` 하나다. `@LoginUser`는 `HandlerMethodArgumentResolver`. 접미사 패턴(`/x` = `/x.*`)은 켜 둔다.
 - **DAO**: `AutowiredSqlSessionDaoSupport`를 상속한다(mybatis-spring 2는 `SqlSessionFactory`를 스스로 주입하지 않는다). `selectList`는 제네릭이라 `(List<X>)` 형변환이 필요 없다.
 - **MyBatis 3.5 동적 SQL**: `Date` 값을 `''`와 비교하면 예외다. 날짜는 `!= null`만 확인한다.
-- **Security 5.7**: 폼 파라미터는 `j_username`·`j_password`·`_spring_security_remember_me`(3.0 이름을 설정으로 유지), `spring-security-redirect`는 성공·로그아웃 처리기의 `targetUrlParameter`. 보안 헤더 기본값(`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, 보호된 응답의 `Cache-Control: no-store`). `leastLevel(n)`은 `GliderwikiWebSecurityExpressionHandler`(`<expression-handler>`, JSP `sec:authorize`도 사용). **CSRF는 R-026(4단계 다음 작업)까지 꺼 둔다.**
+- **Security 5.7**: 폼 파라미터는 `j_username`·`j_password`·`_spring_security_remember_me`(3.0 이름을 설정으로 유지), `spring-security-redirect`는 성공·로그아웃 처리기의 `targetUrlParameter`. 보안 헤더 기본값(`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, 보호된 응답의 `Cache-Control: no-store`). `leastLevel(n)`은 `GliderwikiWebSecurityExpressionHandler`(`<expression-handler>`, JSP `sec:authorize`도 사용). CSRF는 아래 "CSRF" 절(R-026에서 켬).
+- **방화벽(`StrictHttpFirewall`)**: 주소에 `//`, `;`, `%2F`, `..` 등이 있으면 요청을 거부한다(500 화면). 화면에서 주소를 이어 붙일 때 `/`가 겹치지 않게 한다(경로 값 `thumbPath` 등은 `/`로 시작한다. 2026-11-23 프로필 사진 미리보기가 `//`로 깨진 것을 R-026 검증 중 고침).
 - **`_method` 파라미터**: Spring 5의 `HiddenHttpMethodFilter`는 PUT·DELETE·PATCH만 바꾼다(3.0은 GET도 바꿨다). 화면에서 GET 이동은 `$.form.get(url)`(`wiki.js`, `location.href`로 이동)을 쓰고, POST 폼에 `_method=get`을 넣지 않는다.
 - **세션**: 쿠키로만 추적한다(`web.xml` `tracking-mode`). 주소에 `;jsessionid=`가 붙지 않고, 붙은 주소는 `StrictHttpFirewall`이 거부한다.
 
@@ -77,12 +78,21 @@
 - JS에서 서버 응답(JSON)으로 HTML 문자열을 만들 때: `GliderWiki.Utils.escapeHtml(값)`(`wiki.js`, 모든 레이아웃). JSON을 `<script>`에 넣을 때는 `eval('…')`로 감싸지 않고 그대로 대입한다.
 - 예외: 위키 본문(`we_wiki_markup`)과 그 목차 제목(`we_summary_title`, 파서가 `"`를 `&#34;`로 저장하고 앵커 `id`와 맞춰 씀)은 그대로 출력한다. 8단계(새니타이저)에서 다룬다. Spring 폼 태그(`form:input` 등)는 스스로 이스케이프하므로 감싸지 않는다.
 
+## CSRF (2026-11-23, R-026)
+- GET·HEAD·OPTIONS·TRACE 외의 **모든 요청에 토큰이 필요하다**. 예외 경로는 없다(로그인·가입·아이디 찾기도). 없거나 틀리면 403(`/api/**`는 `CSRF_INVALID` JSON, 그 밖의 POST는 레이아웃 없는 403 화면).
+- 토큰은 쿠키 `XSRF-TOKEN`(`CookieCsrfTokenRepository`, JS가 읽도록 HttpOnly 끔)에 있다. 헤더 `X-XSRF-TOKEN` 또는 파라미터 `_csrf`로 보낸다. 로그인하면 토큰이 바뀐다. React(7단계)도 같은 쿠키·헤더를 쓴다.
+- 화면은 `wiki.js`(모든 레이아웃이 불러옴)가 처리한다. **AJAX**는 `$.ajaxPrefilter`가 헤더를 붙이고(jQuery·`TasApi`·jquery.form 모두), **폼**은 제출 순간(`submit` 이벤트, `form.submit()`)에 숨은 `_csrf` 필드를 넣는다. 요청을 보낼 때 쿠키를 읽으므로 다른 탭에서 다시 로그인해도 열려 있던 화면이 동작한다. Spring `form:form`은 서버도 필드를 넣는다.
+- **업로드(multipart)는 XHR로만 보낸다**(jquery.form `ajaxForm`·`ajaxSubmit`). CSRF 필터가 multipart 본문의 `_csrf`를 읽지 못해서 네이티브로 제출하는 multipart 폼은 403이 된다. 주소에 토큰을 붙이지 않는다(로그·Referer로 샌다).
+- **상태를 바꾸는 요청은 GET으로 만들지 않는다**(CSRF 필터는 GET을 검사하지 않는다). R-026에서 그룹 회원 추가·인맥 추가·첨부 삭제·템플릿 삭제·리비전 되돌리기를 POST로 바꿨다. 화면 주소에 POST 매핑만 있으면 GET은 404 화면이다(같은 접두사의 `/{번호}` 매핑과 겹치거나 오류 처리기가 404로 보냄).
+- **로그아웃은 POST `/logout`만** 처리된다. 화면은 `GliderWiki.logout(이동할 주소)`. 로그아웃은 세션과 remember-me 쿠키를 함께 지운다.
+- JS 없이 부르는 클라이언트(curl 등)는 먼저 GET으로 쿠키를 받고 그 값을 헤더로 보낸다(`04_verify/10_test/README.md`의 `pc`).
+
 ## 화면과 서버의 통신 (2026-11-23, R-022)
 - 화면(JSP + jQuery)의 AJAX는 REST API(`/api/**`, JSON)를 부른다. 규칙과 API 목록은 `01_planning/05_api/api-conventions.md`, 화면 쪽 도우미는 `resource/glider/common/tas-api.js`.
 - **DWR은 없다**(R-022에서 삭제). 그 전에는 `/dwr/**`에 보안 규칙이 없어서 로그인 없이 회원 비밀번호 암호문·키까지 받을 수 있었다.
 - API의 회원 번호는 로그인 세션에서 가져오고, 회원 정보는 `UserSummaryVo`로만 내보낸다. `/api/admin/**`는 보안 설정과 컨트롤러 양쪽에서 등급 9만 허용한다.
 - `/api/**`의 오류는 화면 대신 JSON(`{"error": {code, message}}`)이고, 로그인하지 않으면 로그인 화면 대신 401이다.
-- DWR이 아닌 기존 AJAX 경로(`/space/addFavorite`, `/user/addfriend`, `/admin/group/adduser` 등, `json_` 뷰)는 그대로다. React 전환 때 화면별로 `/api`로 옮긴다.
+- DWR이 아닌 기존 AJAX 경로(`/space/addFavorite`, `/user/addfriend`, `/admin/group/adduser` 등, `json_` 뷰)는 그대로다(R-026에서 GET이던 것은 POST로만 바꿈). React 전환 때 화면별로 `/api`로 옮긴다.
 
 ## DB 준비와 초기 관리자 (2026-11-23, R-023)
 - **웹 인스톨러가 없다.** 스키마와 기본 데이터는 SQL 파일로 만든다(Flyway는 5단계). 순서와 변경 SQL 규칙은 `01_planning/04_data/schema-management.md`.

@@ -140,7 +140,7 @@ function addUserListInFriend(targetUserIdx) {
 
 	if(GliderWiki.confirm('알림', '선택한 사용자를 인맥에 추가합니까?', function(){
 		$.ajax({
-			type:"GET"
+			type:"POST"
 			,url:"/user/addfriend"
 			,data:{"arrayCheckId":targetUserIdx}
 			,dataType:"json"

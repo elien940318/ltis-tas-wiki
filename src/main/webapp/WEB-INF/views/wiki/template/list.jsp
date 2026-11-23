@@ -65,7 +65,7 @@
 function deleteTemp(idx) {
 	GliderWiki.confirm("확인창", "선택한 템플릿을 삭제하겠습니까?", function () {
 		$.ajax({
-			 type:"GET"
+			 type:"POST"
 			,url:"/template/delete/"+idx
 			,dataType:"json"
 			,success : function (res) {

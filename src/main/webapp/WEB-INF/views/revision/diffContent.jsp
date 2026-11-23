@@ -73,7 +73,7 @@
 
 			if (wikiBaseRev == wikiRevision) {
 				GliderWiki.confirm("알림", "v.${wikiBakRevision} 버전으로 교체 하겠습니까?\n확인을 클릭하면 현재 버전이 v.${wikiBakRevision} 버전으로 저장됩니다.", function() {
-					$.form.get("/wiki/replace/${wikiIdx}/${wikiRevision}/${wikiBakRevision}");
+					$.form.post("/wiki/replace/${wikiIdx}/${wikiRevision}/${wikiBakRevision}");
 				});				
 			} else {
 				GliderWiki.alert("경고", "버전 교체는 최신 버전만 가능합니다.");

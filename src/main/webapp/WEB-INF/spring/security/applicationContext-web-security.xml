@@ -88,10 +88,19 @@
 			<frame-options policy="SAMEORIGIN" />
 		</headers>
 
-		<!-- CSRF는 R-026에서 켠다(4단계 다음 작업). 프레임워크 교체(R-015)와 나눠서 원인을 좁히려고 잠시 끈다 -->
-		<csrf disabled="true" />
+		<!--
+			R-026 (2026-11-23): CSRF 보호. GET·HEAD·OPTIONS·TRACE 외의 모든 요청에 토큰이 필요하다(예외 경로 없음, 로그인·가입도).
+			토큰은 쿠키(XSRF-TOKEN)에 두고 JS가 읽어 보낸다: AJAX는 헤더 X-XSRF-TOKEN, 폼은 숨은 필드 _csrf(resource/glider/common/wiki.js).
+			multipart 본문의 _csrf는 이 필터가 읽지 못하므로 업로드는 XHR 헤더로만 보낸다.
+			CSRF를 켜면 로그아웃은 POST /logout만 처리된다. 실패는 access-denied-handler(/api/**는 403 CSRF_INVALID JSON).
+		-->
+		<csrf token-repository-ref="csrfTokenRepository" />
 
 	</http>
+
+	<!-- R-026: JS가 읽을 수 있도록 HttpOnly를 끈다. React 전환(7단계) 뒤에도 같은 쿠키·헤더 이름을 쓴다 -->
+	<beans:bean id="csrfTokenRepository" class="org.springframework.security.web.csrf.CookieCsrfTokenRepository"
+		factory-method="withHttpOnlyFalse" />
 
 	<beans:bean id="authenticationEntryPoint" class="com.ltis.taswiki.web.system.security.ApiAwareAuthenticationEntryPoint">
 		<beans:constructor-arg value="/" />

@@ -564,7 +564,7 @@
 
 		var weFileIdx = $("#"+formId).val();
 		$.ajax({
-			type:"GET"
+			type:"POST"
 			,url:"/wiki/removeFile"
 			,data:{"chkType":chkType, "weFileIdx":weFileIdx, "targetId":targetId, "formId":formId}
 			,dataType:"json"

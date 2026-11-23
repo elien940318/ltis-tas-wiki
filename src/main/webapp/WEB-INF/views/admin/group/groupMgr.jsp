@@ -391,7 +391,7 @@ function addUserListInGroup(arrayCheckId) {
 	var checkGroupIdx = $("input[name=groupAllCheck]:checked").val();
 	if(confirm(checkedGroupName + '에 선택한 사용자를 추가합니까?')) {
 		$.ajax({
-			type:"GET"
+			type:"POST"
 			,url:"/admin/group/adduser"
 			,data:{"arrayCheckId":arrayCheckId,"checkGroupIdx":checkGroupIdx}
 			,dataType:"json"

@@ -20,6 +20,7 @@ import org.apache.commons.lang.StringUtils;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.WebAttributes;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.csrf.CsrfException;
 
 import com.ltis.taswiki.api.ApiResponses;
 
@@ -35,7 +36,11 @@ public class GliderwikiAccessDeniedHandler implements AccessDeniedHandler {
 			AccessDeniedException accessDeniedException) throws IOException, ServletException {
 
 		if (!response.isCommitted() && ApiResponses.isApiRequest(request)) {
-			// REST API는 오류 화면 대신 403 JSON (R-022)
+			// REST API는 오류 화면 대신 403 JSON (R-022). CSRF 토큰이 없거나 틀리면 화면이 구분할 수 있게 코드를 따로 준다(R-026)
+			if (accessDeniedException instanceof CsrfException) {
+				ApiResponses.writeError(response, HttpServletResponse.SC_FORBIDDEN, "CSRF_INVALID", "보안 토큰이 없거나 맞지 않습니다. 화면을 새로고침한 뒤 다시 시도하세요.");
+				return;
+			}
 			ApiResponses.writeError(response, HttpServletResponse.SC_FORBIDDEN, "FORBIDDEN", "권한이 없습니다.");
 			return;
 		}

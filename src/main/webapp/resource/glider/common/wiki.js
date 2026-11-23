@@ -43,6 +43,75 @@
 
 	$(document).ajaxError(GliderWiki.ajaxCommonErrorProcessor);
 
+	// R-026: CSRF 토큰. 서버가 쿠키(XSRF-TOKEN)에 둔 값을 요청을 보내는 순간 읽는다(로그인 등으로 토큰이 바뀌어도 열려 있던 화면이 동작).
+	// AJAX는 헤더, 폼은 숨은 필드로 보낸다. multipart 본문의 필드는 서버의 CSRF 필터가 읽지 못하므로 업로드는 XHR(jquery.form)로만 보낸다.
+	GliderWiki.Csrf = {
+		cookieName : "XSRF-TOKEN",
+		headerName : "X-XSRF-TOKEN",
+		parameterName : "_csrf",
+		token : function () {
+			var pairs = document.cookie ? document.cookie.split(";") : [];
+			for (var i = 0; i < pairs.length; i++) {
+				var pair = $.trim(pairs[i]);
+				if (pair.indexOf(this.cookieName + "=") === 0) {
+					return decodeURIComponent(pair.substring(this.cookieName.length + 1));
+				}
+			}
+			return "";
+		},
+		// POST 폼에 숨은 토큰 필드를 넣는다(있으면 값만 바꾼다)
+		addToForm : function (form) {
+			if (!form || String(form.method).toLowerCase() !== "post") {
+				return;
+			}
+			var token = this.token();
+			if (!token) {
+				return;
+			}
+			var field = form.elements[this.parameterName];
+			if (!field || !field.nodeName) {
+				field = document.createElement("input");
+				field.type = "hidden";
+				field.name = this.parameterName;
+				form.appendChild(field);
+			}
+			field.value = token;
+		}
+	};
+
+	// 같은 출처로 가는 GET·HEAD·OPTIONS·TRACE 외의 AJAX에 헤더를 붙인다. 호출마다 beforeSend를 쓰는 곳이 있어 ajaxSetup 대신 prefilter
+	$.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+		if (options.crossDomain || /^(GET|HEAD|OPTIONS|TRACE)$/i.test(options.type)) {
+			return;
+		}
+		var token = GliderWiki.Csrf.token();
+		if (token) {
+			jqXHR.setRequestHeader(GliderWiki.Csrf.headerName, token);
+		}
+	});
+
+	// 사용자가 제출하는 폼(submit 이벤트, 캡처 단계)과 스크립트가 form.submit()으로 보내는 폼(jQuery의 $(form).submit()도 마지막에 부름)
+	if (document.addEventListener) {
+		document.addEventListener("submit", function (e) {
+			GliderWiki.Csrf.addToForm(e.target);
+		}, true);
+	}
+	if (window.HTMLFormElement && HTMLFormElement.prototype.submit && !HTMLFormElement.prototype.submit.gliderCsrf) {
+		var nativeSubmit = HTMLFormElement.prototype.submit;
+		var submitWithCsrf = function () {
+			GliderWiki.Csrf.addToForm(this);
+			return nativeSubmit.apply(this, arguments);
+		};
+		submitWithCsrf.gliderCsrf = true;
+		HTMLFormElement.prototype.submit = submitWithCsrf;
+	}
+
+	// R-026: CSRF를 켜면 로그아웃은 POST /logout만 처리된다. redirect는 로그아웃 뒤 이동할 주소(없으면 첫 화면)
+	GliderWiki.logout = function (redirect) {
+		var params = redirect ? { "spring-security-redirect" : redirect } : null;
+		$.form.post("/logout", params);
+	};
+
 	// DIM으로 문구경고창 출력
 	GliderWiki.alert = function (title, message) {
 		var escaped = GliderWiki.Utils.escapeHtml(message);

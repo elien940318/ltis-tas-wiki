@@ -22,9 +22,9 @@
 ## 3. 기능
 | ID | 항목 | 진입점 |
 |---|---|---|
-| F1 | 로그인·로그아웃 | `/login` |
+| F1 | 로그인·로그아웃 | `/login`. 로그아웃은 POST `/logout`(2026-11-23 R-026, 화면은 `GliderWiki.logout()`), 로그아웃 뒤 remember-me 쿠키도 없음 |
 | F2 | 위키 작성·수정·조회 | `WikiController` |
-| F3 | 공감·즐겨찾기·인맥 추가 | `POST /api/wikis/{idx}/agree`(2026-11-23 R-022에서 DWR 대체), `/space/addFavorite`, `/user/addfriend` |
+| F3 | 공감·즐겨찾기·인맥 추가 | `POST /api/wikis/{idx}/agree`(2026-11-23 R-022에서 DWR 대체), `/space/addFavorite`, `POST /user/addfriend`(2026-11-23 R-026에서 GET → POST) |
 | F4 | 공간 가입·초대 | `/space/joinRequest`, `/space/inviteRequest` |
 | F5 | 내 정보 화면 | `/user/profile`, `/user/action`, `/user/favorite`, `/user/connection`, `/user/myspace` (2026-11-22까지는 알림 목록이었으나 알림 제거로 항목을 바꿈) |
 | F6 | 파일 업로드 | `/upload`, `/tempupload` |
@@ -36,6 +36,7 @@
 | F12 | 접근 제어 기본 거부 (2026-11-23 R-036) | 목록에 없는 경로는 비로그인에서 로그인 화면으로, 관리자 경로(`/admin/**`)는 일반 사용자에게 403(POST도 500 아님), 비로그인은 로그인·가입·아이디 찾기만 200(R-041: 메인·공간·위키·업로드 파일도 로그인 화면으로), 로그인 후 원래 주소로 이동 (`04_verify/09_security/16-default-deny.md`의 역할별 경로 표) |
 | F13 | 트랜잭션 누수 없음 (2026-11-23 R-040) | 실패하는 요청(본문 없는 `POST /wiki/new`, 현재 비밀번호 오입력) 뒤 `information_schema.innodb_trx` 0건, 앱 로그에 `트랜잭션 누수` ERROR 없음, 이어서 저장한 데이터가 재시작 뒤에도 남음 |
 | F14 | 사용자 입력 출력 이스케이프 (2026-11-23 R-025) | 닉네임·위키 제목·공간 이름 등에 `'"<i>X</i>`를 넣고 화면을 열면 `&lt;i&gt;`로 나가고 `<i>` 태그 0, JS 문자열 안은 `'` 형태, `&amp;lt;` 같은 이중 변환 없음 (`04_verify/09_security/19-xss-minimum.md`의 화면 목록) |
+| F15 | CSRF 보호 (2026-11-23 R-026) | 토큰 없는·틀린 POST 403(`/api/**`는 `CSRF_INVALID`), 토큰을 붙이면 성공, GET으로 상태를 바꾸던 5곳과 GET `/logout`은 실행 안 됨(404). 화면 JS의 폼·AJAX·업로드는 `sdd/99_toolchain/browser/`로 확인(403·토큰 없음 0). `04_verify/10_test/README.md`의 F15 |
 
 ## 4. 데이터
 | ID | 항목 |
@@ -46,4 +47,5 @@
 ## 현재 자동화 수준
 - B1, B2, B4는 앱 컨테이너 이미지(Maven 포함)로 재현할 수 있다. B2는 `docker compose --profile app`으로 DB가 연결된 상태에서 확인한다.
 - F1~F5, S1~S3는 `04_verify/10_test/README.md`의 curl 시나리오로 반복 확인할 수 있다(반자동).
+- 화면 JS가 보내는 요청(폼 제출·AJAX·업로드, F1·F2·F3·F5·F6·F7·F9·F15 일부)은 `sdd/99_toolchain/browser/`의 Playwright 스크립트로 확인할 수 있다(2026-11-23 R-026, 개발 DB를 바꾸므로 백업 후 실행).
 - 그 밖의 S·F 항목에는 자동화 테스트가 없다. 수동 확인이 필요하며, 하지 못한 부분은 남은 위험으로 기록한다.

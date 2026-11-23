@@ -160,7 +160,8 @@ function FileuploadCallback(data,state){
 			GliderWiki.alert("알림",'파일 업로드가 완료되었습니다.');
 			var fileSrc = jsonStr.thumbPath+jsonStr.thumbName;
 			// 섬네일을 출력한 후 리사이징 한다. 
-			$("#preImg").attr("src", "/resource/temp/"+fileSrc).css({height:"98px", width:"168px"}); 
+			// R-015 회귀: thumbPath가 /로 시작해 //가 생기면 Security 5의 방화벽(StrictHttpFirewall)이 500으로 거부한다
+			$("#preImg").attr("src", "/resource/temp"+fileSrc).css({height:"98px", width:"168px"}); 
 			
 		} else {
 			alert(jsonStr.msg);
@@ -205,7 +206,7 @@ function callAwayUser(awayPassword, weUserIdx) {
 				
 				clearTimeout(timer); 
 				timer = null;	
-				timer = setTimeout(function () {  $(location).attr('href',"/logout");	 }, 3000); 	
+				timer = setTimeout(function () {  GliderWiki.logout();	 }, 3000); 	
 			}else{
 				GliderWiki.alert("알림", msg);
 				return;

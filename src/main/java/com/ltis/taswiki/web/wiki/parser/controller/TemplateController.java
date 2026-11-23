@@ -238,7 +238,7 @@ public class TemplateController {
 	}
 	
 	@SuppressWarnings("unchecked")
-	@RequestMapping(value = "/template/delete/{weTemplateIdx}", method = RequestMethod.GET)
+	@RequestMapping(value = "/template/delete/{weTemplateIdx}", method = RequestMethod.POST)
 	@ResponseBody
 	public JsonResponse deleteTemplate(@LoginUser MemberSessionVo loginUser, @PathVariable("weTemplateIdx") Integer weTemplateIdx, Model model) throws Throwable {
 		

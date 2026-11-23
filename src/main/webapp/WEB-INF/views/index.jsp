@@ -77,7 +77,7 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 						</div>
 						<div class="wrap-btn" style="padding-top:15px">
 							<button type="button" id="loginBtn" title="내 정보 수정" onclick="location.href='/user/profile'"class="btn">프로필 수정</button>
-							<button type="button" id="loginBtn" title="로그아웃" onclick="location.href='/logout'" class="btn">로그아웃</button>
+							<button type="button" id="loginBtn" title="로그아웃" onclick="GliderWiki.logout()" class="btn">로그아웃</button>
 						</div>
 					</c:otherwise>
 				</c:choose>

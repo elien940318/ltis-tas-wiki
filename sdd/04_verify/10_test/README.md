@@ -39,7 +39,7 @@ until docker compose logs app 2>&1 | grep -qE 'Server startup in|BUILD FAILED'; 
 docker compose logs app 2>&1 | grep -E '\[taswiki\]|initialization completed|SEVERE'
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/     # 200
 ```
-판정: `initialization completed`가 3줄(Root, `applicationContext`, `rest`) 나오고 `SEVERE`가 없으며 `/`가 200이면 통과.
+판정: 컨텍스트 초기화 로그(Spring 5: `Root WebApplicationContext initialized`, 서블릿의 `Completed initialization`)가 나오고 `SEVERE`가 없으며 `/`가 200이면 통과. (Spring 3 때는 `initialization completed` 3줄이었다)
 - 앱 컨테이너는 기본으로 디버그 모드(JPDA 8000)로 뜬다. 빌드에 실패하면 `[taswiki] BUILD FAILED`를 출력하고 컨테이너가 종료된다.
 - 코드를 바꾼 뒤에는 `docker compose restart app`. 로그에 이전 기동 기록이 남아 있으므로 `Server startup in`이 하나 더 늘었는지로 판단한다.
 - VS Code에서는 작업 "TAS Wiki: 실행 (DB + 앱)"이 같은 일을 한다(`03_build/06_iac/04-vscode-run.md`).
@@ -54,24 +54,37 @@ q "select hex(left(we_space_name,1)) from we_space"                             
 ## 시나리오 (로그인과 사용자 간 기능)
 Git Bash 기준이다. 쿠키 파일은 임시 디렉터리에 둔다.
 **주의: curl 명령줄 인자로 한글을 보내면 Windows에서 CP949로 넘어가 저장 값이 깨진다.** 한글이 필요하면 UTF-8로 퍼센트 인코딩한 본문을 `--data-binary @file`로 보낸다.
+**CSRF (2026-11-23 R-026)**: GET·HEAD·OPTIONS·TRACE 외의 요청에는 토큰이 필요하다(없으면 403, `/api/**`는 `CSRF_INVALID`). 아래 `pc`는 쿠키 파일의 `XSRF-TOKEN`을 읽어 `X-XSRF-TOKEN` 헤더로 보내는 curl이다. 쿠키 파일에 토큰이 없으면 먼저 `/`를 GET으로 불러 받는다. 로그인하면 토큰이 바뀌므로 쿠키 파일을 계속 갱신한다(`-c`).
 ```bash
-B=http://localhost:8080; A=/tmp/admin.jar; U=/tmp/user.jar
+B=http://localhost:8080; A=/tmp/admin.jar; U=/tmp/user.jar; G=/tmp/guest.jar
+tok(){ awk '$6=="XSRF-TOKEN"{v=$7} END{print v}' "$1" 2>/dev/null; }
+pc(){ j=$1; shift; [ -n "$(tok "$j")" ] || curl -s -c "$j" -b "$j" -o /dev/null $B/; curl -s -c "$j" -b "$j" -H "X-XSRF-TOKEN: $(tok "$j")" "$@"; }   # pc <쿠키 파일> [curl 인자]
 # F1 로그인: 302면 성공. 실패를 확인할 때는 -H 'Referer: http://localhost:8080/'를 붙여야 함 (없으면 500)
-curl -s -c $A -b $A -o /dev/null -w '%{http_code}\n' -d 'j_username=admin@taswiki.local&j_password=taswiki1234' $B/user/login
-curl -s -c $U -b $U -o /dev/null -w '%{http_code}\n' -d 'j_username=user@taswiki.local&j_password=taswiki1234'  $B/user/login
+pc $A -o /dev/null -w '%{http_code}\n' -d 'j_username=admin@taswiki.local&j_password=taswiki1234' $B/user/login
+pc $U -o /dev/null -w '%{http_code}\n' -d 'j_username=user@taswiki.local&j_password=taswiki1234'  $B/user/login
 
 # F2 위키 등록(관리자) / 수정(테스트 사용자)
-curl -s -b $A -d 'we_space_idx=1&we_wiki_title=test&we_wiki_text=body&we_wiki_markup=body&weTag=' $B/wiki/new        # "SUCCESS"
-curl -s -b $U -d 'we_wiki_idx=1&we_space_idx=1&we_ins_user=1&we_wiki_title=test&we_wiki_text=edited&we_wiki_markup=edited&we_wiki_revision=1&weTag=' $B/wiki/edit
+pc $A -d 'we_space_idx=1&we_wiki_title=test&we_wiki_text=body&we_wiki_markup=body&weTag=' $B/wiki/new        # "SUCCESS"
+pc $U -d 'we_wiki_idx=1&we_space_idx=1&we_ins_user=1&we_wiki_title=test&we_wiki_text=edited&we_wiki_markup=edited&we_wiki_revision=1&weTag=' $B/wiki/edit
 
 # F3 공감 (REST API, 2026-11-23 R-022에서 DWR 대체). 관리자가 쓴 위키에 테스트 사용자가 공감
-curl -s -b $U -X POST $B/api/wikis/1/agree                                    # {"data":1} (공감 수. -1 이미 공감, -3 본인 글)
+pc $U -X POST $B/api/wikis/1/agree                                    # {"data":1} (공감 수. -1 이미 공감, -3 본인 글)
 
-# F3 즐겨찾기 / 인맥 추가, F4 공간 가입·초대
-curl -s -b $U -d 'favoriteType=WIKI&spaceIdx=1&wikiIdx=1' $B/space/addFavorite      # 1
-curl -s -b $A "$B/user/addfriend?arrayCheckId=2"                                    # SUCCESS
-curl -s -b $U -d 'spaceIdx=1' $B/space/joinRequest                                  # 1
-curl -s -b $A -d 'spaceIdx=1&arrUserIdx=2' $B/space/inviteRequest                   # "SUCCESS"
+# F3 즐겨찾기 / 인맥 추가(R-026부터 POST), F4 공간 가입·초대
+pc $U -d 'favoriteType=WIKI&spaceIdx=1&wikiIdx=1' $B/space/addFavorite      # 1
+pc $A -d 'arrayCheckId=2' $B/user/addfriend                                 # SUCCESS (이미 인맥이면 ALREADY)
+pc $U -d 'spaceIdx=1' $B/space/joinRequest                                  # 1
+pc $A -d 'spaceIdx=1&arrUserIdx=2' $B/space/inviteRequest                   # "SUCCESS"
+
+# F15 CSRF (R-026). 토큰이 없거나 틀리면 403, 붙이면 성공. GET으로 상태를 바꾸던 주소는 GET으로 실행되지 않는다
+rm -f $G; curl -s -c $G -b $G -o /dev/null $B/; [ -n "$(tok $G)" ] && echo cookie   # cookie (첫 화면에서 XSRF-TOKEN 쿠키)
+curl -s -b $G -o /dev/null -w '%{http_code}\n' -d 'j_username=admin@taswiki.local&j_password=taswiki1234' $B/user/login             # 403
+curl -s -b $G -o /dev/null -w '%{http_code}\n' -d 'j_username=admin@taswiki.local&j_password=taswiki1234&_csrf=bad' $B/user/login   # 403
+curl -s -b $U -X POST $B/api/wikis/1/agree                            # {"error":{"code":"CSRF_INVALID",...}} (403)
+curl -s -b $U -o /dev/null -w '%{http_code}\n' -d 'spaceIdx=1' $B/space/addFavorite                    # 403
+for p in "/user/addfriend?arrayCheckId=2" "/admin/group/adduser?checkGroupIdx=1&arrayCheckId=2" "/wiki/removeFile?chkType=0&weFileIdx=0" /template/delete/1 /wiki/replace/1/1/1 /logout; do curl -s -b $A -o /dev/null -w "%{http_code} $p\n" "$B$p"; done   # 모두 404 (실행 안 됨)
+# 로그아웃은 POST만. remember-me 쿠키도 지운다 (이 단계는 시나리오 끝에서. 아래 명령은 관리자 쿠키 파일을 로그아웃시킨다)
+# pc $A -o /dev/null -w '%{http_code} %{redirect_url}\n' -X POST $B/logout                       # 302 http://localhost:8080/
 
 # 메뉴: '내 정보'(부모 12번) 하위 메뉴는 AJAX로 그려진다
 curl -s -b $A "$B/menu/headerMenu?weMenuIdx=12&menuId=head_12&weUserIdx=1" | grep -o 'we_menu_url[^,]*'
@@ -79,20 +92,20 @@ curl -s -b $A "$B/menu/headerMenu?weMenuIdx=12&menuId=head_12&weUserIdx=1" | gre
 # REST API (R-022). 규칙: sdd/01_planning/05_api/api-conventions.md
 curl -s -w ' [%{http_code}]\n' $B/api/users                                   # 401 {"error":{"code":"UNAUTHORIZED",...}}
 curl -s -b $U $B/api/users | grep -c 'pwd\|key'                               # 0 (회원 목록에 비밀번호·키 없음)
-curl -s -b $U -X DELETE -w ' [%{http_code}]\n' "$B/api/wikis/1?revision=1"   # 403 (일반 사용자는 위키 삭제 불가)
-curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: text/plain' -d x $B/dwr/call/plaincall/CommonService.getWeUserList.dwr   # 404 (DWR은 2026-11-23 삭제)
+pc $U -X DELETE -w ' [%{http_code}]\n' "$B/api/wikis/1?revision=1"   # 403 (일반 사용자는 위키 삭제 불가)
+pc $U -o /dev/null -w '%{http_code}\n' -H 'Content-Type: text/plain' -d x $B/dwr/call/plaincall/CommonService.getWeUserList.dwr   # 404 (DWR은 2026-11-23 삭제)
 
 # F12 접근 제어 기본 거부 (R-036). 302는 로그인 화면으로
 curl -s -o /dev/null -w '%{http_code}\n' $B/template/list                          # 302 (목록에 없는 경로는 로그인 필요)
 curl -s -o /dev/null -w '%{http_code}\n' "$B/admin/group/adduser?arrayCheckId=2&checkGroupIdx=1"   # 302 (전에는 비로그인으로 실행됨)
-curl -s -b $U -o /dev/null -w '%{http_code}\n' -d weUserIdx=2 $B/admin/user/approve   # 403 (전에는 500)
+pc $U -o /dev/null -w '%{http_code}\n' -d weUserIdx=2 $B/admin/user/approve   # 403 (전에는 500)
 curl -s -o /dev/null -w '%{http_code}\n' $B/wiki/2                                # 302 (R-041: 비로그인은 공간·위키도 로그인 화면으로)
 curl -s -o /dev/null -w '%{http_code}\n' $B/resource/glider/common/tas-api.js     # 200 (로그인 화면의 정적 파일만 비로그인 허용)
 curl -s -o /dev/null -w '%{http_code}\n' $B/join                                  # 200 (로그인·가입·아이디 찾기는 비로그인 허용)
 
 # F13 트랜잭션 누수 없음 (R-040). 실패하는 요청 뒤에도 열린 트랜잭션이 없어야 한다
-for i in 1 2 3 4; do curl -s -b $U -o /dev/null -X POST $B/wiki/new; done
-curl -s -b $U -d 'weUserIdx=2&weUserName=user&weUserNick=user&isUpload=0&userPassword=WRONG&weUserPwd=x' $B/user/updateUserProfile   # "result":"-3"
+for i in 1 2 3 4; do pc $U -o /dev/null -X POST $B/wiki/new; done
+pc $U -d 'weUserIdx=2&weUserName=user&weUserNick=user&isUpload=0&userPassword=WRONG&weUserPwd=x' $B/user/updateUserProfile   # "result":"-3"
 docker compose exec -T mysql mysql -uroot -ppass -N -e "select count(*) from information_schema.innodb_trx"   # 0
 docker compose logs app 2>&1 | grep -c '트랜잭션 누수'                         # 0
 
@@ -109,43 +122,46 @@ q(){ docker compose exec -T mysql mysql -uroot -ppass glider -N -e "$1" 2>/dev/n
 L0=$(docker compose logs app 2>&1 | wc -l)      # 이 시점 이후의 로그만 본다 (위 시나리오보다 먼저 실행)
 
 # F7 메일 기능·정보관리(패치·확장 기능·라이선스)·업체 서버 REST 없음, 시스템관리는 접근 제어
-for p in /admin/mail /admin/mail/sendtest /authUser/1-1234 /admin/patch /admin/extension /admin/license /service/patchService; do curl -s -b $A -o /dev/null -w "$p %{http_code}\n" $B$p; done   # 모두 404
+for p in /admin/mail /admin/mail/sendtest /authUser/1-1234 /admin/patch /admin/extension /admin/license /service/patchService; do curl -s -b $A -o /dev/null -w "%{http_code} $p\n" $B$p; done   # 모두 404
 curl -s -b $A -o /dev/null -w '%{http_code}\n' $B/admin/filter                                               # 200
 
 # F9 가입 → 승인 대기 → 관리자 승인 → 로그인
-curl -s -d 'we_user_id=newbie@taswiki.local&we_user_name=newbie&we_user_nick=newbie&we_user_pwd=taswiki1234' $B/registUser   # "rtnResult":1
+pc $G -d 'we_user_id=newbie@taswiki.local&we_user_name=newbie&we_user_nick=newbie&we_user_pwd=taswiki1234' $B/registUser   # "rtnResult":1
 q "select we_user_idx, we_user_auth_yn from we_user where we_user_id='newbie@taswiki.local'"                 # N
-curl -s -d 'userId=newbie@taswiki.local' $B/checkUesrId                                                      # "status":"FAIL" (승인 대기도 중복)
-N=/tmp/n.jar; curl -s -c $N -b $N -o /dev/null -w '%{redirect_url}\n' --data-urlencode 'spring-security-fail-redirect=/index?login_error=true' \
+pc $G -d 'userId=newbie@taswiki.local' $B/checkUesrId                                                      # "status":"FAIL" (승인 대기도 중복)
+N=/tmp/n.jar; rm -f $N; pc $N -o /dev/null -w '%{redirect_url}\n' --data-urlencode 'spring-security-fail-redirect=/index?login_error=true' \
   -d 'j_username=newbie@taswiki.local&j_password=taswiki1234' $B/user/login                                  # .../index?login_error=true
 curl -s -b $N "$B/index?login_error=true" | grep -o '관리자 승인을 기다리는 계정입니다'                        # 승인 대기 안내
 IDX=$(q "select we_user_idx from we_user where we_user_id='newbie@taswiki.local'")
-curl -s -o /dev/null -w 'anon %{http_code}\n' -d "weUserIdx=$IDX" $B/admin/user/approve                     # 302 (로그인으로), 승인 안 됨
-curl -s -b $A -d "weUserIdx=$IDX" $B/admin/user/approve                                                      # "result":"SUCCESS"
+pc $G -o /dev/null -w 'anon %{http_code}\n' -d "weUserIdx=$IDX" $B/admin/user/approve                     # 302 (로그인으로), 승인 안 됨
+pc $A -d "weUserIdx=$IDX" $B/admin/user/approve                                                      # "result":"SUCCESS"
 q "select we_group_idx, we_use_yn from we_group_user where we_user_idx=$IDX"                              # 1 Y (기본 그룹, R-038)
-curl -s -b $A -d "weUserIdx=$IDX" $B/admin/user/approve                                                      # "result":"FAIL" (이미 승인)
-rm -f $N; curl -s -c $N -b $N -o /dev/null -w '%{http_code}\n' -d 'j_username=newbie@taswiki.local&j_password=taswiki1234' $B/user/login   # 302
+pc $A -d "weUserIdx=$IDX" $B/admin/user/approve                                                      # "result":"FAIL" (이미 승인)
+rm -f $N; pc $N -o /dev/null -w '%{http_code}\n' -d 'j_username=newbie@taswiki.local&j_password=taswiki1234' $B/user/login   # 302
 curl -s -b $N $B/user/profile | grep -o "weUserIdx = \"$IDX\""                                               # 로그인됨
 # 정리
 q "delete from we_group_user where we_user_idx=$IDX"; q "delete from we_profile where we_user_idx=$IDX"; q "delete from we_user where we_user_idx=$IDX"
 
 # F5 비밀번호 변경과 원복 (isUpload가 없으면 NPE가 나는 기존 동작이 있어 화면처럼 0을 보낸다)
-curl -s -b $U -d 'weUserIdx=2&weUserName=user&weUserNick=user&isUpload=0&userPassword=taswiki1234&weUserPwd=newpass5678' $B/user/updateUserProfile   # result "1"
-curl -s -b $U -d 'weUserIdx=2&weUserName=user&weUserNick=user&isUpload=0&userPassword=newpass5678&weUserPwd=taswiki1234' $B/user/updateUserProfile   # result "1"
+pc $U -d 'weUserIdx=2&weUserName=user&weUserNick=user&isUpload=0&userPassword=taswiki1234&weUserPwd=newpass5678' $B/user/updateUserProfile   # result "1"
+pc $U -d 'weUserIdx=2&weUserName=user&weUserNick=user&isUpload=0&userPassword=newpass5678&weUserPwd=taswiki1234' $B/user/updateUserProfile   # result "1"
 
-# F8 웹 인스톨러가 없어야 한다 (2026-11-23 R-023). 모두 404
-for p in /admin/install '/admin/install/dropTables?charType=utf8' '/admin/install/jdbcConnection?jdbc_url=x&jdbc_id=x&jdbc_pw=x'; do curl -s -o /dev/null -w "$p %{http_code}\n" "$B$p"; done
-curl -s -o /dev/null -w 'installUpload %{http_code}\n' -X POST $B/admin/installUpload
+# F8 웹 인스톨러가 없어야 한다 (2026-11-23 R-023). 관리자로 모두 404 (비로그인은 R-036 이후 로그인 화면으로 302)
+for p in /admin/install '/admin/install/dropTables?charType=utf8' '/admin/install/jdbcConnection?jdbc_url=x&jdbc_id=x&jdbc_pw=x'; do curl -s -b $A -o /dev/null -w "%{http_code} $p\n" "$B$p"; done
+pc $A -o /dev/null -w 'installUpload %{http_code}\n' -X POST $B/admin/installUpload
 
 # F10 로그: SQL·조회 결과·비밀번호·키가 없어야 한다 (아이디 중복 가입 실패도 한 번 일으켜 SQL 오류 로그를 확인)
-curl -s -d 'we_user_id=admin@taswiki.local&we_user_name=x&we_user_nick=zz&we_user_pwd=taswiki1234' $B/registUser   # "result":"FAIL"
+pc $G -d 'we_user_id=admin@taswiki.local&we_user_name=x&we_user_nick=zz&we_user_pwd=taswiki1234' $B/registUser   # "result":"FAIL"
 docker compose logs app 2>&1 | tail -n +$((L0+1)) | grep -cE '\[###SQL|ResultSetCollectorPrinter|WE_USER_KEY|WE_USER_PWD|we_user_pwd|INSERT INTO WE_USER|taswiki1234|newpass5678'   # 0
 ```
 
 알림 기능은 2026-11-22에 제거했다(`03-remove-notification`). `/user/alarm`, `/noti/newNotiCount`가 404이고 `we_alarm_info`에 행이 생기지 않는 것이 정상이다.
 
+## 브라우저 확인 (2026-11-23 R-026)
+화면의 JS(폼 제출·AJAX·업로드)가 CSRF 토큰을 붙이는지는 curl로 확인할 수 없다. `sdd/99_toolchain/browser/`의 Playwright 스크립트(headless Chromium, Docker로 실행)로 확인한다. GET 외 요청을 모두 기록해서 403이나 토큰 없는 요청이 있으면 표시한다. 실행 방법은 그 폴더의 README.
+
 ## 한계
-- 화면 자동화 테스트(Playwright 등)는 없다. 화면은 HTML 응답 내용으로만 확인한다.
+- 화면 자동화는 위 브라우저 확인 스크립트뿐이다(CI·회귀 자동 실행 없음, 개발 DB를 바꾸므로 백업 후 실행). 그 밖의 화면은 HTML 응답 내용으로 확인한다.
 - 초기 관리자 자동 생성(F8)은 사용자가 없는 DB가 있어야 해서 위 시나리오에 넣지 않았다. 확인할 때는 아래 "초기 관리자 확인"을 따른다.
 - curl에 쿠키·본문 파일 경로를 줄 때 `MSYS_NO_PATHCONV=1`을 켠 Git Bash에서는 `/tmp/...` 같은 경로를 curl(Windows 프로그램)이 읽지 못한다. 그때는 `cygpath -m`으로 바꾼 경로를 쓴다.
 

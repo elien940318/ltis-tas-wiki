@@ -127,7 +127,7 @@ public class GroupController {
 	}
 
 	
-	@RequestMapping(value="/admin/group/adduser", method = RequestMethod.GET)
+	@RequestMapping(value="/admin/group/adduser", method = RequestMethod.POST)
 	public ModelAndView adduser(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
 		//TODO 중복된 사용자는 제외하고 저장한다. 
 		String arrayCheckId = request.getParameter("arrayCheckId");
