@@ -135,7 +135,7 @@ DEBUG_PORT=8001
 | 원격 패치 기능 제거 | 외부 서버에서 파일을 받아 설치하던 관리자 화면과 업체 서버용 REST 삭제 | `sdd/*/01_feature/20-remove-remote-patch.md` |
 | Java 11 + Spring 5.3 | Tomcat 9, Spring Security 5.7, MyBatis 3.5, Jackson 2 (XML 설정 유지) | `sdd/*/03_architecture/21-spring5-java11.md` |
 
-**예정**: CSRF 보호 → Spring Boot 2.7.18 → 비밀번호 단방향 암호화(BCrypt)·관리자 비밀번호 초기화 → (미정) 외부 계정 연동 → Vue 3 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 Vue 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
+**예정**: CSRF 보호 → Spring Boot 2.7.18 → 비밀번호 단방향 암호화(BCrypt)·관리자 비밀번호 초기화 → (미정) 외부 계정 연동 → React 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 React 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
 
 ## 알려진 제약
 

@@ -82,7 +82,7 @@
 - **DWR은 없다**(R-022에서 삭제). 그 전에는 `/dwr/**`에 보안 규칙이 없어서 로그인 없이 회원 비밀번호 암호문·키까지 받을 수 있었다.
 - API의 회원 번호는 로그인 세션에서 가져오고, 회원 정보는 `UserSummaryVo`로만 내보낸다. `/api/admin/**`는 보안 설정과 컨트롤러 양쪽에서 등급 9만 허용한다.
 - `/api/**`의 오류는 화면 대신 JSON(`{"error": {code, message}}`)이고, 로그인하지 않으면 로그인 화면 대신 401이다.
-- DWR이 아닌 기존 AJAX 경로(`/space/addFavorite`, `/user/addfriend`, `/admin/group/adduser` 등, `json_` 뷰)는 그대로다. Vue 전환 때 화면별로 `/api`로 옮긴다.
+- DWR이 아닌 기존 AJAX 경로(`/space/addFavorite`, `/user/addfriend`, `/admin/group/adduser` 등, `json_` 뷰)는 그대로다. React 전환 때 화면별로 `/api`로 옮긴다.
 
 ## DB 준비와 초기 관리자 (2026-11-23, R-023)
 - **웹 인스톨러가 없다.** 스키마와 기본 데이터는 SQL 파일로 만든다(Flyway는 5단계). 순서와 변경 SQL 규칙은 `01_planning/04_data/schema-management.md`.

@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-11-23 (R-022: DWR을 REST API로 바꾸면서 정함)
 
-화면(지금은 JSP + jQuery, 7단계부터 Vue 3)이 서버를 부를 때의 규칙이다. DWR을 대신하고, Vue가 그대로 쓴다.
+화면(지금은 JSP + jQuery, 7단계부터 React)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 
 ## URL
 - 모두 `/api/`로 시작한다. 관리자 기능은 `/api/admin/`.
@@ -38,7 +38,7 @@
 - 회원 정보는 `UserSummaryVo`(번호·아이디·닉네임·이름·가입일)로만 내보낸다. **도메인 객체(`WeUser`)를 그대로 내보내지 않는다**(비밀번호 암호문과 키가 들어 있음).
 
 ## 값 형식
-- JSON 속성 이름은 지금은 기존 화면 스크립트와 같은 이름을 쓴다(`we_user_idx` 등). Vue 전환(7단계)에서 camelCase로 바꿀지 정한다.
+- JSON 속성 이름은 지금은 기존 화면 스크립트와 같은 이름을 쓴다(`we_user_idx` 등). React 전환(7단계)에서 camelCase로 바꿀지 정한다.
 - 날짜는 Jackson 기본인 **epoch 밀리초**(숫자)다(1.9에서 2.15로 올린 뒤에도 같음, R-015). 화면은 `$.format.date`(숫자 지원)나 `new Date(값)`으로 다룬다. 5단계(Boot, Jackson 2)에서 ISO-8601 문자열로 바꿀지 정한다.
 - 페이지: `page`(1부터), `size`. 응답 `{"data": {"items": [...], "page": 1, "size": 20, "total": 123}}`. (지금 이 형식을 쓰는 API는 없다. 관리자 키워드 "더 보기"처럼 기존 방식이 있으면 그 방식을 유지하고 적어 둔다)
 
@@ -94,6 +94,6 @@
 | GET | `/api/admin/keywords?startRow=&endRow=` (기존 "더 보기" 방식) | `AdminKeywordService.getMoreKeyword` |
 | DELETE | `/api/admin/keywords/{tagIdx}` | `AdminKeywordService.deleteKeyword` |
 
-- `attrId`는 결과를 그릴 화면 요소의 id다. 기존 콜백이 응답에서 꺼내 쓰기 때문에 그대로 돌려준다. Vue 전환 때 없앤다.
-- 배열(`[...]`)로 돌려주는 상세 API는 기존 DWR 반환 모양을 유지한 것이다. Vue 전환 때 이름 있는 객체로 바꾼다.
+- `attrId`는 결과를 그릴 화면 요소의 id다. 기존 콜백이 응답에서 꺼내 쓰기 때문에 그대로 돌려준다. React 전환 때 없앤다.
+- 배열(`[...]`)로 돌려주는 상세 API는 기존 DWR 반환 모양을 유지한 것이다. React 전환 때 이름 있는 객체로 바꾼다.
 - 번호 목록(`userIdxs`, `idxs`)은 쉼표 문자열로 받고 숫자인지 검사한다(400).

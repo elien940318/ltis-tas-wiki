@@ -42,5 +42,5 @@
 - 웹 인스톨러는 없다(R-023). 새 DB는 SQL 파일로 만들고, 관리자는 앱이 시작될 때 환경 변수로 만든다(`01_planning/04_data/schema-management.md`). Flyway는 5단계에서 넣는다.
 - 자동화 테스트 묶음(Playwright 등)과 `99_toolchain`의 도구는 아직 없다. 단위 테스트는 `mvn test`로 돌린다(`04_verify/10_test/README.md` B4, 기준선 24건·실패 0).
 - **리팩토링 기준선**: `02_plan/03_architecture/00-refactoring-baseline.md`. 현재 상태와 남은 기술 부채가 정리되어 있다.
-- **리팩토링 로드맵 (개정)**: `02_plan/03_architecture/06-refactoring-roadmap.md`. 단계 순서와 이유, Spring Boot 버전·프런트엔드(Vue 3) 판단 근거, 추가 개선 항목, 단계별 미결 사항.
+- **리팩토링 로드맵 (개정)**: `02_plan/03_architecture/06-refactoring-roadmap.md`. 단계 순서와 이유, Spring Boot 버전·프런트엔드(React, 2026-11-23 결정) 판단 근거, 추가 개선 항목, 단계별 미결 사항.
 - 앱 컨테이너는 다시 시작할 때마다 `mvn clean package`로 새로 빌드한다(지운 클래스가 남지 않도록, 2026-11-23).
