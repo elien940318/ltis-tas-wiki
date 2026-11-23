@@ -52,3 +52,6 @@
 - `/service/*`의 업체 서버용 `permitAll` 4개는 그대로다(R-028).
 - 화면은 HTTP 응답으로만 확인했다. 비로그인으로 공개 공간·위키를 브라우저에서 둘러보는 것은 해 보지 않았다.
 - 규칙이 URL 문자열 비교라 Spring Security 3.0의 경로 처리(대소문자, `;jsessionid` 등)에 의존한다. Security 5(4단계)에서 `mvcMatchers` 방식으로 옮길 때 다시 확인한다.
+
+## 검증 중 발견 (R-040으로 등록)
+파라미터 없는 `POST /wiki/new`(사용자·관리자)가 `WikiServiceImpl.addWikiAllContents` 131행의 NPE로 끝나면서 트랜잭션이 정리되지 않았다(`DBHandleException`만 롤백). 연결이 Tomcat 작업 스레드에 묶인 채 남아 같은 스레드의 다음 요청이 그 트랜잭션에 참여했고, 그 뒤 저장한 위키 `r036test`는 SUCCESS 응답을 받았지만 커밋되지 않았다. 다른 스레드의 위키 저장은 `Lock wait timeout`으로 실패했다. `information_schema.innodb_trx`에 14:14:52~53에 시작된 트랜잭션 2개(그중 하나는 행 4개 변경)가 남아 있었고, 앱을 재시작하자 롤백되어 풀렸다(`r036test`는 사라짐). F2~F4는 재시작 뒤 다시 실행해 통과했다.
