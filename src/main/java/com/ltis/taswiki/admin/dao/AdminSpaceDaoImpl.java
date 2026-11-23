@@ -18,7 +18,7 @@ import com.ltis.taswiki.web.domain.WeBbs;
 import com.ltis.taswiki.web.domain.WeSpace;
 import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.vo.WikiTagVo;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 
@@ -27,7 +27,7 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("adminSpaceDao")
-public class AdminSpaceDaoImpl extends SqlSessionDaoSupport implements AdminSpaceDao {
+public class AdminSpaceDaoImpl extends AutowiredSqlSessionDaoSupport implements AdminSpaceDao {
 	
 	
 	@Override
@@ -38,7 +38,7 @@ public class AdminSpaceDaoImpl extends SqlSessionDaoSupport implements AdminSpac
 		
 		List<WeSpace> list = null;
 		
-		list = (List<WeSpace>) getSqlSession().selectList("AdminManage.getSpaceListMonth", mapper);
+		list = getSqlSession().selectList("AdminManage.getSpaceListMonth", mapper);
 		return list;
 	}
 
@@ -46,7 +46,7 @@ public class AdminSpaceDaoImpl extends SqlSessionDaoSupport implements AdminSpac
 	public List<WeSpace> getSpaceSearchList(WeSpace weSpace) throws Throwable {
 		List<WeSpace> list = null;
 		
-		list = (List<WeSpace>) getSqlSession().selectList("AdminManage.getSpaceSearchList", weSpace);
+		list = getSqlSession().selectList("AdminManage.getSpaceSearchList", weSpace);
 		return list;
 	}
 
@@ -60,7 +60,7 @@ public class AdminSpaceDaoImpl extends SqlSessionDaoSupport implements AdminSpac
 	public List<WeWiki> getWikiListInSpace(Integer weSpaceIdx) throws Throwable {
 		List<WeWiki> list = null;
 		
-		list = (List<WeWiki>) getSqlSession().selectList("AdminManage.getWikiListInSpace", weSpaceIdx);
+		list = getSqlSession().selectList("AdminManage.getWikiListInSpace", weSpaceIdx);
 		return list;
 	}
 
@@ -74,7 +74,7 @@ public class AdminSpaceDaoImpl extends SqlSessionDaoSupport implements AdminSpac
 	public List<WeBbs> getBbsSearchList(WeBbs weBbs) throws Throwable {
 		List<WeBbs> list = null;
 		
-		list = (List<WeBbs>) getSqlSession().selectList("AdminManage.getBbsSearchList", weBbs);
+		list = getSqlSession().selectList("AdminManage.getBbsSearchList", weBbs);
 		return list;
 	}
 

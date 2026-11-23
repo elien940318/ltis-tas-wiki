@@ -21,7 +21,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.DefaultRedirectStrategy;
 import org.springframework.security.web.RedirectStrategy;
-import org.springframework.security.web.authentication.AbstractAuthenticationTargetUrlRequestHandler;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
 
 /**
@@ -31,6 +30,8 @@ import org.springframework.security.web.authentication.SimpleUrlAuthenticationFa
 public class UserAuthenticationFailureHandler extends SimpleUrlAuthenticationFailureHandler {
 	Logger logger = LoggerFactory.getLogger(UserAuthenticationFailureHandler.class);
 	public static final String DEFAULT_FAIL_TARGET_PARAMETER = "spring-security-fail-redirect";
+	/** 성공 이동 주소 파라미터. Security 3.0의 AbstractAuthenticationTargetUrlRequestHandler.DEFAULT_TARGET_PARAMETER(4.0에서 삭제)와 같은 값 */
+	public static final String DEFAULT_TARGET_PARAMETER = "spring-security-redirect";
 
 	@Override
 	public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
@@ -42,7 +43,7 @@ public class UserAuthenticationFailureHandler extends SimpleUrlAuthenticationFai
 		if (entryUrl == null) {
 			entryUrl = request.getHeader("Referer");
 		}
-		String forwardUrl = request.getParameter(AbstractAuthenticationTargetUrlRequestHandler.DEFAULT_TARGET_PARAMETER);
+		String forwardUrl = request.getParameter(DEFAULT_TARGET_PARAMETER);
 
 		logger.debug("login Error Message: {}", exception.getMessage(), exception);
 		saveException(request, exception);

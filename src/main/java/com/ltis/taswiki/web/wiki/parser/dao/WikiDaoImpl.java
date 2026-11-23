@@ -16,7 +16,7 @@ import com.ltis.taswiki.web.domain.WeTemplate;
 import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WeWikiBak;
 import com.ltis.taswiki.web.domain.WeWikiLog;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 import com.google.common.collect.Maps;
@@ -26,12 +26,12 @@ import com.google.common.collect.Maps;
  *
  */
 @Repository("wikiDao")
-public class WikiDaoImpl extends SqlSessionDaoSupport implements WikiDao {
+public class WikiDaoImpl extends AutowiredSqlSessionDaoSupport implements WikiDao {
 
 	
 	@Override
 	public List<WeWiki> getWikiList(WeWiki searchWiki) throws Throwable {
-		return (List<WeWiki>) getSqlSession().selectList("WikiManage.getWikiList", searchWiki);
+		return getSqlSession().selectList("WikiManage.getWikiList", searchWiki);
 	}
 
 	
@@ -128,13 +128,13 @@ public class WikiDaoImpl extends SqlSessionDaoSupport implements WikiDao {
 
 	@Override
 	public List<WeTemplate> getWeTemplateList(WeTemplate temp) throws Throwable {
-		return (List<WeTemplate>) getSqlSession().selectList("WikiManage.getWeTemplateList", temp);
+		return getSqlSession().selectList("WikiManage.getWeTemplateList", temp);
 	}
 
 	
 	@Override
 	public List<WeTemplate> getWeTemplateIdx(WeTemplate temp) throws Throwable {
-		return (List<WeTemplate>) getSqlSession().selectList("WikiManage.getWeTemplateIdx", temp);
+		return getSqlSession().selectList("WikiManage.getWeTemplateIdx", temp);
 	}
 	
 

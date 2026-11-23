@@ -44,14 +44,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.mvc.multiaction.MultiActionController;
 
 
 
 
 
 @Controller
-public class ExcelFileController extends MultiActionController {
+public class ExcelFileController {
 	Logger logger = LoggerFactory.getLogger(this.getClass());
 	
 	@Value("#{config['file.maxSize']}")

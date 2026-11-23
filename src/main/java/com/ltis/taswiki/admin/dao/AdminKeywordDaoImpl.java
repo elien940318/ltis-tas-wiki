@@ -15,7 +15,7 @@ import com.ltis.taswiki.web.domain.WeProfile;
 import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.domain.WeWikiTag;
 import com.ltis.taswiki.web.vo.KeywordVo;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 
@@ -24,13 +24,13 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("adminKeywordDao")
-public class AdminKeywordDaoImpl extends SqlSessionDaoSupport implements AdminKeywordDao {
+public class AdminKeywordDaoImpl extends AutowiredSqlSessionDaoSupport implements AdminKeywordDao {
 
 	
 	@Override
 	public List<KeywordVo> getKeywordList(KeywordVo keyword) throws Throwable {
 		List<KeywordVo>  list = null;
-		list = (List<KeywordVo>) getSqlSession().selectList("AdminManage.getKeywordList", keyword);
+		list = getSqlSession().selectList("AdminManage.getKeywordList", keyword);
 		return list;
 	}
 

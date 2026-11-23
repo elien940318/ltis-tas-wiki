@@ -210,7 +210,8 @@
 		FROM 	we_space a, we_user b
 		WHERE   a.we_use_yn = #{space.we_use_yn}
 		AND     a.we_admin_idx = we_user_idx
-		<if test="month != null and month != '' ">
+		<!-- month는 Date. MyBatis 3.3부터 Date와 ''를 비교하면 예외라서 null만 확인한다(3.0에서는 항상 참이던 조건, R-015) -->
+		<if test="month != null">
 		AND     a.we_ins_date >= #{month}
 		</if>
 	</select>

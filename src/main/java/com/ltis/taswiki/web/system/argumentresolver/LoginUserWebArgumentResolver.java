@@ -9,47 +9,44 @@
  */
 package com.ltis.taswiki.web.system.argumentresolver;
 
-import java.lang.annotation.Annotation;
-
 import javax.servlet.http.HttpServletRequest;
 
-import com.ltis.taswiki.framework.exception.GliderwikiException;
-import com.ltis.taswiki.web.system.SessionService;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.MethodParameter;
-import org.springframework.web.bind.support.WebArgumentResolver;
+import org.springframework.web.bind.support.WebDataBinderFactory;
 import org.springframework.web.context.request.NativeWebRequest;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.method.support.ModelAndViewContainer;
 
 
 /**
  * {@link LoginUser} 어노테이션이 있는 컨트롤러 메소드에 로그인 사용자 객체를 주입해준다.
+ * Spring 5에서 WebArgumentResolver(AnnotationMethodHandlerAdapter용) 대신 HandlerMethodArgumentResolver로 바꿨다(R-015).
  *
  * @author bluepoet
  *
  */
-public class LoginUserWebArgumentResolver implements WebArgumentResolver {
+public class LoginUserWebArgumentResolver implements HandlerMethodArgumentResolver {
 	Logger logger = LoggerFactory.getLogger(this.getClass());
-	
+
 	@Override
-	public Object resolveArgument(MethodParameter param, NativeWebRequest req) throws Exception {
-		Annotation[] paramAnns = param.getParameterAnnotations();
+	public boolean supportsParameter(MethodParameter param) {
+		return param.hasParameterAnnotation(LoginUser.class);
+	}
 
-		for (Annotation paramAnn : paramAnns) {
-			if (LoginUser.class.isInstance(paramAnn) && paramAnn.annotationType().equals(LoginUser.class)) {
-				HttpServletRequest httpServletRequest = (HttpServletRequest) req.getNativeRequest();
-				MemberSessionVo loginUser = (MemberSessionVo) httpServletRequest.getAttribute("loginUser");
-				logger.debug("LoginUserWebArgumentResolver : {}", loginUser);
+	@Override
+	public Object resolveArgument(MethodParameter param, ModelAndViewContainer mavContainer, NativeWebRequest req,
+			WebDataBinderFactory binderFactory) throws Exception {
+		HttpServletRequest httpServletRequest = (HttpServletRequest) req.getNativeRequest();
+		MemberSessionVo loginUser = (MemberSessionVo) httpServletRequest.getAttribute("loginUser");
+		logger.debug("LoginUserWebArgumentResolver : {}", loginUser);
 
-				if (loginUser == null) {
-					loginUser = MemberSessionVo.GUEST_USER.getGuestUser();
-				}
-
-				return loginUser;
-			}
+		if (loginUser == null) {
+			loginUser = MemberSessionVo.GUEST_USER.getGuestUser();
 		}
 
-		return UNRESOLVED;
+		return loginUser;
 	}
 }

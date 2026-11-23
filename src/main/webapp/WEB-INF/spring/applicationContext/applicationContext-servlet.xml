@@ -17,11 +17,16 @@
 						http://www.springframework.org/schema/task
 						http://www.springframework.org/schema/task/spring-task-3.0.xsd">
 
-	<!-- mvc:annotation-driven 대체함. 필요한 빈이 있다면 별도의 빈으로 등록해야 함! -->
-	<beans:bean class="org.springframework.web.servlet.mvc.annotation.AnnotationMethodHandlerAdapter">
-		<beans:property name="customArgumentResolver">
-			<!-- Session 관련 유저 빈 등록 -->
-			<beans:bean class="com.ltis.taswiki.web.system.argumentresolver.LoginUserWebArgumentResolver" />
+	<!-- mvc:annotation-driven 대체함. 필요한 빈이 있다면 별도의 빈으로 등록해야 함!
+	     R-015 (Spring 5.3): AnnotationMethodHandlerAdapter·DefaultAnnotationHandlerMapping(5.0에서 삭제) 대신
+	     RequestMappingHandlerAdapter·RequestMappingHandlerMapping. mvc:annotation-driven을 쓰지 않는 이유는
+	     예외 처리기·변환 서비스가 함께 등록되어 오류 화면과 바인딩이 바뀌기 때문이다(02_plan/03_architecture/21-spring5-java11.md) -->
+	<beans:bean class="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter">
+		<beans:property name="customArgumentResolvers">
+			<beans:list>
+				<!-- Session 관련 유저 빈 등록 -->
+				<beans:bean class="com.ltis.taswiki.web.system.argumentresolver.LoginUserWebArgumentResolver" />
+			</beans:list>
 		</beans:property>
 		<beans:property name="messageConverters">
 			<beans:list>
@@ -31,8 +36,8 @@
 				</beans:bean>
 				<beans:bean class="org.springframework.http.converter.ResourceHttpMessageConverter" />
 				<beans:bean class="org.springframework.http.converter.xml.SourceHttpMessageConverter" />
-				<beans:bean class="org.springframework.http.converter.xml.XmlAwareFormHttpMessageConverter" />
-				<beans:bean class="org.springframework.http.converter.json.MappingJacksonHttpMessageConverter" />
+				<beans:bean class="org.springframework.http.converter.support.AllEncompassingFormHttpMessageConverter" />
+				<beans:bean class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter" />
 			</beans:list>
 		</beans:property>
 	</beans:bean>
@@ -71,9 +76,11 @@
 		<beans:property name="jsonPrefix" value="json_"></beans:property>
 	</beans:bean>
 
+	<!-- useSuffixPatternMatch: Spring 3.0처럼 /x 매핑이 /x.* 도 받는다(5.3 기본값은 false) -->
 	<beans:bean
-		class="org.springframework.web.servlet.mvc.annotation.DefaultAnnotationHandlerMapping">
+		class="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping">
 		<beans:property name="order" value="2" />
+		<beans:property name="useSuffixPatternMatch" value="true" />
 	</beans:bean>
 		
 

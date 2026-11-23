@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.ltis.taswiki.web.domain.WeBbs;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 import com.google.common.collect.Maps;
@@ -23,7 +23,7 @@ import com.google.common.collect.Maps;
  *
  */
 @Repository("boardDao")
-public class BoardDao extends SqlSessionDaoSupport {
+public class BoardDao extends AutowiredSqlSessionDaoSupport {
 
 	@SuppressWarnings("unchecked")
 	public List<WeBbs> getList(int spaceIdx, int startRow, int blockList) {
@@ -33,7 +33,7 @@ public class BoardDao extends SqlSessionDaoSupport {
 		mapper.put("spaceIdx", spaceIdx);
 		mapper.put("startRow", startRow);
 		mapper.put("blockList", blockList);
-		list = (List<WeBbs>) getSqlSession().selectList("BoardManage.getList", mapper);
+		list = getSqlSession().selectList("BoardManage.getList", mapper);
 
 		return list;
 	}
@@ -44,7 +44,7 @@ public class BoardDao extends SqlSessionDaoSupport {
 		Map<String, Object> mapper = Maps.newHashMap();
 		mapper.put("listType", "recent");
 		mapper.put("spaceIdx", spaceIdx);
-		list = (List<WeBbs>) getSqlSession().selectList("BoardManage.getList", mapper);
+		list = getSqlSession().selectList("BoardManage.getList", mapper);
 
 		return list;
 	}

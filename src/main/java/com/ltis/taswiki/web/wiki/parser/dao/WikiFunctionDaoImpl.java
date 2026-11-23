@@ -11,7 +11,7 @@ package com.ltis.taswiki.web.wiki.parser.dao;
 
 import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WeWikiAgree;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 
@@ -20,7 +20,7 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("wikiFunctionDao")
-public class WikiFunctionDaoImpl extends SqlSessionDaoSupport implements WikiFunctionDao  {
+public class WikiFunctionDaoImpl extends AutowiredSqlSessionDaoSupport implements WikiFunctionDao  {
 
 	@Override
 	public int updateWikiByUser(WeWiki weWiki) throws Throwable {

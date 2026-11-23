@@ -12,7 +12,7 @@ package com.ltis.taswiki.web.main.dao;
 import java.util.List;
 import java.util.Map;
 
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 import com.google.common.collect.Maps;
@@ -22,7 +22,7 @@ import com.google.common.collect.Maps;
  *
  */
 @Repository("mainDao")
-public class MainDao extends SqlSessionDaoSupport {
+public class MainDao extends AutowiredSqlSessionDaoSupport {
 
 	/**
 	 * 대시보드 내 활동 내역 - 사용안함  
@@ -32,7 +32,7 @@ public class MainDao extends SqlSessionDaoSupport {
 	@SuppressWarnings("unchecked")
 	public List<Map<String, String>> getMyActionList(int userIdx) {
 		List<Map<String, String>> myActionList = null;
-		myActionList = (List<Map<String, String>>) getSqlSession().selectList("MainManage.getMyActionList", userIdx);
+		myActionList = getSqlSession().selectList("MainManage.getMyActionList", userIdx);
 
 		return myActionList;
 	}
@@ -47,7 +47,7 @@ public class MainDao extends SqlSessionDaoSupport {
 		mapper.put("startRow", startRow);
 		mapper.put("endRow", endRow);
 		
-		wikiList = (List<Map<String, String>>) getSqlSession().selectList("MainManage.getWikiList", mapper);
+		wikiList = getSqlSession().selectList("MainManage.getWikiList", mapper);
 
 		return wikiList;
 	}
@@ -65,28 +65,28 @@ public class MainDao extends SqlSessionDaoSupport {
 		mapper.put("startRow", startRow);
 		mapper.put("endRow", endRow);
 		
-		List<Map<String, String>> updatedList = (List<Map<String, String>>) getSqlSession().selectList("MainManage.getUpdatedList", mapper);
+		List<Map<String, String>> updatedList = getSqlSession().selectList("MainManage.getUpdatedList", mapper);
 
 		return updatedList;
 	}
 
 	@SuppressWarnings("unchecked")
 	public List<Map<String, String>> getFavorList() {
-		List<Map<String, String>> favoriteList = (List<Map<String, String>>) getSqlSession().selectList("MainManage.getFavorList");
+		List<Map<String, String>> favoriteList = getSqlSession().selectList("MainManage.getFavorList");
 
 		return favoriteList;
 	}
 
 	@SuppressWarnings("unchecked")
 	public List<Map<String, String>> getAgreeList() {
-		List<Map<String, String>> agreeList = (List<Map<String, String>>) getSqlSession().selectList("MainManage.getAgreeList");
+		List<Map<String, String>> agreeList = getSqlSession().selectList("MainManage.getAgreeList");
 
 		return agreeList;
 	}
 
 	@SuppressWarnings("unchecked")
 	public List<Map<String, String>> getUserPointList() {
-		List<Map<String, String>> userPointList = (List<Map<String, String>>) getSqlSession().selectList("MainManage.getUserPointList");
+		List<Map<String, String>> userPointList = getSqlSession().selectList("MainManage.getUserPointList");
 
 		return userPointList;
 	}
@@ -96,7 +96,7 @@ public class MainDao extends SqlSessionDaoSupport {
 		List<Map<String,String>> list;
 		Map<String, Object> mapper = Maps.newHashMap();
 		mapper.put("listType", listType);
-		list = (List<Map<String, String>>) getSqlSession().selectList("MainManage.getHomeWikiList", mapper);
+		list = getSqlSession().selectList("MainManage.getHomeWikiList", mapper);
 
 		return list;
 	}
@@ -139,7 +139,7 @@ public class MainDao extends SqlSessionDaoSupport {
 		mapper.put("endRow", endRow);
 		
 		List<Map<String, String>> list = null;
-		list = (List<Map<String, String>>) getSqlSession().selectList("MainManage.getMyNotiList", mapper);
+		list = getSqlSession().selectList("MainManage.getMyNotiList", mapper);
 
 		return list;
 	}

@@ -17,7 +17,7 @@ import java.util.Map;
 import com.ltis.taswiki.web.domain.WeSpace;
 import com.ltis.taswiki.web.vo.WikiTagVo;
 import com.ltis.taswiki.web.vo.WikiVo;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 
@@ -26,7 +26,7 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("tagDao")
-public class TagDaoImpl extends SqlSessionDaoSupport implements TagDao {
+public class TagDaoImpl extends AutowiredSqlSessionDaoSupport implements TagDao {
 
 
 	@Override
@@ -38,7 +38,7 @@ public class TagDaoImpl extends SqlSessionDaoSupport implements TagDao {
 
 		List<WikiTagVo> tagList = null;
 
-		tagList = (List<WikiTagVo>) getSqlSession().selectList("CommonManage.getTagList", mapper);
+		tagList = getSqlSession().selectList("CommonManage.getTagList", mapper);
 		return tagList;
 	}
 
@@ -46,7 +46,7 @@ public class TagDaoImpl extends SqlSessionDaoSupport implements TagDao {
 	@Override
 	public List<Integer> getTagNameList(String tagName) throws Throwable {
 		List<Integer> tagList = null;
-		tagList = (List<Integer>) getSqlSession().selectList("CommonManage.getTagNameList", tagName);
+		tagList = getSqlSession().selectList("CommonManage.getTagNameList", tagName);
 		return tagList;
 	}
 
@@ -54,7 +54,7 @@ public class TagDaoImpl extends SqlSessionDaoSupport implements TagDao {
 	@Override
 	public List<WikiVo> getWikiListByTagIdx(List<Integer> wikiListIdx) throws Throwable {
 		List<WikiVo> wikiList = null;
-		wikiList = (List<WikiVo>) getSqlSession().selectList("CommonManage.getWikiListByTagIdx" , wikiListIdx);
+		wikiList = getSqlSession().selectList("CommonManage.getWikiListByTagIdx" , wikiListIdx);
 		return wikiList;
 	}
 
@@ -62,7 +62,7 @@ public class TagDaoImpl extends SqlSessionDaoSupport implements TagDao {
 	public List<WeSpace> getSpaceIdxByWikiIdx(List<Integer> wikiListIdx) throws Throwable {
 		List<WeSpace> spaceList = null;
 
-		spaceList = (List<WeSpace>) getSqlSession().selectList("CommonManage.getSpaceIdxByWikiIdx" , wikiListIdx);
+		spaceList = getSqlSession().selectList("CommonManage.getSpaceIdxByWikiIdx" , wikiListIdx);
 		return spaceList;
 	}
 
@@ -70,7 +70,7 @@ public class TagDaoImpl extends SqlSessionDaoSupport implements TagDao {
 	public List<WeSpace> getSpaceInfoBySpaceIdx(List<Integer> spaceListIdx) throws Throwable {
 		List<WeSpace> spaceList = null;
 
-		spaceList = (List<WeSpace>) getSqlSession().selectList("CommonManage.getSpaceInfoByTagIdx" , spaceListIdx);
+		spaceList = getSqlSession().selectList("CommonManage.getSpaceInfoByTagIdx" , spaceListIdx);
 		return spaceList;
 	}
 

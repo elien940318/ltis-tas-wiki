@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.ltis.taswiki.web.domain.WeMenu;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 
@@ -23,7 +23,7 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("menuDao")
-public class MenuDaoImpl extends SqlSessionDaoSupport implements MenuDao {
+public class MenuDaoImpl extends AutowiredSqlSessionDaoSupport implements MenuDao {
 
 	/*
 	@SuppressWarnings("unchecked")
@@ -34,7 +34,7 @@ public class MenuDaoImpl extends SqlSessionDaoSupport implements MenuDao {
 		mapper.put("weUserIdx", weUserIdx);
 		mapper.put("weGrade", weGrade);
 		
-		return (List<WeMenu>) getSqlSession().selectList("CommonManage.getSubMenuByAuth", mapper);
+		return getSqlSession().selectList("CommonManage.getSubMenuByAuth", mapper);
 	}
 	*/
 	

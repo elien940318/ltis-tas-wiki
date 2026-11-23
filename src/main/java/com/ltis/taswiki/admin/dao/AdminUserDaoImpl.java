@@ -17,7 +17,7 @@ import com.ltis.taswiki.web.domain.WeProfile;
 import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.vo.GroupUserVo;
 import com.ltis.taswiki.web.vo.MailSendUserVo;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -25,14 +25,14 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("adminUserDao")
-public class AdminUserDaoImpl extends SqlSessionDaoSupport implements AdminUserDao {
+public class AdminUserDaoImpl extends AutowiredSqlSessionDaoSupport implements AdminUserDao {
 
 	
 	@Override
 	public List<MailSendUserVo> getUserListMailInfo(WeUser weUser) throws Throwable {
 		
 		List<MailSendUserVo> mailSendUserVo = null;
-		mailSendUserVo = (List<MailSendUserVo>) getSqlSession().selectList("AdminManage.getUserListMailInfo", weUser);
+		mailSendUserVo = getSqlSession().selectList("AdminManage.getUserListMailInfo", weUser);
 		return mailSendUserVo;
 	}
 	
@@ -43,7 +43,7 @@ public class AdminUserDaoImpl extends SqlSessionDaoSupport implements AdminUserD
 		mapper.put("weAuthYn", weUser.getWe_user_auth_yn());
 		
 		List<MailSendUserVo> mailSendUserVo = null;
-		mailSendUserVo = (List<MailSendUserVo>) getSqlSession().selectList("AdminManage.getUserAwayList", mapper);
+		mailSendUserVo = getSqlSession().selectList("AdminManage.getUserAwayList", mapper);
 		return mailSendUserVo;
 	}
 
@@ -51,7 +51,7 @@ public class AdminUserDaoImpl extends SqlSessionDaoSupport implements AdminUserD
 	@Override
 	public List<MailSendUserVo> getUserListByGrade(WeProfile domain) throws Throwable {
 		List<MailSendUserVo> mailSendUserVo = null;
-		mailSendUserVo = (List<MailSendUserVo>) getSqlSession().selectList("AdminManage.getUserListByGrade", domain);
+		mailSendUserVo = getSqlSession().selectList("AdminManage.getUserListByGrade", domain);
 		return mailSendUserVo;
 	}
 
@@ -59,7 +59,7 @@ public class AdminUserDaoImpl extends SqlSessionDaoSupport implements AdminUserD
 	@Override
 	public List<MailSendUserVo> getUserListByGroup(GroupUserVo groupUser) throws Throwable {
 		List<MailSendUserVo> mailSendUserVo = null;
-		mailSendUserVo = (List<MailSendUserVo>) getSqlSession().selectList("AdminManage.getUserListByGroup", groupUser);
+		mailSendUserVo = getSqlSession().selectList("AdminManage.getUserListByGroup", groupUser);
 		return mailSendUserVo;
 	}
 

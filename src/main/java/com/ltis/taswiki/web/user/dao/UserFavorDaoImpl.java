@@ -14,7 +14,7 @@ import java.util.List;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.WikiFavoriteVo;
 import com.ltis.taswiki.web.vo.WikiLogVo;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 
@@ -23,12 +23,12 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("userFavorDao")
-public class UserFavorDaoImpl extends SqlSessionDaoSupport implements UserFavorDao {
+public class UserFavorDaoImpl extends AutowiredSqlSessionDaoSupport implements UserFavorDao {
 
 	@Override
 	public List<WikiFavoriteVo> getMyFavoriteSpaceList(Integer weUserIdx)  throws Throwable {
 		List<WikiFavoriteVo> wikiFavoriteVo = null;
-		wikiFavoriteVo = (List<WikiFavoriteVo>) getSqlSession().selectList("MemberManage.getMyFavoriteSpaceList" , weUserIdx); 
+		wikiFavoriteVo = getSqlSession().selectList("MemberManage.getMyFavoriteSpaceList" , weUserIdx); 
 		
 		return wikiFavoriteVo;
 	}
@@ -37,7 +37,7 @@ public class UserFavorDaoImpl extends SqlSessionDaoSupport implements UserFavorD
 	@Override
 	public List<WikiFavoriteVo> getMyFavoriteWikiList(Integer weUserIdx)  throws Throwable {
 		List<WikiFavoriteVo> wikiFavoriteVo = null;
-		wikiFavoriteVo = (List<WikiFavoriteVo>) getSqlSession().selectList("MemberManage.getMyFavoriteWikiList" , weUserIdx); 
+		wikiFavoriteVo = getSqlSession().selectList("MemberManage.getMyFavoriteWikiList" , weUserIdx); 
 		
 		return wikiFavoriteVo;
 	}

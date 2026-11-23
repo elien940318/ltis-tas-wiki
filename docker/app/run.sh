@@ -30,9 +30,9 @@ sed -i "s#jdbc:mysql://[^:/]*:3306#jdbc:mysql://${DB_HOST}:3306#" "${JDBC}"
 echo "[taswiki] $(grep '^jdbc.url' "${JDBC}")"
 
 if [ "${TASWIKI_DEBUG:-false}" = "true" ]; then
-  # 원격 디버깅(JPDA). JDK 8에서는 포트만 쓰면 모든 인터페이스에 바인딩된다.
+  # 원격 디버깅(JPDA). JDK 9+는 포트만 쓰면 localhost에만 바인딩되므로 *:포트로 모든 인터페이스에 연다.
   # 호스트 쪽 공개 범위는 docker-compose.yml에서 127.0.0.1로 제한한다.
-  export JPDA_ADDRESS="${JPDA_ADDRESS:-8000}" JPDA_TRANSPORT=dt_socket JPDA_SUSPEND=n
+  export JPDA_ADDRESS="${JPDA_ADDRESS:-*:8000}" JPDA_TRANSPORT=dt_socket JPDA_SUSPEND=n
   echo "[taswiki] debug mode: JPDA listening on ${JPDA_ADDRESS}"
   exec /usr/local/tomcat/bin/catalina.sh jpda run
 fi

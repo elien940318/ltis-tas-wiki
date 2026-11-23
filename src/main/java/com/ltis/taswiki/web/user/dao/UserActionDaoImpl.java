@@ -18,7 +18,7 @@ import com.ltis.taswiki.web.domain.WeSpaceJoin;
 import com.ltis.taswiki.web.system.SystemConst;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.WikiLogVo;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
@@ -29,7 +29,7 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("userActionDao")
-public class UserActionDaoImpl extends SqlSessionDaoSupport implements UserActionDao {
+public class UserActionDaoImpl extends AutowiredSqlSessionDaoSupport implements UserActionDao {
 	
 	Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -37,7 +37,7 @@ public class UserActionDaoImpl extends SqlSessionDaoSupport implements UserActio
 	@Override
 	public List<WikiLogVo> getMyWikiLogAction(MemberSessionVo memberSessionVo) throws Throwable {
 		List<WikiLogVo> wikiLogList = null;
-		wikiLogList = (List<WikiLogVo>) getSqlSession().selectList("MemberManage.getMyWikiLogAction" , memberSessionVo); 
+		wikiLogList = getSqlSession().selectList("MemberManage.getMyWikiLogAction" , memberSessionVo); 
 		
 		return wikiLogList;
 	}
@@ -47,7 +47,7 @@ public class UserActionDaoImpl extends SqlSessionDaoSupport implements UserActio
 	public List<WikiLogVo> getSpaceInfoByIdx(List<Integer> wikiSpaceIdxList) throws Throwable {
 		List<WikiLogVo> wikiLogList = null;
 				
-		wikiLogList = (List<WikiLogVo>) getSqlSession().selectList("MemberManage.getSpaceInfoByIdx" , wikiSpaceIdxList); 
+		wikiLogList = getSqlSession().selectList("MemberManage.getSpaceInfoByIdx" , wikiSpaceIdxList); 
 		
 		return wikiLogList;
 	}
@@ -67,7 +67,7 @@ public class UserActionDaoImpl extends SqlSessionDaoSupport implements UserActio
 		}
 		
 		
-		joinList = (List<WeSpaceJoin>) getSqlSession().selectList("MemberManage.getUserSpaceJoinList" , joinDomain); 
+		joinList = getSqlSession().selectList("MemberManage.getUserSpaceJoinList" , joinDomain); 
 		
 		return joinList;
 	}

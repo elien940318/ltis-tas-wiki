@@ -19,7 +19,7 @@ public abstract class StaticSqlBuilder implements SqlSource {
 	}
 
 	protected void parse(SqlSourceBuilder sqlSourceParser, String sql, Class<?> clazz) {
-		this.sqlSource = sqlSourceParser.parse(sql, clazz);
+		this.sqlSource = sqlSourceParser.parse(sql, clazz, new java.util.HashMap<String, Object>());
 	}
 }
  

@@ -15,7 +15,7 @@ docker-compose.yml
  │         02 개발 계정   ← docker/mysql/initdb/02-dev-users.sql (관리자를 1번 사용자로)
  │         03 기본 데이터 ← src/main/webapp/WEB-INF/databases/mysql/data_insert.sql (기본 데이터 원본)
  │         04 개발 추가   ← docker/mysql/initdb/04-dev-extras.sql (테스트 사용자 기본 그룹 가입)
- └─ app    (profile: app) Tomcat 7 + JDK 8 + Maven (docker/app/Dockerfile), 호스트 포트 8080
+ └─ app    (profile: app) Tomcat 9 + JDK 11 + Maven (docker/app/Dockerfile), 호스트 포트 8080
       └─ 소스를 읽기 전용으로 마운트 → 컨테이너 안에서 mvn clean package(테스트 생략) → 펼친 웹앱을 ROOT로 배포
          Maven 로컬 저장소는 named volume m2-cache에 캐시
          JDBC 호스트만 컨테이너 안의 복사본에서 mysql로 바꿈
@@ -33,7 +33,7 @@ docker-compose.yml
 | 관리자 계정 | 시드(`02-dev-users.sql`)가 1번 사용자로 만듦. 앱의 초기 관리자 자동 생성(`TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD`)은 사용자가 있으면 동작하지 않음 | 웹 인스톨러는 2026-11-23 제거(R-023). 사용자가 없는 DB를 시험할 때만 두 환경 변수를 주고 `docker compose --profile app up -d app` |
 | 접속 정보 | `root` / `pass`, DB `glider` | 저장소의 `jdbc.properties`(Eclipse 실행 기준 `127.0.0.1:3306`)를 수정하지 않고 그대로 쓰기 위해서. **로컬 전용** |
 | 앱 컨테이너 | 선택 사항(`--profile app`) | IDE에서 실행해도 되고, JDK 없이 컨테이너로 실행해도 됨 |
-| 앱 컨테이너 빌드 | `tomcat:7-jdk8`에 Maven을 더한 로컬 이미지(`docker/app/Dockerfile`). 빌드 출력은 컨테이너 안(`/tmp/target`) | 소스 마운트가 읽기 전용이라 저장소에 `target/`을 만들지 않는다. 운영 이미지는 로드맵 10단계에서 따로 만든다 |
+| 앱 컨테이너 빌드 | `tomcat:9.0-jdk11-temurin`에 Maven을 더한 로컬 이미지(`docker/app/Dockerfile`). 빌드 출력은 컨테이너 안(`/tmp/target`) | 소스 마운트가 읽기 전용이라 저장소에 `target/`을 만들지 않는다. 운영 이미지는 로드맵 10단계에서 따로 만든다 |
 
 ## 개발 계정 (로컬 전용, `02-dev-users.sql`)
 | 아이디 | 비밀번호 | 등급 | 용도 |

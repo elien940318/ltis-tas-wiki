@@ -24,14 +24,13 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-    <!-- Spring 3.0은 Java 8 바이트코드를 읽지 못한다. 4단계(Spring 5.3) 전까지 1.6 유지 -->
-    <maven.compiler.source>1.6</maven.compiler.source>
-    <maven.compiler.target>1.6</maven.compiler.target>
+    <!-- Java 11 (2026-11-23 4단계, R-015. 전에는 Spring 3.0 때문에 1.6) -->
+    <maven.compiler.release>11</maven.compiler.release>
     <!-- 빌드 출력 위치. 소스를 읽기 전용으로 마운트한 컨테이너에서는 -Dbuild.dir=/tmp/target 처럼 바꾼다 -->
     <build.dir>${project.basedir}/target</build.dir>
 
-    <spring.version>3.0.5.RELEASE</spring.version>
-    <spring-security.version>3.0.5.RELEASE</spring-security.version>
+    <spring.version>5.3.39</spring.version>
+    <spring-security.version>5.7.14</spring-security.version>
     <slf4j.version>1.6.4</slf4j.version>
     <poi.version>3.8</poi.version>
   </properties>
@@ -62,28 +61,24 @@
   </dependencyManagement>
 
   <dependencies>
-    <!-- ===== 컨테이너 제공 (Tomcat 7) ===== -->
-    <dependency><groupId>javax.servlet</groupId><artifactId>javax.servlet-api</artifactId><version>3.0.1</version><scope>provided</scope></dependency>
-    <dependency><groupId>javax.servlet.jsp</groupId><artifactId>jsp-api</artifactId><version>2.2</version><scope>provided</scope></dependency>
+    <!-- ===== 컨테이너 제공 (Tomcat 9) ===== -->
+    <dependency><groupId>javax.servlet</groupId><artifactId>javax.servlet-api</artifactId><version>4.0.1</version><scope>provided</scope></dependency>
+    <dependency><groupId>javax.servlet.jsp</groupId><artifactId>javax.servlet.jsp-api</artifactId><version>2.3.3</version><scope>provided</scope></dependency>
 
-    <!-- ===== Spring 3.0.5 ===== -->
+    <!-- ===== Spring 5.3 ===== -->
     <dependency><groupId>org.springframework</groupId><artifactId>spring-core</artifactId><version>${spring.version}</version></dependency>
     <dependency><groupId>org.springframework</groupId><artifactId>spring-beans</artifactId><version>${spring.version}</version></dependency>
     <dependency><groupId>org.springframework</groupId><artifactId>spring-context</artifactId><version>${spring.version}</version></dependency>
     <dependency><groupId>org.springframework</groupId><artifactId>spring-context-support</artifactId><version>${spring.version}</version></dependency>
     <dependency><groupId>org.springframework</groupId><artifactId>spring-aop</artifactId><version>${spring.version}</version></dependency>
-    <dependency><groupId>org.springframework</groupId><artifactId>spring-asm</artifactId><version>${spring.version}</version></dependency>
     <dependency><groupId>org.springframework</groupId><artifactId>spring-expression</artifactId><version>${spring.version}</version></dependency>
     <dependency><groupId>org.springframework</groupId><artifactId>spring-jdbc</artifactId><version>${spring.version}</version></dependency>
     <dependency><groupId>org.springframework</groupId><artifactId>spring-tx</artifactId><version>${spring.version}</version></dependency>
     <dependency><groupId>org.springframework</groupId><artifactId>spring-web</artifactId><version>${spring.version}</version></dependency>
     <dependency><groupId>org.springframework</groupId><artifactId>spring-webmvc</artifactId><version>${spring.version}</version></dependency>
-    <!-- 기존 jar는 3.0.6이었다. 다른 Spring 모듈과 버전을 맞춤 -->
     <dependency><groupId>org.springframework</groupId><artifactId>spring-oxm</artifactId><version>${spring.version}</version></dependency>
-    <!-- 프록시용. 기존 com.springsource.net.sf.cglib-2.1.3.jar와 같은 버전 -->
-    <dependency><groupId>cglib</groupId><artifactId>cglib-nodep</artifactId><version>2.1_3</version></dependency>
 
-    <!-- ===== Spring Security 3.0.5 ===== -->
+    <!-- ===== Spring Security 5.7 ===== -->
     <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-core</artifactId><version>${spring-security.version}</version>
       <exclusions>
         <!-- AspectJ 방식 메서드 보안(protect-pointcut)을 쓰지 않는다. 기존 lib에도 없었다 -->
@@ -101,9 +96,9 @@
     </dependency>
 
     <!-- ===== 데이터 접근 ===== -->
-    <dependency><groupId>org.mybatis</groupId><artifactId>mybatis</artifactId><version>3.0.6</version></dependency>
-    <dependency><groupId>org.mybatis</groupId><artifactId>mybatis-spring</artifactId><version>1.0.2</version></dependency>
-    <dependency><groupId>mysql</groupId><artifactId>mysql-connector-java</artifactId><version>5.1.21</version></dependency>
+    <dependency><groupId>org.mybatis</groupId><artifactId>mybatis</artifactId><version>3.5.16</version></dependency>
+    <dependency><groupId>org.mybatis</groupId><artifactId>mybatis-spring</artifactId><version>2.1.2</version></dependency>
+    <dependency><groupId>mysql</groupId><artifactId>mysql-connector-java</artifactId><version>5.1.49</version></dependency>
     <dependency><groupId>commons-dbcp</groupId><artifactId>commons-dbcp</artifactId><version>1.4</version></dependency>
     <dependency><groupId>commons-pool</groupId><artifactId>commons-pool</artifactId><version>1.5.4</version></dependency>
     <!-- SQL 로그 프록시 (applicationContext-jdbc.xml의 Log4jdbcProxyDataSource) -->
@@ -112,13 +107,15 @@
     <!-- ===== 웹 ===== -->
     <dependency><groupId>opensymphony</groupId><artifactId>sitemesh</artifactId><version>2.4.2</version></dependency>
     <dependency><groupId>javax.servlet</groupId><artifactId>jstl</artifactId><version>1.2</version></dependency>
-    <dependency><groupId>commons-fileupload</groupId><artifactId>commons-fileupload</artifactId><version>1.2.1</version></dependency>
+    <dependency><groupId>commons-fileupload</groupId><artifactId>commons-fileupload</artifactId><version>1.5</version></dependency>
     <dependency><groupId>javax.validation</groupId><artifactId>validation-api</artifactId><version>1.0.0.GA</version></dependency>
     <dependency><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></dependency>
+    <!-- @Resource·@PostConstruct. Java 11에서 JDK에서 빠짐 -->
+    <dependency><groupId>javax.annotation</groupId><artifactId>javax.annotation-api</artifactId><version>1.3.2</version></dependency>
 
     <!-- ===== JSON·XML·피드 ===== -->
-    <!-- 기존 jackson-all-1.9.3. 코드에서 직접 쓰지 않고 MappingJacksonHttpMessageConverter가 mapper만 쓴다 -->
-    <dependency><groupId>org.codehaus.jackson</groupId><artifactId>jackson-mapper-asl</artifactId><version>1.9.3</version></dependency>
+    <!-- Jackson 2 (메시지 변환기 MappingJackson2HttpMessageConverter, ApiResponses). 2026-11-23 1.9에서 올림 -->
+    <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.15.4</version></dependency>
     <dependency><groupId>net.sf.json-lib</groupId><artifactId>json-lib</artifactId><version>2.1</version><classifier>jdk15</classifier></dependency>
     <dependency><groupId>net.sf.ezmorph</groupId><artifactId>ezmorph</artifactId><version>1.0.4</version></dependency>
     <dependency><groupId>net.sf.flexjson</groupId><artifactId>flexjson</artifactId><version>1.9.2</version></dependency>
@@ -160,8 +157,8 @@
     </dependency>
 
     <!-- ===== 테스트 ===== -->
-    <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.10</version><scope>test</scope></dependency>
-    <dependency><groupId>org.hamcrest</groupId><artifactId>hamcrest-library</artifactId><version>1.1</version><scope>test</scope></dependency>
+    <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope></dependency>
+    <dependency><groupId>org.hamcrest</groupId><artifactId>hamcrest-library</artifactId><version>1.3</version><scope>test</scope></dependency>
     <dependency><groupId>org.mockito</groupId><artifactId>mockito-all</artifactId><version>1.8.5</version><scope>test</scope></dependency>
     <dependency><groupId>org.springframework</groupId><artifactId>spring-test</artifactId><version>${spring.version}</version><scope>test</scope></dependency>
   </dependencies>

@@ -19,7 +19,7 @@ import org.springframework.security.authentication.AuthenticationTrustResolver;
 import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.GrantedAuthorityImpl;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 
@@ -39,12 +39,12 @@ public class AuthenticationUtils {
 		return SecurityContextHolder.getContext().getAuthentication();
 	}
 
-	public static Collection<GrantedAuthority> getAuthorities() {
+	public static Collection<? extends GrantedAuthority> getAuthorities() {
 		return getAuthentication().getAuthorities();
 	}
 
 	public static boolean hasRole(GliderAuthorityType authorityType) {
-		return getAuthorities().contains(new GrantedAuthorityImpl(authorityType.name()));
+		return getAuthorities().contains(new SimpleGrantedAuthority(authorityType.name()));
 	}
 
 	public static MemberSessionVo getGliderwikiUser() {

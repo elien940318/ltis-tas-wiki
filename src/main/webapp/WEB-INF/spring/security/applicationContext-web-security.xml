@@ -4,21 +4,22 @@
 	xmlns:context="http://www.springframework.org/schema/context"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-		http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security-3.0.xsd
+		http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd
 		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
 		
 	<beans:import resource="classpath:/com/ltis/taswiki/web/system/security/applicationContext-common-security.xml" />
 
 
+	<!--
+		R-041 (2026-11-23): 로그인하지 않은 사용자는 로그인·가입·아이디 찾기만 쓴다.
+		보안 필터를 거치지 않는 경로(security="none", Security 3.0의 filters="none")는 로그인 화면에 필요한 정적 파일뿐이다.
+		업로드 파일(/resource/real, /resource/temp)과 HTML 내보내기(/wiki/htmlDownload, /wiki/getHtmlFile)는
+		맨 끝의 /** 규칙(로그인 필요)을 따른다.
+	-->
+	<http pattern="/resource/glider/**" security="none" />
+	<http pattern="/resource/libs/**" security="none" />
+
 	<http use-expressions="true" access-decision-manager-ref="accessDecisionManager" entry-point-ref="authenticationEntryPoint">
-		<!--
-			R-041 (2026-11-23): 로그인하지 않은 사용자는 로그인·가입·아이디 찾기만 쓴다.
-			보안 필터를 거치지 않는 경로(filters="none")는 로그인 화면에 필요한 정적 파일뿐이다.
-			업로드 파일(/resource/real, /resource/temp)과 HTML 내보내기(/wiki/htmlDownload, /wiki/getHtmlFile)는
-			맨 끝의 /** 규칙(로그인 필요)을 따른다.
-		-->
-		<intercept-url pattern="/resource/glider/**" filters="none" />
-		<intercept-url pattern="/resource/libs/**" filters="none" />
 		<intercept-url pattern="/resource/data/**" access="hasRole('ROLE_USER') and leastLevel(9)" />
 
 		<!-- REST API (R-022, sdd/01_planning/05_api/api-conventions.md). 먼저 맞는 규칙이 적용된다 -->
@@ -61,22 +62,39 @@
 
 		<custom-filter ref="ipFilter" before="FILTER_SECURITY_INTERCEPTOR"/>
 
-		<!-- (위 http 요소의 entry-point-ref) /api/**는 로그인 화면 대신 401 JSON -->
+		<!-- (위 http 요소의 entry-point-ref) /api/**는 로그인 화면 대신 401 JSON
+		     R-015 (Security 5.7): 파라미터 이름은 Security 3.0 기본값을 그대로 쓴다(JSP 폼이 j_username·j_password).
+		     로그인 성공 기본 주소(/dashboard)는 성공 처리기의 defaultTargetUrl -->
 		<form-login
 			login-processing-url="/user/login"
 			login-page="/"
-			default-target-url="/dashboard" always-use-default-target="false"
+			username-parameter="j_username"
+			password-parameter="j_password"
 			authentication-success-handler-ref="authenticationSuccessHandler"
 			authentication-failure-handler-ref="authenticationFailureHandler" />
 
-		<remember-me key="gliderWikiUser" />
+		<remember-me key="gliderWikiUser"
+			remember-me-parameter="_spring_security_remember_me"
+			remember-me-cookie="SPRING_SECURITY_REMEMBER_ME_COOKIE" />
 
 		<logout logout-url="/logout" success-handler-ref="gliderwikiLogoutHandler" />
+
+		<!-- leastLevel(n) 표현식. JSP의 sec:authorize도 이 처리기를 쓴다 -->
+		<expression-handler ref="expressionHandler" />
+
+		<!-- Security 4부터 기본으로 켜지는 보안 헤더는 그대로 쓴다.
+		     첨부 내려받기·업로드가 같은 출처 iframe을 쓰므로 X-Frame-Options만 SAMEORIGIN -->
+		<headers>
+			<frame-options policy="SAMEORIGIN" />
+		</headers>
+
+		<!-- CSRF는 R-026에서 켠다(4단계 다음 작업). 프레임워크 교체(R-015)와 나눠서 원인을 좁히려고 잠시 끈다 -->
+		<csrf disabled="true" />
 
 	</http>
 
 	<beans:bean id="authenticationEntryPoint" class="com.ltis.taswiki.web.system.security.ApiAwareAuthenticationEntryPoint">
-		<beans:property name="loginFormUrl" value="/" />
+		<beans:constructor-arg value="/" />
 	</beans:bean>
 
 </beans:beans>

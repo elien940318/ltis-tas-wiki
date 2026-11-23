@@ -1,6 +1,6 @@
 # 검증 하네스 (현재 기준)
 
-빌드는 Maven(`pom.xml`)으로 한다. 로컬에 JDK·Maven이 없어도 되도록 **앱 컨테이너 이미지**(`docker/app/Dockerfile`: Tomcat 7 + JDK 8 + Maven)로 실행한다.
+빌드는 Maven(`pom.xml`)으로 한다. 로컬에 JDK·Maven이 없어도 되도록 **앱 컨테이너 이미지**(`docker/app/Dockerfile`: Tomcat 9 + JDK 11 + Maven)로 실행한다.
 저장소는 컨테이너의 `/src`에 읽기 전용으로 마운트되므로 빌드 출력은 `-Dbuild.dir=/tmp/target`으로 컨테이너 안에 둔다. Maven 로컬 저장소는 named volume `m2-cache`에 캐시된다.
 아래 명령은 저장소 루트에서 실행한다. Git Bash, PowerShell, Mac·Linux 셸 모두 같다.
 - Git Bash가 `/src/pom.xml`을 `C:/Program Files/Git/src/pom.xml`로 바꿔서 "POM file ... does not exist"가 나오면 먼저 `export MSYS_NO_PATHCONV=1`을 실행한다(2026-11-23 확인. PC의 Git Bash 설정에 따라 다르다).

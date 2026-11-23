@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.ltis.taswiki.web.domain.WeMenu;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 
@@ -23,7 +23,7 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("commonInfoDao")
-public class CommonInfoDaoImpl extends SqlSessionDaoSupport implements CommonInfoDao{
+public class CommonInfoDaoImpl extends AutowiredSqlSessionDaoSupport implements CommonInfoDao{
 
 	@SuppressWarnings("unchecked")
 	@Override
@@ -33,7 +33,7 @@ public class CommonInfoDaoImpl extends SqlSessionDaoSupport implements CommonInf
 		mapper.put("weUserIdx", weUserIdx);
 		mapper.put("weGrade", weGrade);
 		
-		return (List<WeMenu>) getSqlSession().selectList("CommonManage.getSubMenuByAuth", mapper);
+		return getSqlSession().selectList("CommonManage.getSubMenuByAuth", mapper);
 	}
 
 	@Override
@@ -44,7 +44,7 @@ public class CommonInfoDaoImpl extends SqlSessionDaoSupport implements CommonInf
 		mapper.put("weUserIdx", weUserIdx+"");
 		mapper.put("weGrade", we_grade+"");
 		
-		return  (List<WeMenu>) getSqlSession().selectList("CommonManage.getTitleMenuByAuth", mapper);
+		return  getSqlSession().selectList("CommonManage.getTitleMenuByAuth", mapper);
 	}
 	
 }

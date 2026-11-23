@@ -37,7 +37,7 @@
 ## 현재 환경 메모 (2026-11-23)
 - 배포 환경(DEV/PROD)이 아직 없다. 로컬에서 리팩토링하는 단계이며, 나중에 Docker로 운영하는 것이 목표다.
 - 사내 내부망 전용이다. **메일 기능은 없고**(R-033), 가입한 계정은 관리자가 승인한다. 로그인은 자체 ID/PW이며 나중에 다른 프로젝트의 계정과 연동한다(R-034, R-035).
-- 빌드는 Maven(`pom.xml`)이다. 로컬에 JDK·Maven이 없어도 앱 컨테이너 이미지(Tomcat 7 + JDK 8 + Maven)로 빌드·테스트·기동한다. 방법은 `04_verify/10_test/README.md`를 참고한다.
+- 빌드는 Maven(`pom.xml`)이다. 로컬에 JDK·Maven이 없어도 앱 컨테이너 이미지(Tomcat 9 + JDK 11 + Maven)로 빌드·테스트·기동한다. 방법은 `04_verify/10_test/README.md`를 참고한다.
 - 로컬 DB와 앱은 `docker compose --profile app up -d`로 띄운다. 개발 계정은 `admin@taswiki.local` / `user@taswiki.local`, 비밀번호 `taswiki1234`이다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
 - 웹 인스톨러는 없다(R-023). 새 DB는 SQL 파일로 만들고, 관리자는 앱이 시작될 때 환경 변수로 만든다(`01_planning/04_data/schema-management.md`). Flyway는 5단계에서 넣는다.
 - 자동화 테스트 묶음(Playwright 등)과 `99_toolchain`의 도구는 아직 없다. 단위 테스트는 `mvn test`로 돌린다(`04_verify/10_test/README.md` B4, 기준선 24건·실패 0).

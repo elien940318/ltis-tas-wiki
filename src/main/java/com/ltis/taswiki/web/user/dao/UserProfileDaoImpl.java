@@ -12,7 +12,7 @@ package com.ltis.taswiki.web.user.dao;
 import java.util.Map;
 
 import com.ltis.taswiki.web.domain.WeUser;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("userProfileDao")
-public class UserProfileDaoImpl extends SqlSessionDaoSupport implements UserProfileDao {
+public class UserProfileDaoImpl extends AutowiredSqlSessionDaoSupport implements UserProfileDao {
 
 	
 	@Override

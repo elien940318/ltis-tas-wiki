@@ -15,7 +15,7 @@ import java.util.Map;
 import com.ltis.taswiki.web.domain.WeSpaceUser;
 import com.ltis.taswiki.web.vo.GroupUserVo;
 import com.ltis.taswiki.web.vo.SpaceInfoVo;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 import com.google.common.collect.Maps;
@@ -25,7 +25,7 @@ import com.google.common.collect.Maps;
  *
  */
 @Repository("spaceDao")
-public class SpaceDao extends SqlSessionDaoSupport {
+public class SpaceDao extends AutowiredSqlSessionDaoSupport {
 
 	@SuppressWarnings("unchecked")
 	public List<GroupUserVo> getGroupUserList(int groupIdx) {

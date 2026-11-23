@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://java.sun.com/xml/ns/javaee" xmlns:web="http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd" xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd" version="2.5">
+<!-- Servlet 3.1 (Tomcat 9, R-015). 세션 추적 방식(session-config)을 쓰려고 2.5에서 올렸다.
+     metadata-complete: 2.5 때처럼 애너테이션·web-fragment를 읽지 않는다 -->
+<web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://xmlns.jcp.org/xml/ns/javaee" xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd" version="3.1" metadata-complete="true">
   <display-name>NightHawk</display-name>
   <context-param>
     <param-name>contextConfigLocation</param-name>
@@ -12,12 +14,10 @@
     <param-name>webAppRootKey</param-name>
     <param-value>myapp.root</param-value>
   </context-param>
-  <context-param>
-    <param-name>log4jConfigLocation</param-name>
-    <param-value>/WEB-INF/log4j.xml</param-value>
-  </context-param>
+  <!-- 로그 파일 경로(log4j.xml의 ${myapp.root})용 시스템 속성. Spring 5에서 Log4jConfigListener가 없어져서
+       log4j.xml은 클래스패스(src/main/resources)로 옮겼다(R-015). log4j 1.x → logback은 5단계 -->
   <listener>
-    <listener-class>org.springframework.web.util.Log4jConfigListener</listener-class>
+    <listener-class>org.springframework.web.util.WebAppRootListener</listener-class>
   </listener>
   <!-- 요청이 끝날 때 스레드에 남은 트랜잭션을 정리하는 안전망 (R-040). 다른 필터와 서블릿을 모두 감싸도록 맨 앞에 둔다 -->
   <filter>
@@ -96,6 +96,13 @@
     <servlet-name>applicationContext</servlet-name>
     <url-pattern>/NightHawk/*</url-pattern>
   </servlet-mapping>
+  <!-- 세션 ID는 쿠키로만 주고받는다(주소에 ;jsessionid=를 붙이지 않음). Security 5의 StrictHttpFirewall이 그런 주소를 거부한다(R-015) -->
+  <session-config>
+    <cookie-config>
+      <http-only>true</http-only>
+    </cookie-config>
+    <tracking-mode>COOKIE</tracking-mode>
+  </session-config>
   <welcome-file-list>
     <welcome-file>/index</welcome-file>
   </welcome-file-list>

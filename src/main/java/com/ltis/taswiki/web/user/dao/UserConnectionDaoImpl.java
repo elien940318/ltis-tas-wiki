@@ -13,7 +13,7 @@ import java.util.List;
 
 import com.ltis.taswiki.web.vo.AddFriendVo;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 
@@ -22,12 +22,12 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("userConnectionDao")
-public class UserConnectionDaoImpl extends SqlSessionDaoSupport implements UserConnectionDao {
+public class UserConnectionDaoImpl extends AutowiredSqlSessionDaoSupport implements UserConnectionDao {
 
 	@Override
 	public List<AddFriendVo> getMyConnection(MemberSessionVo memberSessionVo) throws Throwable {
 		List<AddFriendVo> addFriendVoList = null;
-		addFriendVoList = (List<AddFriendVo>) getSqlSession().selectList("MemberManage.getMyConnection" , memberSessionVo); 
+		addFriendVoList = getSqlSession().selectList("MemberManage.getMyConnection" , memberSessionVo); 
 		
 		return addFriendVoList;
 	}
@@ -36,7 +36,7 @@ public class UserConnectionDaoImpl extends SqlSessionDaoSupport implements UserC
 	@Override
 	public List<AddFriendVo> getConnectionToMe(MemberSessionVo memberSessionVo) throws Throwable {
 		List<AddFriendVo> addFriendVoList = null;
-		addFriendVoList = (List<AddFriendVo>) getSqlSession().selectList("MemberManage.getConnectionToMe" , memberSessionVo); 
+		addFriendVoList = getSqlSession().selectList("MemberManage.getConnectionToMe" , memberSessionVo); 
 		
 		return addFriendVoList;
 	}

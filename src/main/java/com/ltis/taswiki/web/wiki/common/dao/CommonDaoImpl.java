@@ -18,7 +18,7 @@ import com.ltis.taswiki.web.domain.WeFavorite;
 import com.ltis.taswiki.web.domain.WeGroupInfo;
 import com.ltis.taswiki.web.domain.WeProfile;
 import com.ltis.taswiki.web.vo.WikiVo;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -26,7 +26,7 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("commonDao")
-public class CommonDaoImpl extends SqlSessionDaoSupport implements  CommonDao {
+public class CommonDaoImpl extends AutowiredSqlSessionDaoSupport implements  CommonDao {
 
 
 	@Override

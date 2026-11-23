@@ -15,7 +15,7 @@ import java.util.List;
 import org.apache.log4j.Logger;
 import com.ltis.taswiki.framework.exception.DBHandleException;
 import com.ltis.taswiki.framework.orm.sql.EntityManager;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -26,7 +26,7 @@ import org.springframework.stereotype.Repository;
  */
 
 @Repository("entityDao")
-public class EntityDaoImpl <T extends Serializable> extends SqlSessionDaoSupport implements EntityDao<T> {
+public class EntityDaoImpl <T extends Serializable> extends AutowiredSqlSessionDaoSupport implements EntityDao<T> {
 	Logger logger = Logger.getLogger(this.getClass());
 	
 	EntityManager entityMgr;

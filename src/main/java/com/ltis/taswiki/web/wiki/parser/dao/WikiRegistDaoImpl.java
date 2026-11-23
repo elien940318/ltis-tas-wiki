@@ -14,7 +14,7 @@ import java.util.Map;
 
 import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.vo.WikiLogVo;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
@@ -26,7 +26,7 @@ import com.google.common.collect.Maps;
  *
  */
 @Repository("wikiRegistDao")
-public class WikiRegistDaoImpl extends SqlSessionDaoSupport implements WikiRegistDao {
+public class WikiRegistDaoImpl extends AutowiredSqlSessionDaoSupport implements WikiRegistDao {
 
 	Logger logger = LoggerFactory.getLogger(this.getClass());
 

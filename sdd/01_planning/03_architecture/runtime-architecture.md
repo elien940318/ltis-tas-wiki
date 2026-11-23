@@ -1,22 +1,24 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-23 (웹 인스톨러 제거, 초기 관리자 자동 생성 — `02_plan/06_iac/13-remove-web-installer.md`)
+최종 갱신: 2026-11-23 (Java 11 + Spring 5.3 / Security 5.7, Tomcat 9 — `02_plan/03_architecture/21-spring5-java11.md`)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
 |---|---|---|
-| 언어 | Java 1.6 소스·타깃 레벨 (빌드 JDK 8) | `pom.xml` `maven.compiler.source/target` |
-| 서블릿 컨테이너 | Tomcat 7, Servlet 3.0 (`web.xml`은 2.5 스키마) | `docker/app/Dockerfile` (`tomcat:7-jdk8`) |
-| 프레임워크 | Spring 3.0.5, Spring Security 3.0.5, MyBatis 3.0.6, SiteMesh 2.4. DWR은 2026-11-23 삭제(R-022) | `pom.xml` |
+| 언어 | Java 11 (`maven.compiler.release=11`, 빌드·실행 JDK 11) | `pom.xml` |
+| 서블릿 컨테이너 | Tomcat 9, Servlet 4.0 (`web.xml`은 3.1 스키마, `metadata-complete`) | `docker/app/Dockerfile` (`tomcat:9.0-jdk11-temurin`) |
+| 프레임워크 | Spring 5.3.39, Spring Security 5.7.14, MyBatis 3.5.16 + mybatis-spring 2.1.2, Jackson 2.15, SiteMesh 2.4. 설정은 XML. DWR은 2026-11-23 삭제(R-022) | `pom.xml` |
+| DB 연결 | MySQL 커넥터 5.1.49, commons-dbcp 1.4, log4jdbc. 접속 주소에 `useSSL=false`(JDK 11이 MySQL 5.7의 TLS를 거부), `sendFractionalSeconds=false`(밀리초를 보내면 저장 직후 같은 값으로 다시 조회하지 못함) | `jdbc.properties` |
+| 로그 | log4j 1.2 + slf4j. 설정은 클래스패스 `log4j.xml`, 파일 경로의 `${myapp.root}`는 `WebAppRootListener`가 채움. logback은 5단계 | `src/main/resources/log4j.xml`, `web.xml` |
 | 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`). Central에 없는 jar 1개(flexjson 1.9.2)는 저장소 안의 `lib/repo` | `pom.xml`, `lib/repo/README.md` |
 | Java 패키지 | `com.ltis.taswiki` (원본 `org.gliderwiki`에서 변경). 클래스 이름의 `Gliderwiki*`, DB 이름 `glider`는 원본 그대로 | `src/main/java/com/ltis/taswiki` |
 | 컨텍스트 경로 | ROOT 배포를 전제로 함. JSP가 `/resource/...` 같은 절대 경로를 씀 | `docker/app/run.sh` |
 
-> Spring 3.0.x는 Java 8 바이트코드를 읽지 못한다. 런타임 JDK는 8까지 쓸 수 있지만 컴파일은 `-target 1.6`(또는 1.7)로 해야 한다.
+> 2026-11-23 4단계(R-015)에서 Java 1.6·Spring 3.0.5·Tomcat 7에서 올렸다. 바뀐 프레임워크 기본값은 설정으로 기존 동작에 맞췄다(아래 "Spring 5 전환 메모").
 
 ## 런타임 구성 요소
 ```
-[브라우저] ──HTTP──▶ [Tomcat 7 + Glider 앱] ──JDBC──▶ [MySQL]
+[브라우저] ──HTTP──▶ [Tomcat 9 + Glider 앱] ──JDBC──▶ [MySQL]
 ```
 외부로 나가는 연결은 없다(gliderwiki.org 패치 서버 연동은 2026-11-23 R-042에서 제거).
 
@@ -58,6 +60,14 @@
 - 로그인 후에는 로그인 전에 보려던 주소(저장된 요청)로 돌아가고, 없으면 `/dashboard`로 간다(성공 처리기의 `defaultTargetUrl`). 로그인 폼에 `spring-security-redirect`를 넣으면 저장된 요청이 무시되므로 넣지 않는다(관리자 로그인 화면은 `/admin/index`로 고정).
 - **새 경로를 만들면 기본으로 로그인이 필요하다.** 비로그인으로 열어야 하면 보안 설정에 명시하고 이유를 주석으로 적는다.
 - 거부: 비로그인은 로그인 화면(`/api/**`는 401 JSON), 로그인했지만 권한이 없으면 403. GET은 오류 화면(레이아웃 포함), 그 밖의 방식은 `sendError(403)`(레이아웃의 `c:import`가 POST로 불려 500이 나던 문제 때문), `/api/**`는 403 JSON.
+
+## Spring 5 전환 메모 (2026-11-23, R-015 4단계 몫)
+바뀐 기본값을 설정으로 Spring 3.0 때 동작에 맞췄다. 새 코드를 쓸 때 알아야 할 것:
+- **MVC**: `<mvc:annotation-driven>`을 쓰지 않고 `RequestMappingHandlerMapping`·`RequestMappingHandlerAdapter`를 직접 선언한다(`applicationContext-servlet.xml`). 예외 처리기는 자체 `GliderwikiHandlerExceptionResolver` 하나다. `@LoginUser`는 `HandlerMethodArgumentResolver`. 접미사 패턴(`/x` = `/x.*`)은 켜 둔다.
+- **DAO**: `AutowiredSqlSessionDaoSupport`를 상속한다(mybatis-spring 2는 `SqlSessionFactory`를 스스로 주입하지 않는다). `selectList`는 제네릭이라 `(List<X>)` 형변환이 필요 없다.
+- **MyBatis 3.5 동적 SQL**: `Date` 값을 `''`와 비교하면 예외다. 날짜는 `!= null`만 확인한다.
+- **Security 5.7**: 폼 파라미터는 `j_username`·`j_password`·`_spring_security_remember_me`(3.0 이름을 설정으로 유지), `spring-security-redirect`는 성공·로그아웃 처리기의 `targetUrlParameter`. 보안 헤더 기본값(`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, 보호된 응답의 `Cache-Control: no-store`). `leastLevel(n)`은 `GliderwikiWebSecurityExpressionHandler`(`<expression-handler>`, JSP `sec:authorize`도 사용). **CSRF는 R-026(4단계 다음 작업)까지 꺼 둔다.**
+- **세션**: 쿠키로만 추적한다(`web.xml` `tracking-mode`). 주소에 `;jsessionid=`가 붙지 않고, 붙은 주소는 `StrictHttpFirewall`이 거부한다.
 
 ## 출력 이스케이프 (2026-11-23, R-025 3단계 몫)
 - 저장할 때는 이스케이프하지 않는다(DB에는 원문). **출력할 때 위치에 맞게 이스케이프한다.**

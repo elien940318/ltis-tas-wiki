@@ -3,8 +3,7 @@
 	xmlns:context="http://www.springframework.org/schema/context"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:p="http://www.springframework.org/schema/p"
 	xmlns:security="http://www.springframework.org/schema/security"
-	xsi:schemaLocation="http://cxf.apache.org/configuration/beans http://cxf.apache.org/schemas/configuration/cxf-beans.xsd
-		http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security-3.0.xsd
+	xsi:schemaLocation="http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd
 		http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
 		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
 	<security:global-method-security
@@ -26,13 +25,18 @@
 		class="com.ltis.taswiki.web.system.security.UserAuthenticationSuccessHandler">
 		<!-- R-041: 로그인 전에 보려던 주소(저장된 요청)가 있으면 그리로, 없으면 메인으로 -->
 		<property name="defaultTargetUrl" value="/dashboard" />
+		<!-- 관리자 로그인 폼의 이동 주소. Security 3.0은 기본으로 읽었고 4.0부터는 지정해야 읽는다(R-015) -->
+		<property name="targetUrlParameter" value="spring-security-redirect" />
 	</bean>
 
 	<bean id="authenticationFailureHandler"
 		class="com.ltis.taswiki.web.system.security.UserAuthenticationFailureHandler">
 	</bean>
 
-	<bean id="gliderwikiLogoutHandler" class="com.ltis.taswiki.web.system.security.GliderwikiLogoutHandler" />
+	<bean id="gliderwikiLogoutHandler" class="com.ltis.taswiki.web.system.security.GliderwikiLogoutHandler">
+		<!-- 관리자 로그아웃(/logout?spring-security-redirect=/admin/wikiadminlogin). 위와 같은 이유(R-015) -->
+		<property name="targetUrlParameter" value="spring-security-redirect" />
+	</bean>
 
 	<!-- 인증관련 모듈 -->
 	<bean id="authenticationProvider" class="com.ltis.taswiki.web.system.security.GliderwikiAuthenticationProvider"
@@ -54,14 +58,15 @@
 		<property name="sessionService" ref="sessionService" />
 	</bean>
 
+	<!-- Security 4부터 투표자 목록은 생성자로 받는다(R-015) -->
 	<bean id="accessDecisionManager" class="org.springframework.security.access.vote.AffirmativeBased">
-		<property name="decisionVoters">
+		<constructor-arg>
 			<list>
 				<bean class="org.springframework.security.web.access.expression.WebExpressionVoter">
 					<property name="expressionHandler" ref="expressionHandler" />
 				</bean>
 			</list>
-		</property>
+		</constructor-arg>
 	</bean>
 
 	<bean id="accessDeniedHandler" class="com.ltis.taswiki.web.system.security.GliderwikiAccessDeniedHandler">

@@ -19,7 +19,7 @@ public abstract class DynamicSqlBuilder implements SqlSource {
 	public abstract BoundSql getBoundSql(Object parameterObject);
 	
 	protected BoundSql getBoundSql(String sql, Object parameterObject) {
-		SqlSource sqlSource = sqlSourceParser.parse(sql, parameterObject.getClass());
+		SqlSource sqlSource = sqlSourceParser.parse(sql, parameterObject.getClass(), new java.util.HashMap<String, Object>());
 		BoundSql boundSql = sqlSource.getBoundSql(parameterObject);
 		return boundSql;
 	}

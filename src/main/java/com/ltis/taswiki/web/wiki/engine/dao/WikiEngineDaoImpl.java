@@ -12,7 +12,7 @@ import java.util.List;
 
 import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WeWikiBak;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
@@ -23,7 +23,7 @@ import org.springframework.stereotype.Repository;
  * @author jaeger
  */
 @Repository("wikiEngineDao")
-public class WikiEngineDaoImpl extends SqlSessionDaoSupport implements WikiEngineDao {
+public class WikiEngineDaoImpl extends AutowiredSqlSessionDaoSupport implements WikiEngineDao {
 
 	Logger logger = LoggerFactory.getLogger(this.getClass());
 

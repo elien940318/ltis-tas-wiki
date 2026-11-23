@@ -9,7 +9,6 @@
  */
 package com.ltis.taswiki.framework.util;
 
-import java.io.UnsupportedEncodingException;
 
 import org.springframework.web.util.UriUtils;
 
@@ -22,13 +21,8 @@ public class GliderWikiFunctions {
 	public static final String DEFAULT_CHAR_ENCODING = "utf-8";
 
 	public static String urlEncode(String string) {
-		String encoded;
-		try {
-			encoded = UriUtils.encodeFragment(string, DEFAULT_CHAR_ENCODING);
-		} catch (UnsupportedEncodingException e) {
-			throw new IllegalArgumentException(e.getMessage(), e);
-		}
-		return encoded;
+		// Spring 5의 UriUtils는 지원하지 않는 인코딩을 확인 예외로 던지지 않는다(R-015)
+		return UriUtils.encodeFragment(string, DEFAULT_CHAR_ENCODING);
 	}
 
 	/**

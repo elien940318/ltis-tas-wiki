@@ -17,6 +17,11 @@ import com.ltis.taswiki.api.ApiResponses;
  */
 public class ApiAwareAuthenticationEntryPoint extends LoginUrlAuthenticationEntryPoint {
 
+	/** Security 4부터 로그인 화면 주소는 생성자로 받는다 */
+	public ApiAwareAuthenticationEntryPoint(String loginFormUrl) {
+		super(loginFormUrl);
+	}
+
 	@Override
 	public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException)
 			throws IOException, ServletException {

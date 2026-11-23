@@ -56,7 +56,7 @@ public class InitialAdminCreator {
 
 		int userCount;
 		try {
-			userCount = jdbc.queryForInt("SELECT COUNT(*) FROM we_user");
+			userCount = jdbc.queryForObject("SELECT COUNT(*) FROM we_user", Integer.class);
 		} catch (RuntimeException e) {
 			// 스키마가 없는 DB 등. 앱 기동은 막지 않는다.
 			logger.warn("초기 관리자: 사용자 테이블을 조회하지 못해 건너뜁니다 ({})", e.getClass().getSimpleName());

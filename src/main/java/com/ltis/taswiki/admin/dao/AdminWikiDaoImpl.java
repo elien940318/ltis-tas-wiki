@@ -16,7 +16,7 @@ import java.util.Map;
 
 import com.ltis.taswiki.web.domain.WeSpace;
 import com.ltis.taswiki.web.domain.WeWiki;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 
@@ -25,7 +25,7 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("adminWikiDao")
-public class AdminWikiDaoImpl extends SqlSessionDaoSupport implements AdminWikiDao{
+public class AdminWikiDaoImpl extends AutowiredSqlSessionDaoSupport implements AdminWikiDao{
 
 
 	@Override
@@ -38,7 +38,7 @@ public class AdminWikiDaoImpl extends SqlSessionDaoSupport implements AdminWikiD
 		
 		List<WeWiki> list = null;
 		
-		list = (List<WeWiki>) getSqlSession().selectList("AdminManage.getWikiSearchList", mapper);
+		list = getSqlSession().selectList("AdminManage.getWikiSearchList", mapper);
 		return list;
 	}
 
@@ -60,7 +60,7 @@ public class AdminWikiDaoImpl extends SqlSessionDaoSupport implements AdminWikiD
 	public List<WeWiki> getWikiListMonth(Date month) throws Throwable {
 		List<WeWiki> list = null;
 		
-		list = (List<WeWiki>) getSqlSession().selectList("AdminManage.getWikiListMonth", month);
+		list = getSqlSession().selectList("AdminManage.getWikiListMonth", month);
 		return list;
 	}
 

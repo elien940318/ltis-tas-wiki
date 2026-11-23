@@ -15,7 +15,7 @@ import com.ltis.taswiki.web.domain.WeGroupInfo;
 import com.ltis.taswiki.web.domain.WeGroupUser;
 import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.vo.GroupUserVo;
-import org.mybatis.spring.support.SqlSessionDaoSupport;
+import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 
@@ -24,13 +24,13 @@ import org.springframework.stereotype.Repository;
  *
  */
 @Repository("adminGroupDao")
-public class AdminGroupDaoImpl extends SqlSessionDaoSupport implements AdminGroupDao {
+public class AdminGroupDaoImpl extends AutowiredSqlSessionDaoSupport implements AdminGroupDao {
 
 	
 	@Override
 	public List<WeGroupInfo> getGroupInfoList() throws Throwable {
 		List<WeGroupInfo> groupList = null;
-		groupList = (List<WeGroupInfo>) getSqlSession().selectList("AdminManage.getGroupInfoList");
+		groupList = getSqlSession().selectList("AdminManage.getGroupInfoList");
 		return groupList;
 	}
 
@@ -38,7 +38,7 @@ public class AdminGroupDaoImpl extends SqlSessionDaoSupport implements AdminGrou
 	@Override
 	public List<GroupUserVo> getGroupUserList(GroupUserVo groupUser) throws Throwable {
 		List<GroupUserVo> userList = null;
-		userList = (List<GroupUserVo>) getSqlSession().selectList("AdminManage.getGroupUserList" , groupUser);
+		userList = getSqlSession().selectList("AdminManage.getGroupUserList" , groupUser);
 		return userList;
 	}
 
@@ -46,7 +46,7 @@ public class AdminGroupDaoImpl extends SqlSessionDaoSupport implements AdminGrou
 	@Override
 	public List<WeUser> getSearchAdminList() throws Throwable {
 		List<WeUser> userList = null;
-		userList = (List<WeUser>) getSqlSession().selectList("AdminManage.getSearchAdminList");
+		userList = getSqlSession().selectList("AdminManage.getSearchAdminList");
 		return userList;
 	}
 

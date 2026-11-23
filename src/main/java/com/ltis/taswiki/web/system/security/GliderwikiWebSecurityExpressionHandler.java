@@ -9,11 +9,9 @@
  */
 package com.ltis.taswiki.web.system.security;
 
-import com.ltis.taswiki.util.RequestManager;
 import com.ltis.taswiki.web.system.SessionService;
-import org.springframework.expression.EvaluationContext;
-import org.springframework.expression.spel.support.StandardEvaluationContext;
-import org.springframework.security.access.expression.SecurityExpressionRoot;
+import org.springframework.security.access.expression.SecurityExpressionOperations;
+import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.FilterInvocation;
 import org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler;
@@ -30,12 +28,17 @@ public class GliderwikiWebSecurityExpressionHandler extends DefaultWebSecurityEx
 		this.sessionService = sessionService;
 	}
 
+	/**
+	 * leastLevel(n)을 쓰는 표현식 루트. Security 3.1부터 createEvaluationContext가 final이라
+	 * 루트 객체를 만드는 메서드를 바꾼다(R-015). 설정 값은 상위 클래스의 기본 구현과 같다.
+	 */
 	@Override
-	public EvaluationContext createEvaluationContext(Authentication authentication, FilterInvocation fi) {
-		StandardEvaluationContext ctx = (StandardEvaluationContext) super.createEvaluationContext(authentication, fi);
-
-		SecurityExpressionRoot root = new GliderwikiSecurityExpressionRoot(authentication, fi, sessionService);
-		ctx.setRootObject(root);
-		return ctx;
+	protected SecurityExpressionOperations createSecurityExpressionRoot(Authentication authentication, FilterInvocation fi) {
+		GliderwikiSecurityExpressionRoot root = new GliderwikiSecurityExpressionRoot(authentication, fi, sessionService);
+		root.setPermissionEvaluator(getPermissionEvaluator());
+		root.setTrustResolver(new AuthenticationTrustResolverImpl());
+		root.setRoleHierarchy(getRoleHierarchy());
+		root.setDefaultRolePrefix("ROLE_");
+		return root;
 	}
 }
