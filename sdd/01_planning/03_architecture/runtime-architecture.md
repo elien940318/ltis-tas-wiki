@@ -25,7 +25,7 @@
 | 구성 요소 | 필수 여부 | 설정 |
 |---|---|---|
 | MySQL (5.x 권장, 커넥터 5.1.21) | 필수 | `WEB-INF/spring/properties/jdbc/jdbc.properties` |
-| Gmail SMTP | 메일 기능과 인스톨 완료에 필요 | `WEB-INF/spring/properties/config/mail.properties` |
+| Gmail SMTP | 메일 기능과 인스톨 완료에 필요. **R-033(3단계)에서 메일 기능과 함께 제거 예정** (사내 내부망 전용, 2026-11-23 결정) | `WEB-INF/spring/properties/config/mail.properties` |
 | gliderwiki.org REST | 선택 (인스톨 시 실패하면 `-4`로 넘어감) | `InstallController.REST_SERVER_URL` |
 | ~~Redis~~ | **제거됨** (2026-11-22) | — |
 
@@ -41,7 +41,7 @@
 
 ## 설정·데이터의 위치 (Docker 대응 시 주의)
 - 웹 인스톨러가 런타임에 `getRealPath()`로 webapp 안의 properties 파일(`jdbc.properties`, `init.properties`, `config.properties`)을 직접 수정한다.
-- 관리자 메일 설정 화면(`/admin/mail`)은 읽기 전용이다(2026-11-23, R-024). 메일 설정은 `mail.properties`를 고치고 앱을 다시 시작해서 바꾼다. 화면에는 비밀번호와 복호화 키를 보내지 않는다.
+- 관리자 메일 설정 화면(`/admin/mail`)은 읽기 전용이다(2026-11-23, R-024). 메일 설정은 `mail.properties`를 고치고 앱을 다시 시작해서 바꾼다. 화면에는 비밀번호와 복호화 키를 보내지 않는다. 이 화면도 R-033에서 제거할 예정이다.
 - 업로드 파일은 webapp 안의 `/resource/temp`, `/resource/real`에 저장된다.
 - 그래서 WAR(압축된 상태)로 배포하면 동작하지 않을 수 있다. 컨테이너로 운영할 때는 이 경로들을 볼륨으로 빼거나 외부 경로로 옮겨야 한다. (향후 리팩토링 대상)
 
