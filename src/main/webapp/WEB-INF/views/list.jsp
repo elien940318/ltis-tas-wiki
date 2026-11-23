@@ -28,7 +28,6 @@
 		프로필보기 - <a href="javascript:viewProfile(1)">프로필보기</a><br />
 		태그 클라우드 - <a href="/tag">/tag</a><br />
 		위키 목록 - <a href="/wiki/list/1">/wiki/list/1</a><br />
-		위키 인스톨러  - <a href="/admin/install">/admin/install</a><br />
 		위키 공감 작업(손지성) - <a href="/wiki/list/agree">/agree</a><br />
 		<br />
 		<br />[공간, FILE UPLOAD, PDF&DOC EXPORT]<br />

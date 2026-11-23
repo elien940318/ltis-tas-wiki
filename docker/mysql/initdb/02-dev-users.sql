@@ -1,7 +1,7 @@
 -- 로컬 개발 전용 계정. 운영 환경에서 쓰지 말 것.
 -- 비밀번호는 모두 taswiki1234
 -- WE_USER_PWD = SecretKeyPBECipher.setUserPassword('taswiki1234', WE_USER_KEY)
--- 인스톨러(SingleDatasourceDao.insertAdminInfo)처럼 관리자를 1번 사용자로 만든다.
+-- 관리자는 1번 사용자여야 한다(기본 데이터가 1번 사용자를 참조). 운영 DB에서는 InitialAdminCreator가 같은 모양으로 만든다(R-023).
 -- 03-base-data.sql(data_insert.sql)이 1번 사용자를 참조하므로 그보다 먼저 실행해야 한다.
 SET NAMES utf8;
 

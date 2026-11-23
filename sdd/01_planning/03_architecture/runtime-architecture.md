@@ -1,6 +1,6 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-22 (패키지 이름 변경 반영 — `02_plan/03_architecture/08-rename-package.md`)
+최종 갱신: 2026-11-23 (웹 인스톨러 제거, 초기 관리자 자동 생성 — `02_plan/06_iac/13-remove-web-installer.md`)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
@@ -18,13 +18,13 @@
 ```
 [브라우저] ──HTTP──▶ [Tomcat 7 + Glider 앱] ──JDBC──▶ [MySQL]
                             │
-                            └─HTTP──▶ gliderwiki.org REST (인스톨 시 설치 정보 등록, 실패해도 진행)
+                            └─HTTP──▶ gliderwiki.org REST (관리자 라이선스·패치 화면에서만, R-028에서 정리)
 ```
 
 | 구성 요소 | 필수 여부 | 설정 |
 |---|---|---|
 | MySQL (5.x 권장, 커넥터 5.1.21) | 필수 | `WEB-INF/spring/properties/jdbc/jdbc.properties` |
-| gliderwiki.org REST | 선택 (인스톨 시 실패하면 `-4`로 넘어감) | `InstallController.REST_SERVER_URL` |
+| gliderwiki.org REST | 선택 (원본 업체 서버. 인스톨러의 설치 정보 등록은 R-023에서 제거) | `PatchController` |
 | ~~Redis~~ | **제거됨** (2026-11-22) | — |
 | ~~Gmail SMTP~~ | **제거됨** (2026-11-23, R-033) | — |
 
@@ -46,8 +46,13 @@
 - `CommonService.getUserInfo`는 승인된 회원만 조회한다. 승인 대기 회원을 다뤄야 하는 곳(관리자 회원 상세)은 `entityService`로 직접 조회한다.
 - 로그인 계정은 나중에 다른 프로젝트의 계정과 연동한다(R-035, 방식 미정).
 
+## DB 준비와 초기 관리자 (2026-11-23, R-023)
+- **웹 인스톨러가 없다.** 스키마와 기본 데이터는 SQL 파일로 만든다(Flyway는 5단계). 순서와 변경 SQL 규칙은 `01_planning/04_data/schema-management.md`.
+- 앱이 시작될 때 `InitialAdminCreator`(루트 컨텍스트의 `@Service`)가 `we_user`의 행 수를 센다. 사용자가 없고 `TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD`가 있으면 관리자를 1번 사용자(등급 9)로 만든다. 사용자가 있으면 아무것도 하지 않는다.
+- 관리자는 1번 사용자여야 한다(기본 데이터가 참조한다).
+
 ## 설정·데이터의 위치 (Docker 대응 시 주의)
-- 웹 인스톨러가 런타임에 `getRealPath()`로 webapp 안의 properties 파일(`jdbc.properties`, `init.properties`, `config.properties`)을 직접 수정한다.
+- 웹 인스톨러는 2026-11-23 제거했다(R-023). 남은 런타임 쓰기는 관리자 라이선스 키 화면(`PatchController`)이 `getRealPath()`로 `config.properties`를 고치는 것 하나다(R-028).
 - 업로드 파일은 webapp 안의 `/resource/temp`, `/resource/real`에 저장된다.
 - 그래서 WAR(압축된 상태)로 배포하면 동작하지 않을 수 있다. 컨테이너로 운영할 때는 이 경로들을 볼륨으로 빼거나 외부 경로로 옮겨야 한다. (향후 리팩토링 대상)
 
@@ -62,4 +67,3 @@
 - `<task:annotation-driven/>`이 없어서 `@Async`를 붙여도 동기로 실행된다. 지금은 `@Async`를 쓰는 코드가 없지만, 새로 쓸 때는 설정부터 추가해야 한다.
 - `we.active.key`, DB 접속 정보 같은 시크릿이 properties 파일에 커밋되어 있다. 메일 비밀번호는 `mail.properties`와 함께 지웠지만 git 이력에는 남아 있다(원본 GLiDER 계정, R-028).
 - 쓰지 않는 알림 테이블 3개와 `WE_NOTI_CHECKED` 컬럼이 DDL과 DB에 남아 있다. (위키나 공간 정보가 없는 알림이 NOT NULL 제약 때문에 저장되지 않던 버그는 알림 코드를 제거하면서 사라졌다.)
-- 인스톨러의 `GET /admin/install/dropTables`는 `install.status=N`인 동안 인증 없이 테이블을 전부 삭제할 수 있다.

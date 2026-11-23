@@ -47,13 +47,7 @@ public class SystemConst {
 		
 	public static final String PROPERTY_FULL_PATH = "/WEB-INF/spring/properties/";
 	
-	public static final String MYSQL_DB_PATH = "/WEB-INF/databases/mysql/";
-	
-	public static final String MYSQL_DRIVER_NAME = "com.mysql.jdbc.Driver";
-	
 	public static final String CONFIG_NAME = "config.properties";
-	
-	public static final String INIT_NAME = "init.properties";
 	
 	public static final String SERVER_DOMAIN = "http://www.gliderwiki.org";
 }

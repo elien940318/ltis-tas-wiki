@@ -5,7 +5,7 @@
  * @작성자      : @author yion
 
  * @변경이력    :
- * @프로그램 설명 :
+ * @프로그램 설명 : config.properties를 쓴다. 라이선스 키 화면(PatchController)이 쓴다(R-028에서 정리).
  */
 package com.ltis.taswiki.install;
 
@@ -31,58 +31,6 @@ public class InstallPropertyUtil {
 	
 
 	/**
-	 * jdbc.properties 파일을 생성 한다. 
-	 * @param jdbcUrl
-	 * @param jdbcId
-	 * @param jdbcPw
-	 * @param jdbcPath
-	 * @return
-	 */
-	public int CreateJDBCProperties(String jdbcUrl, String jdbcId, String jdbcPw, String jdbcPath) {
-		
-		int result = 0;
-
-		Properties prop = null;
-		try {
-			prop = new Properties();
-
-			prop.setProperty("jdbc.driverClassName", SystemConst.MYSQL_DRIVER_NAME);
-			prop.setProperty("jdbc.url", jdbcUrl);
-			prop.setProperty("jdbc.username", jdbcId);
-			prop.setProperty("jdbc.password", jdbcPw);
-
-			File file = new File(jdbcPath);
-
-			logger.debug("file : " + file.toString());
-	
-			logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-			logger.info("✚ System create jdbc properties in " + jdbcPath + " Start !");
-			logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");		
-					
-			prop.store(new FileOutputStream(jdbcPath + "/jdbc.properties"),	null); 
-
-			Set<Object> keySet = prop.keySet();
-			Iterator<Object> iterator = keySet.iterator();
-			while (iterator.hasNext()) {
-				String key = (String) iterator.next();
-				logger.info("##Property Key : " + key);
-			}
-			logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-			logger.info("✚ System create jdbc properties in " + jdbcPath + " Finish!");
-			logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");		
-			// 정상적으로 처리 되었을때 return 되는 값 입니다.
-			result = 1;
-
-		} catch (IOException ex) {
-			result = -1;
-			ex.printStackTrace();
-		}
-
-		return result;
-	}
-
-
-	/**
 	 * config.properties 파일을 생성 한다. 
 	 * @param mailUserId
 	 * @param mailUserKey
@@ -103,7 +51,6 @@ public class InstallPropertyUtil {
 			prop.setProperty("we.active.key", mailUserKey);
 			prop.setProperty("file.maxSize", "10");
 			prop.setProperty("we.domain", siteDomain);
-			prop.setProperty("install.status", "Y");
 
 			File file = new File(configPath);
 
@@ -142,47 +89,4 @@ public class InstallPropertyUtil {
 
 	}
 
-
-	/**
-	 * init.properties 파일을 생성 한다. 
-	 * @param installYn
-	 * @param version
-	 */
-	public void createInitProperties(String installYn, String version, String initPath) {
-		Properties prop = null;
-		try {
-			prop = new Properties();
-
-			prop.setProperty("install.status", installYn);
-			prop.setProperty("install.version", version);
-			
-
-			File file = new File(initPath);
-
-			// File file = new File(svcPath);
-			logger.debug("file : " + file.toString());
-
-			logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-			logger.info("✚ System create init properties in " + initPath + " Start !");
-			logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-
-			// 파일을 생성한다.
-			prop.store(new FileOutputStream(initPath + "/init.properties"), null);
-
-			Set<Object> keySet = prop.keySet();
-			Iterator<Object> iterator = keySet.iterator();
-
-			while (iterator.hasNext()) {
-				String key = (String) iterator.next();
-				logger.info("##Property Key : " + key);
-			}
-
-			logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-			logger.info("✚ System create init properties in " + initPath	+ " Finish !");
-			logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-
-		} catch (IOException ex) {
-			ex.printStackTrace();
-		}
-	}
 }

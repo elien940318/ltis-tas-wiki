@@ -13,7 +13,7 @@
 | 1. Maven 도입 | R-011 | 완료 (2026-11-22) | `07-maven.md` |
 | 2. 패키지 이름 변경 | R-012 | 완료 (2026-11-22), `com.ltis.taswiki` | `08-rename-package.md` |
 | (추가) 단위 테스트 정리 | R-013 | 완료 (2026-11-22), 16건·실패 0·실패 시 빌드 중단 | `02_plan/10_test/09-test-cleanup.md` |
-| 3. Boot 이전 사전 정리 | R-024, R-033, R-023, R-022, R-025 | 진행 중. R-024·R-033 완료 (2026-11-23), 다음은 R-023(인스톨러 제거) | `09_security/10-security-cleanup.md`, `01_feature/11-remove-mail.md` |
+| 3. Boot 이전 사전 정리 | R-024, R-033, R-023, R-038, R-022, R-025 | 진행 중. R-024·R-033·R-023 완료 (2026-11-23, R-023의 Flyway는 R-039로 5단계), 다음은 R-038(승인 회원 기본 그룹, R-033 회귀) | `09_security/10-security-cleanup.md`, `01_feature/11-remove-mail.md`, `06_iac/13-remove-web-installer.md` |
 
 ## 1. 배경
 사용자가 로드맵을 다음 4단계로 바꾸기로 했다.
@@ -76,7 +76,7 @@
 | 2 | (선택) 패키지 이름 변경 `org.gliderwiki` → 새 이름 | 추가 | 기계적 변경이다. Maven 직후, 큰 수정 전에 해야 diff가 깨끗하다 |
 | 3 | **Boot 이전 사전 정리 + REST API 규칙** | 추가 (2단계 요청의 선행, Vue 전환의 토대) | **작업 순서(2026-11-23)**: 보안 정리(R-024, 완료) → 메일 제거(R-033) → 인스톨러 제거(R-023) → DWR 제거(R-022) → XSS 최소 조치(R-025). 지우는 작업을 먼저 해서 뒤의 DWR·XSS 작업 범위를 줄인다(메일 제거로 DWR 메서드 `LoginService.findUserIdDWR` 등과 JSP 몇 곳이 함께 빠진다). **메일 기능 제거**(R-033): 가입 인증 메일·인증 링크, 비밀번호 찾기(평문 발송), 관리자 메일 설정·테스트 메일, 회원 관리의 가입메일 재전송, 인스톨러 메일 단계, Active Key 메일, `SendMailSMTP`·`mail.properties`·`javax.mail`. 가입한 계정은 관리자 승인(기존 "인증처리" 기능)으로 활성화한다(2026-11-23 결정). **DWR 제거**: DWR 원격 클래스 13개(그중 원격 메서드가 있는 서비스 11개, 메서드 42개)와 이를 쓰는 JSP 18곳을 REST + AJAX로 바꾼다. DWR은 2017년 이후 관리되지 않고 Spring 5와의 호환도 불확실하다. 이때 **Vue가 그대로 쓸 REST API 규칙**(URL, JSON 응답·오류 형식, 페이징)을 정한다. **웹 인스톨러 제거**: 실행 중에 properties 파일을 쓰는 구조는 Boot·Docker와 맞지 않고, 인증 없는 `dropTables`가 있다 → 스키마 마이그레이션 도구(Flyway)와 초기 관리자 생성으로 대체한다. 관리자 메일 설정 화면의 properties 쓰기 제거, 비밀번호를 로그에 남기는 코드 제거, 매퍼 `${}` 수정, 전환 기간 XSS 최소 조치(사용자 입력을 그대로 출력하는 제목·닉네임 등) |
 | 4 | **Java 11 + Spring 5.3 / Security 5.7** (XML 설정 유지, 외장 Tomcat 9) | 요청 2를 둘로 나눔 | Spring 3.0 → 5.3, Security 3.0 → 5.7, Jackson 1 → 2, MyBatis 3.0 → 3.5. **자체 ORM이 MyBatis 내부 API(`SqlSourceBuilder`, `BoundSql`)에 의존**하므로 호환 수정이 필요하다. **CSRF가 기본으로 켜지므로** AJAX POST 74곳과 폼 31곳에 토큰을 넣는다. Spring 3에서 Boot까지 한 번에 가면 문제의 원인을 찾기 어려워서 둘로 나눴다 |
-| 5 | **Spring Boot 2.7.18 전환** | 요청 2 | `application.yml`과 프로필(local/prod), 실행형 WAR + JSP(`tomcat-embed-jasper`, Vue 전환이 끝날 때까지만), SiteMesh 필터 등록, HikariCP, MySQL 커넥터 8, Flyway, 설정·업로드 경로 외부화(기존 로드맵 3번 흡수), actuator health(Docker용), log4j 1.x → logback |
+| 5 | **Spring Boot 2.7.18 전환** | 요청 2 | `application.yml`과 프로필(local/prod), 실행형 WAR + JSP(`tomcat-embed-jasper`, Vue 전환이 끝날 때까지만), SiteMesh 필터 등록, HikariCP, MySQL 커넥터 8, Flyway(R-039), 설정·업로드 경로 외부화(기존 로드맵 3번 흡수), actuator health(Docker용), log4j 1.x → logback |
 | 6 | **비밀번호 단방향 암호화** | 요청 4 (마크다운보다 앞당김) | Spring Security `DelegatingPasswordEncoder`(BCrypt). **지금 방식은 복호화할 수 있다**(`PBEWithMD5AndDES`, 고정 salt). 그래서 기존 비밀번호를 일괄 복호화해 BCrypt로 다시 저장할 수 있다(사용자에게 재설정을 강요하지 않아도 됨). **`WE_USER_PWD`가 VARCHAR(50)이라 BCrypt 값(68자)을 담지 못한다** → 컬럼 확장 마이그레이션. 바꿀 곳: 가입, 로그인, 프로필 변경, 탈퇴, 초기 관리자. `WE_USER_KEY` 폐기, remember-me 키 하드코딩 제거. **자체 ID/PW 계정 정리**(R-034, 2026-11-23): 아이디 이메일 형식 강제 해제, 관리자 비밀번호 초기화(비밀번호 찾기의 대체, 메일 없음), 계정 승인 정책. 비밀번호 저장 코드를 한 번만 고치려고 BCrypt와 함께 한다. (처음 계획의 "비밀번호 찾기를 재설정 링크로"(R-027)는 메일 제거로 대체됐다. 평문 발송은 3단계에서 비밀번호 찾기를 지워서 먼저 없어진다.) **앞당긴 이유**: 복호화할 수 있는 비밀번호 저장이 가장 심각한 보안 문제이고, 4·5단계를 마친 뒤에는 작업량이 작다 |
 | 6-1 | (접수) **외부 계정 연동** | 추가 요청 (2026-11-23) | 다른 프로젝트에서 관리하는 로그인 계정을 이 위키에서 쓴다(R-035). Spring Security의 인증 공급자(`AuthenticationProvider`)를 바꾸거나 추가하는 작업이라 Security 5(4단계) 이후에 한다. 6단계에서 정리한 자체 ID/PW는 연동 전 기간과 관리자 비상 계정에 쓴다. **방식(DB 조회·API·LDAP/AD·SSO)과 시점이 정해지면 단계 위치를 확정한다.** 연동 방식이 SSO면 7단계(Vue 로그인 화면)와 순서를 맞춘다 |
 | 7 | **프런트엔드 기반 (Vue 3)** | 추가 요청 | `frontend/` 프로젝트(Vite·TypeScript·Vue Router·Pinia), Maven 빌드 연동(또는 Docker 멀티스테이지), 개발 서버 프록시. 로그인·세션·CSRF(쿠키 토큰) 연동, 공통 레이아웃(헤더·메뉴 API), 오류 처리. 위험이 낮은 화면(내 정보 등) 몇 개로 패턴을 확정한다. **JSP와 공존**: 옮긴 경로만 Vue로, 나머지는 JSP로 둔다 |
@@ -121,7 +121,7 @@
 | 🟠 | 비밀번호를 로그에 기록 | `SystemController`, `InstallController`, `SendMailSMTP`, `rest/EmployeeController`, `GliderwikiAuthenticationProvider` | 3 |
 | 🟠 | 취약하고 지원이 끝난 라이브러리 | commons-fileupload 1.2.1, POI 3.8, Jackson 1.9, log4j 1.2.15, Spring 3.0.5 → 4·5단계에서 교체. jQuery 1.7.2·jQuery UI 1.8은 9단계에서 제거 | 4, 5, 9 |
 | 🟠 | DWR(관리 중단), 자체 ORM의 MyBatis 내부 API 의존 | DWR 원격 메서드 42개. 자체 ORM이 `org.apache.ibatis.builder.SqlSourceBuilder` 등을 직접 사용 | 3, 4 |
-| 🟠 | 스키마 변경 관리 도구 없음 | 비밀번호 컬럼 확장, 문서 형식 컬럼, 알림 테이블 제거처럼 스키마 변경이 줄줄이 생긴다 → Flyway | 3, 5 |
+| 🟠 | 스키마 변경 관리 도구 없음 | 비밀번호 컬럼 확장, 문서 형식 컬럼, 알림 테이블 제거처럼 스키마 변경이 줄줄이 생긴다 → Flyway(R-039, 5단계). 그 전까지는 `migration/` 변경 SQL 규칙(`01_planning/04_data/schema-management.md`) | 5 |
 | 🟡 | Spring Boot 2.x 전부 지원 종료 | 2장 | 12 |
 | 🟡 | 다른 환경 데이터 | 변환기를 이식할 수 있게 만든다(8-1). 다른 환경의 사용자 비밀번호도 옮긴다면 그 환경의 암호화 키(`activeKey`)로 복호화해야 한다 → 6단계 도구에 키 입력 옵션 | 6, 8-1 |
 
@@ -132,7 +132,7 @@
 - 팀의 React/Vue 경험. React 경험이 많으면 7~9단계의 프레임워크만 React로 바꾸고 순서는 그대로 둔다 (7단계 전)
 - 운영 전 Java 17 + Boot 3 전환 여부 (12단계)
 - ~~(2026-11-23 추가) 메일 인증을 없앤 뒤 가입 계정을 어떻게 활성화할지 (3단계 R-033 전)~~ → 2026-11-23 결정: **관리자 승인**
-- (2026-11-23 추가) Flyway를 3단계(Spring 3 위)에 넣을지 5단계(Boot)로 미룰지 (3단계 R-023 전)
+- ~~(2026-11-23 추가) Flyway를 3단계(Spring 3 위)에 넣을지 5단계(Boot)로 미룰지 (3단계 R-023 전)~~ → 2026-11-23 결정: **5단계**. 3단계 R-023은 인스톨러 제거와 초기 관리자 자동 생성만 한다
 - (2026-11-23 추가) 아이디 형식 규칙과 기존 이메일 아이디 처리, 관리자가 초기화한 비밀번호를 첫 로그인 때 바꾸게 할지 (6단계 R-034 전)
 - (2026-11-23 추가) 외부 계정 연동 방식(DB 조회·API·LDAP/AD·SSO)과 시점, 위키 사용자와 매칭할 기준, 첫 로그인 때 계정 자동 생성 여부, 연동 후 자체 가입·비밀번호를 남길지 (6-1단계 위치 확정 전)
 - (2026-11-23 추가) 보안 설정 기본 거부(R-036)를 4단계에서 할지 3단계로 앞당길지 (R-022 전)

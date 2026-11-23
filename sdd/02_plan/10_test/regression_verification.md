@@ -29,7 +29,7 @@
 | F5 | 내 정보 화면 | `/user/profile`, `/user/action`, `/user/favorite`, `/user/connection`, `/user/myspace` (2026-11-22까지는 알림 목록이었으나 알림 제거로 항목을 바꿈) |
 | F6 | 파일 업로드 | `/upload`, `/tempupload` |
 | F7 | 관리자 시스템관리(접근 제어) | `/admin/filter` (2026-11-23: 메일 설정·테스트 메일은 R-033에서 제거. `/admin/mail`은 404가 정상) |
-| F8 | 웹 인스톨러 | `/admin/install` |
+| F8 | 초기 관리자 자동 생성 (2026-11-23 R-023에서 웹 인스톨러를 대체. `/admin/install`은 404가 정상) | `InitialAdminCreator`: 사용자가 없는 DB + `TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD` → 1번 관리자 생성 → 로그인 |
 | F9 | 회원 가입과 관리자 승인 | `/registUser` → 승인 대기 로그인 거부 → 관리자 회원 상세(DWR `AdminGroupService.getUserProfileInfo`) → `POST /admin/user/approve` → 로그인 (2026-11-23 R-033에서 가입 인증 링크를 대체) |
 | F10 | 로그에 비밀번호 정보가 남지 않음 | 시나리오 실행 중 쌓인 앱 로그 (2026-11-23 추가, `runtime-architecture.md` "로그 규칙") |
 
@@ -37,7 +37,7 @@
 | ID | 항목 |
 |---|---|
 | D1 | MyBatis 매퍼 XML의 쿼리 ID와 DAO 호출이 서로 맞는지 |
-| D2 | 스키마 변경 여부 (변경했다면 `WEB-INF/databases/mysql/*.sql`과 인스톨러 DDL도 함께 수정) |
+| D2 | 스키마 변경 여부 (변경했다면 `migration/YYYYMMDD_*.sql`을 추가하고 `table_definition_utf-8.sql`·`data_insert.sql`도 함께 수정. `01_planning/04_data/schema-management.md`) |
 
 ## 현재 자동화 수준
 - B1, B2, B4는 앱 컨테이너 이미지(Maven 포함)로 재현할 수 있다. B2는 `docker compose --profile app`으로 DB가 연결된 상태에서 확인한다.

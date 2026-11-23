@@ -106,6 +106,10 @@ q "delete from we_profile where we_user_idx=$IDX"; q "delete from we_user where 
 curl -s -b $U -d 'weUserIdx=2&weUserName=user&weUserNick=user&isUpload=0&userPassword=taswiki1234&weUserPwd=newpass5678' $B/user/updateUserProfile   # result "1"
 curl -s -b $U -d 'weUserIdx=2&weUserName=user&weUserNick=user&isUpload=0&userPassword=newpass5678&weUserPwd=taswiki1234' $B/user/updateUserProfile   # result "1"
 
+# F8 웹 인스톨러가 없어야 한다 (2026-11-23 R-023). 모두 404
+for p in /admin/install '/admin/install/dropTables?charType=utf8' '/admin/install/jdbcConnection?jdbc_url=x&jdbc_id=x&jdbc_pw=x'; do curl -s -o /dev/null -w "$p %{http_code}\n" "$B$p"; done
+curl -s -o /dev/null -w 'installUpload %{http_code}\n' -X POST $B/admin/installUpload
+
 # F10 로그: SQL·조회 결과·비밀번호·키가 없어야 한다 (아이디 중복 가입 실패도 한 번 일으켜 SQL 오류 로그를 확인)
 curl -s -d 'we_user_id=admin@taswiki.local&we_user_name=x&we_user_nick=zz&we_user_pwd=taswiki1234' $B/registUser   # "result":"FAIL"
 docker compose logs app 2>&1 | tail -n +$((L0+1)) | grep -cE '\[###SQL|ResultSetCollectorPrinter|WE_USER_KEY|WE_USER_PWD|we_user_pwd|INSERT INTO WE_USER|taswiki1234|newpass5678'   # 0
@@ -115,5 +119,26 @@ docker compose logs app 2>&1 | tail -n +$((L0+1)) | grep -cE '\[###SQL|ResultSet
 
 ## 한계
 - 화면 자동화 테스트(Playwright 등)는 없다. 화면은 HTML 응답 내용으로만 확인한다.
-- 웹 인스톨러(F8)는 개발 DB가 이미 설치된 상태라 로컬에서 처음부터 실행하지 않는다(2026-11-23부터 메일 발송 단계는 없음). 인스톨러는 R-023에서 제거한다.
+- 초기 관리자 자동 생성(F8)은 사용자가 없는 DB가 있어야 해서 위 시나리오에 넣지 않았다. 확인할 때는 아래 "초기 관리자 확인"을 따른다.
 - curl에 쿠키·본문 파일 경로를 줄 때 `MSYS_NO_PATHCONV=1`을 켠 Git Bash에서는 `/tmp/...` 같은 경로를 curl(Windows 프로그램)이 읽지 못한다. 그때는 `cygpath -m`으로 바꾼 경로를 쓴다.
+
+## 초기 관리자 확인 (F8)
+개발 DB의 사용자를 잠시 지우고 확인한 뒤 되돌린다. 되돌리기가 번거로우면 끝난 뒤 `docker compose --profile app down -v`로 DB를 새로 만들어도 된다(시드 계정으로 돌아감).
+```bash
+S=<임시 폴더>   # Git Bash
+docker compose exec -T mysql mysqldump -uroot -ppass --no-create-info --skip-extended-insert glider we_user we_profile > $S/users_backup.sql
+docker compose exec -T mysql mysql -uroot -ppass glider -e "DELETE FROM we_profile; DELETE FROM we_user;"
+# 1) 값 없이 기동 → 경고 로그 "사용자가 한 명도 없습니다"
+docker compose restart app
+docker compose logs app | grep "초기 관리자"
+# 2) 값을 주고 컨테이너를 다시 만든다 → "관리자 계정 ...을(를) 만들었습니다", we_user 1번(등급 9, 승인됨)
+TASWIKI_ADMIN_ID=boot-admin@taswiki.local TASWIKI_ADMIN_PASSWORD='Init Pass 2026' docker compose --profile app up -d app
+# 그 계정으로 로그인(302 → /), /admin/index 200. 틀린 비밀번호는 login_error
+# 3) 다시 시작해도 사용자가 있으면 아무 로그도 없다
+docker compose restart app
+# 로그에 비밀번호·키·암호문이 없는지 (F10)
+# 되돌리기: 사용자를 지우고 백업을 넣은 뒤, 환경 변수 없이 컨테이너를 다시 만든다
+docker compose exec -T mysql mysql -uroot -ppass glider -e "DELETE FROM we_profile; DELETE FROM we_user;"
+docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < $S/users_backup.sql
+docker compose --profile app up -d app
+```
