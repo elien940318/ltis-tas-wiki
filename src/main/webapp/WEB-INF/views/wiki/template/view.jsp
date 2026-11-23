@@ -38,8 +38,6 @@
 </section>
 
 <js:scripts>
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/WikiFunctionService.js'></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.form.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.printArea.js"></script>
 <link href="/resource/glider/code/css/shCore.css" rel="stylesheet" type="text/css" />

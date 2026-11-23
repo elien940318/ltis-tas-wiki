@@ -11,11 +11,7 @@ package com.ltis.taswiki.web.user.service;
 
 import java.util.List;
 
-import net.sf.json.JSONObject;
-import net.sf.json.JSONSerializer;
 
-import org.directwebremoting.annotations.RemoteMethod;
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.framework.util.DateUtil;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.JoinStatus;
@@ -37,7 +33,6 @@ import org.springframework.stereotype.Service;
  *
  */
 @Service("userActionService")
-@RemoteProxy(name="UserActionService")
 public class UserActionServiceImpl implements UserActionService {
 	Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -70,8 +65,20 @@ public class UserActionServiceImpl implements UserActionService {
 
 	
 	@Override
-	@RemoteMethod
-	public String cancelJoinToSpaceDWR(Integer we_user_idx, Integer we_space_join_idx, Integer we_space_idx, String joinStatus) throws Throwable {
+	public BaseObjectBean updateSpaceJoinStatus(Integer we_user_idx, Integer we_space_join_idx, Integer we_space_idx, String joinStatus) throws Throwable {
+		// 본인의 신청·초대만 바꿀 수 있다. 상태는 세 가지만 받는다 (R-022: 전에는 브라우저가 보낸 회원 번호를 그대로 믿었음)
+		WeSpaceJoin current = new WeSpaceJoin();
+		current.setWe_space_join_idx(we_space_join_idx);
+		current = (WeSpaceJoin) entityService.getRowEntity(current);
+		if(current == null || we_user_idx == null || !we_user_idx.equals(current.getWe_user_idx())
+				|| !("CANCEL".equals(joinStatus) || "APPROVE".equals(joinStatus) || "REJECT".equals(joinStatus))) {
+			BaseObjectBean denied = new BaseObjectBean();
+			denied.setRtnMsg("처리할 수 없는 요청입니다.");
+			denied.setRtnResult(0);
+			denied.setRtnStatus(joinStatus);
+			return denied;
+		}
+
 		WeSpaceJoin domain = new WeSpaceJoin();
 		
 		domain.setWe_space_join_idx(we_space_join_idx);
@@ -92,7 +99,6 @@ public class UserActionServiceImpl implements UserActionService {
 		int result = entityService.updateEntity(domain);
 		
 
-		JSONObject jsonObj  = null;
 		BaseObjectBean resultBean = new BaseObjectBean();
 				
 		logger.debug("result : " + result);	
@@ -107,9 +113,7 @@ public class UserActionServiceImpl implements UserActionService {
 			resultBean.setRtnStatus(joinStatus);	// 서버 에러 
 		}
 		
-		jsonObj = JSONObject.fromObject(JSONSerializer.toJSON(resultBean));
-		
-		return jsonObj.toString();
+		return resultBean;
 	}
 	
 	

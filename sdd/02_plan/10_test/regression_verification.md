@@ -24,14 +24,15 @@
 |---|---|---|
 | F1 | 로그인·로그아웃 | `/login` |
 | F2 | 위키 작성·수정·조회 | `WikiController` |
-| F3 | 공감·즐겨찾기·인맥 추가 | `WikiFunctionServiceImpl`(DWR), `/space/addFavorite`, `/user/addfriend` |
+| F3 | 공감·즐겨찾기·인맥 추가 | `POST /api/wikis/{idx}/agree`(2026-11-23 R-022에서 DWR 대체), `/space/addFavorite`, `/user/addfriend` |
 | F4 | 공간 가입·초대 | `/space/joinRequest`, `/space/inviteRequest` |
 | F5 | 내 정보 화면 | `/user/profile`, `/user/action`, `/user/favorite`, `/user/connection`, `/user/myspace` (2026-11-22까지는 알림 목록이었으나 알림 제거로 항목을 바꿈) |
 | F6 | 파일 업로드 | `/upload`, `/tempupload` |
 | F7 | 관리자 시스템관리(접근 제어) | `/admin/filter` (2026-11-23: 메일 설정·테스트 메일은 R-033에서 제거. `/admin/mail`은 404가 정상) |
 | F8 | 초기 관리자 자동 생성 (2026-11-23 R-023에서 웹 인스톨러를 대체. `/admin/install`은 404가 정상) | `InitialAdminCreator`: 사용자가 없는 DB + `TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD` → 1번 관리자 생성 → 로그인 |
-| F9 | 회원 가입과 관리자 승인 | `/registUser` → 승인 대기 로그인 거부 → 관리자 회원 상세(DWR `AdminGroupService.getUserProfileInfo`) → `POST /admin/user/approve`(기본 그룹 가입, R-038) → 로그인 (2026-11-23 R-033에서 가입 인증 링크를 대체) |
+| F9 | 회원 가입과 관리자 승인 | `/registUser` → 승인 대기 로그인 거부 → 관리자 회원 상세(DWR `AdminGroupService.getUserProfileInfo`, R-022 2차에서 API로) → `POST /admin/user/approve`(기본 그룹 가입, R-038) → 로그인 (2026-11-23 R-033에서 가입 인증 링크를 대체) |
 | F10 | 로그에 비밀번호 정보가 남지 않음 | 시나리오 실행 중 쌓인 앱 로그 (2026-11-23 추가, `runtime-architecture.md` "로그 규칙") |
+| F11 | REST API 공통 동작 (2026-11-23 R-022) | 비로그인 `/api/**` 401 JSON, 권한 없음 403 JSON, 회원 정보에 비밀번호·키 없음 (`01_planning/05_api/api-conventions.md`) |
 
 ## 4. 데이터
 | ID | 항목 |

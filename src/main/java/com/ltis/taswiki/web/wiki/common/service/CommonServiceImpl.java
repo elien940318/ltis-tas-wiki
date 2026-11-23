@@ -13,8 +13,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.lang.StringUtils;
-import org.directwebremoting.annotations.RemoteMethod;
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.framework.util.DateUtil;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.FavorityType;
@@ -52,7 +50,6 @@ import org.springframework.transaction.annotation.Transactional;
  *
  */
 @Service("commonService")
-@RemoteProxy(name = "CommonService")
 @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
 public class CommonServiceImpl implements CommonService {
 	Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -131,7 +128,6 @@ public class CommonServiceImpl implements CommonService {
 	 * @return WeWikiSpace domain
 	 * @throws Throwable
 	 */
-	@RemoteMethod
 	public WeSpace getWikiSpaceInfoDWR(Integer weWikiSpaceIdx) throws Throwable {
 		WeSpace wikiSpace = new WeSpace();
 		wikiSpace.setWe_space_idx(weWikiSpaceIdx);
@@ -192,7 +188,6 @@ public class CommonServiceImpl implements CommonService {
 	}
 
 	@Override
-	@RemoteMethod
 	@Transactional(readOnly = false)
 	public int delFavorite(Integer weUserIdx, FavorityType type, Integer addIdx) throws Throwable {
 		logger.debug("###FavorityType.SPACE : " + FavorityType.SPACE);
@@ -211,9 +206,8 @@ public class CommonServiceImpl implements CommonService {
 	}
 
 	@Override
-	@RemoteMethod
 	@Transactional(readOnly = false)
-	public int delFavoriteDWR(Integer weUserIdx, String type, Integer addIdx) throws Throwable {
+	public int delFavoriteByType(Integer weUserIdx, String type, Integer addIdx) throws Throwable {
 		logger.debug("###FavorityType.SPACE : " + FavorityType.SPACE);
 		logger.debug("###type : " + type);
 
@@ -226,9 +220,8 @@ public class CommonServiceImpl implements CommonService {
 	}
 
 	@Override
-	@RemoteMethod
 	@Transactional(readOnly = false)
-	public int delRelationDWR(Integer weUserIdx, Integer targetUserIdx) throws Throwable {
+	public int delRelation(Integer weUserIdx, Integer targetUserIdx) throws Throwable {
 		WeAddFriend weAddFriend = new WeAddFriend();
 		weAddFriend.setWe_user_idx(weUserIdx);
 		weAddFriend.setWe_target_user_idx(targetUserIdx);
@@ -330,7 +323,6 @@ public class CommonServiceImpl implements CommonService {
 	 * 회원 정보 리스트를 가입일 역순으로 정렬하여 리턴한다.
 	 */
 	@Override
-	@RemoteMethod
 	public List<WeUser> getWeUserList(Integer loginUserIdx, String userNick, String userEmail, String userName)
 			throws Throwable {
 		WeUser domain = new WeUser();
@@ -350,7 +342,6 @@ public class CommonServiceImpl implements CommonService {
 	/**
 	 * 그룹 정보 리스트를 생성일 역순으로 정렬하여 리턴한다. 
 	 */
-	@RemoteMethod
 	public List<WeGroupInfo> getGroupList(Integer loginUserIdx) throws Throwable {
 		WeGroupInfo domain = new WeGroupInfo();
 		domain.setWe_use_yn("Y");

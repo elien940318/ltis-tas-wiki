@@ -250,9 +250,7 @@ pageContext.setAttribute("cr", "\r");
 
 
 <js:scripts>
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/WikiFunctionService.js'></script>
-<script type='text/javascript' src='/dwr/interface/AdminWikiService.js'></script>
+<script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.form.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.printArea.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery.poshytip.js"></script>
@@ -359,7 +357,7 @@ pageContext.setAttribute("cr", "\r");
 			return;
 		}
 
-		WikiFunctionService.updateAgreeUserInsert("${weWiki.we_wiki_idx}" , weUserIdx, callBackWikiAgreeAdd);
+		TasApi.post("/api/wikis/${weWiki.we_wiki_idx}/agree", null, callBackWikiAgreeAdd);
 	}
 
 	<%-- 02. 관심인맥 추가 --%>
@@ -371,7 +369,7 @@ pageContext.setAttribute("cr", "\r");
 			return;
 		}
 
-		WikiFunctionService.addUserFriend("${loginUser.weUserIdx}","${weWiki.we_ins_user}", callBackWikiCommand);
+		TasApi.post("/api/friends", {targetUserIdx: "${weWiki.we_ins_user}"}, function(data) { callBackWikiCommand(data.message); });
 	}
 
 	<%-- 03. 즐겨찾기 --%>
@@ -398,7 +396,7 @@ pageContext.setAttribute("cr", "\r");
 			return;
 		}
 
-		WikiFunctionService.addWikiQuota("${weWiki.we_wiki_idx}", callBackWikiCommand);
+		TasApi.post("/api/wikis/${weWiki.we_wiki_idx}/report", null, function(data) { callBackWikiCommand(data.message); });
 	}
 
 	<%-- 05. 위키삭제 --%>
@@ -411,7 +409,7 @@ pageContext.setAttribute("cr", "\r");
 		}
 
 		GliderWiki.confirm("확인", "삭제하겠습니까?", function () {
-			AdminWikiService.entityDeleteWiki("${weWiki.we_wiki_idx}", "${weWiki.we_wiki_revision}", weUserIdx, callBackWikiDel);
+			TasApi.del("/api/wikis/${weWiki.we_wiki_idx}", {revision: "${weWiki.we_wiki_revision}"}, callBackWikiDel);
 		});
 
 	}
@@ -425,7 +423,7 @@ pageContext.setAttribute("cr", "\r");
 			return;
 		}
 
-		WikiFunctionService.updateWikiProdectStatus("${weWiki.we_wiki_idx}", callBackWikiCommand);
+		TasApi.put("/api/wikis/${weWiki.we_wiki_idx}/protect", null, function(data) { callBackWikiCommand(data.message); });
 	}
 
 

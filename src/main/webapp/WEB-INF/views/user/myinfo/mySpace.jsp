@@ -121,9 +121,7 @@
 
 <js:scripts>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.form.js"></script>
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/UserActionService.js'></script>
-<script type='text/javascript' src='/dwr/util.js'></script>
+<script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 <script type="text/javascript">
 //<![CDATA[
 	$(document).ready(function() {
@@ -138,7 +136,7 @@
 				code = $(this).attr("id");
 				joinIdx = $(this).attr("title");
 				spaceIdx = $("#joinSpaceIdx_"+joinIdx).val();
-				UserActionService.cancelJoinToSpaceDWR(userIdx, joinIdx, spaceIdx, joinStatus, callBackUpdateJoin);
+				TasApi.put('/api/space-joins/' + joinIdx, {spaceIdx: spaceIdx, status: joinStatus}, callBackUpdateJoin);
 			});
 		});
 		// 초대 승인 
@@ -152,7 +150,7 @@
 				code = $(this).attr("id");
 				inviteIdx = $(this).attr("title");
 				spaceIdx = $("#inviteSpaceIdx_"+inviteIdx).val();
-				UserActionService.cancelJoinToSpaceDWR(userIdx, inviteIdx, spaceIdx, joinStatus, callBackUpdateJoin);
+				TasApi.put('/api/space-joins/' + inviteIdx, {spaceIdx: spaceIdx, status: joinStatus}, callBackUpdateJoin);
 			});
 		});
 		// 초대 거절 
@@ -166,7 +164,7 @@
 				code = $(this).attr("id");
 				inviteIdx = $(this).attr("title");
 				spaceIdx = $("#inviteSpaceIdx_"+inviteIdx).val();
-				UserActionService.cancelJoinToSpaceDWR(userIdx, inviteIdx, spaceIdx, joinStatus, callBackUpdateJoin);
+				TasApi.put('/api/space-joins/' + inviteIdx, {spaceIdx: spaceIdx, status: joinStatus}, callBackUpdateJoin);
 			});
 		});
 		
@@ -174,7 +172,7 @@
 		// 콜백 
 		function callBackUpdateJoin(outData) {
 			if(outData != null) {
-				var jResult = eval("("+outData+")");
+				var jResult = outData;
 				if(jResult.rtnResult > 0) {
 					
 					if(jResult.rtnStatus == 'CANCEL') {

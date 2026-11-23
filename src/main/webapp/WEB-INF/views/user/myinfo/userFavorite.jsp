@@ -104,9 +104,7 @@
 
 <js:scripts>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.form.js"></script>
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/CommonService.js'></script>
-<script type='text/javascript' src='/dwr/util.js'></script>
+<script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 <script type="text/javascript">
 //<![CDATA[
 	$(document).ready(function() {
@@ -118,7 +116,7 @@
 			$(this).bind("click", function(){
 				code = $(this).attr("id");
 				weSpaceIdx = $(this).attr("title");
-				CommonService.delFavoriteDWR(userIdx, type, weSpaceIdx, callBackFavorite);
+				TasApi.del('/api/favorites/' + type + '/' + weSpaceIdx, null, callBackFavorite);
 			});
 		});
 		$('a[name="wiki_list"]').each(function(i) {
@@ -129,7 +127,7 @@
 			$(this).bind("click", function(){
 				code = $(this).attr("id");
 				weSpaceIdx = $(this).attr("title");
-				CommonService.delFavoriteDWR(userIdx, type, weSpaceIdx, callBackFavorite);
+				TasApi.del('/api/favorites/' + type + '/' + weSpaceIdx, null, callBackFavorite);
 			});
 		});
 		

@@ -167,8 +167,7 @@ taglib prefix="space" tagdir="/WEB-INF/tags/space" %>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-group-user-layer.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.dateFormat-1.0.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery.poshytip.js"></script>
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/CommonService.js'></script>
+<script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 
 <script type="text/javascript">
 $(document).ready(function() {
@@ -195,11 +194,11 @@ $(document).ready(function() {
 		var userEmail = "";		// 이메일
 		var userName ="";		// 이름
 
-		CommonService.getWeUserList("${loginUser.weUserIdx}", userNick, userEmail, userName, callBackWeUserList);
+		TasApi.get('/api/users', {nick: userNick, email: userEmail, name: userName}, callBackWeUserList);
 	});
 
 	function callBackWeUserList(obj) {
-		var weUserList = eval(obj);
+		var weUserList = obj;
 		if(weUserList != null) {
 			$.groupLayer({
 				'userList' : weUserList,

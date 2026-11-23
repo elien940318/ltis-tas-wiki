@@ -1,0 +1,72 @@
+# REST API 규칙 (현재 기준)
+
+최종 갱신: 2026-11-23 (R-022: DWR을 REST API로 바꾸면서 정함)
+
+화면(지금은 JSP + jQuery, 7단계부터 Vue 3)이 서버를 부를 때의 규칙이다. DWR을 대신하고, Vue가 그대로 쓴다.
+
+## URL
+- 모두 `/api/`로 시작한다. 관리자 기능은 `/api/admin/`.
+- 자원 이름은 복수형 명사, 소문자, 단어 사이는 `-`: `/api/users`, `/api/space-joins/{joinIdx}`
+- 자원 하나는 경로 변수로: `/api/wikis/{wikiIdx}`. 자원에 딸린 동작은 하위 경로로: `/api/wikis/{wikiIdx}/agree`
+- 거르기·정렬·페이지는 쿼리 문자열: `/api/users?nick=abc`
+
+## 요청 방식
+| 방식 | 용도 | 값 |
+|---|---|---|
+| GET | 조회 | 쿼리 문자열 |
+| POST | 만들기, 동작(공감·신고 등) | JSON 본문 (`Content-Type: application/json`) |
+| PUT | 고치기 | JSON 본문 |
+| DELETE | 지우기 | 경로 변수, 필요하면 쿼리 문자열 (본문 없음) |
+
+- Spring 3.0에서는 PUT의 폼 본문을 읽지 못해서 POST·PUT 본문은 JSON으로 통일한다(`@RequestBody`).
+- **회원 번호는 요청 값으로 받지 않는다.** 로그인 세션(`@LoginUser`)에서 가져온다. DWR은 화면이 보낸 회원 번호를 그대로 믿어서 남의 데이터를 바꿀 수 있었다.
+
+## 응답
+- 성공: HTTP 200, 본문 `{"data": <결과>}`. 결과가 문장이면 `{"data": {"message": "..."}}`.
+- 오류: 본문 `{"error": {"code": "<코드>", "message": "<사용자에게 보여 줄 문장>"}}`
+
+| HTTP | code | 언제 |
+|---|---|---|
+| 400 | `BAD_REQUEST` | 값이 없거나 형식이 틀림(필수 파라미터, JSON 형식, 숫자 변환) |
+| 401 | `UNAUTHORIZED` | 로그인하지 않음. `/api/**`는 로그인 화면으로 보내지 않는다 |
+| 403 | `FORBIDDEN` | 권한 없음(등급) |
+| 404 | `NOT_FOUND` | 대상 없음. 경로 자체가 없으면 Tomcat 404 화면(JSON 아님) |
+| 405 | `METHOD_NOT_ALLOWED` | 요청 방식이 틀림 |
+| 500 | `INTERNAL_ERROR` | 그 밖의 서버 오류(메시지는 일반 문장, 자세한 내용은 서버 로그) |
+
+- 기존 기능의 결과 코드(예: 공감 `-1` 이미 공감, 공간 가입 `rtnResult`)는 업무 결과라서 200과 `data`로 그대로 돌려준다. 새로 만드는 API는 업무 오류도 4xx로 낸다.
+- 회원 정보는 `UserSummaryVo`(번호·아이디·닉네임·이름·가입일)로만 내보낸다. **도메인 객체(`WeUser`)를 그대로 내보내지 않는다**(비밀번호 암호문과 키가 들어 있음).
+
+## 값 형식
+- JSON 속성 이름은 지금은 기존 화면 스크립트와 같은 이름을 쓴다(`we_user_idx` 등). Vue 전환(7단계)에서 camelCase로 바꿀지 정한다.
+- 날짜는 Jackson 1.9 기본인 **epoch 밀리초**(숫자)다. 화면은 `$.format.date`(숫자 지원)나 `new Date(값)`으로 다룬다. 5단계(Boot, Jackson 2)에서 ISO-8601 문자열로 바꿀지 정한다.
+- 페이지: `page`(1부터), `size`. 응답 `{"data": {"items": [...], "page": 1, "size": 20, "total": 123}}`. (지금 이 형식을 쓰는 API는 없다. 관리자 키워드 "더 보기"처럼 기존 방식이 있으면 그 방식을 유지하고 적어 둔다)
+
+## 서버 구현
+- 컨트롤러는 `com.ltis.taswiki.api`(관리자는 `com.ltis.taswiki.api.admin`)에 둔다. `@Controller` + `@ResponseBody`, 반환은 `ApiResponses.ok(...)`.
+- 검사: `ApiResponses.requireLogin`, `requireAdmin`(등급 9), `requireGrade(등급...)`. 실패는 `ApiException`을 던진다.
+- `/api/**` 예외는 `GliderwikiHandlerExceptionResolver`가 JSON 오류로 바꾼다. 인증 진입점(`ApiAwareAuthenticationEntryPoint`)은 401, 접근 거부 처리기(`GliderwikiAccessDeniedHandler`)는 403 JSON.
+- 보안 설정: `/api/admin/**`는 등급 9, `/api/**`는 로그인. 로그인 없이 부르는 API는 그 앞에 `permitAll`로 따로 적는다(지금은 `POST /api/account/find-id`).
+- SiteMesh 데코레이터에서 `/api/*`를 뺀다(`decorators.xml`).
+
+## 화면 구현
+- `/resource/glider/common/tas-api.js`의 `TasApi.get/post/put/del(url, data, onSuccess, onError)`. 성공하면 `data`를 넘기고, 실패하면 `onError`가 없을 때 오류 메시지를 알림으로 띄운다.
+
+## API 목록
+| 방식 | 경로 | 권한 | 대체한 DWR |
+|---|---|---|---|
+| POST | `/api/account/find-id` | 누구나 | `LoginService.findUserIdDWR` |
+| GET | `/api/users?nick=&email=&name=` | 로그인 | `CommonService.getWeUserList` |
+| GET | `/api/groups` | 로그인 | `CommonService.getGroupList` |
+| POST | `/api/friends` `{targetUserIdx}` | 로그인 | `WikiFunctionService.addUserFriend` |
+| DELETE | `/api/friends/{targetUserIdx}` | 로그인 | `CommonService.delRelationDWR` |
+| DELETE | `/api/favorites/{SPACE\|WIKI}/{targetIdx}` | 로그인 | `CommonService.delFavoriteDWR` |
+| PUT | `/api/space-joins/{joinIdx}` `{spaceIdx, status}` | 로그인(본인 건) | `UserActionService.cancelJoinToSpaceDWR` |
+| POST | `/api/wikis/{wikiIdx}/agree` | 로그인 | `WikiFunctionService.updateAgreeUserInsert` |
+| POST | `/api/wikis/{wikiIdx}/report` | 로그인 | `WikiFunctionService.addWikiQuota` |
+| PUT | `/api/wikis/{wikiIdx}/protect` | 등급 3·8·9 | `WikiFunctionService.updateWikiProdectStatus` |
+| DELETE | `/api/wikis/{wikiIdx}?revision=` | 등급 3·8·9 | `AdminWikiService.entityDeleteWiki` |
+| GET | `/api/spaces/{spaceIdx}/authority/groups` | 로그인 | `spaceService.groupSelectedList` |
+| GET | `/api/spaces/{spaceIdx}/authority/users` | 로그인 | `spaceService.userSelectedList` |
+
+관리자 API는 R-022 2차에서 추가한다.

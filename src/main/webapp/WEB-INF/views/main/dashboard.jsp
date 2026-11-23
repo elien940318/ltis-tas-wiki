@@ -209,8 +209,6 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 
 <js:scripts>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.form.js"></script>
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/WikiFunctionService.js'></script>
 <script type="text/javascript" src="/resource/glider/main/mainService.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.dateFormat-1.0.js"></script>
 

@@ -57,12 +57,7 @@
 	<dwr:controller id="dwrController" debug="true" />
 	<dwr:annotation-scan base-package="com.ltis.taswiki.*" scanDataTransferObject="true" scanRemoteProxy="true" />
 
-	<!-- DWR interface 설정 -->
-	<beans:bean id="LoginService" class="com.ltis.taswiki.web.login.service.LoginServiceImpl"></beans:bean>
-	<beans:bean id="UserActionService" class="com.ltis.taswiki.web.user.service.UserActionServiceImpl"></beans:bean>
-	<beans:bean id="CommonService" class="com.ltis.taswiki.web.wiki.common.service.CommonServiceImpl"></beans:bean>
-	<beans:bean id="spaceService" class="com.ltis.taswiki.web.space.service.SpaceService"></beans:bean>
-	<beans:bean id="WikiFunctionService" class="com.ltis.taswiki.web.wiki.parser.service.WikiFunctionServiceImpl"></beans:bean>
+	<!-- DWR interface 설정 (R-022: 관리자 화면 전환 전까지 남은 서비스) -->
 	<beans:bean id="AdminGroupService" class="com.ltis.taswiki.admin.service.AdminGroupServiceImpl"></beans:bean>
 	<beans:bean id="AdminMenuService" class="com.ltis.taswiki.admin.service.AdminMenuServiceImpl"></beans:bean>
 	<beans:bean id="AdminUserService" class="com.ltis.taswiki.admin.service.AdminUserServiceImpl"></beans:bean>

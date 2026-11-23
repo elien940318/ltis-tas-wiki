@@ -85,19 +85,19 @@
 						var spaceIdx = $(this).data("spaceIdx");
 						// 수정일 경우 옵션 값을 변경한 후 호출한다.
 						if(checkType == 'GROUP') {
-							spaceService.groupSelectedList(spaceIdx, callBackUpdateViewGroupList);
+							TasApi.get('/api/spaces/' + spaceIdx + '/authority/groups', null, callBackUpdateViewGroupList);
 						} else if(checkType == 'USER') {
-							spaceService.userSelectedList(spaceIdx, callBackUpdateViewUserList);
+							TasApi.get('/api/spaces/' + spaceIdx + '/authority/users', null, callBackUpdateViewUserList);
 						}						
 					}else{
 						if(checkType == 'GROUP') {
-							CommonService.getGroupList(me.$userIdx, callBackViewGroupList);
+							TasApi.get('/api/groups', null, callBackViewGroupList);
 						} else if(checkType == 'USER') {
 							var userNick = "";		// 닉네임
 							var userEmail = "";		// 이메일
 							var userName ="";		// 이름
 
-							CommonService.getWeUserList(me.$userIdx, userNick, userEmail, userName, callBackViewUserList);
+							TasApi.get('/api/users', {nick: userNick, email: userEmail, name: userName}, callBackViewUserList);
 						}
 					}
 
@@ -117,20 +117,20 @@
 						var spaceIdx = $(this).data("spaceIdx");
 
 						if(checkType == 'GROUP') {
-							spaceService.groupSelectedList(spaceIdx, callBackUpdateEditGroupList);
+							TasApi.get('/api/spaces/' + spaceIdx + '/authority/groups', null, callBackUpdateEditGroupList);
 						} else if(checkType == 'USER') {
-							spaceService.userSelectedList(spaceIdx, callBackUpdateEditUserList);
+							TasApi.get('/api/spaces/' + spaceIdx + '/authority/users', null, callBackUpdateEditUserList);
 						}
 						
 					}else{
 						if(checkType == 'GROUP') {
-							CommonService.getGroupList(me.$userIdx, callBackEditGroupList);
+							TasApi.get('/api/groups', null, callBackEditGroupList);
 						} else if(checkType == 'USER') {
 							var userNick = "";		// 닉네임
 							var userEmail = "";		// 이메일
 							var userName ="";		// 이름
 
-							CommonService.getWeUserList(me.$userIdx, userNick, userEmail, userName, callBackEditUserList);
+							TasApi.get('/api/users', {nick: userNick, email: userEmail, name: userName}, callBackEditUserList);
 						}
 					}
 				}
@@ -578,7 +578,7 @@
 	
 	// 조회 권한 사용자 목록 보기  
 	function callBackViewUserList(obj) {
-		var weUserList = eval(obj);
+		var weUserList = obj;
 
 		if(weUserList != null) {
 			$.userListLayer({
@@ -592,7 +592,7 @@
 	
 	// 조회 권한 그룹 목록 보기 
 	function callBackViewGroupList(obj) {
-		var weGroupList = eval(obj);
+		var weGroupList = obj;
 
 		if(weGroupList != null) {
 			$.groupInfoLayer({
@@ -606,7 +606,7 @@
 	
 	// 수정 권한 사용자 목록 보기  
 	function callBackEditUserList(obj) {
-		var weUserList = eval(obj);
+		var weUserList = obj;
 		//console.log("weUserList : " +weUserList);
 		if(weUserList != null) {
 			$.userListLayer({
@@ -619,7 +619,7 @@
 	
 	// 수정 권한 그룹 목록 보기 
 	function callBackEditGroupList(obj) {
-		var weGroupList = eval(obj);
+		var weGroupList = obj;
 
 		if(weGroupList != null) {
 			$.groupInfoLayer({
@@ -633,7 +633,7 @@
 	
 	// 공간정보 수정시 조회 권한 사용자 목록 보기  
 	function callBackUpdateViewUserList(obj) {
-		var weUserList = eval(obj);
+		var weUserList = obj;
 
 		if(weUserList != null) {
 			$.userListLayer({
@@ -647,7 +647,7 @@
 	
 	// 공간정보 수정시 조회 권한 그룹 목록 보기 
 	function callBackUpdateViewGroupList(obj) {
-		var weGroupList = eval(obj);
+		var weGroupList = obj;
 
 		if(weGroupList != null) {
 			$.groupInfoLayer({
@@ -661,7 +661,7 @@
 	
 	// 공간정보 수정시 수정 권한 사용자 목록 보기  
 	function callBackUpdateEditUserList(obj) {
-		var weUserList = eval(obj);
+		var weUserList = obj;
 		//console.log("weUserList : " +weUserList);
 		if(weUserList != null) {
 			$.userListLayer({
@@ -674,7 +674,7 @@
 	
 	// 공간정보 수정시 수정 권한 그룹 목록 보기 
 	function callBackUpdateEditGroupList(obj) {
-		var weGroupList = eval(obj);
+		var weGroupList = obj;
 
 		if(weGroupList != null) {
 			$.groupInfoLayer({

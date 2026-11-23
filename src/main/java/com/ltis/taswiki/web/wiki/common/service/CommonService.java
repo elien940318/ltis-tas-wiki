@@ -114,7 +114,7 @@ public interface CommonService {
 	 * @return
 	 * @throws Throwable
 	 */
-	public int delFavoriteDWR(Integer weUserIdx, String type, Integer addIdx) throws Throwable;
+	public int delFavoriteByType(Integer weUserIdx, String type, Integer addIdx) throws Throwable;
 
 
 	/**
@@ -124,7 +124,7 @@ public interface CommonService {
 	 * @return
 	 * @throws Throwable
 	 */
-	public int delRelationDWR(Integer weUserIdx, Integer targetUserIdx) throws Throwable;
+	public int delRelation(Integer weUserIdx, Integer targetUserIdx) throws Throwable;
 
 	/**
 	 * @param weWikiIdx

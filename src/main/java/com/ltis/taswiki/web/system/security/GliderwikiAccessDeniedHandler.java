@@ -21,6 +21,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.WebAttributes;
 import org.springframework.security.web.access.AccessDeniedHandler;
 
+import com.ltis.taswiki.api.ApiResponses;
+
 /**
  * @author bluepoet
  *
@@ -31,6 +33,12 @@ public class GliderwikiAccessDeniedHandler implements AccessDeniedHandler {
 	@Override
 	public void handle(HttpServletRequest request, HttpServletResponse response,
 			AccessDeniedException accessDeniedException) throws IOException, ServletException {
+
+		if (!response.isCommitted() && ApiResponses.isApiRequest(request)) {
+			// REST API는 오류 화면 대신 403 JSON (R-022)
+			ApiResponses.writeError(response, HttpServletResponse.SC_FORBIDDEN, "FORBIDDEN", "권한이 없습니다.");
+			return;
+		}
 
 		if (!response.isCommitted()) {
 			// Put exception into request scope (perhaps of use to a view)

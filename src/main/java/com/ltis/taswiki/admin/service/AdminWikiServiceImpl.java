@@ -124,7 +124,6 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 
 	@SuppressWarnings("unchecked")
 	@Override
-	@RemoteMethod
 	public Map<String, Object> entityDeleteWiki(Integer wikiIdx, Integer wikiRevision, Integer weUserIdx) throws Throwable {
 		// TODO Auto-generated method stub
 		// 위키 태그(키워드) 삭제
@@ -150,6 +149,7 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 			result.put("flag", "fail");
 			logger.error("***위키삭제 처리중  Error " + e.getCause());
 			tx.rollback(status);
+			return result;	// 실패 메시지를 성공으로 덮어쓰던 문제 수정 (R-022)
 		}
 		result.put("msg", "처리 되었습니다.");
 		result.put("flag", "success");

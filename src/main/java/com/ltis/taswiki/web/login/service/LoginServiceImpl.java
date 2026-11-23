@@ -13,11 +13,7 @@ import java.util.Date;
 
 import javax.inject.Inject;
 
-import net.sf.json.JSONObject;
-import net.sf.json.JSONSerializer;
 
-import org.directwebremoting.annotations.RemoteMethod;
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.framework.exception.DBHandleException;
 import com.ltis.taswiki.framework.exception.GliderwikiException;
 import com.ltis.taswiki.framework.util.Base64Coder;
@@ -46,7 +42,6 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
  */
 
 @Service("loginService")
-@RemoteProxy(name="LoginService")
 public class LoginServiceImpl implements LoginService {
 
 	Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -153,15 +148,13 @@ public class LoginServiceImpl implements LoginService {
 	}
 
 	@Override
-	@RemoteMethod
-	public String findUserIdDWR(String userPassword, String userNick) throws Throwable {
+	public BaseObjectBean findUserId(String userPassword, String userNick) throws Throwable {
 		// TODOLIST we_user테이블에 we_user_nick, we_user_auth_yn 값으로 인덱스 추가 해야 함
 		WeUser domain = new WeUser();
 		domain.setWe_user_nick(userNick);		// 사용자 닉네임으로  조회 (중복되면 안됨)
 		domain.setWe_user_auth_yn("Y");			
 		WeUser searchUser = null;
 
-		JSONObject jsonObj  = null;
 		BaseObjectBean resultBean = new BaseObjectBean();
 
 		try {
@@ -198,9 +191,7 @@ public class LoginServiceImpl implements LoginService {
 			e.printStackTrace();
 		}
 
-		jsonObj = JSONObject.fromObject(JSONSerializer.toJSON(resultBean));
-
-		return jsonObj.toString();
+		return resultBean;
 	}
 
 	@Override

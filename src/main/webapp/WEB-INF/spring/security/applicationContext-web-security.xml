@@ -10,10 +10,17 @@
 	<beans:import resource="classpath:/com/ltis/taswiki/web/system/security/applicationContext-common-security.xml" />
 
 
-	<http use-expressions="true" access-decision-manager-ref="accessDecisionManager">
+	<http use-expressions="true" access-decision-manager-ref="accessDecisionManager" entry-point-ref="authenticationEntryPoint">
 		<intercept-url pattern="/resource/**" filters="none" />
 		<intercept-url pattern="/wiki/htmlDownload" filters="none" />
 		<intercept-url pattern="/wiki/getHtmlFile" filters="none" />
+
+		<!-- REST API (R-022, sdd/01_planning/05_api/api-conventions.md). 먼저 맞는 규칙이 적용된다 -->
+		<intercept-url pattern="/api/account/find-id" method="POST" access="permitAll" />
+		<intercept-url pattern="/api/admin/**" access="hasRole('ROLE_USER') and leastLevel(9)" />
+		<intercept-url pattern="/api/**" access="hasRole('ROLE_USER')" />
+		<!-- DWR: 관리자 화면 전환이 끝나면 지운다(R-022). 그때까지 로그인한 사용자만 -->
+		<intercept-url pattern="/dwr/**" access="hasRole('ROLE_USER')" />
 		
 
 		<!-- 모든 사용자 접근허용 -->
@@ -70,6 +77,7 @@
 
 		<custom-filter ref="ipFilter" before="FILTER_SECURITY_INTERCEPTOR"/>
 
+		<!-- (위 http 요소의 entry-point-ref) /api/**는 로그인 화면 대신 401 JSON -->
 		<form-login
 			login-processing-url="/user/login"
 			login-page="/"
@@ -82,5 +90,9 @@
 		<logout logout-url="/logout" success-handler-ref="gliderwikiLogoutHandler" />
 
 	</http>
+
+	<beans:bean id="authenticationEntryPoint" class="com.ltis.taswiki.web.system.security.ApiAwareAuthenticationEntryPoint">
+		<beans:property name="loginFormUrl" value="/" />
+	</beans:bean>
 
 </beans:beans>

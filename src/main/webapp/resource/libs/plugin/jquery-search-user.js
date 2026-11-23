@@ -121,14 +121,14 @@
 			$("#resultId").html("* 닉네임을 입력하세요!");
 			return;
 		} else {
-			LoginService.findUserIdDWR(password, userNick, callbackUserId);
+			TasApi.post('/api/account/find-id', {nick: userNick, password: password}, callbackUserId);
 		}
 	});
 
 
 	function callbackUserId(outData) {
 		if(outData != null) {
-			var jResult = eval("("+outData+")");
+			var jResult = outData;
 
 			if(jResult.rtnResult == 1) {
 				// 아이디 노출

@@ -13,6 +13,7 @@ import java.util.List;
 
 import com.ltis.taswiki.web.domain.JoinStatus;
 import com.ltis.taswiki.web.domain.WeSpaceJoin;
+import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.WikiLogVo;
 
@@ -53,6 +54,6 @@ public interface UserActionService {
 	 * @return
 	 * @throws Throwable
 	 */
-	String cancelJoinToSpaceDWR(Integer we_user_idx, Integer we_space_join_idx, Integer we_space_idx, String joinStatus) throws Throwable;
+	BaseObjectBean updateSpaceJoinStatus(Integer we_user_idx, Integer we_space_join_idx, Integer we_space_idx, String joinStatus) throws Throwable;
 	
 }

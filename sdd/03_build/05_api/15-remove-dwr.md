@@ -1,0 +1,59 @@
+# 15. DWR 제거, REST API 규칙 — 구현 기록
+
+| 항목 | 내용 |
+|---|---|
+| 요구사항 | R-022 |
+| 계획 | `02_plan/05_api/15-remove-dwr.md` |
+| 검증 | `04_verify/05_api/15-remove-dwr.md` |
+| API 규칙 | `01_planning/05_api/api-conventions.md` |
+
+## 1차 (2026-11-23): 공통 기반, 사용자 화면
+
+### 공통 기반
+| 파일 | 내용 |
+|---|---|
+| `api/ApiException` | HTTP 상태·코드·메시지를 가진 예외. `badRequest`, `unauthorized`, `forbidden`, `notFound` |
+| `api/ApiResponses` | `ok(data)` → `{"data": ...}`, `message(문장)`, `writeError(...)` → `{"error": {code, message}}`, `isApiRequest`(경로가 `/api/`로 시작), `requireLogin`·`requireAdmin`·`requireGrade` |
+| `api/UserSummaryVo` | 회원 요약(번호·아이디·닉네임·이름·가입일). 속성 이름은 기존 스크립트와 같은 `we_user_*` |
+| `GliderwikiHandlerExceptionResolver` | `/api/**` 예외는 화면 대신 JSON 오류. `ApiException`은 그 상태, 파라미터 누락·형식 오류·JSON 파싱 오류는 400, 지원하지 않는 방식은 405, 나머지는 500(일반 문장, 로그에 상세). 빈 `ModelAndView`를 돌려줘 화면을 그리지 않는다 |
+| `web/system/security/ApiAwareAuthenticationEntryPoint` | `LoginUrlAuthenticationEntryPoint`를 상속. `/api/**`는 401 JSON, 나머지는 로그인 화면(`/`) |
+| `GliderwikiAccessDeniedHandler` | `/api/**`는 403 JSON(기존 화면 경로는 그대로) |
+| 보안 설정 | `http`에 `entry-point-ref`. 규칙 맨 앞에 `POST /api/account/find-id` 누구나, `/api/admin/**` 등급 9, `/api/**` 로그인, **`/dwr/**` 로그인**(3차에서 DWR을 지울 때까지의 임시 조치) |
+| `decorators.xml` | `/api/*`를 SiteMesh에서 제외 |
+| `resource/glider/common/tas-api.js` | `TasApi.get/post/put/del`. POST·PUT은 JSON 본문, GET·DELETE는 쿼리 문자열. 성공 시 `data`, 실패 시 `onError` 또는 오류 메시지 알림 |
+| 서블릿 설정 | 전환한 서비스(LoginService, UserActionService, CommonService, spaceService, WikiFunctionService)의 DWR용 중복 빈 정의 삭제. 관리자 서비스 6개는 2차까지 남김 |
+
+### API (사용자)
+| 컨트롤러 | 경로 |
+|---|---|
+| `AccountApiController` | `POST /api/account/find-id` |
+| `UserApiController` | `GET /api/users`, `GET /api/groups`, `POST /api/friends`, `DELETE /api/friends/{targetUserIdx}`, `DELETE /api/favorites/{type}/{targetIdx}`, `PUT /api/space-joins/{joinIdx}` |
+| `WikiApiController` | `POST /api/wikis/{idx}/agree`, `POST /api/wikis/{idx}/report`, `PUT /api/wikis/{idx}/protect`(등급 3·8·9), `DELETE /api/wikis/{idx}?revision=`(등급 3·8·9), `GET /api/spaces/{idx}/authority/groups`, `GET /api/spaces/{idx}/authority/users` |
+
+서비스 빈은 `@Resource(name=...)`로 루트 컨텍스트의 빈을 이름으로 받는다(서블릿 컨텍스트에 남은 DWR용 빈과 섞이지 않게).
+
+### 서비스 변경
+| 서비스 | 변경 |
+|---|---|
+| `LoginService` | `String findUserIdDWR(...)`(JSON 문자열) → `BaseObjectBean findUserId(...)` |
+| `UserActionService` | `String cancelJoinToSpaceDWR(...)` → `BaseObjectBean updateSpaceJoinStatus(...)`. **본인 건인지 확인**(신청·초대 행의 회원 번호 = 세션 회원), 상태는 `CANCEL`·`APPROVE`·`REJECT`만 |
+| `CommonService` | `delFavoriteDWR` → `delFavoriteByType`, `delRelationDWR` → `delRelation`(DAO·매퍼 이름은 그대로) |
+| `AdminWikiServiceImpl.entityDeleteWiki` | 실패하면 실패 메시지를 돌려준다(전에는 catch 뒤에 성공 메시지로 덮어씀) |
+| 전환한 클래스 | `@RemoteProxy`·`@RemoteMethod`와 import 삭제(`LoginServiceImpl`, `UserActionServiceImpl`, `CommonServiceImpl`, `SpaceService`, `WikiFunctionServiceImpl`, `AdminWikiServiceImpl.entityDeleteWiki`) |
+
+### 화면
+| 파일 | 변경 |
+|---|---|
+| `index.jsp`, `jquery-search-user.js` | 아이디 찾기 → `TasApi.post('/api/account/find-id')`, 결과를 `eval` 없이 객체로 |
+| `user/myinfo/mySpace.jsp`, `userAction.jsp` | 가입 취소·초대 수락·거절 → `TasApi.put('/api/space-joins/{idx}')` |
+| `user/myinfo/userConnection.jsp` | 인맥 삭제 → `TasApi.del('/api/friends/{idx}')`, 회원 목록 → `TasApi.get('/api/users')` |
+| `user/myinfo/userFavorite.jsp` | 즐겨찾기 삭제 → `TasApi.del('/api/favorites/{type}/{idx}')` |
+| `wiki/show.jsp` | 공감·인맥·신고·삭제·잠금 → `/api/wikis/...`, `/api/friends`. 문장 결과는 `data.message`를 기존 콜백에 넘김 |
+| `space/main.jsp` | 초대 회원 목록 → `/api/users` |
+| `space/form.jsp`, `resource/glider/space/spaceService.js` | 공간 권한 목록, 그룹·회원 목록 → `/api/spaces/{idx}/authority/*`, `/api/groups`, `/api/users` |
+| `wiki/template/view.jsp`, `main/dashboard.jsp`, `admin/contents/spaceMgr.jsp` | 호출 없이 불러오던 DWR 스크립트 줄 삭제 |
+
+DWR 스크립트(`/dwr/engine.js`, `/dwr/interface/*.js`, `/dwr/util.js`)를 `tas-api.js` 한 줄로 바꿨다. 날짜는 이제 숫자(epoch 밀리초)로 오지만 레이어 스크립트의 `$.format.date`가 숫자를 처리한다.
+
+### 문서
+`01_planning/05_api/api-conventions.md`(새로 만듦), 회귀 기준(F3 문구, F11 추가), 검증 시나리오(F3 공감을 API로, REST API 확인 추가)

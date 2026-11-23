@@ -14,8 +14,6 @@ import java.util.Date;
 import javax.annotation.Resource;
 
 import org.apache.commons.lang.StringUtils;
-import org.directwebremoting.annotations.RemoteMethod;
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.FavorityType;
@@ -40,7 +38,6 @@ import org.springframework.stereotype.Service;
  *
  */
 @Service
-@RemoteProxy(name = "WikiFunctionService")
 public class WikiFunctionServiceImpl implements WikiFunctionService {
 
 	Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -59,7 +56,6 @@ public class WikiFunctionServiceImpl implements WikiFunctionService {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	@RemoteMethod
 	public int updateAgreeUserInsert(Integer weWikiIdx, Integer weUserIdx) throws Exception {
 		int result = 0; // SQL 처리 결과
 		int agreeCount = 0; // 공감한 갯수 가져오기
@@ -126,7 +122,6 @@ public class WikiFunctionServiceImpl implements WikiFunctionService {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	@RemoteMethod
 	public String addUserFriend(Integer loginUserIdx, Integer friendId) throws Exception {
 		// TODO Auto-generated method stub
 		String result = "";
@@ -172,7 +167,6 @@ public class WikiFunctionServiceImpl implements WikiFunctionService {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	@RemoteMethod
 	public String addWikiFavorite(Integer weUserIdx, Integer WikiId, Integer SpaceId) throws Exception {
 		String result = "";
 
@@ -221,7 +215,6 @@ public class WikiFunctionServiceImpl implements WikiFunctionService {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	@RemoteMethod
 	public String addWikiQuota(Integer WikiId) throws Exception {
 		// TODO Auto-generated method stub
 		String result = "";
@@ -250,7 +243,6 @@ public class WikiFunctionServiceImpl implements WikiFunctionService {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	@RemoteMethod
 	public String updateWikiProdectStatus(Integer WikiId) throws Exception {
 		// TODO Auto-generated method stub
 		String result = "";

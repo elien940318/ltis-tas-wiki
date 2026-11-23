@@ -80,9 +80,7 @@
 <script type="text/javascript" src="/resource/libs/jquery/jquery.form.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-group-user-layer.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.dateFormat-1.0.js"></script>
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/CommonService.js'></script>
-<script type='text/javascript' src='/dwr/util.js'></script>
+<script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 <script type="text/javascript">
 //<![CDATA[
 $(document).ready(function() {
@@ -97,7 +95,7 @@ $(document).ready(function() {
 			var	code = $(this).attr("id");
 			var userIdx = "${loginUser.weUserIdx}";
 			GliderWiki.confirm("확인", userName + "님을 인맥에서 삭제하겠습니까?", function () {
-				CommonService.delRelationDWR(userIdx,  targetUserIdx, callBackRelation);
+				TasApi.del('/api/friends/' + targetUserIdx, null, callBackRelation);
 			});
 		});
 	});
@@ -130,7 +128,7 @@ $(document).ready(function() {
 			return;
 		}
 		
-		CommonService.getWeUserList(weUserIdx, userNick, userEmail, userName, callBackWeUserList);
+		TasApi.get('/api/users', {nick: userNick, email: userEmail, name: userName}, callBackWeUserList);
 	});
 	
 });
@@ -138,7 +136,7 @@ $(document).ready(function() {
 
 //회원 리스트 콜백 
 function callBackWeUserList(obj) {
-	var weUserList = eval(obj); 
+	var weUserList = obj;
 	if(weUserList != null) {
 		$.groupLayer({
 			'userList' : weUserList,

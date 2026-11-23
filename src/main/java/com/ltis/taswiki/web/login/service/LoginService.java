@@ -11,6 +11,7 @@ package com.ltis.taswiki.web.login.service;
 
 
 import com.ltis.taswiki.web.domain.WeUser;
+import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 
@@ -52,7 +53,7 @@ public interface LoginService {
 	 * @return
 	 * @throws Throwable
 	 */
-	String findUserIdDWR(String userPassword, String userNick) throws Throwable;
+	BaseObjectBean findUserId(String userPassword, String userNick) throws Throwable;
 
 
 	/**

@@ -63,10 +63,8 @@ curl -s -c $U -b $U -o /dev/null -w '%{http_code}\n' -d 'j_username=user@taswiki
 curl -s -b $A -d 'we_space_idx=1&we_wiki_title=test&we_wiki_text=body&we_wiki_markup=body&weTag=' $B/wiki/new        # "SUCCESS"
 curl -s -b $U -d 'we_wiki_idx=1&we_space_idx=1&we_ins_user=1&we_wiki_title=test&we_wiki_text=edited&we_wiki_markup=edited&we_wiki_revision=1&weTag=' $B/wiki/edit
 
-# F3 공감 (DWR plaincall). httpSessionId는 user 쿠키의 JSESSIONID
-JS=$(awk '$6=="JSESSIONID"{print $7}' $U | tail -1)
-printf 'callCount=1\nwindowName=\nc0-scriptName=WikiFunctionService\nc0-methodName=updateAgreeUserInsert\nc0-id=0\nc0-param0=string:1\nc0-param1=number:2\nbatchId=0\ninstanceId=0\npage=%%2Fwiki%%2F1\nscriptSessionId=\nhttpSessionId=%s\n' "$JS" > /tmp/dwr.txt
-curl -s -b $U -H 'Content-Type: text/plain' --data-binary @/tmp/dwr.txt $B/dwr/call/plaincall/WikiFunctionService.updateAgreeUserInsert.dwr   # handleCallback(...,1)
+# F3 공감 (REST API, 2026-11-23 R-022에서 DWR 대체). 관리자가 쓴 위키에 테스트 사용자가 공감
+curl -s -b $U -X POST $B/api/wikis/1/agree                                    # {"data":1} (공감 수. -1 이미 공감, -3 본인 글)
 
 # F3 즐겨찾기 / 인맥 추가, F4 공간 가입·초대
 curl -s -b $U -d 'favoriteType=WIKI&spaceIdx=1&wikiIdx=1' $B/space/addFavorite      # 1
@@ -76,6 +74,12 @@ curl -s -b $A -d 'spaceIdx=1&arrUserIdx=2' $B/space/inviteRequest               
 
 # 메뉴: '내 정보'(부모 12번) 하위 메뉴는 AJAX로 그려진다
 curl -s -b $A "$B/menu/headerMenu?weMenuIdx=12&menuId=head_12&weUserIdx=1" | grep -o 'we_menu_url[^,]*'
+
+# REST API (R-022). 규칙: sdd/01_planning/05_api/api-conventions.md
+curl -s -w ' [%{http_code}]\n' $B/api/users                                   # 401 {"error":{"code":"UNAUTHORIZED",...}}
+curl -s -b $U $B/api/users | grep -c 'pwd\|key'                               # 0 (회원 목록에 비밀번호·키 없음)
+curl -s -b $U -X DELETE -w ' [%{http_code}]\n' "$B/api/wikis/1?revision=1"   # 403 (일반 사용자는 위키 삭제 불가)
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: text/plain' -d x $B/dwr/call/plaincall/CommonService.getWeUserList.dwr   # 302 (DWR은 로그인 필요, 3차에서 삭제)
 ```
 ### 가입·승인, 메일 제거, 로그 (2026-11-23, `10-security-cleanup`, `11-remove-mail`)
 ```bash

@@ -132,8 +132,7 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 <script type="text/javascript" charset="UTF-8" src="/resource/libs/jquery/jquery.cookie.js"></script>
 <script type="text/javascript" charset="UTF-8" src="/resource/libs/plugin/jquery-search-user.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.form.js"></script>
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/LoginService.js'></script>
+<script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-about-glider.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-glider-license.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-glider-support.js"></script>

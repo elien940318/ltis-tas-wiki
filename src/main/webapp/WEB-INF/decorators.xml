@@ -3,6 +3,7 @@
 <decorators defaultdir="/WEB-INF/views/decorators">
 	<excludes>
 		<pattern>/admin/*</pattern>
+		<pattern>/api/*</pattern>
 		<pattern>/resource/*</pattern>
 		<pattern>/space/*/list*</pattern>
 		<pattern>/wiki/pdf/*</pattern>
