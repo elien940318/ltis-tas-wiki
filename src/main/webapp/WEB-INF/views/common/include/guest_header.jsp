@@ -9,10 +9,12 @@
 				<li>
 					<a href="javascript:aboutWiki();">GLiDER™ Wiki</a>
 				</li>
+				<c:if test="${not loginUser.guest}"><%-- R-041: 메인은 로그인한 사용자만 --%>
 				<li class="bar"> | </li>
 				<li>
 					<a href="/dashboard">둘러보기</a>
 				</li>
+				</c:if>
 				<li class="bar"> | </li>
 				<li>
 					<a href="javascript:licensePolicy();">라이센스 정책</a>

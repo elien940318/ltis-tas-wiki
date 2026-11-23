@@ -1420,6 +1420,10 @@ public class WikiController {
 		logger.debug("#realPath : " + realPath);
 
 		String file_name = request.getParameter("file_name");
+		// R-041: htmlDownload가 만든 이름(숫자.html)만 받는다. "../" 등으로 다른 파일을 내려받지 못하게
+		if (file_name == null || !file_name.matches("[0-9]+\\.html")) {
+			throw new FilePermitMsgException("잘못된 파일 이름입니다.");
+		}
 
 		logger.debug("*************** 파일 다운로드 합니다 *******************");
 		logger.debug("file_name : " + file_name);

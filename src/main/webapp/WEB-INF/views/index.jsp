@@ -27,7 +27,6 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 					<c:when test="${loginUser.weUserIdx == null or loginUser.weUserIdx == 0}">
 					<form:form id="loginForm" name="loginForm" action="/user/login" method="post">
 					<input type="hidden" name="spring-security-fail-redirect" value="/index?login_error=true" />
-					<input type="hidden" name="spring-security-redirect" value="/dashboard" />
 
 						<div class="wrap-chk">
 							<input type="checkbox" id="checkSaveId" name="checkSaveId" value="Y" />
@@ -89,13 +88,16 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 					<div class="box">
 						<h2>베스트 Wiki</h2>
 						<ul class="list">
-							<common:wikihomelist wikiList="${bestWikiList}" />
+							<%-- R-041: 위키 목록은 로그인한 사용자에게만 --%>
+							<c:choose><c:when test="${loginUser.guest}">로그인하면 볼 수 있습니다.</c:when>
+							<c:otherwise><common:wikihomelist wikiList="${bestWikiList}" /></c:otherwise></c:choose>
 						</ul>
 					</div>
 					<div class="box">
 						<h2>최신 Wiki</h2>
 						<ul class="list">
-							<common:wikihomelist wikiList="${recentWikiList}" />
+							<c:choose><c:when test="${loginUser.guest}">로그인하면 볼 수 있습니다.</c:when>
+							<c:otherwise><common:wikihomelist wikiList="${recentWikiList}" /></c:otherwise></c:choose>
 						</ul>
 					</div>
 				</div>
@@ -118,7 +120,7 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 						</div>
 					</div>
 					<div class="wrap-btn">
-						<a href="/dashboard" class="btn-main preview">둘러보기</a>
+						<c:if test="${not loginUser.guest}"><a href="/dashboard" class="btn-main preview">둘러보기</a></c:if>
 						
 					</div>
 				</div>

@@ -86,7 +86,9 @@ curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: text/plain' -d x $B/d
 curl -s -o /dev/null -w '%{http_code}\n' $B/template/list                          # 302 (목록에 없는 경로는 로그인 필요)
 curl -s -o /dev/null -w '%{http_code}\n' "$B/admin/group/adduser?arrayCheckId=2&checkGroupIdx=1"   # 302 (전에는 비로그인으로 실행됨)
 curl -s -b $U -o /dev/null -w '%{http_code}\n' -d weUserIdx=2 $B/admin/user/approve   # 403 (전에는 500)
-curl -s -o /dev/null -w '%{http_code}\n' $B/wiki/2                                # 200 (비로그인 읽기는 유지. 살아 있는 위키 번호)
+curl -s -o /dev/null -w '%{http_code}\n' $B/wiki/2                                # 302 (R-041: 비로그인은 공간·위키도 로그인 화면으로)
+curl -s -o /dev/null -w '%{http_code}\n' $B/resource/glider/common/tas-api.js     # 200 (로그인 화면의 정적 파일만 비로그인 허용)
+curl -s -o /dev/null -w '%{http_code}\n' $B/join                                  # 200 (로그인·가입·아이디 찾기는 비로그인 허용)
 
 # F13 트랜잭션 누수 없음 (R-040). 실패하는 요청 뒤에도 열린 트랜잭션이 없어야 한다
 for i in 1 2 3 4; do curl -s -b $U -o /dev/null -X POST $B/wiki/new; done

@@ -107,8 +107,9 @@ public class MainController {
 
 			logger.debug("### MYSQL Connection ###");
 
-			List<Map<String, String>> bestWikiList = mainService.getHomeWikiList("best");
-			List<Map<String, String>> recentWikiList = mainService.getHomeWikiList("recent");
+			// R-041: 로그인하지 않은 사용자에게는 위키 제목을 보여 주지 않는다
+			List<Map<String, String>> bestWikiList = loginUser.isGuest() ? null : mainService.getHomeWikiList("best");
+			List<Map<String, String>> recentWikiList = loginUser.isGuest() ? null : mainService.getHomeWikiList("recent");
 
 			int allWikiCnt = mainService.getWikiCount();
 			int allTagCnt = mainService.getTagCount();

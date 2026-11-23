@@ -13,7 +13,7 @@
 | 1. Maven 도입 | R-011 | 완료 (2026-11-22) | `07-maven.md` |
 | 2. 패키지 이름 변경 | R-012 | 완료 (2026-11-22), `com.ltis.taswiki` | `08-rename-package.md` |
 | (추가) 단위 테스트 정리 | R-013 | 완료 (2026-11-22), 16건·실패 0·실패 시 빌드 중단 | `02_plan/10_test/09-test-cleanup.md` |
-| 3. Boot 이전 사전 정리 | R-024, R-033, R-023, R-038, R-022, R-036, R-040, R-041, R-025 | 진행 중. R-024·R-033·R-023·R-038·R-022·R-036·R-040 완료 (2026-11-23, R-023의 Flyway는 R-039로 5단계, R-036은 4단계에서 앞당김), 다음 R-041(비로그인 조회 차단), 그다음 R-025 | `09_security/10-security-cleanup.md`, `01_feature/11-remove-mail.md`, `06_iac/13-remove-web-installer.md`, `01_feature/14-approve-default-group.md`, `05_api/15-remove-dwr.md`, `09_security/16-default-deny.md`, `03_architecture/17-transaction-leak.md` |
+| 3. Boot 이전 사전 정리 | R-024, R-033, R-023, R-038, R-022, R-036, R-040, R-041, R-025 | 진행 중. R-024·R-033·R-023·R-038·R-022·R-036·R-040·R-041 완료 (2026-11-23, R-023의 Flyway는 R-039로 5단계, R-036은 4단계에서 앞당김), 다음 R-025(XSS 최소 조치) | `09_security/10-security-cleanup.md`, `01_feature/11-remove-mail.md`, `06_iac/13-remove-web-installer.md`, `01_feature/14-approve-default-group.md`, `05_api/15-remove-dwr.md`, `09_security/16-default-deny.md`, `03_architecture/17-transaction-leak.md`, `09_security/18-guest-read-block.md` |
 
 ## 1. 배경
 사용자가 로드맵을 다음 4단계로 바꾸기로 했다.

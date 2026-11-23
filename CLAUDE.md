@@ -34,7 +34,7 @@
 - **코드를 지우거나 시그니처를 바꾸면** 참조 검색 범위에 `src/main`과 함께 **`src/test`도 넣고**, 단위 테스트(B4, `mvn test`)를 실행한다. 앱 컨테이너는 테스트를 생략하고 빌드해서(`-DskipTests`) 테스트가 깨져도 드러나지 않는다.
 - **CRLF 파일을 sed로 고칠 때는 `sed -b`**를 쓴다. Windows Git Bash의 `sed -i`는 CRLF를 LF로 바꿔서 파일 전체가 diff에 잡힌다. 커밋 전에 줄바꿈이 바뀐 파일이 없는지 확인한다.
 - **프로그램 방식 트랜잭션(`tx.getTransaction()`)은 본문을 `try/finally`로 감싸고 finally에서 `TransactionUtil.rollbackIfActive(tx, status)`를 부른다(R-040).** 커밋·롤백 없이 빠져나가면 연결이 작업 스레드에 남아 다른 사용자의 저장이 커밋되지 않는다. 새 코드는 선언 방식(`@Transactional`)을 쓴다. 앱 로그의 `트랜잭션 누수` ERROR는 이 규칙을 어긴 곳이다.
-- **보안 설정은 기본 거부다(R-036).** 새 경로는 자동으로 로그인이 필요하다. 비로그인으로 열 경로는 `applicationContext-web-security.xml`의 `/**` 규칙 위에 명시하고, 좁은 규칙을 넓은 규칙보다 먼저 둔다.
+- **보안 설정은 기본 거부다(R-036).** 새 경로는 자동으로 로그인이 필요하다. 비로그인 허용은 로그인·가입·아이디 찾기와 그 화면의 정적 파일뿐이다(R-041). 업로드 파일(`/resource/real`, `/resource/temp`)을 `filters="none"`으로 열지 않는다. 비로그인으로 열 경로는 `applicationContext-web-security.xml`의 `/**` 규칙 위에 명시하고, 좁은 규칙을 넓은 규칙보다 먼저 둔다.
 - **REST API(`/api/**`)는 회원 번호를 요청 값으로 받지 않고 로그인 세션(`@LoginUser`)에서 가져온다. 도메인 객체(`WeUser` 등)를 그대로 내보내지 않는다**(비밀번호 암호문과 키가 들어 있다. DWR이 이렇게 해서 노출됐다, R-022). 규칙은 `sdd/01_planning/05_api/api-conventions.md`.
 - **결과를 HashMap으로 받는 MyBatis 쿼리는 파생 테이블 컬럼에 별칭을 붙인다**(`a.col AS col`). MySQL 5.7의 `derived_merge` 때문에 키가 대문자가 되어 JSP에서 값이 비어 보인다.
 - curl로 한글을 보낼 때는 UTF-8로 퍼센트 인코딩한 본문을 `--data-binary @file`로 보낸다. Windows 명령줄 인자는 CP949로 넘어간다.
