@@ -7,8 +7,6 @@
 		<pattern>/resource/*</pattern>
 		<pattern>/space/*/list*</pattern>
 		<pattern>/wiki/pdf/*</pattern>
-		<pattern>/service/*/*</pattern>
-		<pattern>/service/*</pattern>
 		<pattern>/wiki/fullscreen/*</pattern>
 		<pattern>/wiki/getHtmlFile</pattern>
 	</excludes>

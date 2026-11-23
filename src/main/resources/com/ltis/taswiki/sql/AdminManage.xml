@@ -514,24 +514,6 @@
 		
 	</update>
 	
-	<select id="AdminManage.getCurrentFunctionList" resultType="weFunction">
-		SELECT 	WE_FUNCTION_IDX,   /* AdminManage.getCurrentFunctionList - 기능  리스트  조회   */ 
-				WE_FUNCTION_NAME, 
-				WE_FUNCTION_DESC, 
-				WE_FUNCTION_CODE, 
-				WE_FUNCTION_VER, 
-				WE_FUNCTION_TYPE, 
-				WE_USE_YN, 
-				WE_EXTEND_YN, 
-				WE_INS_DATE, 
-				WE_INS_USER, 
-				WE_CALL_URL
-		FROM 	we_function 
-		WHERE   WE_USE_YN = 'Y'
-		AND     WE_EXTEND_YN = #{we_extend_yn}
-		AND     WE_FUNCTION_VER > #{version}
-	</select>
-	
 	<update id="AdminManage.updateKeywordWiki" parameterType="weGroupUser">
 		/*  위키 태그 삭제 */
 		UPDATE 
@@ -544,18 +526,6 @@
 		    	AND WE_WIKI_REVISION = #{we_wiki_revision}
 	</update>
 	
-
-	<select id="AdminManage.getWePatchInfo" resultType="wePatch">
-		SELECT 	WE_PATCH_IDX, 
-				WE_FUNCTION_IDX, 
-				WE_FILE_NAME, 
-				WE_FILE_PATH, 
-				WE_PATCH_TYPE, 
-				WE_PATCH_PATH, 
-				WE_INS_DATE
-		FROM    we_patch 
-		WHERE 	WE_FUNCTION_IDX = #{we_function_idx}
-	</select>
 	
 	
 	<!-- 회원 정보  리스트 조회 : 탈퇴 회원 보기 -->

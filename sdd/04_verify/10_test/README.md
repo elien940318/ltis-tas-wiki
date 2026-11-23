@@ -108,8 +108,8 @@ docker compose exec -T mysql mysql -uroot -ppass glider < backup.sql
 q(){ docker compose exec -T mysql mysql -uroot -ppass glider -N -e "$1" 2>/dev/null; }
 L0=$(docker compose logs app 2>&1 | wc -l)      # 이 시점 이후의 로그만 본다 (위 시나리오보다 먼저 실행)
 
-# F7 메일 기능 없음, 시스템관리는 접근 제어
-for p in /admin/mail /admin/mail/sendtest /authUser/1-1234; do curl -s -b $A -o /dev/null -w "$p %{http_code}\n" $B$p; done   # 모두 404
+# F7 메일 기능·정보관리(패치·확장 기능·라이선스)·업체 서버 REST 없음, 시스템관리는 접근 제어
+for p in /admin/mail /admin/mail/sendtest /authUser/1-1234 /admin/patch /admin/extension /admin/license /service/patchService; do curl -s -b $A -o /dev/null -w "$p %{http_code}\n" $B$p; done   # 모두 404
 curl -s -b $A -o /dev/null -w '%{http_code}\n' $B/admin/filter                                               # 200
 
 # F9 가입 → 승인 대기 → 관리자 승인 → 로그인

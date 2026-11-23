@@ -5,8 +5,7 @@
     <param-name>contextConfigLocation</param-name>
     <param-value>
 			/WEB-INF/spring/security/applicationContext-web-security.xml,
-			/WEB-INF/spring/applicationContext/applicationContext-global-settings.xml,
-			/WEB-INF/spring/rest/rest-context.xml
+			/WEB-INF/spring/applicationContext/applicationContext-global-settings.xml
 		</param-value>
   </context-param>
   <context-param>
@@ -45,7 +44,6 @@
     <filter-name>CharacterEncodingFilter</filter-name>
     <url-pattern>/*</url-pattern>
     <url-pattern>/NightHawk/*</url-pattern>
-    <url-pattern>/service/*</url-pattern>
   </filter-mapping>
   <filter>
     <filter-name>httpMethodFilter</filter-name>
@@ -90,15 +88,6 @@
     </init-param>
     <load-on-startup>1</load-on-startup>
   </servlet>
-  <servlet>
-    <servlet-name>rest</servlet-name>
-    <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
-    <init-param>
-      <param-name>contextConfigLocation</param-name>
-      <param-value>/WEB-INF/spring/rest/rest-servlet.xml</param-value>
-    </init-param>
-    <load-on-startup>1</load-on-startup>
-  </servlet>
   <servlet-mapping>
     <servlet-name>applicationContext</servlet-name>
     <url-pattern>/</url-pattern>
@@ -106,10 +95,6 @@
   <servlet-mapping>
     <servlet-name>applicationContext</servlet-name>
     <url-pattern>/NightHawk/*</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
-    <servlet-name>rest</servlet-name>
-    <url-pattern>/service/*</url-pattern>
   </servlet-mapping>
   <welcome-file-list>
     <welcome-file>/index</welcome-file>

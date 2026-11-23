@@ -24,7 +24,6 @@ import javax.servlet.http.HttpServletResponse;
 import com.ltis.taswiki.framework.util.Base64Coder;
 import com.ltis.taswiki.framework.util.DateUtil;
 import com.ltis.taswiki.framework.util.StringUtil;
-import com.ltis.taswiki.util.PropertyUtil;
 import com.ltis.taswiki.util.SessionUtil;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeAccess;

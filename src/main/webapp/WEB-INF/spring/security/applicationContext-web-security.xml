@@ -39,13 +39,6 @@
 		<intercept-url pattern="/sysinfo" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/list" access="hasRole('ROLE_USER') and leastLevel(9)" />
 
-		<!-- 원본 업체 서버용 REST(/service/*, R-028에서 정리). 기존에 열려 있던 것만 그대로, 나머지는 관리자 -->
-		<intercept-url pattern="/service/patchList/**" method="POST" access="permitAll" />
-		<intercept-url pattern="/service/installAuthUser" method="POST" access="permitAll" />
-		<intercept-url pattern="/service/extentionList/*" method="GET" access="permitAll" />
-		<intercept-url pattern="/service/patchService" method="POST" access="permitAll" />
-		<intercept-url pattern="/service/**" access="hasRole('ROLE_USER') and leastLevel(9)" />
-
 		<!-- 로그인·가입 (비로그인) -->
 		<intercept-url pattern="/" access="permitAll" />
 		<intercept-url pattern="/index" method="GET" access="permitAll" />

@@ -17,14 +17,13 @@
 ## 런타임 구성 요소
 ```
 [브라우저] ──HTTP──▶ [Tomcat 7 + Glider 앱] ──JDBC──▶ [MySQL]
-                            │
-                            └─HTTP──▶ gliderwiki.org REST (관리자 라이선스·패치 화면에서만, R-028에서 정리)
 ```
+외부로 나가는 연결은 없다(gliderwiki.org 패치 서버 연동은 2026-11-23 R-042에서 제거).
 
 | 구성 요소 | 필수 여부 | 설정 |
 |---|---|---|
 | MySQL (5.x 권장, 커넥터 5.1.21) | 필수 | `WEB-INF/spring/properties/jdbc/jdbc.properties` |
-| gliderwiki.org REST | 선택 (원본 업체 서버. 인스톨러의 설치 정보 등록은 R-023에서 제거) | `PatchController` |
+| ~~gliderwiki.org REST~~ | **제거됨** (2026-11-23, R-042. 관리자 패치·확장 기능·라이선스 화면, 업체 서버용 `/service/*`) | — |
 | ~~Redis~~ | **제거됨** (2026-11-22) | — |
 | ~~Gmail SMTP~~ | **제거됨** (2026-11-23, R-033) | — |
 
@@ -55,7 +54,7 @@
 
 ## 접근 제어 (2026-11-23, R-036)
 - 보안 설정(`applicationContext-web-security.xml`)은 **기본 거부**다. 맨 끝 `/**`가 로그인 필요이고, 비로그인으로 열어 두는 경로만 위에 적는다. 먼저 맞는 규칙이 적용되므로 좁은 규칙(쓰기 화면)을 넓은 허용 규칙(보기)보다 위에 둔다.
-- 비로그인 허용(R-041, 2026-11-23): 로그인·가입·아이디 찾기(`/`, `/index`, `/join`, `/registUser`, `/checkUesrId`, `/checkUesrNick`, `POST /api/account/find-id`), 관리자 로그인 화면, 로그인 화면의 정적 파일(`/resource/glider/**`, `/resource/libs/**`, 보안 필터 밖), 업체 서버용 `/service/*` 4개(R-028). 메인·검색·공간·게시판·위키·레이아웃 조각과 업로드 파일(`/resource/real`, `/resource/temp`), HTML 내보내기는 로그인 필요. `/resource/data/**`(샘플·방문 기록)와 `/admin/**`·`/sysinfo`·`/list`·`/api/admin/**`는 등급 9.
+- 비로그인 허용(R-041, 2026-11-23): 로그인·가입·아이디 찾기(`/`, `/index`, `/join`, `/registUser`, `/checkUesrId`, `/checkUesrNick`, `POST /api/account/find-id`), 관리자 로그인 화면, 로그인 화면의 정적 파일(`/resource/glider/**`, `/resource/libs/**`, 보안 필터 밖). 메인·검색·공간·게시판·위키·레이아웃 조각과 업로드 파일(`/resource/real`, `/resource/temp`), HTML 내보내기는 로그인 필요. `/resource/data/**`(샘플·방문 기록)와 `/admin/**`·`/sysinfo`·`/list`·`/api/admin/**`는 등급 9.
 - 로그인 후에는 로그인 전에 보려던 주소(저장된 요청)로 돌아가고, 없으면 `/dashboard`로 간다(성공 처리기의 `defaultTargetUrl`). 로그인 폼에 `spring-security-redirect`를 넣으면 저장된 요청이 무시되므로 넣지 않는다(관리자 로그인 화면은 `/admin/index`로 고정).
 - **새 경로를 만들면 기본으로 로그인이 필요하다.** 비로그인으로 열어야 하면 보안 설정에 명시하고 이유를 주석으로 적는다.
 - 거부: 비로그인은 로그인 화면(`/api/**`는 401 JSON), 로그인했지만 권한이 없으면 403. GET은 오류 화면(레이아웃 포함), 그 밖의 방식은 `sendError(403)`(레이아웃의 `c:import`가 POST로 불려 500이 나던 문제 때문), `/api/**`는 403 JSON.
@@ -80,7 +79,7 @@
 - 관리자는 1번 사용자여야 한다(기본 데이터가 참조한다).
 
 ## 설정·데이터의 위치 (Docker 대응 시 주의)
-- 웹 인스톨러는 2026-11-23 제거했다(R-023). 남은 런타임 쓰기는 관리자 라이선스 키 화면(`PatchController`)이 `getRealPath()`로 `config.properties`를 고치는 것 하나다(R-028).
+- 웹 인스톨러는 2026-11-23 제거했다(R-023). 마지막 런타임 properties 쓰기였던 관리자 라이선스 키 화면도 지웠다(R-042). 실행 중에 설정 파일을 쓰는 곳은 없다.
 - 업로드 파일은 webapp 안의 `/resource/temp`, `/resource/real`에 저장된다.
 - 그래서 WAR(압축된 상태)로 배포하면 동작하지 않을 수 있다. 컨테이너로 운영할 때는 이 경로들을 볼륨으로 빼거나 외부 경로로 옮겨야 한다. (향후 리팩토링 대상)
 

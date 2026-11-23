@@ -34,8 +34,6 @@
 					<li class="bar">|</li>
 					<li><a href="/admin/filter" <c:if test="${menu eq '3'}"> class="active" </c:if>>시스템관리</a></li>
 					<li class="bar">|</li>
-					<li><a href="/admin/patch" <c:if test="${menu eq '4'}"> class="active" </c:if>>정보관리</a></li>
-					<li class="bar">|</li>
 					<li><a href="/logout?spring-security-redirect=/admin/wikiadminlogin">로그아웃</a>
 					</li>
 				</ul>
@@ -65,16 +63,6 @@
 							<li class="bar">|</li>
 							<li><a href="/admin/menu" <c:if test="${menuCode eq '9'}"> class="active" </c:if>>메뉴 관리</a></li>
 							 -->
-						</c:when>
-						<c:when test="${menu == 4}">
-							<li><a href="/admin/patch" <c:if test="${menuCode eq '10'}"> class="active" </c:if>>GLiDER™ 패치 정보</a></li>
-							<!--
-							<li class="bar">|</li>
-							<li><a href="/admin/license" <c:if test="${menuCode eq '11'}"> class="active" </c:if>>라이센스 정보</a></li>
-							 -->
-							<li class="bar">|</li>
-							<li><a href="/admin/extension" <c:if test="${menuCode eq '12'}"> class="active" </c:if>>확장기능 관리</a></li>
-							 
 						</c:when>
 					</c:choose>
 				</ul>
