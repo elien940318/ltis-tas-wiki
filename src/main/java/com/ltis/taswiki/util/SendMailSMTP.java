@@ -63,10 +63,7 @@ public class SendMailSMTP {
 		String siteOwner	 	= property.getProperty("mail.site.owner");
 		
 		logger.debug("################################");
-		logger.debug("###mailUserPassword : " + mailUserPassword);
 		logger.debug(" mailUserId : " + mailUserId );
-		logger.debug(" mailUserPassword : " + mailUserPassword );
-		logger.debug(" mailUserKey : " + mailUserKey );
 		logger.debug(" smtpHostName : " + smtpHostName );
 		logger.debug(" smtpServerPort : " + smtpServerPort );
 		logger.debug(" mailCharset : " + mailCharset );
@@ -76,7 +73,6 @@ public class SendMailSMTP {
 		int result = 0;
 		String password = SecretKeyPBECipher.getUserPassword(mailUserPassword, mailUserKey);
 		
-		logger.debug("### 변환 password : " + password);
 		
 		
 		result = this.sendMailTLS(smtpHostName, port, mailUserId, password, toAddr, title, message, mailCharset);
@@ -98,10 +94,8 @@ public class SendMailSMTP {
 		logger.debug("### host ### : " + host);
 		logger.debug("### port ### : " + port);
 		logger.debug("### hostMailId ### : " + hostMailId);
-		logger.debug("### hostPassword ### : " + hostPassword);
 		logger.debug("### targetId ### : " + targetId);
 		logger.debug("### title ### : " + title);
-		logger.debug("### content ### : " + content);
 		logger.debug("### charset ### : " + charset);
 		
 		
@@ -160,10 +154,8 @@ public class SendMailSMTP {
 		logger.debug("### host ### : " + host);
 		logger.debug("### port ### : " + port);
 		logger.debug("### hostMailId ### : " + hostMailId);
-		logger.debug("### hostPassword ### : " + hostPassword);
 		logger.debug("### targetId ### : " + targetId);
 		logger.debug("### title ### : " + title);
-		logger.debug("### content ### : " + content);
 		logger.debug("### charset ### : " + charset);
 		
 		int result = 0;

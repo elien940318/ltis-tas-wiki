@@ -145,7 +145,6 @@ public class LoginController {
 	@RequestMapping(value = "/authUser/{code}", method = RequestMethod.GET)
 	public ModelAndView authUser(@PathVariable("code") String code, ModelAndView modelAndView) throws Exception {
 		logger.debug("### 회원 인증 ");
-		logger.info("### code : " + code);
 		int result = 0;
 		try {
 			result = loginService.updateUserAuth(code);
@@ -167,15 +166,12 @@ public class LoginController {
 		logger.debug("### 회원가입 넘어온값 we_user_id: " + we_user_id);
 		logger.debug("### 회원가입 넘어온값 we_user_name: " + we_user_name);
 		logger.debug("### 회원가입 넘어온값 we_user_nick: " + we_user_nick);
-		logger.debug("### 회원가입 넘어온값 we_user_pwd: " + we_user_pwd);
 		//TODOList 아이디가 존재하는지 체크
 
 		//Key 생성
 		String passKey = StringUtil.stringBuffersChars(128);		// 128
-		logger.debug("passKey {} " , passKey);
 
 		String password = loginService.getEncryptPassword(passKey, we_user_pwd);
-		logger.debug("password {} " , password);		// 암호화 된 값
 
 		String temp = String.valueOf(System.nanoTime());
 		String randomKey = temp.substring(temp.length() -8, temp.length()-4);

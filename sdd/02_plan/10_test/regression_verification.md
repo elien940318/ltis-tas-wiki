@@ -28,8 +28,10 @@
 | F4 | 공간 가입·초대 | `/space/joinRequest`, `/space/inviteRequest` |
 | F5 | 내 정보 화면 | `/user/profile`, `/user/action`, `/user/favorite`, `/user/connection`, `/user/myspace` (2026-11-22까지는 알림 목록이었으나 알림 제거로 항목을 바꿈) |
 | F6 | 파일 업로드 | `/upload`, `/tempupload` |
-| F7 | 관리자 시스템 설정(메일) | `/admin/system` |
+| F7 | 관리자 메일 설정(읽기 전용)·테스트 메일 | `/admin/mail`, `/admin/mail/sendtest` (2026-11-23까지는 `/admin/system`으로 잘못 적혀 있었고, 저장 기능은 R-024에서 제거) |
 | F8 | 웹 인스톨러 | `/admin/install` |
+| F9 | 가입 인증 링크 | `/authUser/{회원번호}-{인증코드}` (2026-11-23 추가) |
+| F10 | 로그에 비밀번호 정보가 남지 않음 | 시나리오 실행 중 쌓인 앱 로그 (2026-11-23 추가, `runtime-architecture.md` "로그 규칙") |
 
 ## 4. 데이터
 | ID | 항목 |

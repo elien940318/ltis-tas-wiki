@@ -239,7 +239,7 @@ public class LoginServiceImpl implements LoginService {
 	@Override
 	public int updateUserAuth(String code) throws Throwable{
 		int result = 0;
-		logger.info("code : " + code);
+		logger.debug("### 회원 인증 요청");
 
 		TransactionStatus status = tx.getTransaction(new DefaultTransactionDefinition());
 
@@ -388,7 +388,6 @@ public class LoginServiceImpl implements LoginService {
 
 			if(searchUser != null ) {
 				// 키 정보로 비밀번호가 같은지를 비교한다.
-				logger.debug("#######넘어온 userPassword : " + userPassword);
 				String PassValue = getEncryptPassword(searchUser.getWe_user_key(), userPassword);
 
 				// 시스템 키로 현재 문자열을 암호화 하여 디비에 입력된 값과 같은지 비교한다.

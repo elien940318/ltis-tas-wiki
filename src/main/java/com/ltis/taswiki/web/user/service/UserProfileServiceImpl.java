@@ -84,22 +84,18 @@ public class UserProfileServiceImpl implements UserProfileService {
 		
 		logger.debug("profileVo.getIsUpload() : " + profileVo.getIsUpload());
 		
-		logger.debug("### profileVo.getUserPassword() : " + profileVo.getUserPassword());
 		// 비밀번호가 새로 입력 된 경우 비밀번호까지 암호화 해야 한다. 
 		if(!profileVo.getUserPassword().equals("") && !profileVo.getWeUserPwd().equals("")){
 			// 현재 넘어온 키로 현재 비밀번호를 암호화 한다. 
 			String passKey = weUser.getWe_user_key();
 			String password = loginService.getEncryptPassword(passKey, profileVo.getUserPassword());
 			
-			logger.debug("현재 가져온 PASSWORD : " + password);
-			logger.debug("DB의 getWe_user_pwd() : " + weUser.getWe_user_pwd());
 			
 			// 사용자가 입력한 현재 비밀번호와 DB에서 가져온 값과 같은가 판단한다.
 			if(password.equals(weUser.getWe_user_pwd())) {
 				// 넘어온 새 비밀번호로 암호화 한다. 
 				logger.debug("비밀번호 새로 세팅");
 				String newPassword = loginService.getEncryptPassword(passKey, profileVo.getWeUserPwd());			
-				logger.debug("newPassword : " + newPassword);
 				weUser.setWe_user_pwd(newPassword);
 			} else {
 				logger.error("***회원 프로필 비밀번호 입력 에러");

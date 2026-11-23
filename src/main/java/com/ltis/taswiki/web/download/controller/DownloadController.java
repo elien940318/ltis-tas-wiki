@@ -70,7 +70,6 @@ public class DownloadController {
 		//Active Key를 생성 한다. 
 		String activeKey = StringUtil.stringBuffersChars(128);		// 128
 
-		logger.debug("activeKey {} " , activeKey);
 		
 		modelAndView.addObject("version", version);
 		modelAndView.addObject("activeKey", activeKey);

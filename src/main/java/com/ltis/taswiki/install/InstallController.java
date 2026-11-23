@@ -503,10 +503,8 @@ public class InstallController {
 		String activeKey 	= request.getParameter("activeKey");   // 활성화를 위한 액티브 키  
 		
 		logger.debug("adminMailId : " + adminMailId);
-		logger.debug("adminPass : " + adminPass);
 		logger.debug("adminSite : " + adminSite);
 		logger.debug("userMail : " + userMail);
-		logger.debug("activeKey :" + activeKey);
 		this.setAdminMailId(adminMailId);
 		this.setAdminPass(adminPass);
 		
@@ -667,7 +665,6 @@ public class InstallController {
 		
 		// 패스워드 암호화 
 		String passwd = SecretKeyPBECipher.setUserPassword(mailUserPassword, mailUserKey);
-		logger.debug("### 변환 패스워드 :" + passwd);
 		
 		InstallPropertyUtil property = new InstallPropertyUtil();
 		

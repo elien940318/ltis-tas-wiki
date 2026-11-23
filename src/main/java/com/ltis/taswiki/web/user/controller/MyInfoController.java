@@ -453,8 +453,6 @@ public class MyInfoController {
 				String passKey = weUser.getWe_user_key();		// 현재 로그인 사용자의 패스워드 키
 				String password = loginService.getEncryptPassword(passKey, awayPassword);
 
-				logger.debug("현재 가져온 PASSWORD : " + password);
-				logger.debug("DB의 getWe_user_pwd() : " + weUser.getWe_user_pwd());
 
 				// 사용자가 입력한 현재 비밀번호와 DB에서 가져온 값과 같은가 판단한다.
 				if(password.equals(weUser.getWe_user_pwd())) {

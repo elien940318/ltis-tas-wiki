@@ -9,9 +9,7 @@
  */
 package com.ltis.taswiki.admin;
 
-import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
@@ -25,7 +23,6 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.ltis.taswiki.framework.util.Base64Coder;
 import com.ltis.taswiki.framework.util.DateUtil;
-import com.ltis.taswiki.framework.util.SecretKeyPBECipher;
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.util.PropertyUtil;
 import com.ltis.taswiki.util.SendMailSMTP;
@@ -86,7 +83,7 @@ public class SystemController {
 
 
 	/**
-	 * 지정된 경로에서 mail.properties 를 읽어온다. 
+	 * mail.properties 를 읽어 화면에 보여 준다 (읽기 전용). 비밀번호와 키는 화면으로 보내지 않는다.
 	 * @param request
 	 * @param response
 	 * @param modelAndView
@@ -102,8 +99,7 @@ public class SystemController {
 		Properties props = PropertyUtil.getMailPropertyInfo(svcPath);
 		
 		String mailUserId 		= props.getProperty("mail.user.id");
-		String mailUserPassword = props.getProperty("mail.user.password");
-		String mailUserKey 		= props.getProperty("mail.user.key");
+		boolean mailPasswordSet = !"".equals(StringUtil.strNull(props.getProperty("mail.user.password")));
 		String smtpHostName 	= props.getProperty("smtp.host.name");
 		String smtpServerPort   = props.getProperty("smtp.server.port");
 		String mailCharset 		= props.getProperty("mail.charset");
@@ -111,10 +107,7 @@ public class SystemController {
 		String siteOwner	 	= props.getProperty("mail.site.owner");
 	
 		
-		logger.debug("###mailUserPassword : " + mailUserPassword);
 		logger.debug(" mailUserId : " + mailUserId );
-		logger.debug(" mailUserPassword : " + mailUserPassword );
-		logger.debug(" mailUserKey : " + mailUserKey );
 		logger.debug(" smtpHostName : " + smtpHostName );
 		logger.debug(" smtpServerPort : " + smtpServerPort );
 		logger.debug(" mailCharset : " + mailCharset );
@@ -122,8 +115,7 @@ public class SystemController {
 		logger.debug(" siteOwner : " + siteOwner );
 				
 		modelAndView.addObject("mailUserId", mailUserId);
-		modelAndView.addObject("mailUserPassword", mailUserPassword);
-		modelAndView.addObject("mailUserKey", mailUserKey);
+		modelAndView.addObject("mailPasswordSet", mailPasswordSet);
 		modelAndView.addObject("smtpHostName", smtpHostName);
 		modelAndView.addObject("smtpServerPort", smtpServerPort);
 		modelAndView.addObject("mailCharset", mailCharset);
@@ -136,56 +128,6 @@ public class SystemController {
 	}
 
 
-	/**
-	 * 지정된 경로에 mail properties 를 저장한다. 
-	 * @param request
-	 * @param response
-	 * @param model
-	 * @return
-	 * @throws Throwable
-	 */
-	@RequestMapping(value="/admin/mail/regist", method = RequestMethod.GET)
-	public String adminMailRegist(HttpServletRequest request, HttpServletResponse response, ModelMap model) throws Throwable {
-		String mailUserId 		= StringUtil.strNull(request.getParameter("mailUserId"));
-		String mailUserPassword = StringUtil.strNull(request.getParameter("mailUserPassword"));
-		String mailUserKey 		= StringUtil.strNull(request.getParameter("mailUserKey"));
-		String smtpHostName 	= StringUtil.strNull(request.getParameter("smtpHostName"));
-		String smtpServerPort   = StringUtil.strNull(request.getParameter("smtpServerPort"));
-		String mailCharset 		= StringUtil.strNull(request.getParameter("mailCharset"));
-		String siteDomain 		= StringUtil.strNull(request.getParameter("siteDomain"));
-		String siteOwner 		= StringUtil.strNull(request.getParameter("siteOwner"));
-		
-		String svcPath = request.getSession().getServletContext().getRealPath(SystemConst.PROPERTY_FULL_PATH + "config");
-		
-		logger.debug("### 원래 패스워드 :" + mailUserPassword);
-		
-		// 패스워드 암호화 
-		String passwd = SecretKeyPBECipher.setUserPassword(mailUserPassword, mailUserKey);
-		logger.debug("### 변환 패스워드 :" + passwd);
-		
-		Properties prop = new Properties();
-		
-		prop.setProperty("mail.user.id", mailUserId);
-		prop.setProperty("mail.user.password", passwd);
-		prop.setProperty("mail.user.key", mailUserKey);
-		prop.setProperty("smtp.host.name", smtpHostName);
-		prop.setProperty("smtp.server.port", smtpServerPort);
-		prop.setProperty("mail.charset", mailCharset);
-		prop.setProperty("mail.site.domain", siteDomain);
-		prop.setProperty("mail.site.owner", siteOwner);
-		
-		File file = new File(svcPath);
-
-		// File file = new File(svcPath);
-		logger.debug("file : " + file.toString());
-		logger.debug("##################################");
-		logger.debug(svcPath);
-		logger.debug("##################################");
-
-		prop.store(new FileOutputStream(svcPath + "/mail.properties"), null); // 추후 jdbc.properties로 변경해야 합니다.
-
-		return "redirect:/admin/mail";
-	}
 	
 	
 	@RequestMapping(value="/admin/mail/sendtest", method = RequestMethod.GET)

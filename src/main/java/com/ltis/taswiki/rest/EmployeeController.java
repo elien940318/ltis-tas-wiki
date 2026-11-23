@@ -80,7 +80,6 @@ public class EmployeeController {
 		String name = request.getParameter("name");
 		
 		logger.debug("name : " + name);
-		logger.debug("password : " + password);
 		return id;
 	}
 	

@@ -43,8 +43,8 @@
 	<update id="MemberManage.updateUserAuth" parameterType="weUser">
 		UPDATE we_user /* MemberManage.updateUserAuth - 회원인증여부 수정*/
 		SET    we_user_auth_yn = 'Y', we_user_auth_date = now()
-	    WHERE  we_user_idx = ${we_user_idx}
-	    AND    we_user_auth = ${we_user_auth}
+	    WHERE  we_user_idx = #{we_user_idx}
+	    AND    we_user_auth = #{we_user_auth}
 	</update>
 
 	<!-- 내 활동 내역 목록을 조회한다.  -->

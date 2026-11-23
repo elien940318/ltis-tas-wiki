@@ -68,7 +68,7 @@ public class GliderwikiAuthenticationProvider implements AuthenticationProvider,
 	}
 
 	private void login(String userId, String password) {
-		logger.debug("id/password : {}{}", userId, password);
+		logger.debug("login : {}", userId);
 
 		try {
 			authenticationService.login(userId, password);

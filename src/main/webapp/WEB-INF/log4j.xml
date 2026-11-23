@@ -26,7 +26,19 @@
     </appender>
 
 	<logger name="jdbc.resultsettable" additivity="false">
-		<level value="info" />
+		<level value="warn" />
+		<appender-ref ref="console" />
+	</logger>
+
+	<!-- log4jdbc의 SQL(파라미터 값 포함)·연결 로그. 비밀번호 키·암호문이 남으므로 기본으로 끈다.
+	     SQL을 보려면 로컬에서만 jdbc.sqlonly, jdbc.resultsettable을 info로 바꾼다(커밋하지 않음). R-024 -->
+	<logger name="jdbc.sqlonly" additivity="false">
+		<level value="warn" />
+		<appender-ref ref="console" />
+	</logger>
+
+	<logger name="jdbc.connection" additivity="false">
+		<level value="warn" />
 		<appender-ref ref="console" />
 	</logger>
 

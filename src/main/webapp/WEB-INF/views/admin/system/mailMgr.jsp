@@ -7,60 +7,39 @@
 			<div class="body-cont">
 							
 			<div class="mail">
-				<h3>메일설정 (설정을 변경한 후 반드시  저장 후에 테스트 메일을 전송하세요.)</h3>
+				<h3>메일설정 (읽기 전용)</h3>
+				<p>메일 설정은 이 화면에서 바꿀 수 없습니다. <code>WEB-INF/spring/properties/config/mail.properties</code>를 고친 뒤 앱을 다시 시작하세요.</p>
 				<div class="box-mail">
-					<form action="/admin/mail/regist">
-					<input type="hidden" name="mailUserKey" id="mailUserKey" value="${mailUserKey }" />
 						<table>
 							<tr>
 								<th>SMTP Host Name</th>
-								<td>
-									<input type="text" name="smtpHostName" id="smtpHostName" value="${smtpHostName }" />
-								</td>
+								<td><c:out value="${smtpHostName}" /></td>
 							</tr>
 							<tr>
 								<th>SMTP Port</th>
-								<td>
-									<input type="text" name="smtpServerPort" id="smtpServerPort" value="${smtpServerPort }"  />
-								</td>
+								<td><c:out value="${smtpServerPort}" /></td>
 							</tr>
 							<tr>
 								<th>Mail UserID</th>
-								<td>
-									<input type="text" name="mailUserId" id="mailUserId" value="${mailUserId }" />
-								</td>
+								<td><c:out value="${mailUserId}" /></td>
 							</tr>
 							<tr>
 								<th>Mail Password</th>
-								<td>
-									<input type="password" style="width:440px" name="mailUserPassword" id="mailUserPassword" value="" />
-								</td>
+								<td><c:choose><c:when test="${mailPasswordSet}">설정됨</c:when><c:otherwise>설정되지 않음</c:otherwise></c:choose></td>
 							</tr>
 							<tr>
 								<th>전송도메인</th>
-								<td>
-									<input type="text" name="siteDomain" id="siteDomain" value="${siteDomain }" />
-								</td>
+								<td><c:out value="${siteDomain}" /></td>
 							</tr>
 							<tr>
 								<th>전송유저</th>
-								<td>
-									<input type="text" name="siteOwner" id="siteOwner" value="${siteOwner }" />
-								</td>
+								<td><c:out value="${siteOwner}" /></td>
 							</tr>
 							<tr>
 								<th>캐릭터셋</th>
-								<td>
-									<select class="select-list" id="mailCharset" name="mailCharset" style="width:142px">
-										<option value="">선택하세요.</option>
-										<option value="euc-kr" <c:if test="${mailCharset eq 'euc-kr' }">selected</c:if>>euc-kr</option>
-										<option value="utf-8" <c:if test="${mailCharset eq 'utf-8' }">selected</c:if>>utf-8</option>
-									</select>
-								</td>
+								<td><c:out value="${mailCharset}" /></td>
 							</tr>
 						</table>
-						<button type="submit" class="btn btn-submit">전송메일<br />설정저장</button>
-					</form>
 				</div>
 			
 			</div>

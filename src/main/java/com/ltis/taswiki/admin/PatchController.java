@@ -88,7 +88,6 @@ public class PatchController {
 		String serverDomain = config.getProperty("server.domain");
 		logger.debug("#weDomain : " + weDomain);
 		logger.debug("#weEmail : " + weEmail);
-		logger.debug("#activeKey : " + activeKey);
 		
 		PatchInfoVo vo = new PatchInfoVo();
 		vo.setWeDomain(weDomain);
@@ -345,7 +344,6 @@ public class PatchController {
 		String serverDomain = config.getProperty("server.domain");
 		logger.debug("#weDomain : " + weDomain);
 		logger.debug("#weEmail : " + weEmail);
-		logger.debug("#activeKey : " + activeKey);
 		
 		
 		if(lisence_key != null && !"".equals(lisence_key)) {
@@ -358,7 +356,6 @@ public class PatchController {
 			activeKey = config.getProperty("we.active.key");
 		}
 		
-		logger.debug("### activeKey: " + activeKey);
 		modelAndView.addObject("menu", "4");
 		modelAndView.addObject("menuCode", "11");
 		modelAndView.addObject("activeKey", activeKey);
@@ -383,7 +380,6 @@ public class PatchController {
 		String serverDomain = config.getProperty("server.domain");
 		logger.debug("#weDomain : " + weDomain);
 		logger.debug("#weEmail : " + weEmail);
-		logger.debug("#activeKey : " + activeKey);
 		
 		PatchInfoVo vo = new PatchInfoVo();
 		vo.setWeDomain(weDomain);

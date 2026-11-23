@@ -65,7 +65,7 @@ public class InstallPropertyUtil {
 			Iterator<Object> iterator = keySet.iterator();
 			while (iterator.hasNext()) {
 				String key = (String) iterator.next();
-				logger.info("##Property Key, Values : " + key + "=" + prop.getProperty((String) key));
+				logger.info("##Property Key : " + key);
 			}
 			logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
 			logger.info("✚ System create jdbc properties in " + jdbcPath + " Finish!");
@@ -131,7 +131,7 @@ public class InstallPropertyUtil {
 			
 			while (iterator.hasNext()) {
 				String key = (String) iterator.next();
-				logger.info("##Property Key, Values : " + key + "=" + prop.getProperty((String) key));
+				logger.info("##Property Key : " + key);
 			}
 			
 			logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
@@ -192,7 +192,7 @@ public class InstallPropertyUtil {
 
 			while (iterator.hasNext()) {
 				String key = (String) iterator.next();
-				logger.info("##Property Key, Values : " + key + "=" + prop.getProperty((String) key));
+				logger.info("##Property Key : " + key);
 			}
 
 			logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
@@ -243,7 +243,7 @@ public class InstallPropertyUtil {
 
 			while (iterator.hasNext()) {
 				String key = (String) iterator.next();
-				logger.info("##Property Key, Values : " + key + "=" + prop.getProperty((String) key));
+				logger.info("##Property Key : " + key);
 			}
 
 			logger.info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
