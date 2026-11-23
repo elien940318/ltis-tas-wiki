@@ -15,8 +15,6 @@ import java.util.Map;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
-import org.directwebremoting.annotations.RemoteMethod;
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.framework.util.DateUtil;
 import com.ltis.taswiki.util.RequestManager;
 import com.ltis.taswiki.web.common.service.EntityService;

@@ -6,9 +6,7 @@ import org.apache.commons.lang.builder.EqualsBuilder;
 import org.apache.commons.lang.builder.HashCodeBuilder;
 import org.apache.commons.lang.builder.ToStringBuilder;
 import org.apache.commons.lang.builder.ToStringStyle;
-import org.directwebremoting.annotations.DataTransferObject;
 
-@DataTransferObject
 public class BaseObjectBean implements Serializable {
 	
 	private static final long serialVersionUID = 8468009001928148089L;

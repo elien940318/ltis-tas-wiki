@@ -84,3 +84,18 @@ DWR 스크립트(`/dwr/engine.js`, `/dwr/interface/*.js`, `/dwr/util.js`)를 `ta
 
 ### 문서
 API 규칙 문서에 관리자 API 목록, 회귀 기준 F9 문구
+
+## 3차 (2026-11-23): DWR 삭제
+| 대상 | 변경 |
+|---|---|
+| `pom.xml` | `org.directwebremoting:dwr:3.0.0-rc2` 의존성 삭제, `project-local` 저장소 설명 수정 |
+| `lib/repo` | `org/directwebremoting/dwr/3.0.0-rc2` 삭제, `README.md` 표에서 빼고 삭제 기록. 이제 flexjson 하나 |
+| `web.xml` | `applicationContext` 서블릿의 `/dwr/*` 매핑 삭제 |
+| 서블릿 설정 | `xmlns:dwr`와 스키마 위치, `dwr:configuration`·`annotation-config`·`url-mapping`·`controller`·`annotation-scan`, `/dwr/**/*`를 `dwrController`로 보내던 `SimpleUrlHandlerMapping` 삭제 (`SimpleControllerHandlerAdapter`는 다른 핸들러가 쓸 수 있어 남김) |
+| 보안 설정 | 1차에서 넣은 임시 규칙 `/dwr/**` 삭제 |
+| Java | 남은 어노테이션 삭제: `@DataTransferObject` 12개(도메인 10, `BaseObjectBean`, `TempVo`), `@RemoteProxy`(`EntityServiceImpl`, `CommonInfoServiceImpl`), `CommonInfoServiceImpl`·`MainService`의 쓰지 않던 import |
+
+정적 DWR 스크립트는 저장소에 없었다(`/dwr/engine.js` 등은 DWR 서블릿이 만들어 줌).
+
+### 문서
+`runtime-architecture.md`(스택, `lib/repo`, "화면과 서버의 통신" 절, 아이디 찾기 경로), `README.md`(스택, 작업 이력, 예정), `CLAUDE.md`(스택, `lib/repo` 개수, API 규칙을 "꼭 지킬 것"에), `lib/repo/README.md`, 검증 시나리오(DWR 경로 404)

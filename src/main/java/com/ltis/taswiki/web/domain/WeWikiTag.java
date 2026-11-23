@@ -9,7 +9,6 @@
  */
 package com.ltis.taswiki.web.domain;
 
-import org.directwebremoting.annotations.DataTransferObject;
 import com.ltis.taswiki.framework.orm.sql.annotation.Column;
 import com.ltis.taswiki.framework.orm.sql.annotation.Table;
 import com.ltis.taswiki.web.vo.BaseObjectBean;
@@ -21,7 +20,6 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
  */
 @SuppressWarnings("serial")
 @Table("WE_WIKI_TAG")
-@DataTransferObject
 public class WeWikiTag extends BaseObjectBean {
 	
 

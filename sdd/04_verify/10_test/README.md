@@ -79,7 +79,7 @@ curl -s -b $A "$B/menu/headerMenu?weMenuIdx=12&menuId=head_12&weUserIdx=1" | gre
 curl -s -w ' [%{http_code}]\n' $B/api/users                                   # 401 {"error":{"code":"UNAUTHORIZED",...}}
 curl -s -b $U $B/api/users | grep -c 'pwd\|key'                               # 0 (회원 목록에 비밀번호·키 없음)
 curl -s -b $U -X DELETE -w ' [%{http_code}]\n' "$B/api/wikis/1?revision=1"   # 403 (일반 사용자는 위키 삭제 불가)
-curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: text/plain' -d x $B/dwr/call/plaincall/CommonService.getWeUserList.dwr   # 302 (DWR은 로그인 필요, 3차에서 삭제)
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: text/plain' -d x $B/dwr/call/plaincall/CommonService.getWeUserList.dwr   # 404 (DWR은 2026-11-23 삭제)
 ```
 ### 가입·승인, 메일 제거, 로그 (2026-11-23, `10-security-cleanup`, `11-remove-mail`)
 ```bash

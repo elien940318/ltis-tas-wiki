@@ -7,8 +7,8 @@
 |---|---|---|
 | 언어 | Java 1.6 소스·타깃 레벨 (빌드 JDK 8) | `pom.xml` `maven.compiler.source/target` |
 | 서블릿 컨테이너 | Tomcat 7, Servlet 3.0 (`web.xml`은 2.5 스키마) | `docker/app/Dockerfile` (`tomcat:7-jdk8`) |
-| 프레임워크 | Spring 3.0.5, Spring Security 3.0.5, MyBatis 3.0.6, DWR, SiteMesh 2.4 | `pom.xml` |
-| 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`). Central에 없는 jar 2개(DWR 3.0.0-rc2, flexjson 1.9.2)는 저장소 안의 `lib/repo` | `pom.xml`, `lib/repo/README.md` |
+| 프레임워크 | Spring 3.0.5, Spring Security 3.0.5, MyBatis 3.0.6, SiteMesh 2.4. DWR은 2026-11-23 삭제(R-022) | `pom.xml` |
+| 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`). Central에 없는 jar 1개(flexjson 1.9.2)는 저장소 안의 `lib/repo` | `pom.xml`, `lib/repo/README.md` |
 | Java 패키지 | `com.ltis.taswiki` (원본 `org.gliderwiki`에서 변경). 클래스 이름의 `Gliderwiki*`, DB 이름 `glider`는 원본 그대로 | `src/main/java/com/ltis/taswiki` |
 | 컨텍스트 경로 | ROOT 배포를 전제로 함. JSP가 `/resource/...` 같은 절대 경로를 씀 | `docker/app/run.sh` |
 
@@ -42,9 +42,16 @@
 - **메일 기능이 없다.** 가입 인증 메일, 비밀번호 찾기, 관리자 메일 설정, Active Key 다운로드를 모두 제거했다(사내 내부망 전용). `javax.mail` 의존성도 없다.
 - 가입(`POST /registUser`)하면 `WE_USER_AUTH_YN = 'N'`(승인 대기)으로 저장된다. 관리자가 회원 관리 화면의 회원 상세에서 "승인"을 누르면 `POST /admin/user/approve`가 `'Y'`로 바꾸고, 같은 트랜잭션에서 기본 그룹(1번)에 넣는다(보안 설정 `leastLevel(9)`과 컨트롤러의 등급 확인. 그룹 가입은 2026-11-23 R-038에서 추가).
 - 승인 대기 계정이 로그인하면 `GliderwikiAuthenticationProvider`가 `DisabledException`으로 알리고, 첫 화면이 "관리자 승인을 기다리는 계정입니다"를 보여 준다.
-- 비밀번호를 잊은 사용자는 관리자가 초기화한다(R-034, 6단계 예정. 그 전에는 방법이 없다). 아이디 찾기(DWR `LoginService.findUserIdDWR`)는 남아 있다.
+- 비밀번호를 잊은 사용자는 관리자가 초기화한다(R-034, 6단계 예정. 그 전에는 방법이 없다). 아이디 찾기(`POST /api/account/find-id`)는 남아 있다.
 - `CommonService.getUserInfo`는 승인된 회원만 조회한다. 승인 대기 회원을 다뤄야 하는 곳(관리자 회원 상세)은 `entityService`로 직접 조회한다.
 - 로그인 계정은 나중에 다른 프로젝트의 계정과 연동한다(R-035, 방식 미정).
+
+## 화면과 서버의 통신 (2026-11-23, R-022)
+- 화면(JSP + jQuery)의 AJAX는 REST API(`/api/**`, JSON)를 부른다. 규칙과 API 목록은 `01_planning/05_api/api-conventions.md`, 화면 쪽 도우미는 `resource/glider/common/tas-api.js`.
+- **DWR은 없다**(R-022에서 삭제). 그 전에는 `/dwr/**`에 보안 규칙이 없어서 로그인 없이 회원 비밀번호 암호문·키까지 받을 수 있었다.
+- API의 회원 번호는 로그인 세션에서 가져오고, 회원 정보는 `UserSummaryVo`로만 내보낸다. `/api/admin/**`는 보안 설정과 컨트롤러 양쪽에서 등급 9만 허용한다.
+- `/api/**`의 오류는 화면 대신 JSON(`{"error": {code, message}}`)이고, 로그인하지 않으면 로그인 화면 대신 401이다.
+- DWR이 아닌 기존 AJAX 경로(`/space/addFavorite`, `/user/addfriend`, `/admin/group/adduser` 등, `json_` 뷰)는 그대로다. Vue 전환 때 화면별로 `/api`로 옮긴다.
 
 ## DB 준비와 초기 관리자 (2026-11-23, R-023)
 - **웹 인스톨러가 없다.** 스키마와 기본 데이터는 SQL 파일로 만든다(Flyway는 5단계). 순서와 변경 SQL 규칙은 `01_planning/04_data/schema-management.md`.

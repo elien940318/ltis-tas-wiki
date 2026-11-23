@@ -99,10 +99,6 @@
     <url-pattern>/NightHawk/*</url-pattern>
   </servlet-mapping>
   <servlet-mapping>
-    <servlet-name>applicationContext</servlet-name>
-    <url-pattern>/dwr/*</url-pattern>
-  </servlet-mapping>
-  <servlet-mapping>
     <servlet-name>rest</servlet-name>
     <url-pattern>/service/*</url-pattern>
   </servlet-mapping>

@@ -1,8 +1,6 @@
 package com.ltis.taswiki.web.vo;
 
-import org.directwebremoting.annotations.DataTransferObject;
 
-@DataTransferObject
 public class TempVo extends BaseObjectBean {
 
 	/**

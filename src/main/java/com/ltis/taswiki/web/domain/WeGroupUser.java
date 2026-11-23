@@ -11,7 +11,6 @@ package com.ltis.taswiki.web.domain;
 
 import java.util.Date;
 
-import org.directwebremoting.annotations.DataTransferObject;
 import com.ltis.taswiki.framework.orm.sql.annotation.Column;
 import com.ltis.taswiki.framework.orm.sql.annotation.Table;
 import com.ltis.taswiki.web.vo.BaseObjectBean;
@@ -22,7 +21,6 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
  *
  */
 @Table("WE_GROUP_USER")
-@DataTransferObject
 public class WeGroupUser extends BaseObjectBean {
 
 	/**

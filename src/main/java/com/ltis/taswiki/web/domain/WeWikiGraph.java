@@ -9,7 +9,6 @@
  */
 package com.ltis.taswiki.web.domain;
 
-import org.directwebremoting.annotations.DataTransferObject;
 import com.ltis.taswiki.framework.orm.sql.annotation.Column;
 import com.ltis.taswiki.framework.orm.sql.annotation.Table;
 import com.ltis.taswiki.web.vo.BaseObjectBean;
@@ -20,7 +19,6 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
  *
  */
 @Table("WE_WIKI_GRAPH")
-@DataTransferObject
 public class WeWikiGraph extends BaseObjectBean {
 
 	private static final long serialVersionUID = 1701670437274928359L;

@@ -13,8 +13,6 @@ package com.ltis.taswiki.web.common.service;
 
 import java.util.List;
 
-import org.directwebremoting.annotations.RemoteMethod;
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.web.common.dao.CommonInfoDao;
 import com.ltis.taswiki.web.domain.WeFile;
 import com.ltis.taswiki.web.domain.WeMenu;
@@ -29,7 +27,6 @@ import org.springframework.stereotype.Service;
 
 
 @Service("commonInfoService")
-@RemoteProxy(name="CommonInfoService")
 public class CommonInfoServiceImpl implements CommonInfoService {
 	
 	Logger logger = LoggerFactory.getLogger(this.getClass());

@@ -12,7 +12,6 @@ package com.ltis.taswiki.web.domain;
 import java.io.Serializable;
 import java.util.Date;
 
-import org.directwebremoting.annotations.DataTransferObject;
 import com.ltis.taswiki.framework.orm.sql.annotation.Column;
 import com.ltis.taswiki.framework.orm.sql.annotation.Table;
 import com.ltis.taswiki.framework.util.DateUtil;
@@ -23,7 +22,6 @@ import com.ltis.taswiki.framework.util.DateUtil;
  *
  */
 @Table("WE_FAVORITE")
-@DataTransferObject
 public class WeFavorite implements Serializable {
 	
 	/**

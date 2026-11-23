@@ -69,3 +69,22 @@
 - DWR 라이브러리와 서블릿 매핑은 아직 남아 있다(노출된 서비스는 없음) → 3차에서 삭제.
 - 관리자 화면도 버튼은 HTTP 요청으로만 확인했다. 브라우저로 눌러 보지 않았다.
 - 관리자 서비스 일부는 예외 메시지를 그대로 화면에 돌려준다(`e.getCause().toString()`, 관리자만 봄). 원인이 없으면 NullPointerException이 나서 500 JSON이 된다(기존 동작).
+
+## 3차 (2026-11-23): DWR 삭제
+| ID | 방법 | 결과 |
+|---|---|---|
+| B1·B4 | 1차와 같은 명령 | ✅ BUILD SUCCESS, 16건 실패 0 |
+| 의존성 | `mvn dependency:list`에서 `directwebremoting`, 배포된 `WEB-INF/lib`에서 `dwr` | ✅ 0건, 0건 |
+| B2 | `docker compose restart app` | ✅ 기동 오류 없음, 첫 화면 200 |
+| B3 | `src`(main·test)·`pom.xml`·`docker`·`lib`·`.vscode`에서 `directwebremoting`, `/dwr/`, `<dwr:`, `dwr.jar`, `engine.js` | ✅ `lib/repo/README.md`의 삭제 기록 한 줄뿐 |
+| DWR 경로 | `/dwr/engine.js`, `/dwr/interface/CommonService.js`, `/dwr/call/plaincall/...` | ✅ 모두 404 |
+| 화면 | `/`, `/dashboard`, 내 정보 4개, `/space/main/1`, `/space/1/form`, 관리자 8개 | ✅ 16개 모두 200 |
+| API | `GET /api/users`(사용자), `GET /api/admin/users/managers`(관리자), 공감 | ✅ 목록, 목록, `{"data":1}` (삭제된 위키에 공감하면 기존 동작대로 `-2`) |
+| 줄바꿈 | CR 수 = LF 수 | ✅ |
+
+## 남은 위험 (R-022 완료 기준)
+- 화면 버튼은 HTTP 요청, 렌더링한 HTML, 스크립트 문법으로만 확인했다. **브라우저로 눌러 보지 않았다.** 확인할 화면: 위키 보기(공감·인맥·신고·삭제·잠금), 내 정보(가입 취소·초대 수락·거절, 인맥 삭제·추가, 즐겨찾기 삭제), 공간 만들기·수정(권한 설정 창), 공간 메인(초대), 첫 화면(아이디 찾기), 관리자 그룹·회원·메뉴·공간·위키·키워드.
+- 보안 설정은 아직 목록 방식이다. `/api/**`는 막았지만 목록에 없는 기존 경로(예: `/admin/filter/create`)는 로그인 없이 호출된다 → R-036(바로 다음 작업).
+- 레이어·관리자 스크립트가 서버 값을 이스케이프 없이 HTML에 넣는다(R-025).
+- 아이디 찾기에 시도 횟수 제한이 없다(기존 기능).
+- JSON 속성 이름(`we_user_idx`, `weUserIdx`가 섞임)과 날짜 형식(epoch 밀리초)은 기존 그대로다(5·7단계에서 정리).

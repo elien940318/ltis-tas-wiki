@@ -12,7 +12,6 @@ package com.ltis.taswiki.web.common.service;
 import java.io.Serializable;
 import java.util.List;
 
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.web.common.dao.EntityDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,7 +22,6 @@ import org.springframework.stereotype.Service;
  *
  */
 @Service("entityService")
-@RemoteProxy(name="EntityService")
 public class EntityServiceImpl<T extends Serializable> implements EntityService<T> {
 
 	@Autowired

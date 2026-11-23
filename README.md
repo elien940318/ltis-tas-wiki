@@ -19,7 +19,7 @@
 | 구분 | 내용 |
 |---|---|
 | 언어 | Java (소스 레벨 1.6) |
-| 프레임워크 | Spring 3.0.5 (MVC, Security), MyBatis 3.0.6, DWR, SiteMesh 2.4 |
+| 프레임워크 | Spring 3.0.5 (MVC, Security), MyBatis 3.0.6, SiteMesh 2.4. 화면과 서버는 REST API(`/api/**`, JSON)로 통신 |
 | 화면 | JSP, jQuery 1.7 |
 | 서버 | Tomcat 7 (Servlet 3.0) |
 | DB | MySQL 5.7 (커넥터 5.1.21) |
@@ -127,8 +127,9 @@ DEBUG_PORT=8001
 | 보안 정리 | 로그의 비밀번호·키 제거, 매퍼 `${}` 수정 | `sdd/*/09_security/10-security-cleanup.md` |
 | 메일 기능 제거 | 가입 인증 메일·비밀번호 찾기·메일 설정 제거, 가입은 관리자 승인으로 | `sdd/*/01_feature/11-remove-mail.md` |
 | 웹 인스톨러 제거 | 인증 없이 열리던 인스톨러 삭제, 초기 관리자는 앱 시작 때 환경 변수로 생성 | `sdd/*/06_iac/13-remove-web-installer.md` |
+| DWR 제거 | DWR 원격 호출을 REST API로 바꿈(회원 비밀번호 정보 노출 차단), API 규칙 | `sdd/*/05_api/15-remove-dwr.md` |
 
-**예정**: Boot 이전 사전 정리(DWR 제거, REST API 규칙, XSS 최소 조치) → Java 11 + Spring 5.3 → Spring Boot 2.7.18 → 비밀번호 단방향 암호화(BCrypt)·관리자 비밀번호 초기화 → (미정) 외부 계정 연동 → Vue 3 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 Vue 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
+**예정**: Boot 이전 사전 정리(보안 설정 기본 거부, XSS 최소 조치) → Java 11 + Spring 5.3 → Spring Boot 2.7.18 → 비밀번호 단방향 암호화(BCrypt)·관리자 비밀번호 초기화 → (미정) 외부 계정 연동 → Vue 3 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 Vue 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
 
 ## 알려진 제약
 

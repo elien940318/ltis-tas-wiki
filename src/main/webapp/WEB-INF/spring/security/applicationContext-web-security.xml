@@ -19,8 +19,6 @@
 		<intercept-url pattern="/api/account/find-id" method="POST" access="permitAll" />
 		<intercept-url pattern="/api/admin/**" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/api/**" access="hasRole('ROLE_USER')" />
-		<!-- DWR: 관리자 화면 전환이 끝나면 지운다(R-022). 그때까지 로그인한 사용자만 -->
-		<intercept-url pattern="/dwr/**" access="hasRole('ROLE_USER')" />
 		
 
 		<!-- 모든 사용자 접근허용 -->

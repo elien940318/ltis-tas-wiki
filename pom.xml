@@ -38,7 +38,7 @@
   </properties>
 
   <repositories>
-    <!-- Maven Central에 같은 버전이 없는 jar (dwr 3.0.0-rc2, flexjson 1.9.2). lib/repo/README.md 참고 -->
+    <!-- Maven Central에 같은 버전이 없는 jar (flexjson 1.9.2. dwr은 2026-11-23 R-022에서 삭제). lib/repo/README.md 참고 -->
     <repository>
       <id>project-local</id>
       <url>file://${project.basedir}/lib/repo</url>
@@ -112,7 +112,6 @@
     <dependency><groupId>org.lazyluke</groupId><artifactId>log4jdbc-remix</artifactId><version>0.2.5</version></dependency>
 
     <!-- ===== 웹 ===== -->
-    <dependency><groupId>org.directwebremoting</groupId><artifactId>dwr</artifactId><version>3.0.0-rc2</version></dependency>
     <dependency><groupId>opensymphony</groupId><artifactId>sitemesh</artifactId><version>2.4.2</version></dependency>
     <dependency><groupId>javax.servlet</groupId><artifactId>jstl</artifactId><version>1.2</version></dependency>
     <dependency><groupId>commons-fileupload</groupId><artifactId>commons-fileupload</artifactId><version>1.2.1</version></dependency>

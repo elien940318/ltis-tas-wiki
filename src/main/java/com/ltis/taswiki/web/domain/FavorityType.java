@@ -9,7 +9,6 @@
  */
 package com.ltis.taswiki.web.domain;
 
-import org.directwebremoting.annotations.DataTransferObject;
 
 /**
  * 즐겨찾기 타입
@@ -17,7 +16,6 @@ import org.directwebremoting.annotations.DataTransferObject;
  * @author bluepoet
  *
  */
-@DataTransferObject
 public enum FavorityType {
 	SPACE("공간"), WIKI("위키");
 

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0">
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>org.directwebremoting</groupId>
-  <artifactId>dwr</artifactId>
-  <version>3.0.0-rc2</version>
-  <description>원본 WEB-INF/lib/dwr.jar (Maven Central에 이 버전이 없음). sdd/02_plan/03_architecture/07-maven.md</description>
-</project>

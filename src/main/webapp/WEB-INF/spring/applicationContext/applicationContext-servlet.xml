@@ -3,7 +3,7 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:beans="http://www.springframework.org/schema/beans"
 	xmlns:mvc="http://www.springframework.org/schema/mvc" xmlns:p="http://www.springframework.org/schema/p"
 	xmlns:context="http://www.springframework.org/schema/context"
-	xmlns:util="http://www.springframework.org/schema/util" xmlns:dwr="http://www.directwebremoting.org/schema/spring-dwr"
+	xmlns:util="http://www.springframework.org/schema/util"
 	xmlns:task="http://www.springframework.org/schema/task" xmlns:tx="http://www.springframework.org/schema/tx"
 	xsi:schemaLocation="http://www.springframework.org/schema/mvc
 						http://www.springframework.org/schema/mvc/spring-mvc-3.0.xsd
@@ -13,8 +13,6 @@
 						http://www.springframework.org/schema/context/spring-context-3.0.xsd
 						http://www.springframework.org/schema/util
 						http://www.springframework.org/schema/util/spring-util-3.0.xsd
-						http://www.directwebremoting.org/schema/spring-dwr
-						http://www.directwebremoting.org/schema/spring-dwr-3.0.xsd
 						http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-3.0.xsd
 						http://www.springframework.org/schema/task
 						http://www.springframework.org/schema/task/spring-task-3.0.xsd">
@@ -51,11 +49,6 @@
 		<context:exclude-filter type="annotation" expression="org.springframework.stereotype.Repository" />
 	</context:component-scan>
 
-	<dwr:configuration />
-	<dwr:annotation-config id="top-level" />
-	<dwr:url-mapping />
-	<dwr:controller id="dwrController" debug="true" />
-	<dwr:annotation-scan base-package="com.ltis.taswiki.*" scanDataTransferObject="true" scanRemoteProxy="true" />
 
 
 	<beans:bean	class="org.springframework.web.servlet.mvc.SimpleControllerHandlerAdapter"></beans:bean>
@@ -76,17 +69,6 @@
 			<beans:bean class="com.ltis.taswiki.framework.util.ajax.JsonView"></beans:bean>
 		</beans:property>
 		<beans:property name="jsonPrefix" value="json_"></beans:property>
-	</beans:bean>
-
-	<beans:bean
-		class="org.springframework.web.servlet.handler.SimpleUrlHandlerMapping">
-		<beans:property name="order" value="1" />
-		<beans:property name="alwaysUseFullPath" value="true" />
-		<beans:property name="mappings">
-			<beans:props>
-				<beans:prop key="/dwr/**/*">dwrController</beans:prop>
-			</beans:props>
-		</beans:property>
 	</beans:bean>
 
 	<beans:bean
