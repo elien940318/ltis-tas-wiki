@@ -40,6 +40,14 @@ public class GliderwikiAccessDeniedHandler implements AccessDeniedHandler {
 			return;
 		}
 
+		if (!response.isCommitted() && !"GET".equalsIgnoreCase(request.getMethod())) {
+			// GET이 아닌 요청을 오류 화면으로 포워드하면 레이아웃 헤더의 c:import(/menu/*)가 같은 방식(POST 등)으로
+			// 불려 "POST not supported" 500이 났다(R-036). 레이아웃 없이 403 오류 페이지(web.xml)로 응답한다.
+			request.setAttribute(WebAttributes.ACCESS_DENIED_403, accessDeniedException);
+			response.sendError(HttpServletResponse.SC_FORBIDDEN);
+			return;
+		}
+
 		if (!response.isCommitted()) {
 			// Put exception into request scope (perhaps of use to a view)
 			request.setAttribute(WebAttributes.ACCESS_DENIED_403, accessDeniedException);

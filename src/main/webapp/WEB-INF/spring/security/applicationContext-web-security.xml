@@ -17,59 +17,86 @@
 
 		<!-- REST API (R-022, sdd/01_planning/05_api/api-conventions.md). 먼저 맞는 규칙이 적용된다 -->
 		<intercept-url pattern="/api/account/find-id" method="POST" access="permitAll" />
+		<intercept-url pattern="/api/authority/wiki" method="GET" access="permitAll" />
 		<intercept-url pattern="/api/admin/**" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/api/**" access="hasRole('ROLE_USER')" />
 		
 
-		<!-- 모든 사용자 접근허용 -->
+		<!--
+			R-036 (2026-11-23): 기본 거부. 아래 목록에 없는 경로는 맨 끝의 /** 규칙(로그인 필요)을 따른다.
+			먼저 맞는 규칙이 적용되므로 좁은 규칙을 넓은 규칙보다 위에 둔다.
+			비로그인으로 열어 두는 경로는 R-036 전에 비로그인으로 쓰던 읽기 화면뿐이다(sdd/02_plan/09_security/16-default-deny.md).
+		-->
+
+		<!-- 관리자 -->
+		<intercept-url pattern="/admin/wikiadminlogin" method="GET" access="permitAll" />
+		<intercept-url pattern="/admin/**" access="hasRole('ROLE_USER') and leastLevel(9)" />
+		<intercept-url pattern="/sysinfo" access="hasRole('ROLE_USER') and leastLevel(9)" />
+		<intercept-url pattern="/list" access="hasRole('ROLE_USER') and leastLevel(9)" />
+
+		<!-- 원본 업체 서버용 REST(/service/*, R-028에서 정리). 기존에 열려 있던 것만 그대로, 나머지는 관리자 -->
+		<intercept-url pattern="/service/patchList/**" method="POST" access="permitAll" />
+		<intercept-url pattern="/service/installAuthUser" method="POST" access="permitAll" />
+		<intercept-url pattern="/service/extentionList/*" method="GET" access="permitAll" />
+		<intercept-url pattern="/service/patchService" method="POST" access="permitAll" />
+		<intercept-url pattern="/service/**" access="hasRole('ROLE_USER') and leastLevel(9)" />
+
+		<!-- 로그인·가입 (비로그인) -->
 		<intercept-url pattern="/" access="permitAll" />
+		<intercept-url pattern="/index" method="GET" access="permitAll" />
 		<intercept-url pattern="/login" access="permitAll" />
-		<intercept-url pattern="/search/*" access="permitAll" />
+		<intercept-url pattern="/join" method="GET" access="permitAll" />
+		<intercept-url pattern="/registUser" method="POST" access="permitAll" />
+		<intercept-url pattern="/checkUesrId" method="POST" access="permitAll" />
+		<intercept-url pattern="/checkUesrNick" method="POST" access="permitAll" />
+		<intercept-url pattern="/favicon.ico" access="permitAll" />
 
+		<!-- 공통 화면 조각 (레이아웃 헤더가 c:import·AJAX로 부름) -->
+		<intercept-url pattern="/menu/**" method="GET" access="permitAll" />
+		<intercept-url pattern="/user/viewProfile" method="GET" access="permitAll" />
 
-		<!-- 내 정보 -->
-		<intercept-url pattern="/user/action" method="GET" access="hasRole('ROLE_USER')" />
-
-		<!-- 로그인후 메인 -->
+		<!-- 메인·검색 (비로그인 읽기) -->
 		<intercept-url pattern="/dashboard" method="GET" access="permitAll" />
+		<intercept-url pattern="/moreitem/*" method="GET" access="permitAll" />
+		<intercept-url pattern="/search" method="GET" access="permitAll" />
+		<intercept-url pattern="/search/*" access="permitAll" />
+		<intercept-url pattern="/syntax" method="GET" access="permitAll" />
 
-		<!-- 위키 -->
-		<intercept-url pattern="/wiki/new" method="POST" access="hasRole('ROLE_USER')" />
-		<intercept-url pattern="/wiki/new/*" method="GET" access="hasRole('ROLE_USER')" />
-		<intercept-url pattern="/wiki/new/*/*" method="GET" access="hasRole('ROLE_USER')" />
-		<intercept-url pattern="/wiki/edit/*" method="GET" access="hasRole('ROLE_USER')" />
-		<intercept-url pattern="/wiki/edit/*" method="POST" access="hasRole('ROLE_USER')" />
-
-
-
-		<!-- 공간 -->
-		<intercept-url pattern="/space" method="GET" access="permitAll" />
+		<!-- 공간: 만들기·관리는 로그인, 보기는 비로그인 -->
 		<intercept-url pattern="/space/entryList" method="GET" access="hasRole('ROLE_USER')" />
 		<intercept-url pattern="/space/openList" method="GET" access="hasRole('ROLE_USER')" />
 		<intercept-url pattern="/space/form" method="GET" access="hasRole('ROLE_USER') and leastLevel(3)" />
 		<intercept-url pattern="/space/createSpaceCheck" method="GET" access="hasRole('ROLE_USER') and leastLevel(3)" />
 		<intercept-url pattern="/space/*/form" method="GET" access="hasRole('ROLE_USER') and leastLevel(3)" />
+		<intercept-url pattern="/space/*/board/form" method="GET" access="hasRole('ROLE_USER')" />
+		<intercept-url pattern="/space/*/board/*/form" method="GET" access="hasRole('ROLE_USER')" />
+		<intercept-url pattern="/space" method="GET" access="permitAll" />
 		<intercept-url pattern="/space/main/*" method="GET" access="permitAll" />
+		<intercept-url pattern="/space/tag" method="GET" access="permitAll" />
+		<intercept-url pattern="/space/tag/*" method="GET" access="permitAll" />
+		<intercept-url pattern="/space/*" method="GET" access="permitAll" />
+		<intercept-url pattern="/space/*/board" method="GET" access="permitAll" />
+		<intercept-url pattern="/space/*/board/*" method="GET" access="permitAll" />
 
-		<!-- 어드민 -->
-		<intercept-url pattern="/admin/wikiadminlogin" method="GET" access="permitAll" />
-		<intercept-url pattern="/service/patchList/**" method="POST" access="permitAll" />
-		<intercept-url pattern="/service/installAuthUser" method="POST" access="permitAll" />
-		<intercept-url pattern="/service/extentionList/*" method="GET" access="permitAll" />
-		<intercept-url pattern="/service/patchService" method="POST" access="permitAll" />
+		<!-- 위키: 쓰기는 로그인, 보기는 비로그인 -->
+		<intercept-url pattern="/wiki/new/**" method="GET" access="hasRole('ROLE_USER')" />
+		<intercept-url pattern="/wiki/edit/*" method="GET" access="hasRole('ROLE_USER')" />
+		<intercept-url pattern="/wiki/editor/*" method="GET" access="hasRole('ROLE_USER')" />
+		<intercept-url pattern="/wiki/mywiki" method="GET" access="hasRole('ROLE_USER')" />
+		<intercept-url pattern="/wiki/removeFile" access="hasRole('ROLE_USER')" />
+		<intercept-url pattern="/wiki/download" access="permitAll" />
+		<intercept-url pattern="/wiki/*" method="GET" access="permitAll" />
+		<intercept-url pattern="/wiki/*/getComment" method="GET" access="permitAll" />
+		<intercept-url pattern="/wiki/list/*" method="GET" access="permitAll" />
+		<intercept-url pattern="/wiki/fullscreen/*" method="GET" access="permitAll" />
+		<intercept-url pattern="/wiki/pdf/*" method="GET" access="permitAll" />
+		<intercept-url pattern="/wiki/export/pdf/*" method="GET" access="permitAll" />
+		<intercept-url pattern="/exp/pdf/*" method="GET" access="permitAll" />
+		<intercept-url pattern="/wiki/engine/*" method="GET" access="permitAll" />
+		<intercept-url pattern="/wiki/diff/**" method="GET" access="permitAll" />
 
-		<intercept-url pattern="/admin/index" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
-		<intercept-url pattern="/admin/space" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
-		<intercept-url pattern="/admin/wiki" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
-		<intercept-url pattern="/admin/user" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
-		<intercept-url pattern="/admin/user/approve" method="POST" access="hasRole('ROLE_USER') and leastLevel(9)" />
-		<intercept-url pattern="/admin/group" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
-		<intercept-url pattern="/admin/board" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
-		<intercept-url pattern="/admin/filter" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
-		<intercept-url pattern="/admin/menu" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
-		<intercept-url pattern="/admin/patch" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
-		<intercept-url pattern="/admin/license" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
-		<intercept-url pattern="/admin/extension" method="GET" access="hasRole('ROLE_USER') and leastLevel(9)" />
+		<!-- 나머지는 모두 로그인 필요 (기본 거부) -->
+		<intercept-url pattern="/**" access="hasRole('ROLE_USER')" />
 		
 		<access-denied-handler ref="accessDeniedHandler"/>
 

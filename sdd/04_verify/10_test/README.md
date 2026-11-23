@@ -80,6 +80,12 @@ curl -s -w ' [%{http_code}]\n' $B/api/users                                   # 
 curl -s -b $U $B/api/users | grep -c 'pwd\|key'                               # 0 (회원 목록에 비밀번호·키 없음)
 curl -s -b $U -X DELETE -w ' [%{http_code}]\n' "$B/api/wikis/1?revision=1"   # 403 (일반 사용자는 위키 삭제 불가)
 curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: text/plain' -d x $B/dwr/call/plaincall/CommonService.getWeUserList.dwr   # 404 (DWR은 2026-11-23 삭제)
+
+# F12 접근 제어 기본 거부 (R-036). 302는 로그인 화면으로
+curl -s -o /dev/null -w '%{http_code}\n' $B/template/list                          # 302 (목록에 없는 경로는 로그인 필요)
+curl -s -o /dev/null -w '%{http_code}\n' "$B/admin/group/adduser?arrayCheckId=2&checkGroupIdx=1"   # 302 (전에는 비로그인으로 실행됨)
+curl -s -b $U -o /dev/null -w '%{http_code}\n' -d weUserIdx=2 $B/admin/user/approve   # 403 (전에는 500)
+curl -s -o /dev/null -w '%{http_code}\n' $B/wiki/2                                # 200 (비로그인 읽기는 유지. 살아 있는 위키 번호)
 ```
 ### 가입·승인, 메일 제거, 로그 (2026-11-23, `10-security-cleanup`, `11-remove-mail`)
 ```bash
