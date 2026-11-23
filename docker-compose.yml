@@ -40,7 +40,7 @@ services:
       retries: 30
 
   app:
-    # Tomcat 7 + JDK 8 + Maven (docker/app/Dockerfile). 저장소를 /src로 마운트하고 run.sh가 Maven으로 빌드·배포한다
+    # Tomcat 9 + JDK 11 + Maven (docker/app/Dockerfile). 저장소를 /src로 마운트하고 run.sh가 Maven으로 빌드·배포한다
     build: ./docker/app
     image: ltis-tas-wiki-dev-app
     profiles: ["app"]
