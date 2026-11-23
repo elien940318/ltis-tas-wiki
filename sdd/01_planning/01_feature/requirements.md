@@ -263,3 +263,4 @@
 | 2026-11-23 | R-043 | 완료. 구현 중 범위 추가: 게시글·댓글 작성자 확인, 공간 설정 개설자 확인, 위키 수정이 폼의 공간 번호로 다른 공간으로 옮겨지던 것, `/moreitem` 요청 값 회원 번호, 화면 POST의 404가 500이던 것 | `04_verify/09_security/23-space-permission.md` |
 | 2026-11-23 | R-044, R-045 | 등록(접수). R-043 검증 중 발견: 화면 오류 뷰 이름의 대소문자(리눅스에서 404), 태그가 `N`으로 저장되어 태그 화면이 빔 | `04_verify/09_security/23-space-permission.md` 남은 위험 |
 | 2026-11-24 | R-015, R-030, R-039, R-020 | 5단계 진행. 묶음 순서: 5-1 Boot 기동(R-015) → 5-2 설정·데이터 폴더 외부화(R-030) → 5-3 Flyway(R-039) → 5-4 Docker·회귀(R-020). XML 설정은 `@ImportResource`로 그대로 가져옴 | 사용자 요청 "5단계를 진행하자", `02_plan/03_architecture/24-spring-boot.md` |
+| 2026-11-24 | R-015, R-030 | 5-1(Boot 기동)·5-2(설정·데이터 폴더 외부화) 구현·중간 검증. 두 번째 PC에서 기동·테스트 33건·브라우저 join·main·rest·권한 행렬 OK 38 재확인(첫 PC의 브라우저 rest 미확정 해소). 권한 행렬 도구가 시험 데이터 번호를 고정하던 것을 고침. README·CLAUDE.md·런타임 아키텍처·로컬 환경·검증 명령(B2 판정 `Started TasWikiApplication`) 문서를 Boot 기준으로 갱신. 남은 것: 5-3 Flyway, 5-4 전체 회귀 | `04_verify/03_architecture/24-spring-boot.md` |

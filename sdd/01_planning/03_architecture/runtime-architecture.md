@@ -1,30 +1,34 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-23 (Java 11 + Spring 5.3 / Security 5.7, Tomcat 9 — `02_plan/03_architecture/21-spring5-java11.md`)
+최종 갱신: 2026-11-24 (Spring Boot 2.7.18 실행형 WAR, 5단계 5-1·5-2 — `02_plan/03_architecture/24-spring-boot.md`. 5-3 Flyway·5-4 남음)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
 |---|---|---|
 | 언어 | Java 11 (`maven.compiler.release=11`, 빌드·실행 JDK 11) | `pom.xml` |
-| 서블릿 컨테이너 | Tomcat 9, Servlet 4.0 (`web.xml`은 3.1 스키마, `metadata-complete`) | `docker/app/Dockerfile` (`tomcat:9.0-jdk11-temurin`) |
-| 프레임워크 | Spring 5.3.39, Spring Security 5.7.14, MyBatis 3.5.16 + mybatis-spring 2.1.2, Jackson 2.15, SiteMesh 2.4. 설정은 XML. DWR은 2026-11-23 삭제(R-022) | `pom.xml` |
-| DB 연결 | MySQL 커넥터 5.1.49, commons-dbcp 1.4, log4jdbc. 접속 주소에 `useSSL=false`(JDK 11이 MySQL 5.7의 TLS를 거부), `sendFractionalSeconds=false`(밀리초를 보내면 저장 직후 같은 값으로 다시 조회하지 못함) | `jdbc.properties` |
-| 로그 | log4j 1.2 + slf4j. 설정은 클래스패스 `log4j.xml`, 파일 경로의 `${myapp.root}`는 `WebAppRootListener`가 채움. logback은 5단계 | `src/main/resources/log4j.xml`, `web.xml` |
-| 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`). Central에 없는 jar 1개(flexjson 1.9.2)는 저장소 안의 `lib/repo` | `pom.xml`, `lib/repo/README.md` |
+| 실행 | **Spring Boot 2.7.18 실행형 WAR**(`java -jar ltis-tas-wiki.war`), 내장 Tomcat 9 + JSP(`tomcat-embed-jasper`). 시작 클래스 `TasWikiApplication`. `SpringBootServletInitializer`를 상속해 외장 Tomcat에도 배포할 수 있다. `web.xml`은 없다 | `pom.xml`, `TasWikiApplication.java` |
+| 프레임워크 | Spring 5.3.39, Spring Security 5.7.14, MyBatis 3.5.16 + mybatis-spring 2.1.2, Jackson 2.15.4, SiteMesh 2.4. Boot BOM보다 높은 4단계 버전을 BOM import 순서로 유지. **설정은 XML**(`classpath:spring/**`)을 `@ImportResource`로 가져온다. DWR은 2026-11-23 삭제(R-022) | `pom.xml`, `src/main/resources/spring` |
+| 설정 값 | `application.yml`(프로필 `local` 기본·`prod`). DB 접속은 환경 변수 `DB_HOST`·`DB_PORT`·`DB_NAME`·`DB_USERNAME`·`DB_PASSWORD`, 데이터 폴더는 `TASWIKI_DATA_DIR`. 앱 설정 `config.properties`(`we.active.key` 등)는 classpath에 남아 있다(분리는 10단계 R-028) | `src/main/resources/application.yml` |
+| DB 연결 | HikariCP(Boot) + MySQL 커넥터 8(`com.mysql:mysql-connector-j`). 접속 주소에 `useSSL=false`(JDK 11이 MySQL 5.7의 TLS를 거부), `sendFractionalSeconds=false`(밀리초를 보내면 저장 직후 같은 값으로 다시 조회하지 못함), `zeroDateTimeBehavior=CONVERT_TO_NULL`, `serverTimezone=Asia/Seoul` | `application.yml` |
+| 로그 | logback(Boot 기본) + slf4j, 콘솔 출력. log4j 1.x·log4jdbc는 없다 | `application.yml` `logging.level` |
+| 헬스 체크 | actuator `/actuator/health`(DB 포함)만 연다. 비로그인 GET 허용. 그 밖의 actuator 끝점은 꺼져 있다 | `application.yml`, 보안 XML |
+| 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`, `spring-boot-maven-plugin` repackage). Central에 없는 jar 1개(flexjson 1.9.2)는 저장소 안의 `lib/repo` | `pom.xml`, `lib/repo/README.md` |
 | Java 패키지 | `com.ltis.taswiki` (원본 `org.gliderwiki`에서 변경). 클래스 이름의 `Gliderwiki*`, DB 이름 `glider`는 원본 그대로 | `src/main/java/com/ltis/taswiki` |
-| 컨텍스트 경로 | ROOT 배포를 전제로 함. JSP가 `/resource/...` 같은 절대 경로를 씀 | `docker/app/run.sh` |
+| 컨텍스트 경로 | `/`(ROOT). JSP가 `/resource/...` 같은 절대 경로를 씀 | `application.yml` |
 
-> 2026-11-23 4단계(R-015)에서 Java 1.6·Spring 3.0.5·Tomcat 7에서 올렸다. 바뀐 프레임워크 기본값은 설정으로 기존 동작에 맞췄다(아래 "Spring 5 전환 메모").
+> 2026-11-23 4단계(R-015)에서 Java 1.6·Spring 3.0.5·Tomcat 7에서 올렸다. 바뀐 프레임워크 기본값은 설정으로 기존 동작에 맞췄다(아래 "Spring 5 전환 메모"). 2026-11-24 5단계에서 외장 Tomcat에 펼친 WAR를 복사하던 구조를 Boot 실행형 WAR로 바꿨다(아래 "Spring Boot 구성").
 
 ## 런타임 구성 요소
 ```
-[브라우저] ──HTTP──▶ [Tomcat 9 + Glider 앱] ──JDBC──▶ [MySQL]
+[브라우저] ──HTTP──▶ [java -jar: 내장 Tomcat 9 + TAS Wiki 앱] ──JDBC(HikariCP)──▶ [MySQL]
+                                   └── 데이터 폴더(TASWIKI_DATA_DIR: real/·temp/·방문 기록)
 ```
 외부로 나가는 연결은 없다(gliderwiki.org 패치 서버 연동은 2026-11-23 R-042에서 제거).
 
 | 구성 요소 | 필수 여부 | 설정 |
 |---|---|---|
-| MySQL (5.x 권장, 커넥터 5.1.21) | 필수 | `WEB-INF/spring/properties/jdbc/jdbc.properties` |
+| MySQL 5.7 (커넥터 8) | 필수 | `application.yml`, 환경 변수 `DB_*` |
+| 데이터 폴더 | 필수 (없으면 기동할 때 만듦) | `taswiki.data-dir`, 환경 변수 `TASWIKI_DATA_DIR`(기본 `./data`, Docker는 볼륨 `/data`) |
 | ~~gliderwiki.org REST~~ | **제거됨** (2026-11-23, R-042. 관리자 패치·확장 기능·라이선스 화면, 업체 서버용 `/service/*`) | — |
 | ~~Redis~~ | **제거됨** (2026-11-22) | — |
 | ~~Gmail SMTP~~ | **제거됨** (2026-11-23, R-033) | — |
@@ -51,7 +55,7 @@
 - 트랜잭션 관리자는 `DataSourceTransactionManager` 하나다. 공간·게시판·메인 서비스는 선언 방식(`@Transactional`), 위키 저장·수정, 내 정보 수정·탈퇴, 관리자 일괄 등록·위키 삭제, 가입·승인은 프로그램 방식(`tx.getTransaction()`)이다.
 - 이 관리자는 DB 연결을 **Tomcat 작업 스레드에 묶는다**. 프로그램 방식 트랜잭션을 커밋·롤백 없이 빠져나가면 연결이 스레드에 남고, 같은 스레드의 다음 요청들이 그 트랜잭션에 참여해 커밋되지 않는다(저장 유실, 행 잠금).
 - 그래서 프로그램 방식 메서드는 본문을 `try { ... } finally { TransactionUtil.rollbackIfActive(tx, status); }`로 감싼다. 안에서 롤백할 때도 `rollbackIfActive`를 쓴다(이미 끝난 트랜잭션을 다시 롤백하면 `IllegalTransactionStateException`).
-- 안전망: `TransactionLeakGuardFilter`(web.xml 맨 앞 필터)가 요청이 끝날 때 스레드에 남은 트랜잭션 자원을 롤백·반환·분리하고 ERROR 로그(`트랜잭션 누수: ...`)를 남긴다. 이 로그가 보이면 그 요청 경로의 서비스를 고친다.
+- 안전망: `TransactionLeakGuardFilter`(맨 앞 필터, `TasWikiWebConfig`)가 요청이 끝날 때 스레드에 남은 트랜잭션 자원을 롤백·반환·분리하고 ERROR 로그(`트랜잭션 누수: ...`)를 남긴다. 이 로그가 보이면 그 요청 경로의 서비스를 고친다.
 - 선언 방식은 기본 설정이라 `RuntimeException`·`Error`에서만 롤백한다. `throws Throwable`인 서비스가 검사 예외를 던지면 커밋된다(5단계에서 `rollbackFor` 정리).
 
 ## 접근 제어 (2026-11-23, R-036)
@@ -61,6 +65,14 @@
 - **새 경로를 만들면 기본으로 로그인이 필요하다.** 비로그인으로 열어야 하면 보안 설정에 명시하고 이유를 주석으로 적는다.
 - 거부: 비로그인은 로그인 화면(`/api/**`는 401 JSON), 로그인했지만 권한이 없으면 403. GET은 오류 화면(레이아웃 포함), 그 밖의 방식은 `sendError(403)`(레이아웃의 `c:import`가 POST로 불려 500이 나던 문제 때문), `/api/**`는 403 JSON.
 
+## Spring Boot 구성 (2026-11-24, R-015 5단계 몫·R-030)
+- **설정 XML은 그대로다.** `TasWikiApplication`이 `classpath:spring/` 아래 루트(global-settings → jdbc·트랜잭션·MyBatis)·서블릿(MVC)·보안 XML을 `@ImportResource`로 가져와 컨텍스트 하나로 합친다. Java 설정으로 옮기는 것은 React 전환 때 컨트롤러와 함께 한다. 새 빈은 지금처럼 XML 또는 `@Service`·`@Controller` 스캔으로 만든다.
+- **끈 자동 설정**: Security·UserDetailsService·ManagementWebSecurity(XML이 보안 정의), WebMvc(XML이 핸들러 매핑·어댑터 선언), Multipart(XML의 `CommonsMultipartResolver`), ErrorMvc(기존 JSP 오류 페이지), Transaction(XML 트랜잭션 빈과 이름 충돌), Gson(앱의 gson 2.1). DataSource는 Boot 것(HikariCP)을 쓴다.
+- **필터·리스너**(`TasWikiWebConfig`, 옛 `web.xml`): 트랜잭션 안전망(맨 앞) → 인코딩(Boot, `force`) → `_method`(`OrderedHiddenHttpMethodFilter`) → 보안 체인(Boot `DelegatingFilterProxy`, -100, REQUEST만) → SiteMesh(order 0, REQUEST·FORWARD). `RequestContextListener`. **`Filter` 빈은 Boot가 서블릿 필터로 자동 등록한다** → 보안 필터 빈과 `ipFilter`는 `BeanFactoryPostProcessor`로 자동 등록을 끈다(켜져 있으면 보안 체인 밖에서 한 번 더 돌아 정적 파일이 500이었다). 새 `Filter` 빈을 만들 때 이 점을 확인한다.
+- **오류 페이지**: `ErrorPageRegistrar`가 400·403·404·500을 `/WEB-INF/views/error/*.jsp`로 보낸다(Boot의 `/error`는 끔).
+- **날짜 타입**: 커넥터 8은 DATETIME을 `LocalDateTime`으로 돌려준다. HashMap 결과의 날짜를 JSP `fmt:formatDate`가 처리하지 못해(500) `LegacyDateTimeTypeHandler`(`mybatis-config.xml`)가 `Timestamp`로 바꾼다. VO의 `Date` 필드는 그대로 동작한다.
+- **웹앱 폴더 경로**: 실행형 WAR에서는 `ServletContext.getRealPath`가 null이다. 파일 경로는 `TasWikiPaths`(데이터 폴더)로, WAR 안의 파일(양식 `/resource/data`)은 `getResourceAsStream`으로 읽는다. 새 코드에서 `getRealPath`를 쓰지 않는다.
+
 ## Spring 5 전환 메모 (2026-11-23, R-015 4단계 몫)
 바뀐 기본값을 설정으로 Spring 3.0 때 동작에 맞췄다. 새 코드를 쓸 때 알아야 할 것:
 - **MVC**: `<mvc:annotation-driven>`을 쓰지 않고 `RequestMappingHandlerMapping`·`RequestMappingHandlerAdapter`를 직접 선언한다(`applicationContext-servlet.xml`). 예외 처리기는 자체 `GliderwikiHandlerExceptionResolver` 하나다. `@LoginUser`는 `HandlerMethodArgumentResolver`. 접미사 패턴(`/x` = `/x.*`)은 켜 둔다.
@@ -69,7 +81,7 @@
 - **Security 5.7**: 폼 파라미터는 `j_username`·`j_password`·`_spring_security_remember_me`(3.0 이름을 설정으로 유지), `spring-security-redirect`는 성공·로그아웃 처리기의 `targetUrlParameter`. 보안 헤더 기본값(`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, 보호된 응답의 `Cache-Control: no-store`). `leastLevel(n)`은 `GliderwikiWebSecurityExpressionHandler`(`<expression-handler>`, JSP `sec:authorize`도 사용). CSRF는 아래 "CSRF" 절(R-026에서 켬).
 - **방화벽(`StrictHttpFirewall`)**: 주소에 `//`, `;`, `%2F`, `..` 등이 있으면 요청을 거부한다(500 화면). 화면에서 주소를 이어 붙일 때 `/`가 겹치지 않게 한다(경로 값 `thumbPath` 등은 `/`로 시작한다. 2026-11-23 프로필 사진 미리보기가 `//`로 깨진 것을 R-026 검증 중 고침).
 - **`_method` 파라미터**: Spring 5의 `HiddenHttpMethodFilter`는 PUT·DELETE·PATCH만 바꾼다(3.0은 GET도 바꿨다). 화면에서 GET 이동은 `$.form.get(url)`(`wiki.js`, `location.href`로 이동)을 쓰고, POST 폼에 `_method=get`을 넣지 않는다.
-- **세션**: 쿠키로만 추적한다(`web.xml` `tracking-mode`). 주소에 `;jsessionid=`가 붙지 않고, 붙은 주소는 `StrictHttpFirewall`이 거부한다.
+- **세션**: 쿠키로만 추적한다(`application.yml` `server.servlet.session.tracking-modes`, 4단계에는 `web.xml`). 주소에 `;jsessionid=`가 붙지 않고, 붙은 주소는 `StrictHttpFirewall`이 거부한다.
 
 ## 출력 이스케이프 (2026-11-23, R-025 3단계 몫)
 - 저장할 때는 이스케이프하지 않는다(DB에는 원문). **출력할 때 위치에 맞게 이스케이프한다.**
@@ -110,17 +122,18 @@
 
 ## 설정·데이터의 위치 (Docker 대응 시 주의)
 - 웹 인스톨러는 2026-11-23 제거했다(R-023). 마지막 런타임 properties 쓰기였던 관리자 라이선스 키 화면도 지웠다(R-042). 실행 중에 설정 파일을 쓰는 곳은 없다.
-- 업로드 파일은 webapp 안의 `/resource/temp`, `/resource/real`에 저장된다.
-- 그래서 WAR(압축된 상태)로 배포하면 동작하지 않을 수 있다. 컨테이너로 운영할 때는 이 경로들을 볼륨으로 빼거나 외부 경로로 옮겨야 한다. (향후 리팩토링 대상)
+- **업로드·임시 파일과 방문 기록은 웹앱 밖 데이터 폴더**(`TASWIKI_DATA_DIR`, `TasWikiPaths`)의 `real/`·`temp/`에 저장한다(2026-11-24, R-030). 앱을 다시 빌드·배포해도 남는다. Docker는 볼륨 `app-data`를 `/data`에 붙인다.
+- 주소는 그대로 `/resource/real/**`, `/resource/temp/**`다. `TasWikiWebConfig`의 핸들러 매핑이 데이터 폴더에서 내려주고, 보안 설정상 로그인이 필요하다.
+- 2026-11-24 이전에 웹앱 폴더에 올라간 파일은 재배포 때 지워졌다(DB 행만 남아 이미지가 404일 수 있음).
 
 ## 로그 규칙 (2026-11-23, R-024)
 - 비밀번호(평문·암호문), 비밀번호 키(`WE_USER_KEY`), 메일 키, `activeKey`, 회원 인증 코드, 메일 본문을 로그에 남기지 않는다. debug 레벨도 마찬가지다. 지금 비밀번호는 키로 복호화할 수 있어서 암호문과 키도 평문과 같게 취급한다.
-- log4jdbc의 SQL(`jdbc.sqlonly`, 파라미터 값 포함)·조회 결과(`jdbc.resultsettable`) 로그는 `log4j.xml`에서 꺼 둔다. SQL 오류 때 값이 채워진 SQL을 ERROR로 남기는 `jdbc.audit`·`jdbc.sqlonly`·`jdbc.sqltiming`은 off다(2026-11-23, R-033. 가입 실패 시 비밀번호 키가 남았음). SQL 오류는 MyBatis·Spring 예외로 앱 로그에 남는다. SQL을 봐야 하면 로컬에서만 info로 바꾸고 커밋하지 않는다.
+- SQL·파라미터 값을 로그에 남기지 않는다. 5단계에서 log4jdbc를 지웠다(그 전에는 `jdbc.*` 로거를 off로 두었다. 2026-11-23 R-033, 가입 실패 시 비밀번호 키가 남았음). SQL 오류는 MyBatis·Spring 예외로 앱 로그에 남는다. MyBatis 매퍼 로거(`com.ltis.taswiki` 아래 debug)를 켜면 파라미터가 찍히므로 로컬에서만 켜고 커밋하지 않는다.
 
 ## 로컬 개발 환경
-- `docker-compose.yml`로 MySQL(과 선택적으로 앱)을 띄운다. 앱 컨테이너는 `mvn clean package`로 빌드한 펼친 웹앱을 Tomcat ROOT로 복사해 실행한다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
+- `docker-compose.yml`로 MySQL(과 선택적으로 앱)을 띄운다. 앱 컨테이너는 `mvn clean package`로 실행형 WAR를 빌드해 `java -jar`로 실행한다(DB 호스트는 환경 변수 `DB_HOST=mysql`). 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
 
 ## 알려진 기술 부채
 - `<task:annotation-driven/>`이 없어서 `@Async`를 붙여도 동기로 실행된다. 지금은 `@Async`를 쓰는 코드가 없지만, 새로 쓸 때는 설정부터 추가해야 한다.
-- `we.active.key`, DB 접속 정보 같은 시크릿이 properties 파일에 커밋되어 있다. 메일 비밀번호는 `mail.properties`와 함께 지웠지만 git 이력에는 남아 있다(원본 GLiDER 계정, R-028).
+- `we.active.key`(`config.properties`)와 로컬 DB 접속 기본값(`application.yml`) 같은 시크릿이 저장소에 커밋되어 있다. 메일 비밀번호는 `mail.properties`와 함께 지웠지만 git 이력에는 남아 있다(원본 GLiDER 계정, R-028).
 - 쓰지 않는 알림 테이블 3개와 `WE_NOTI_CHECKED` 컬럼이 DDL과 DB에 남아 있다. (위키나 공간 정보가 없는 알림이 NOT NULL 제약 때문에 저장되지 않던 버그는 알림 코드를 제거하면서 사라졌다.)

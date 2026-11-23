@@ -1,6 +1,6 @@
 # 검증 하네스 (현재 기준)
 
-빌드는 Maven(`pom.xml`)으로 한다. 로컬에 JDK·Maven이 없어도 되도록 **앱 컨테이너 이미지**(`docker/app/Dockerfile`: Tomcat 9 + JDK 11 + Maven)로 실행한다.
+빌드는 Maven(`pom.xml`)으로 한다. 로컬에 JDK·Maven이 없어도 되도록 **앱 컨테이너 이미지**(`docker/app/Dockerfile`: Tomcat 9 이미지 + JDK 11 + Maven. 5단계부터 외장 Tomcat은 쓰지 않고 `java -jar`로 실행)로 실행한다.
 저장소는 컨테이너의 `/src`에 읽기 전용으로 마운트되므로 빌드 출력은 `-Dbuild.dir=/tmp/target`으로 컨테이너 안에 둔다. Maven 로컬 저장소는 named volume `m2-cache`에 캐시된다.
 아래 명령은 저장소 루트에서 실행한다. Git Bash, PowerShell, Mac·Linux 셸 모두 같다.
 - Git Bash가 `/src/pom.xml`을 `C:/Program Files/Git/src/pom.xml`로 바꿔서 "POM file ... does not exist"가 나오면 먼저 `export MSYS_NO_PATHCONV=1`을 실행한다(2026-11-23 확인. PC의 Git Bash 설정에 따라 다르다).
@@ -32,16 +32,17 @@ mvnc test | grep -E "Tests run:|FAIL|BUILD"
 - 이력: Maven 도입 직후(`07-maven`)는 `Tests run: 30, Failures: 2, Skipped: 4`였다. 실패 2건(예제 `CalculatorTest`)과 Skipped 4건(동작하지 않는 Spring 컨텍스트 테스트)은 `09-test-cleanup`에서 테스트가 아닌 파일과 함께 지웠다.
 
 ## B2. 기동 (DB 연결)
-`docker-compose.yml`로 MySQL과 앱을 함께 띄운다. 앱 컨테이너가 Maven으로 빌드한 펼친 웹앱(`/tmp/target/ltis-tas-wiki`)을 Tomcat ROOT로 복사해 실행한다. 자세한 내용은 `03_build/06_iac/02-local-mysql-container.md`, `03_build/03_architecture/07-maven.md`를 참고한다.
+`docker-compose.yml`로 MySQL과 앱을 함께 띄운다. 앱 컨테이너가 Maven으로 실행형 WAR(`/tmp/target/ltis-tas-wiki.war`, Spring Boot 2.7.18)를 빌드해 `java -jar`로 실행한다(2026-11-24 5단계. 그 전에는 펼친 웹앱을 외장 Tomcat ROOT로 복사했다). 자세한 내용은 `03_build/03_architecture/24-spring-boot.md`, `01_planning/06_iac/local-dev-environment.md`를 참고한다.
 ```bash
-docker compose --profile app up -d          # DB를 새로 만들려면 먼저 docker compose --profile app down -v
-until docker compose logs app 2>&1 | grep -qE 'Server startup in|BUILD FAILED'; do sleep 3; done
-docker compose logs app 2>&1 | grep -E '\[taswiki\]|initialization completed|SEVERE'
+docker compose --profile app up -d          # DB를 새로 만들려면 먼저 docker compose --profile app down -v (업로드 볼륨도 지워짐)
+until docker compose logs app 2>&1 | grep -qE 'Started TasWikiApplication|BUILD FAILED|APPLICATION FAILED'; do sleep 3; done
+docker compose logs app 2>&1 | grep -E '\[taswiki\]|Started TasWikiApplication| ERROR '
+curl -s http://localhost:8080/actuator/health                       # {"status":"UP"} (DB 포함, 비로그인)
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/     # 200
 ```
-판정: 컨텍스트 초기화 로그(Spring 5: `Root WebApplicationContext initialized`, 서블릿의 `Completed initialization`)가 나오고 `SEVERE`가 없으며 `/`가 200이면 통과. (Spring 3 때는 `initialization completed` 3줄이었다)
-- 앱 컨테이너는 기본으로 디버그 모드(JPDA 8000)로 뜬다. 빌드에 실패하면 `[taswiki] BUILD FAILED`를 출력하고 컨테이너가 종료된다.
-- 코드를 바꾼 뒤에는 `docker compose restart app`. 로그에 이전 기동 기록이 남아 있으므로 `Server startup in`이 하나 더 늘었는지로 판단한다.
+판정 (2026-11-24): `Started TasWikiApplication in N seconds`가 나오고 기동 중 `ERROR`가 없으며, `/actuator/health`가 `{"status":"UP"}`, `/`가 200이면 통과. `docker compose ps`의 app이 `healthy`가 된다. (4단계 외장 Tomcat 때는 `Root WebApplicationContext initialized`·`Server startup in`, Spring 3 때는 `initialization completed` 3줄이었다)
+- 앱 컨테이너는 기본으로 디버그 모드(JDWP 8000)로 뜬다. 빌드에 실패하면 `[taswiki] BUILD FAILED`를 출력하고 컨테이너가 종료된다.
+- 코드를 바꾼 뒤에는 `docker compose restart app`. 로그에 이전 기동 기록이 남아 있으므로 `Started TasWikiApplication`이 하나 더 늘었는지로 판단한다.
 - VS Code에서는 작업 "TAS Wiki: 실행 (DB + 앱)"이 같은 일을 한다(`03_build/06_iac/04-vscode-run.md`).
 
 ## DB 확인

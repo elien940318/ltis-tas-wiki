@@ -4,7 +4,7 @@
 
 ## 프로젝트
 - 사내 위키 웹앱(ltis-tas-wiki). GPL-3.0 원본 코드베이스를 리팩토링하는 중이다. **최종 목표는 Docker 기반 운영**이다. 같은 결과라면 Docker 운영에 유리한 쪽을 고른다.
-- 스택: Java 11, Spring 5.3 / Spring Security 5.7 (XML 설정), MyBatis 3.5, JSP + REST API(`/api/**`, 규칙은 `sdd/01_planning/05_api/api-conventions.md`), Tomcat 9, MySQL 5.7. 빌드는 Maven(`pom.xml`, 표준 디렉터리 `src/main/java`·`src/main/resources`·`src/main/webapp`·`src/test`). Central에 없는 jar 1개(flexjson)만 `lib/repo`에 있다(새 jar를 추가하지 않는다). Java 패키지는 `com.ltis.taswiki`(원본 `org.gliderwiki`).
+- 스택: Java 11, Spring Boot 2.7.18 실행형 WAR(내장 Tomcat 9, 5단계 진행 중) + Spring 5.3 / Spring Security 5.7 (XML 설정을 `@ImportResource`로 가져옴, `src/main/resources/spring`), MyBatis 3.5, JSP + REST API(`/api/**`, 규칙은 `sdd/01_planning/05_api/api-conventions.md`), MySQL 5.7(커넥터 8, HikariCP). 설정은 `application.yml`과 환경 변수(`DB_*`, `TASWIKI_DATA_DIR`), 업로드 파일은 데이터 폴더(Docker 볼륨 `app-data`). 빌드는 Maven(`pom.xml`, 표준 디렉터리 `src/main/java`·`src/main/resources`·`src/main/webapp`·`src/test`). Central에 없는 jar 1개(flexjson)만 `lib/repo`에 있다(새 jar를 추가하지 않는다). Java 패키지는 `com.ltis.taswiki`(원본 `org.gliderwiki`).
 - 목표 스택(로드맵): Maven, Java 11 + Spring Boot 2.7.18, Spring Security 5(BCrypt), React SPA(REST API), 마크다운 위키, MySQL 8.
 - **작업을 시작하기 전에 먼저 읽는다**: `sdd/01_planning/01_feature/requirements.md`(요구사항 대장: 진행·예정·완료와 변경 이력), `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`(개정 로드맵, 단계 순서와 이유), `sdd/02_plan/03_architecture/00-refactoring-baseline.md`(기준선: 현재 상태, 기술 부채). 아키텍처는 `sdd/01_planning/03_architecture/runtime-architecture.md`
 - 로드맵 단계를 시작할 때는 06 문서 7장 "미결 사항" 중 해당 단계 항목을 먼저 사용자에게 확인한다.
@@ -24,9 +24,9 @@
 - 작업이 끝나면 커밋하고 푸시한다.
 
 ## 실행·검증
-- 실행: `docker compose --profile app up -d` → http://localhost:8080 (관리자 화면 `/admin/index`)
+- 실행: `docker compose --profile app up -d` → 로그 `Started TasWikiApplication`, `/actuator/health` UP → http://localhost:8080 (관리자 화면 `/admin/index`)
 - 개발 계정(로컬 전용): `admin@taswiki.local`(관리자), `user@taswiki.local`, 비밀번호 `taswiki1234`
-- 코드 변경 반영: `docker compose restart app` (컨테이너 안에서 Maven으로 다시 빌드). 빌드에 실패하면 앱이 뜨지 않으니 `docker compose logs app`을 확인한다. `docker/app/Dockerfile`을 바꿨으면 `docker compose --profile app build app`.
+- 코드 변경 반영: `docker compose restart app` (컨테이너 안에서 Maven으로 다시 빌드한 뒤 `java -jar`). 빌드에 실패하면 앱이 뜨지 않으니 `docker compose logs app`을 확인한다. `docker/app/Dockerfile`을 바꿨으면 `docker compose --profile app build app`.
 - 로컬에 JDK·Maven이 없어도 된다. 빌드와 테스트는 앱 컨테이너 이미지(Tomcat 9 + JDK 11 + Maven)로 한다: `docker compose --profile app run --rm --no-deps -T app mvn -B -f /src/pom.xml -Dbuild.dir=/tmp/target test` (검증 문서의 B1, B2, B4).
 - 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-23: 33건 실행, 실패 0). 테스트가 실패하면 `mvn test`·`mvn package`가 실패한다. 실패를 무시하는 설정을 넣지 않는다.
 
@@ -39,6 +39,7 @@
 - **공간에 딸린 데이터(공간·위키·게시판·첨부·댓글)를 다루는 경로는 `SpacePermissionService`로 권한을 검사한다(R-043).** 조회는 `requireView`, 위키 변경은 `requireEdit`, 공간 관리는 `requireManage`. 대상의 공간은 위키·글 번호로 서버가 찾고(`spaceOfWiki` 등), 폼·경로의 `spaceIdx`나 화면이 보낸 회원 번호를 믿지 않는다. 여러 공간을 가로지르는 목록 쿼리에는 `SpaceManage.viewableSpace` 조각을 넣는다. 확인은 `sdd/99_toolchain/permission/`.
 - **REST API(`/api/**`)는 회원 번호를 요청 값으로 받지 않고 로그인 세션(`@LoginUser`)에서 가져온다. 도메인 객체(`WeUser` 등)를 그대로 내보내지 않는다**(비밀번호 암호문과 키가 들어 있다. DWR이 이렇게 해서 노출됐다, R-022). 규칙은 `sdd/01_planning/05_api/api-conventions.md`.
 - **JSP에서 사용자가 입력한 값을 출력할 때는 이스케이프한다(R-025).** HTML 본문·속성은 `${fn:escapeXml(값)}`, JS 문자열 안(`onclick="f('…')"` 등)은 `${gf:js(값)}`, JS에서 응답 값으로 HTML을 만들 때는 `GliderWiki.Utils.escapeHtml(값)`. 저장 값은 원문 그대로 둔다. 규칙은 `runtime-architecture.md` "출력 이스케이프".
+- **`ServletContext.getRealPath`를 쓰지 않는다**(실행형 WAR에서는 null). 업로드·임시 파일은 `TasWikiPaths`(데이터 폴더), WAR 안의 파일은 `getResourceAsStream`. **새 `Filter` 빈은 Boot가 서블릿 필터로 자동 등록한다**(보안 체인 안에서 쓰는 필터는 `TasWikiWebConfig`처럼 자동 등록을 끈다). 규칙은 `runtime-architecture.md` "Spring Boot 구성".
 - **결과를 HashMap으로 받는 MyBatis 쿼리는 파생 테이블 컬럼에 별칭을 붙인다**(`a.col AS col`). MySQL 5.7의 `derived_merge` 때문에 키가 대문자가 되어 JSP에서 값이 비어 보인다.
 - curl로 한글을 보낼 때는 UTF-8로 퍼센트 인코딩한 본문을 `--data-binary @file`로 보낸다. Windows 명령줄 인자는 CP949로 넘어간다.
 - 검증 명령은 `docker compose`로 실행해서 OS와 셸에 관계없이 같다. 시나리오의 curl 명령만 Git Bash 기준이다.
