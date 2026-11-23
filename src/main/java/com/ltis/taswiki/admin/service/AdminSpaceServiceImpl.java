@@ -12,8 +12,6 @@ package com.ltis.taswiki.admin.service;
 import java.util.Date;
 import java.util.List;
 
-import org.directwebremoting.annotations.RemoteMethod;
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.admin.dao.AdminSpaceDao;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeBbs;
@@ -31,7 +29,6 @@ import org.springframework.stereotype.Service;
  *
  */
 @Service("adminSpaceService")
-@RemoteProxy(name="AdminSpaceService")
 public class AdminSpaceServiceImpl implements AdminSpaceService {
 	
 	Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -57,7 +54,6 @@ public class AdminSpaceServiceImpl implements AdminSpaceService {
 	
 	
 	@Override
-	@RemoteMethod
 	public Object[] getSpaceDetailInfo(Integer weSpaceIdx, String attrId) throws Throwable {
 		//1. 공간 상세 정보 조회
 		WeSpace weSpace = adminSpaceDao.getSpaceDetailInfo(weSpaceIdx);	
@@ -84,7 +80,6 @@ public class AdminSpaceServiceImpl implements AdminSpaceService {
 
 
 	@Override
-	@RemoteMethod
 	public int updateSpaceByAdmin(Integer spaceIdx, String spaceName, String spaceDesc,
 			Integer spaceAdminIdx, String spaceExposed, Integer weUserIdx) throws Throwable {
 		
@@ -101,7 +96,6 @@ public class AdminSpaceServiceImpl implements AdminSpaceService {
 
 	
 	@Override
-	@RemoteMethod
 	public Object[] deleteSpaceInfo(Integer weSpaceIdx, Integer weUserIdx) throws Throwable {
 		WeSpace space = commonService.getWikiSpaceInfoDWR(weSpaceIdx); 
 		space.setWe_use_yn("N");

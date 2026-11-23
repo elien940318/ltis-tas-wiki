@@ -152,8 +152,7 @@ taglib prefix="gf" uri="http://www.gliderwiki.org/gftags"%>
 </section>		
 
 
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/AdminMenuService.js'></script>
+<script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-group-user-layer.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.form.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.dateFormat-1.0.js"></script>
@@ -175,7 +174,7 @@ $(document).ready(function() {
 		
 		// DWR 호출
 		if(menu_type != '' && menu_name != '' && menu_url != '') {
-			AdminMenuService.insertMenuDWR(menu_name, menu_type, menu_url, menu_order_idx, access_level, callBackMenuList);
+			TasApi.post('/api/admin/menus', {name: menu_name, type: menu_type, url: menu_url, orderIdx: menu_order_idx, accessLevel: access_level}, callBackMenuList);
 		}
 	});
 
@@ -183,7 +182,7 @@ $(document).ready(function() {
 	// 메뉴 저장 콜백
 	function callBackMenuList(obj) {
 		if(obj != null) {
-			var jResult = eval("("+obj+")");
+			var jResult = obj;
 			if(jResult.rtnResult != 0) {
 				alert(jResult.rtnMsg);
 				$(location).attr('href',"/admin/menu");
@@ -203,7 +202,7 @@ $(document).ready(function() {
 		var menuType = $("#menuType option:selected").val(); // 선택한 group_id
 		// DWR 호출
 		if(menuType != '') {
-			AdminMenuService.getWeMenuTypeDWR(menuType, callBackMenuTypeList);
+			TasApi.get('/api/admin/menus', {type: menuType}, callBackMenuTypeList);
 		}
 	});
 
@@ -246,7 +245,7 @@ $(document).ready(function() {
 		    return;
 		}
 		 
-		AdminMenuService.getMenuInfo(checkMenuIdx, callBackMenuInfoForm);
+		TasApi.get('/api/admin/menus/' + checkMenuIdx, null, callBackMenuInfoForm);
 	});
 	
 
@@ -262,7 +261,7 @@ $(document).ready(function() {
 		}
 		 
 		if(confirm('선택한 메뉴를 삭제하겠습니까?')) {
-			AdminMenuService.deleteMenuInfoDWR(checkMenuIdx, callBackMenuList);		
+			TasApi.del('/api/admin/menus/' + checkMenuIdx, null, callBackMenuList);		
 		}		
 	});
 	
@@ -278,7 +277,7 @@ $(document).ready(function() {
 		var menu_idx = $("#we_menu_idx").val();
 		// DWR 호출
 		if(menu_type != '' && menu_name != '' && menu_url != '') {
-			AdminMenuService.updateMenuDWR(menu_idx, menu_name, menu_type, menu_url, menu_order_idx, access_level, callBackMenuList);
+			TasApi.put('/api/admin/menus/' + menu_idx, {name: menu_name, type: menu_type, url: menu_url, orderIdx: menu_order_idx, accessLevel: access_level}, callBackMenuList);
 		}
 	});
 	
@@ -293,7 +292,6 @@ $(document).ready(function() {
 		    return;
 		}
 		 
-		//AdminMenuService.getMenuInfo(checkMenuIdx, callBackMenuInfoForm);
 	});
 	
 	/*
@@ -307,7 +305,6 @@ $(document).ready(function() {
 		    return;
 		}
 		 
-		//AdminMenuService.getMenuInfo(checkMenuIdx, callBackMenuInfoForm);
 	});
 	
 	
@@ -337,7 +334,7 @@ function subMenuView(menuIdx, menuName) {
 	// 선택된 그룹명만 체크 한다 
 	$("#"+checker).attr('checked', true);
 	
-	AdminMenuService.getSubMenuListDWR(menuIdx, callBackSubMenuList);
+	TasApi.get('/api/admin/menus/' + menuIdx + '/children', null, callBackSubMenuList);
 	
 }
 

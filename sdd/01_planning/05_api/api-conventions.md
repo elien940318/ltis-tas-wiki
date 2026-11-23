@@ -69,4 +69,31 @@
 | GET | `/api/spaces/{spaceIdx}/authority/groups` | 로그인 | `spaceService.groupSelectedList` |
 | GET | `/api/spaces/{spaceIdx}/authority/users` | 로그인 | `spaceService.userSelectedList` |
 
-관리자 API는 R-022 2차에서 추가한다.
+### 관리자 (모두 등급 9, `/api/admin/**`)
+| 방식 | 경로 | 대체한 DWR |
+|---|---|---|
+| GET | `/api/admin/users/search?nick=&email=&name=` | `AdminGroupService.getWeUserList` |
+| GET | `/api/admin/users/managers` (등급 3 이상) | `AdminGroupService.getWeAdminList` |
+| GET | `/api/admin/users?grade=` 또는 `?groupIdx=` (둘 다 없으면 빈 목록) | `AdminUserService.getUserListByGrade`·`getUserListByGroup` |
+| GET | `/api/admin/users/{userIdx}?attrId=` → `[회원 요약, 프로필, attrId, 그룹 목록]` | `AdminGroupService.getUserProfileInfo` |
+| PUT | `/api/admin/users/{userIdx}/profile` `{grade, techYn, point}` | `AdminGroupService.updateUserProfileInfo` |
+| POST | `/api/admin/groups` `{name, type, info, ownerIdx}` | `AdminGroupService.insertGroupInfoDWR` |
+| GET·PUT·DELETE | `/api/admin/groups/{groupIdx}` (GET → `[그룹, 관리자 요약]`) | `getGroupInfo`·`updateGroupInfoDWR`·`deleteGroupInfoDWR` |
+| GET | `/api/admin/groups/{groupIdx}/users` | `AdminGroupService.getGroupUserList` |
+| DELETE | `/api/admin/groups/{groupIdx}/users?userIdxs=1,2` | `AdminGroupService.deleteGroupInUserDWR` |
+| GET | `/api/admin/menus?type=` | `AdminMenuService.getWeMenuTypeDWR` |
+| POST | `/api/admin/menus` `{name, type, url, orderIdx, accessLevel}` | `AdminMenuService.insertMenuDWR` |
+| GET·PUT·DELETE | `/api/admin/menus/{menuIdx}` | `getMenuInfo`·`updateMenuDWR`·`deleteMenuInfoDWR` |
+| GET | `/api/admin/menus/{menuIdx}/children` | `AdminMenuService.getSubMenuListDWR` |
+| GET | `/api/admin/spaces/{spaceIdx}?attrId=` → `[공간, 위키 목록, attrId, 보기 권한, 수정 권한]` | `AdminSpaceService.getSpaceDetailInfo` |
+| PUT | `/api/admin/spaces/{spaceIdx}` `{name, desc, adminIdx, exposed}` | `AdminSpaceService.updateSpaceByAdmin` |
+| DELETE | `/api/admin/spaces/{spaceIdx}` → `[바뀐 행 수, 공간 번호]` | `AdminSpaceService.deleteSpaceInfo` |
+| GET | `/api/admin/wikis/{wikiIdx}?attrId=` → `[위키, 공간, attrId]` | `AdminWikiService.getWikiDetailInfo` |
+| DELETE | `/api/admin/wikis?idxs=1,2` | `AdminWikiService.arrayDeleteWiki` |
+| PUT | `/api/admin/wikis/{wikiIdx}/status` `{status}` | `AdminWikiService.updateWikiStatus` |
+| GET | `/api/admin/keywords?startRow=&endRow=` (기존 "더 보기" 방식) | `AdminKeywordService.getMoreKeyword` |
+| DELETE | `/api/admin/keywords/{tagIdx}` | `AdminKeywordService.deleteKeyword` |
+
+- `attrId`는 결과를 그릴 화면 요소의 id다. 기존 콜백이 응답에서 꺼내 쓰기 때문에 그대로 돌려준다. Vue 전환 때 없앤다.
+- 배열(`[...]`)로 돌려주는 상세 API는 기존 DWR 반환 모양을 유지한 것이다. Vue 전환 때 이름 있는 객체로 바꾼다.
+- 번호 목록(`userIdxs`, `idxs`)은 쉼표 문자열로 받고 숫자인지 검사한다(400).

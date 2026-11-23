@@ -17,6 +17,8 @@ public class UserSummaryVo {
 	private String we_user_nick;
 	private String we_user_name;
 	private Date we_user_join_date;
+	private String we_user_auth_yn;
+	private Date we_user_auth_date;
 
 	public static UserSummaryVo of(WeUser user) {
 		UserSummaryVo vo = new UserSummaryVo();
@@ -25,6 +27,8 @@ public class UserSummaryVo {
 		vo.we_user_nick = user.getWe_user_nick();
 		vo.we_user_name = user.getWe_user_name();
 		vo.we_user_join_date = user.getWe_user_join_date();
+		vo.we_user_auth_yn = user.getWe_user_auth_yn();
+		vo.we_user_auth_date = user.getWe_user_auth_date();
 		return vo;
 	}
 
@@ -56,5 +60,14 @@ public class UserSummaryVo {
 
 	public Date getWe_user_join_date() {
 		return we_user_join_date;
+	}
+
+	/** 승인 여부 Y/N (관리자 회원 상세에서 씀) */
+	public String getWe_user_auth_yn() {
+		return we_user_auth_yn;
+	}
+
+	public Date getWe_user_auth_date() {
+		return we_user_auth_date;
 	}
 }

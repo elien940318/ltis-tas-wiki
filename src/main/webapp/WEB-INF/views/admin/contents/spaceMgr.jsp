@@ -90,9 +90,7 @@
 	</div>
 </section>
 
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/AdminGroupService.js'></script>
-<script type='text/javascript' src='/dwr/interface/AdminSpaceService.js'></script>
+<script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-group-user-layer.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.form.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.dateFormat-1.0.js"></script>
@@ -110,7 +108,7 @@ $(document).ready(function() {
 		// DWR 호출
 		if(spaceIdx != '') {
 			// 키 기반으로 공간정보를 조회한다.
-			AdminSpaceService.getSpaceDetailInfo(spaceIdx, '',  callBackSpaceInfo);
+			TasApi.get('/api/admin/spaces/' + spaceIdx, null, callBackSpaceInfo);
 			
 		}
 	});
@@ -119,7 +117,7 @@ $(document).ready(function() {
 	 * 02. 관리자 찾기 - 찾기 버튼 
 	 */
 	$("#searchAdmin").click(function() {	
-		AdminGroupService.getWeAdminList(callBackWeAdminList);
+		TasApi.get('/api/admin/users/managers', null, callBackWeAdminList);
 	});
 	
 	/**
@@ -127,7 +125,7 @@ $(document).ready(function() {
 	 */
 	 
 	$("#chgSpaceAdmin").live("click", function() {	
-	    AdminGroupService.getWeAdminList(callBackWeSpaceAdmin);
+	    TasApi.get('/api/admin/users/managers', null, callBackWeSpaceAdmin);
 	});
 	
 	/**
@@ -141,7 +139,7 @@ $(document).ready(function() {
 		var spaceExposed  = $("#space_exposed option:selected").val();
 		var weUserIdx     = "${weUserIdx}";
 		
-		AdminSpaceService.updateSpaceByAdmin(spaceIdx, spaceName, spaceDesc, spaceAdminIdx, spaceExposed, weUserIdx, callBackUpdateSpaceAdmin);
+		TasApi.put('/api/admin/spaces/' + spaceIdx, {name: spaceName, desc: spaceDesc, adminIdx: spaceAdminIdx, exposed: spaceExposed}, callBackUpdateSpaceAdmin);
 	});
 	
 	
@@ -187,7 +185,7 @@ function callBackSpaceInfo(obj) {
  * 02. 관리자 찾기 - 찾기 버튼 액션 
  */
 function callBackWeAdminList(obj) {
-	var weUserList = eval(obj);
+	var weUserList = obj;
 	
 	if(weUserList != null) {
 		$.groupLayer({
@@ -200,7 +198,7 @@ function callBackWeAdminList(obj) {
  * 03. 관리자 변경 - 찾기 버튼 액션 
  */
 function callBackWeSpaceAdmin(obj) {
-	var weUserList = eval(obj);
+	var weUserList = obj;
 	
 	if(weUserList != null) {
 		$.groupLayer({
@@ -227,7 +225,7 @@ function addAdminInSpace(arrayCheckIdx, checkUserId) {
  * 공간 정보 조회
  */
 function spaceDetailData(attrId, spaceIdx) {
-	AdminSpaceService.getSpaceDetailInfo(spaceIdx, attrId,  callBackSpaceDetail);
+	TasApi.get('/api/admin/spaces/' + spaceIdx, {attrId: attrId}, callBackSpaceDetail);
 }
 
 function callBackSpaceDetail(obj) {
@@ -332,7 +330,7 @@ function callBackUpdateSpaceAdmin(obj){
  function deleteSpace(spaceIdx) {
 	if(confirm('선택한 공간을 삭제하겠습니까?\n공간에 속한 하위 위키들도 모두 삭제 됩니다.')) {
 		var weUserIdx = "${weUserIdx}";
-		AdminSpaceService.deleteSpaceInfo(spaceIdx,  weUserIdx, callBackDeleteSpace);
+		TasApi.del('/api/admin/spaces/' + spaceIdx, null, callBackDeleteSpace);
 	}	
 }
 

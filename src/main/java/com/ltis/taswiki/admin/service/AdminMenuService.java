@@ -12,6 +12,7 @@ package com.ltis.taswiki.admin.service;
 import java.util.List;
 
 import com.ltis.taswiki.web.domain.WeMenu;
+import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 
 /**
@@ -26,7 +27,7 @@ public interface AdminMenuService {
 	 * @return
 	 * @throws Throwable
 	 */
-	public List<WeMenu> getWeMenuTypeDWR(String menuType) throws Throwable;
+	public List<WeMenu> getMenuListByType(String menuType) throws Throwable;
 	
 	/**
 	 * 서브 메뉴 리스트를 조회한다. 
@@ -34,7 +35,7 @@ public interface AdminMenuService {
 	 * @return
 	 * @throws Throwable
 	 */
-	public List<WeMenu> getSubMenuListDWR(Integer weMenuIdx) throws Throwable;
+	public List<WeMenu> getSubMenuList(Integer weMenuIdx) throws Throwable;
 	
 	
 	/**
@@ -47,7 +48,7 @@ public interface AdminMenuService {
 	 * @return
 	 * @throws Throwable
 	 */
-	public String insertMenuDWR(String weMenuName, String weMenuType, String weMenuUrl, String weMenuOrderIdx, String weAccessLevel) throws Throwable;
+	public BaseObjectBean insertMenu(String weMenuName, String weMenuType, String weMenuUrl, String weMenuOrderIdx, String weAccessLevel) throws Throwable;
 	
 	
 
@@ -66,7 +67,7 @@ public interface AdminMenuService {
 	 * @return
 	 * @throws Throwable
 	 */
-	public String deleteMenuInfoDWR(Integer weMenuIdx) throws Throwable;
+	public BaseObjectBean deleteMenu(Integer weMenuIdx) throws Throwable;
 
 	/**
 	 * 메뉴 정보 수정 
@@ -78,5 +79,5 @@ public interface AdminMenuService {
 	 * @return
 	 * @throws Throwable
 	 */
-	public String updateMenuDWR(Integer weMenuIdx, String weMenuName, String weMenuType, String weMenuUrl, String weMenuOrderIdx, String weAccessLevel) throws Throwable;
+	public BaseObjectBean updateMenu(Integer weMenuIdx, String weMenuName, String weMenuType, String weMenuUrl, String weMenuOrderIdx, String weAccessLevel) throws Throwable;
 }

@@ -14,8 +14,6 @@ import java.util.Map;
 
 import javax.inject.Inject;
 
-import org.directwebremoting.annotations.RemoteMethod;
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.admin.dao.AdminUserDao;
 import com.ltis.taswiki.framework.exception.DBHandleException;
 import com.ltis.taswiki.web.common.service.EntityService;
@@ -37,7 +35,6 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
  *
  */
 @Service("adminUserService")
-@RemoteProxy(name="AdminUserService")
 public class AdminUserServiceImpl implements AdminUserService {
 Logger logger = LoggerFactory.getLogger(this.getClass());
 	
@@ -64,7 +61,6 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 	
 
 	@Override
-	@RemoteMethod
 	public List<MailSendUserVo> getUserListByGrade(Integer weGrade) throws Throwable {
 		WeProfile domain = new WeProfile();
 		domain.setWe_grade(weGrade);
@@ -76,7 +72,6 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 
 
 	@Override
-	@RemoteMethod
 	public List<MailSendUserVo> getUserListByGroup(Integer weGroupIdx) throws Throwable {
 		GroupUserVo groupUser = new GroupUserVo();
 		groupUser.setWeGroupIdx(weGroupIdx);

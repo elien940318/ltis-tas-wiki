@@ -57,3 +57,30 @@ DWR 스크립트(`/dwr/engine.js`, `/dwr/interface/*.js`, `/dwr/util.js`)를 `ta
 
 ### 문서
 `01_planning/05_api/api-conventions.md`(새로 만듦), 회귀 기준(F3 문구, F11 추가), 검증 시나리오(F3 공감을 API로, REST API 확인 추가)
+
+## 2차 (2026-11-23): 관리자 화면
+
+### API (관리자, 모두 등급 9)
+| 컨트롤러 | 경로 |
+|---|---|
+| `api/admin/AdminUserApiController` | 회원 선택 목록(`/users/search`, `/users/managers`), 회원 관리 목록(`/users?grade=` 또는 `?groupIdx=`), 회원 상세·프로필 수정, 그룹 만들기·조회·수정·삭제, 그룹 소속 회원 조회·빼기 |
+| `api/admin/AdminContentApiController` | 메뉴(종류별·하위·조회·만들기·수정·삭제), 공간(상세·수정·삭제), 위키(상세·여러 개 삭제·상태 변경), 키워드(더 보기·삭제) |
+| `api/admin/AdminApiSupport` | 쉼표 번호 목록 검사(`idList`) |
+
+- 처리한 관리자 번호(`we_ins_user`, `we_upd_user`)는 세션에서 넘긴다. 화면이 보내던 `user_idx`·`weUserIdx`는 쓰지 않는다.
+- 회원 상세(`getUserProfileInfo`)와 그룹 정보(`getGroupInfo`)의 `WeUser`를 `UserSummaryVo`로 바꿔 내보낸다. `UserSummaryVo`에 승인 여부·승인일을 더했다(회원 상세 화면이 씀).
+- 회원 관리 목록은 등급·그룹이 모두 비면 빈 목록(화면에서 "선택하세요"를 고른 경우, DWR 때와 같음).
+
+### 서비스 변경
+| 서비스 | 변경 |
+|---|---|
+| `AdminGroupService` | `insertGroupInfoDWR`·`updateGroupInfoDWR`·`deleteGroupInfoDWR`·`deleteGroupInUserDWR`(JSON 문자열) → `createGroup`·`updateGroup`·`deleteGroup`·`removeGroupUsers`(`BaseObjectBean`). DAO·매퍼 이름은 그대로 |
+| `AdminMenuService` | `insertMenuDWR`·`updateMenuDWR`·`deleteMenuInfoDWR` → `insertMenu`·`updateMenu`·`deleteMenu`(`BaseObjectBean`), `getWeMenuTypeDWR` → `getMenuListByType`, `getSubMenuListDWR` → `getSubMenuList` |
+| 관리자 서비스 6개 | `@RemoteProxy`·`@RemoteMethod` 삭제 |
+| 서블릿 설정 | 관리자 서비스의 DWR용 중복 빈 정의 6개 삭제. 이제 DWR에 노출되는 서비스가 없다 |
+
+### 화면
+`admin/group/groupMgr.jsp`, `admin/group/userMgr.jsp`, `admin/system/menuMgr.jsp`, `admin/contents/spaceMgr.jsp`, `admin/contents/wikiMgr.jsp`, `admin/contents/keywordMgr.jsp`: DWR 호출을 `TasApi`로, `eval("("+obj+")")`를 객체 그대로 쓰도록. `admin/adminIndex.jsp`: 호출 없이 불러오던 DWR 스크립트 삭제. 주석 처리된 옛 DWR 호출 두 줄(`menuMgr.jsp`)도 지웠다.
+
+### 문서
+API 규칙 문서에 관리자 API 목록, 회귀 기준 F9 문구

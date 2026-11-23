@@ -104,8 +104,7 @@
 </section>		
 
 
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/AdminWikiService.js'></script>
+<script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.form.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.dateFormat-1.0.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-preview-layer.js"></script>
@@ -153,7 +152,7 @@ $(document).ready(function() {
 		    return this.value;			
 		}).get().join(',');	
 		var weUserIdx = "${weUserIdx}";
-		AdminWikiService.arrayDeleteWiki(wikiIndexs, weUserIdx, callBackDeleteWiki);
+		TasApi.del('/api/admin/wikis', {idxs: wikiIndexs}, callBackDeleteWiki);
 	});
 
 	/**
@@ -163,7 +162,7 @@ $(document).ready(function() {
 		 var weUserIdx = "${weUserIdx}";
 		 var status = $("#we_wiki_protect option:selected").val();
 		 var weWikiIdx = $("#wikiIdx").val();
-		 AdminWikiService.updateWikiStatus(weWikiIdx, weUserIdx, status, callBackUpdateWiki);
+		 TasApi.put('/api/admin/wikis/' + weWikiIdx + '/status', {status: status}, callBackUpdateWiki);
 	});
 
 });
@@ -184,7 +183,7 @@ function callBackPreview(wikiMarkup, wikiTitle, wikiRevision, weWikiIdx) {
 
 
 function wikiDetailData(attrId, spaceIdx) {
-	AdminWikiService.getWikiDetailInfo(spaceIdx, attrId,  callBackWikiDetail);
+	TasApi.get('/api/admin/wikis/' + spaceIdx, {attrId: attrId}, callBackWikiDetail);
 }
 
 

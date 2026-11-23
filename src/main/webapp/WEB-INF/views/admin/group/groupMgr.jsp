@@ -150,8 +150,7 @@ taglib prefix="gf" uri="http://www.gliderwiki.org/gftags"%>
 
 <iframe name="ifrmView" id="ifrmView" frameborder="0" scrolling="no" hspace="0" vspace="0"></iframe>
 
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/AdminGroupService.js'></script>
+<script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-group-user-layer.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.form.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.dateFormat-1.0.js"></script>
@@ -179,7 +178,7 @@ $(document).ready(function() {
 		var user_idx = ${adminUserIdx};				// 등록자 (admin)
 		// DWR 호출
 		if(checkForm(group_name, group_type, group_info, group_admin, group_admin_idx)) { 
-			AdminGroupService.insertGroupInfoDWR(group_name, group_type, group_info, group_admin_idx, user_idx, callBackGroupInfo);		
+			TasApi.post('/api/admin/groups', {name: group_name, type: group_type, info: group_info, ownerIdx: group_admin_idx}, callBackGroupInfo);		
 		}
 	});
 	
@@ -194,7 +193,7 @@ $(document).ready(function() {
 		var user_idx = ${adminUserIdx};				// 등록자 (admin)
 		// DWR 호출
 		if(checkForm(group_name, group_type, group_info, group_admin, group_admin_idx)) { 
-			AdminGroupService.insertGroupInfoDWR(group_name, group_type, group_info, group_admin_idx, user_idx, callBackGroupInfo);		
+			TasApi.post('/api/admin/groups', {name: group_name, type: group_type, info: group_info, ownerIdx: group_admin_idx}, callBackGroupInfo);		
 		}
 	});
 
@@ -202,7 +201,7 @@ $(document).ready(function() {
 	// 코드 마스터 저장 콜백
 	function callBackGroupInfo(obj) {
 		if(obj != null) {
-			var jResult = eval("("+obj+")");
+			var jResult = obj;
 			if(jResult.rtnResult != 0) {
 				// jResult.rtnResult 가 we_group_info.we_group_idx 임 
 				alert(jResult.rtnMsg );  // jResult.rtnResult 
@@ -225,14 +224,14 @@ $(document).ready(function() {
 		var userName ="";		// 이름
 		var loginUserIdx = "";  // 로그인 유저 Idx
 		
-		AdminGroupService.getWeUserList(loginUserIdx, userNick, userEmail, userName, callBackWeUserList);
+		TasApi.get('/api/admin/users/search', {nick: userNick, email: userEmail, name: userName}, callBackWeUserList);
 	});
 	
 	/*
 	 * 03. 관리자 찾기 - 찾기 버튼 
 	 */
 	$("#searchAdmin").click(function() {	
-		AdminGroupService.getWeAdminList(callBackWeAdminList);
+		TasApi.get('/api/admin/users/managers', null, callBackWeAdminList);
 	});
 	
 	/*
@@ -246,7 +245,7 @@ $(document).ready(function() {
 		    return;
 		}
 		 
-		AdminGroupService.getGroupInfo(checkGroupIdx, callBackGroupInfoForm);
+		TasApi.get('/api/admin/groups/' + checkGroupIdx, null, callBackGroupInfoForm);
 	});
 	
 	/*
@@ -264,7 +263,7 @@ $(document).ready(function() {
 		var user_idx = ${adminUserIdx};				// 등록자 (admin)
 		// DWR 호출
 		if(checkForm(group_name, group_type, group_info, group_admin, group_admin_idx)) { 
-			AdminGroupService.updateGroupInfoDWR(group_idx, group_name, group_type, group_info, group_admin_idx, user_idx, callBackUpdateGroupInfo);		
+			TasApi.put('/api/admin/groups/' + group_idx, {name: group_name, type: group_type, info: group_info, ownerIdx: group_admin_idx}, callBackUpdateGroupInfo);		
 		}
 	});
 	
@@ -281,7 +280,7 @@ $(document).ready(function() {
 			return;
 		}
 		if(confirm('선택한 그룹을 삭제하겠습니까?')) {
-			AdminGroupService.deleteGroupInfoDWR(checkGroupIdx, user_idx, callBackGroupDelete);		
+			TasApi.del('/api/admin/groups/' + checkGroupIdx, null, callBackGroupDelete);		
 		}		
 	});
 	 
@@ -310,7 +309,7 @@ $(document).ready(function() {
 		if(confirm('선택한 사용자를 삭제하시겠습니까?')) {
 			var user_idx = ${adminUserIdx};			// 등록자 (admin)
 	 		 
-			AdminGroupService.deleteGroupInUserDWR(checkGroupIdx, checkUsersId, user_idx, callBackGroupUserDelete);
+			TasApi.del('/api/admin/groups/' + checkGroupIdx + '/users', {userIdxs: checkUsersId}, callBackGroupUserDelete);
 		}
 	});
 	 
@@ -339,7 +338,7 @@ function groupUserView(grouIdx, groupName) {
 	$("#"+checker).attr('checked', true);
 	
 	
-	AdminGroupService.getGroupUserList(grouIdx,  callBackUserList);
+	TasApi.get('/api/admin/groups/' + grouIdx + '/users', null, callBackUserList);
 }
 
 // 그룹에 속한 사용자 조회  콜백
@@ -370,7 +369,7 @@ function callBackUserList(obj) {
 
 // 회원 리스트 콜백 
 function callBackWeUserList(obj) {
-	var weUserList = eval(obj); 
+	var weUserList = obj; 
 	
 	var checkGroupIdx = $("input[name=groupAllCheck]:checked").val();
 	if(typeof checkGroupIdx == 'undefined') {
@@ -400,7 +399,7 @@ function addUserListInGroup(arrayCheckId) {
 				if(rtnObj.result == 'SUCCESS'){
 					alert(rtnObj.rtnMsg);
 					$.groupLayer.hide();
-					AdminGroupService.getGroupUserList(checkGroupIdx,  callBackUserList);
+					TasApi.get('/api/admin/groups/' + checkGroupIdx + '/users', null, callBackUserList);
 					return;
 				} else {
 					alert(rtnObj.rtnMsg);
@@ -414,7 +413,7 @@ function addUserListInGroup(arrayCheckId) {
 
 // 레벨이 3이상인 관리자 리스트를 선택한다. 
 function callBackWeAdminList(obj) {
-	var weUserList = eval(obj);
+	var weUserList = obj;
 	
 	if(weUserList != null) {
 		$.groupLayer({
@@ -460,7 +459,7 @@ function callBackGroupInfoForm(obj) {
 // 그룹 정보 수정 반영 콜백 
 function callBackUpdateGroupInfo(obj) {
 	if(obj != null) {
-		var jResult = eval("("+obj+")");
+		var jResult = obj;
 		if(jResult.rtnResult == 1) {
 			alert(jResult.rtnMsg );  // jResult.rtnResult 
 			$(location).attr('href',"/admin/group");
@@ -476,7 +475,7 @@ function callBackUpdateGroupInfo(obj) {
 // 그룹정보 삭제 반영 콜백 
 function callBackGroupDelete(obj) {
 	if(obj != null) {
-		var jResult = eval("("+obj+")");
+		var jResult = obj;
 		if(jResult.rtnResult == 1) {
 			alert(jResult.rtnMsg );  // jResult.rtnResult 
 			$(location).attr('href',"/admin/group");
@@ -493,7 +492,7 @@ function callBackGroupDelete(obj) {
  */
 function callBackGroupUserDelete( obj) {
 	if(obj != null) {
-		var jResult = eval("("+obj+")");
+		var jResult = obj;
 		if(jResult.rtnResult == 1) {
 			alert(jResult.rtnMsg );  // jResult.rtnResult 
 			$(location).attr('href',"/admin/group");

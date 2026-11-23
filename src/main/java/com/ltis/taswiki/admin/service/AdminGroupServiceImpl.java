@@ -18,11 +18,7 @@ import javax.inject.Inject;
 import javax.validation.GroupDefinitionException;
 
 import net.sf.json.JSONArray;
-import net.sf.json.JSONObject;
-import net.sf.json.JSONSerializer;
 
-import org.directwebremoting.annotations.RemoteMethod;
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.admin.dao.AdminGroupDao;
 import com.ltis.taswiki.framework.exception.DBHandleException;
 import com.ltis.taswiki.framework.util.DateUtil;
@@ -49,7 +45,6 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
  *
  */
 @Service("adminGroupService")
-@RemoteProxy(name="AdminGroupService")
 public class AdminGroupServiceImpl implements AdminGroupService {
 
 	Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -70,8 +65,7 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 	
 	
 	@Override
-	@RemoteMethod
-	public String insertGroupInfoDWR(String groupName, String groupType, String groupInfo, String adminIdx, String userIdx) throws Throwable {
+	public BaseObjectBean createGroup(String groupName, String groupType, String groupInfo, String adminIdx, String userIdx) throws Throwable {
 		logger.debug("adminIdx : " + adminIdx);
 		
 		WeGroupInfo entityGroupInfo = new WeGroupInfo();
@@ -86,7 +80,6 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 		
 		int result = 0;
 		
-		JSONObject jsonObj  = null;
 		BaseObjectBean resultBean = new BaseObjectBean();
 		
 		WeGroupInfo resultInfo = null;
@@ -120,14 +113,11 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 			resultBean.setRtnStatus(SystemConst.CALL_FAIL);	// 서버 에러 
 		}
 		
-		jsonObj = JSONObject.fromObject(JSONSerializer.toJSON(resultBean));
-		
-		return jsonObj.toString();
+		return resultBean;
 	}
 
 	
-	@RemoteMethod
-	public String updateGroupInfoDWR(Integer groupIdx, String groupName, String groupType, String groupInfo, String adminIdx, String userIdx) throws Throwable {
+	public BaseObjectBean updateGroup(Integer groupIdx, String groupName, String groupType, String groupInfo, String adminIdx, String userIdx) throws Throwable {
 		logger.debug("adminIdx : " + adminIdx);
 		WeGroupInfo domain = new WeGroupInfo();
 		
@@ -142,7 +132,6 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 		
 		int result = 0;
 		
-		JSONObject jsonObj  = null;
 		BaseObjectBean resultBean = new BaseObjectBean();
 		
 		WeGroupInfo resultInfo = null;
@@ -165,9 +154,7 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 			resultBean.setRtnStatus(SystemConst.CALL_FAIL);	// 서버 에러 
 		}
 		
-		jsonObj = JSONObject.fromObject(JSONSerializer.toJSON(resultBean));
-		
-		return jsonObj.toString();
+		return resultBean;
 	}
 	
 	
@@ -177,7 +164,6 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 	}
 
 	@Override
-	@RemoteMethod
 	public List<GroupUserVo> getGroupUserList(Integer groupIdx) throws Throwable {
 		GroupUserVo groupUser = new GroupUserVo();
 		groupUser.setWeGroupIdx(groupIdx);
@@ -189,7 +175,6 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 	 * TODO 추후 회원 정보가 10000 건이 되었을 시 테스트를 해본다. 
 	 */
 	@Override
-	@RemoteMethod
 	public List<WeUser> getWeUserList(Integer loginUserIdx, String userNick, String userEmail, String userName) {
 		List<WeUser> userList = null;
 		try {
@@ -201,7 +186,6 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 		return userList;
 	}
 
-	@RemoteMethod
 	public List<WeUser> getWeAdminList() {
 		List<WeUser> userList = null;
 		try {
@@ -246,7 +230,6 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 
 
 	@Override
-	@RemoteMethod
 	public Object[] getGroupInfo(Integer weGroupIdx) throws Throwable {
 		WeGroupInfo domain = new WeGroupInfo();
 		domain.setWe_group_idx(weGroupIdx);
@@ -274,8 +257,7 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 
 
 	@Override
-	@RemoteMethod
-	public String deleteGroupInfoDWR(Integer weGroupIdx, Integer userIdx) throws Throwable {
+	public BaseObjectBean deleteGroup(Integer weGroupIdx, Integer userIdx) throws Throwable {
 
 		WeGroupInfo domain = new WeGroupInfo();
 		
@@ -287,7 +269,6 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 		
 		int result = 0;
 		
-		JSONObject jsonObj  = null;
 		BaseObjectBean resultBean = new BaseObjectBean();
 		
 		WeGroupInfo resultInfo = null;
@@ -321,21 +302,17 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 			resultBean.setRtnStatus(SystemConst.CALL_FAIL);	// 서버 에러 
 		}
 		
-		jsonObj = JSONObject.fromObject(JSONSerializer.toJSON(resultBean));
-		
-		return jsonObj.toString();
+		return resultBean;
 	}
 
 
 	@Override
-	@RemoteMethod
-	public String deleteGroupInUserDWR(Integer weGroupIdx, String checkUsersId, Integer userIdx) throws Throwable {
+	public BaseObjectBean removeGroupUsers(Integer weGroupIdx, String checkUsersId, Integer userIdx) throws Throwable {
 		String[] arrayUser = checkUsersId.split(",");
 		
 		int size = arrayUser.length;
 		int result = 0;
 		
-		JSONObject jsonObj  = null;
 		BaseObjectBean resultBean = new BaseObjectBean();
 		
 		for(int i = 0; i < size; i++ ) {
@@ -365,14 +342,12 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 			resultBean.setRtnStatus(SystemConst.CALL_FAIL);	// 서버 에러 
 		}
 		
-		jsonObj = JSONObject.fromObject(JSONSerializer.toJSON(resultBean));
-		return jsonObj.toString();
+		return resultBean;
 		
 	}
 
 
 	@Override
-	@RemoteMethod
 	public Object[] getUserProfileInfo(Integer weUserIdx, String attrId) throws Throwable {
 		// 관리자 회원 상세는 승인 대기 회원도 보여야 승인할 수 있다 (R-033).
 		// commonService.getUserInfo는 승인된 회원(WE_USER_AUTH_YN = 'Y')만 조회하므로 쓰지 않는다.
@@ -394,7 +369,6 @@ public class AdminGroupServiceImpl implements AdminGroupService {
 
 
 	@Override
-	@RemoteMethod
 	public int updateUserProfileInfo(Integer weUserIdx, Integer weGrade, String weTechYn, Integer wePoint) throws Throwable {
 		WeProfile domain = commonService.getUserProfileInfo(weUserIdx);
 		domain.setWe_grade(weGrade);

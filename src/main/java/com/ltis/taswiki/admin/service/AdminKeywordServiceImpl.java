@@ -11,8 +11,6 @@ package com.ltis.taswiki.admin.service;
 
 import java.util.List;
 
-import org.directwebremoting.annotations.RemoteMethod;
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.admin.dao.AdminKeywordDao;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeWikiTag;
@@ -30,7 +28,6 @@ import org.springframework.stereotype.Service;
  *
  */
 @Service("adminKeywordService")
-@RemoteProxy(name="AdminKeywordService")
 public class AdminKeywordServiceImpl implements AdminKeywordService {
 	
 	Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -46,7 +43,6 @@ public class AdminKeywordServiceImpl implements AdminKeywordService {
 		return adminKeywordDao.getKeywordList(keyword);
 	}
 
-	@RemoteMethod
 	public List<KeywordVo> getMoreKeyword(Integer startRow, Integer endRow) throws Throwable {
 		logger.debug("#startRow : " + startRow);
 		logger.debug("#endRow : " + endRow);
@@ -60,7 +56,6 @@ public class AdminKeywordServiceImpl implements AdminKeywordService {
 	}
 
 	@Override
-	@RemoteMethod
 	public int deleteKeyword(Integer weWikiTagIdx, Integer weUserIdx) throws Throwable {
 		WeWikiTag domain = new WeWikiTag();
 		domain.setWe_wiki_tag_idx(weWikiTagIdx);

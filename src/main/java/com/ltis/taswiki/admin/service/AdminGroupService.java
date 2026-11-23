@@ -15,6 +15,7 @@ import java.util.Map;
 import com.ltis.taswiki.web.domain.WeGroupInfo;
 import com.ltis.taswiki.web.domain.WeGroupUser;
 import com.ltis.taswiki.web.domain.WeUser;
+import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.GroupUserVo;
 
 
@@ -34,7 +35,7 @@ public interface AdminGroupService {
 	 * @return
 	 * @throws Throwable
 	 */
-	String insertGroupInfoDWR(String groupName, String groupType, String groupInfo, String adminIdx, String userIdx) throws Throwable;
+	BaseObjectBean createGroup(String groupName, String groupType, String groupInfo, String adminIdx, String userIdx) throws Throwable;
 	
 	/**
 	 * 그룹 정보를 수정한다 
@@ -46,7 +47,7 @@ public interface AdminGroupService {
 	 * @return
 	 * @throws Throwable
 	 */
-	String updateGroupInfoDWR(Integer groupIdx, String groupName, String groupType, String groupInfo, String adminIdx, String userIdx) throws Throwable;
+	BaseObjectBean updateGroup(Integer groupIdx, String groupName, String groupType, String groupInfo, String adminIdx, String userIdx) throws Throwable;
 
 	/**
 	 * 그룹 목록을 조회한다. 
@@ -95,9 +96,9 @@ public interface AdminGroupService {
 	 * @return
 	 * @throws Throwable
 	 */
-	String deleteGroupInfoDWR(Integer weGroupIdx, Integer userIdx) throws Throwable;
+	BaseObjectBean deleteGroup(Integer weGroupIdx, Integer userIdx) throws Throwable;
 	
-	String deleteGroupInUserDWR(Integer weGroupIdx, String checkUsersId, Integer userIdx) throws Throwable;
+	BaseObjectBean removeGroupUsers(Integer weGroupIdx, String checkUsersId, Integer userIdx) throws Throwable;
 	
 	/**
 	 * 사용자 전체 정보 조회 

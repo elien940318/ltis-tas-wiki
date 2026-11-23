@@ -60,8 +60,7 @@
 		</div>			
 </section>
 
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/AdminKeywordService.js'></script>
+<script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.dateFormat-1.0.js"></script>
 <script type="text/javascript">
 //<![CDATA[
@@ -76,7 +75,7 @@ $(document).ready(function() {
 				var attrId     = $(this).attr("id");
 				var weWikiTagIdx  = $(this).attr("title");
 				var weUserIdx = "${weUserIdx}";
-				AdminKeywordService.deleteKeyword(weWikiTagIdx, weUserIdx, callBackDeleteKeyword);
+				TasApi.del('/api/admin/keywords/' + weWikiTagIdx, null, callBackDeleteKeyword);
 			} else {
 				return;
 			}
@@ -91,7 +90,7 @@ $(document).ready(function() {
 	$("#getData").click(function(){
 		var startRow = $(this).attr("title");
 		var endRow = "${fetch_limit_row}";
-		AdminKeywordService.getMoreKeyword(startRow, endRow, callBackMoreData);
+		TasApi.get('/api/admin/keywords', {startRow: startRow, endRow: endRow}, callBackMoreData);
 	});
 });
 

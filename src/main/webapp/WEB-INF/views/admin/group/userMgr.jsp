@@ -142,9 +142,7 @@
 <iframe name="ifrmView" id="ifrmView" frameborder="0" scrolling="no" hspace="0" vspace="0"></iframe>
 
 
-<script type='text/javascript' src='/dwr/engine.js'></script>
-<script type='text/javascript' src='/dwr/interface/AdminGroupService.js'></script>
-<script type='text/javascript' src='/dwr/interface/AdminUserService.js'></script>
+<script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.dateFormat-1.0.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-loadingbar.js"></script>
 <script type="text/javascript" src="/resource/glider/common/wiki.common.util.js"></script>
@@ -167,7 +165,7 @@ $(document).ready(function() {
 		
 		clearTimeout(timer); 
 		timer = null;	
-		timer = setTimeout(function () {  AdminUserService.getUserListByGrade(weGrade,  callBackUserGradeList); }, 500); 	
+		timer = setTimeout(function () {  TasApi.get('/api/admin/users', {grade: weGrade}, callBackUserGradeList); }, 500); 	
 	
 	});
 
@@ -181,7 +179,7 @@ $(document).ready(function() {
 		
 		clearTimeout(timer); 
 		timer = null;	
-		timer = setTimeout(function () {  AdminUserService.getUserListByGroup(weGroupIdx,  callBackUserGradeList); }, 500); 
+		timer = setTimeout(function () {  TasApi.get('/api/admin/users', {groupIdx: weGroupIdx}, callBackUserGradeList); }, 500); 
 		
 	});
 
@@ -216,7 +214,7 @@ $(document).ready(function() {
 		var weTechYn = $("#we_tech_yn").val();				// 전문가여부 
 		var wePoint = $("#we_point").val();					// 포인트 
 		
-		AdminGroupService.updateUserProfileInfo(userIdx, weGrade, weTechYn, wePoint, callBackUpdateUserInfo);
+		TasApi.put('/api/admin/users/' + userIdx + '/profile', {grade: weGrade, techYn: weTechYn, point: wePoint}, callBackUpdateUserInfo);
 		
 	});
 	
@@ -440,7 +438,7 @@ function callBackUserGradeList(obj) {
 
 
 function userDetailData(attrId, userIdx) {
-	AdminGroupService.getUserProfileInfo(userIdx, attrId,  callBackUserDetail);
+	TasApi.get('/api/admin/users/' + userIdx, {attrId: attrId}, callBackUserDetail);
 }
 
 /**

@@ -16,8 +16,6 @@ import java.util.Map;
 
 import javax.inject.Inject;
 
-import org.directwebremoting.annotations.RemoteMethod;
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.admin.dao.AdminSpaceDao;
 import com.ltis.taswiki.admin.dao.AdminWikiDao;
 import com.ltis.taswiki.framework.exception.DBHandleException;
@@ -41,7 +39,6 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
  *
  */
 @Service("adminWikiService")
-@RemoteProxy(name="AdminWikiService")
 public class AdminWikiServiceImpl implements AdminWikiService {
 	
 Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -73,7 +70,6 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 
 	
 	@Override
-	@RemoteMethod
 	public Object[] getWikiDetailInfo(Integer weWikiIdx, String attrId) throws Throwable {
 		
 		//1. 위키 정보 조회 
@@ -98,7 +94,6 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 
 
 	@Override
-	@RemoteMethod
 	public int arrayDeleteWiki(String wikiIdx, Integer weUserIdx) throws Throwable {
 		String[] arrayIdx = wikiIdx.split(",");
 		
@@ -158,7 +153,6 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 	}
 
 	
-	@RemoteMethod
 	public int updateWikiStatus(Integer wikiIdx, Integer weUserIdx, String status) throws Throwable {
 		WeWiki wiki = commonService.getWikiInfo(wikiIdx);
 		

@@ -12,11 +12,7 @@ package com.ltis.taswiki.admin.service;
 import java.util.Date;
 import java.util.List;
 
-import net.sf.json.JSONObject;
-import net.sf.json.JSONSerializer;
 
-import org.directwebremoting.annotations.RemoteMethod;
-import org.directwebremoting.annotations.RemoteProxy;
 import com.ltis.taswiki.admin.dao.MenuDao;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeGroupInfo;
@@ -38,7 +34,6 @@ import org.springframework.stereotype.Service;
  *
  */
 @Service("adminMenuService")
-@RemoteProxy(name="AdminMenuService")
 public class AdminMenuServiceImpl implements AdminMenuService{
 
 	Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -57,8 +52,7 @@ public class AdminMenuServiceImpl implements AdminMenuService{
 	 * 메뉴의 타입에 따른 메뉴 목록을 조회한다. 
 	 */
 	@Override
-	@RemoteMethod
-	public List<WeMenu> getWeMenuTypeDWR(String menuType) throws Throwable {
+	public List<WeMenu> getMenuListByType(String menuType) throws Throwable {
 		WeMenu menuEntity = new WeMenu();
 		menuEntity.setWe_use_yn("Y");
 		menuEntity.setWe_menu_type(menuType);			// 시스템 메뉴만 조회
@@ -72,8 +66,7 @@ public class AdminMenuServiceImpl implements AdminMenuService{
 	 * 서브 메뉴 조회 
 	 */
 	@Override
-	@RemoteMethod
-	public List<WeMenu> getSubMenuListDWR(Integer weMenuIdx) throws Throwable {
+	public List<WeMenu> getSubMenuList(Integer weMenuIdx) throws Throwable {
 		WeMenu menuEntity = new WeMenu();
 		menuEntity.setWe_use_yn("Y");
 		menuEntity.setWe_menu_parent_idx(weMenuIdx);
@@ -85,8 +78,7 @@ public class AdminMenuServiceImpl implements AdminMenuService{
 
 
 	@Override
-	@RemoteMethod
-	public String insertMenuDWR(String weMenuName, String weMenuType,
+	public BaseObjectBean insertMenu(String weMenuName, String weMenuType,
 			String weMenuUrl, String weMenuOrderIdx, String weAccessLevel) throws Throwable {
 		
 		WeMenu weMenu = new WeMenu();
@@ -102,7 +94,6 @@ public class AdminMenuServiceImpl implements AdminMenuService{
 		
 		int result = 0;
 		
-		JSONObject jsonObj  = null;
 		BaseObjectBean resultBean = new BaseObjectBean();
 		
 		try { 
@@ -117,13 +108,10 @@ public class AdminMenuServiceImpl implements AdminMenuService{
 			resultBean.setRtnStatus(SystemConst.CALL_FAIL);	 
 		}
 		
-		jsonObj = JSONObject.fromObject(JSONSerializer.toJSON(resultBean));
-		
-		return jsonObj.toString();
+		return resultBean;
 	}
 
 	@Override
-	@RemoteMethod
 	public WeMenu getMenuInfo(Integer weMenuIdx) throws Throwable {
 		WeMenu domain = new WeMenu();
 		domain.setWe_menu_idx(weMenuIdx);
@@ -140,8 +128,7 @@ public class AdminMenuServiceImpl implements AdminMenuService{
 	}
 
 	@Override
-	@RemoteMethod
-	public String deleteMenuInfoDWR(Integer weMenuIdx) throws Throwable {
+	public BaseObjectBean deleteMenu(Integer weMenuIdx) throws Throwable {
 		WeMenu domain = new WeMenu();
 		
 		domain = commonService.getMenuInfo(weMenuIdx);
@@ -150,7 +137,6 @@ public class AdminMenuServiceImpl implements AdminMenuService{
 		
 		int result = 0;
 		
-		JSONObject jsonObj  = null;
 		BaseObjectBean resultBean = new BaseObjectBean();
 		
 		try { 
@@ -173,15 +159,12 @@ public class AdminMenuServiceImpl implements AdminMenuService{
 			resultBean.setRtnStatus(SystemConst.CALL_FAIL);	// 서버 에러 
 		}
 		
-		jsonObj = JSONObject.fromObject(JSONSerializer.toJSON(resultBean));
-		
-		return jsonObj.toString();
+		return resultBean;
 	}
 
 
 	@Override
-	@RemoteMethod
-	public String updateMenuDWR(Integer weMenuIdx, String weMenuName, String weMenuType, String weMenuUrl, String weMenuOrderIdx, String weAccessLevel)
+	public BaseObjectBean updateMenu(Integer weMenuIdx, String weMenuName, String weMenuType, String weMenuUrl, String weMenuOrderIdx, String weAccessLevel)
 			throws Throwable {
 		
 		WeMenu weMenu = new WeMenu();
@@ -198,7 +181,6 @@ public class AdminMenuServiceImpl implements AdminMenuService{
 		
 		int result = 0;
 		
-		JSONObject jsonObj  = null;
 		BaseObjectBean resultBean = new BaseObjectBean();
 		
 		try { 
@@ -213,8 +195,6 @@ public class AdminMenuServiceImpl implements AdminMenuService{
 			resultBean.setRtnStatus(SystemConst.CALL_FAIL);	 
 		}
 		
-		jsonObj = JSONObject.fromObject(JSONSerializer.toJSON(resultBean));
-		
-		return jsonObj.toString();
+		return resultBean;
 	}
 }
