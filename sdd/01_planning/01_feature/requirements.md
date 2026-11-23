@@ -242,3 +242,4 @@
 | 2026-11-23 | R-042 | 등록과 동시에 진행(4단계 첫 작업). 4단계를 R-042 → R-015(Spring 5.3·Security 5.7, CSRF는 잠시 끔) → R-026(CSRF) 순서로 나눠 커밋 | 사용자 결정 "지운다", "4단계 진행하자" |
 | 2026-11-23 | R-042 | 완료 | `04_verify/01_feature/20-remove-remote-patch.md` |
 | 2026-11-23 | R-015 | 4단계 몫 완료: Java 11, Tomcat 9, Spring 5.3.39, Security 5.7.14, MyBatis 3.5.16, Jackson 2.15. 바뀐 기본값은 설정으로 기존 동작에 맞춤. CSRF는 R-026까지 꺼 둠. 5단계(Boot) 남음 | `04_verify/03_architecture/21-spring5-java11.md` |
+| 2026-11-23 | R-042 | 보완: 원격 패치가 내려주던 파일 폴더(`resource/data/patch`, jar·JSP 각 1개)가 남아 있어 지움 | 구현 기록 `03_build/01_feature/20-remove-remote-patch.md` |

@@ -27,3 +27,4 @@
 
 ## 문서
 `runtime-architecture.md`(구성 요소에서 gliderwiki.org 제거, 비로그인 허용 목록에서 `/service/*` 제거, 런타임 properties 쓰기 없음), 회귀 기준·시나리오 F7(지운 경로 404)
+- 보완(2026-11-23): 원격 패치가 내려주던 파일 폴더 `resource/data/patch/`(v101 jar, v102 JSP)도 지웠다. 쓰는 코드 없음.
