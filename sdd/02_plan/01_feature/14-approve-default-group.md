@@ -56,7 +56,7 @@ R-033 이전의 메일 인증 처리(`LoginServiceImpl.updateUserAuth`, 커밋 `
 - [x] 2. 승인 처리 수정, 정리 SQL
 - [x] 3. 검증
 - [x] 4. sdd 기록, 커밋·푸시
-- [ ] 5. 대시보드 갱신
+- [x] 5. 대시보드 갱신
 
 ## 검증 방법
 `04_verify/01_feature/14-approve-default-group.md`에 기록한다.
