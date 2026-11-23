@@ -13,10 +13,10 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 				<div class="box-tag">
 				<c:choose>
 				<c:when test="${wikiSize == 0 }">
-					<b><u>${wiki_text }</u></b>의 검색 결과가 없습니다. 
+					<b><u>${fn:escapeXml(wiki_text)}</u></b>의 검색 결과가 없습니다. 
 				</c:when>
 				<c:otherwise>
-					<b><u>${wiki_text }</u></b>의 검색 결과 ${wikiSize } 개의 위키가 검색 되었습니다. 
+					<b><u>${fn:escapeXml(wiki_text)}</u></b>의 검색 결과 ${wikiSize } 개의 위키가 검색 되었습니다. 
 				</c:otherwise>
 				</c:choose>
 				</div>
@@ -27,16 +27,16 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 			<c:forEach items="${weSpaceList }" var="weSpaceList" varStatus="index">
 			<div class="box">
 
-				<h3 class="tit-sec">${weSpaceList.spaceName }</h3>
+				<h3 class="tit-sec">${fn:escapeXml(weSpaceList.spaceName)}</h3>
 				<ul class="list type1">
 					<c:forEach items="${wikiList }" var="wikiList" varStatus="idx">
 					<c:if test="${wikiList.weSpaceIdx eq weSpaceList.spaceIdx }">
 					<li>
 						<div class="title">
-							<a href="/wiki/${wikiList.weWikiIdx}">${wikiList.weWikiTitle}</a>
+							<a href="/wiki/${wikiList.weWikiIdx}">${fn:escapeXml(wikiList.weWikiTitle)}</a>
 						</div>
 						<div class="user">
-							<a href="#" class="name textCenter">${wikiList.weUserNick}</a>
+							<a href="#" class="name textCenter">${fn:escapeXml(wikiList.weUserNick)}</a>
 						</div>
 						<div class="time textCenter">
 							${wikiList.weInsDate}

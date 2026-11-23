@@ -20,7 +20,7 @@
 										<select id="spaceInfoList" title="공간정보목록" STYLE="width:400px;">
 											<option value="">최근 한달간 개설된 공간 목록</option>
 											<c:forEach items="${spaceList }" var="spaceList" varStatus="stat">
-											<option value="${spaceList.we_space_idx}">${spaceList.we_space_name }</option>
+											<option value="${spaceList.we_space_idx}">${fn:escapeXml(spaceList.we_space_name)}</option>
 									        </c:forEach>
 										</select>
 									</td>
@@ -28,7 +28,7 @@
 								<tr>
 									<th>관리자명</th>
 									<td>
-										<input type="text" class="inp-srch" style="width:430px" name="we_admin_nick" id="we_admin_nick" value="${weSpace.we_space_admin_nick }" disabled="disabled" />
+										<input type="text" class="inp-srch" style="width:430px" name="we_admin_nick" id="we_admin_nick" value="${fn:escapeXml(weSpace.we_space_admin_nick)}" disabled="disabled" />
 										<input type="hidden" name="we_admin_idx" id="we_admin_idx" />
 										<button type="button" id="searchAdmin" class="btn-srch">찾기</button>
 									</td>
@@ -36,7 +36,7 @@
 								<tr>
 									<th>공간명</th>
 									<td>
-										<input type="text" name="we_space_name" id="we_space_name" value="${weSpace.we_space_name }"/>
+										<input type="text" name="we_space_name" id="we_space_name" value="${fn:escapeXml(weSpace.we_space_name)}"/>
 									</td>
 								</tr>
 								
@@ -66,10 +66,10 @@
 							<tr class="dtlView" id="space_list_${spaceSearchList.we_space_idx }">
 								<td><input type="checkbox" id="chkUser_${spaceSearchList.we_space_idx }" value="${spaceSearchList.we_space_idx }"/></td>
 								<td>${spaceSearchList.we_space_idx }</td>
-								<td style="text-align:left"> <a href="javascript:spaceDetailData('userId_${spaceSearchList.we_space_idx }', '${spaceSearchList.we_space_idx }' );" name="spaceDetail" id="userId_${spaceSearchList.we_space_idx }" title="${spaceSearchList.we_space_idx }">${spaceSearchList.we_space_name}</a></td>
-								<td>${spaceSearchList.we_space_admin_nick  }</td>
+								<td style="text-align:left"> <a href="javascript:spaceDetailData('userId_${spaceSearchList.we_space_idx }', '${spaceSearchList.we_space_idx }' );" name="spaceDetail" id="userId_${spaceSearchList.we_space_idx }" title="${spaceSearchList.we_space_idx }">${fn:escapeXml(spaceSearchList.we_space_name)}</a></td>
+								<td>${fn:escapeXml(spaceSearchList.we_space_admin_nick)}</td>
 								<td>${gf:articleDate(spaceSearchList.we_ins_date,'yyyy.MM.dd hh:mm:ss')}</td>
-								<td><button type="button" class="btn-down" onclick="javascript:deleteSpace('${spaceSearchList.we_space_idx }')" title="${spaceSearchList.we_space_name }">공간삭제</button></td>
+								<td><button type="button" class="btn-down" onclick="javascript:deleteSpace('${spaceSearchList.we_space_idx }')" title="${fn:escapeXml(spaceSearchList.we_space_name)}">공간삭제</button></td>
 							</tr>
 							</c:forEach>
 							</c:otherwise>
@@ -164,8 +164,8 @@ function callBackSpaceInfo(obj) {
 		inHtml += "<tr class=\"dtlView\" id=\"space_list_"+weSpace.we_space_idx+"\">";
 		inHtml += "	   <td class=\"check\"><input type=\"checkbox\" id=\"chkUser_"+weSpace.we_space_idx+"\" value=\""+weSpace.we_space_idx+"\" /></td>";
 		inHtml += "	   <td>"+weSpace.we_space_idx+"</td>"; 
-		inHtml += "	   <td style=\"text-align:left\"> <a href=\"javascript:spaceDetailData('userId_"+weSpace.we_space_idx+ "', "+weSpace.we_space_idx+")\" name=\"spaceDetail\"  id=\"userId_"+weSpace.we_space_idx+"\" title=\""+weSpace.we_space_idx+"\">"+weSpace.we_space_name+"</a></td>"; 
-		inHtml += "	   <td>"+weSpace.we_space_admin_nick+"</td>";
+		inHtml += "	   <td style=\"text-align:left\"> <a href=\"javascript:spaceDetailData('userId_"+weSpace.we_space_idx+ "', "+weSpace.we_space_idx+")\" name=\"spaceDetail\"  id=\"userId_"+weSpace.we_space_idx+"\" title=\""+weSpace.we_space_idx+"\">"+GliderWiki.Utils.escapeHtml(weSpace.we_space_name)+"</a></td>"; 
+		inHtml += "	   <td>"+GliderWiki.Utils.escapeHtml(weSpace.we_space_admin_nick)+"</td>";
 		inHtml += "	   <td>"+$.format.date(weSpace.we_ins_date, "yyyy.MM.dd hh:mm:ss")+"</td>";
 		inHtml += "	   <td><button type=\"button\" class=\"btn-down\" onclick=\"javascript:deleteSpace('"+weSpace.we_space_idx+"')\">공간삭제</button></td>";
 		inHtml += "</tr>";
@@ -246,12 +246,12 @@ function callBackSpaceDetail(obj) {
 		inHtml += "<table class=\"tbl-info\">";
 		inHtml += "	   <tr>";
 		inHtml += "        <th>공간명</th>";
-		inHtml += "        <td><input type=\"text\" size=\"81\" name=\"space_name\" id=\"space_name\" value=\""+weSpace.we_space_name+"\"/></td>";
+		inHtml += "        <td><input type=\"text\" size=\"81\" name=\"space_name\" id=\"space_name\" value=\""+GliderWiki.Utils.escapeHtml(weSpace.we_space_name)+"\"/></td>";
 		inHtml += "        <input type=\"hidden\" name=\"space_idx\" id=\"space_idx\" value=\""+weSpace.we_space_idx+"\"/>";
 		inHtml += "    </tr>";
 		inHtml += "	   <tr>";
 		inHtml += "        <th>상세설명</th>";
-		inHtml += "        <td><textarea id=\"space_desc\" name=\"space_desc\" rows=\"7\" cols=\"80\">"+weSpace.we_space_desc+"</textarea> </td>";
+		inHtml += "        <td><textarea id=\"space_desc\" name=\"space_desc\" rows=\"7\" cols=\"80\">"+GliderWiki.Utils.escapeHtml(weSpace.we_space_desc)+"</textarea> </td>";
 		inHtml += "    </tr>";
 		inHtml += "	   <tr>";
 		inHtml += "        <th>조회권한</th>";
@@ -264,7 +264,7 @@ function callBackSpaceDetail(obj) {
 		inHtml += "	   <tr>";
 		inHtml += "        <th>관리자</th>";
 		inHtml += "        <td>";
-		inHtml += "        <input type=\"text\" name=\"space_admin_id\" id=\"space_admin_id\" value=\""+weSpace.we_space_admin_nick+"\"/><button type=\"button\" class=\"btn-down\" id=\"chgSpaceAdmin\">관리자변경</button>";
+		inHtml += "        <input type=\"text\" name=\"space_admin_id\" id=\"space_admin_id\" value=\""+GliderWiki.Utils.escapeHtml(weSpace.we_space_admin_nick)+"\"/><button type=\"button\" class=\"btn-down\" id=\"chgSpaceAdmin\">관리자변경</button>";
 		inHtml += "        <input type=\"hidden\" name=\"space_admin_idx\" id=\"space_admin_idx\" value=\""+weSpace.we_admin_idx+"\"/>";
 		inHtml += "        </td>";
 		inHtml += "    </tr>";
@@ -295,7 +295,7 @@ function callBackSpaceDetail(obj) {
 		inHtml += "        <th>개설위키목록 </th>";
 		inHtml += "        <td>";
 		for (var i = 0 ; i < listSize ; i++){
-			inHtml += " " + weWikiList[i].we_wiki_title+" ("+weWikiList[i].we_user_nick+")<br/>";
+			inHtml += " " +GliderWiki.Utils.escapeHtml(weWikiList[i].we_wiki_title)+" ("+GliderWiki.Utils.escapeHtml(weWikiList[i].we_user_nick)+")<br/>";
 		}
 		inHtml += "        </td>";
 		inHtml += "    </tr>";

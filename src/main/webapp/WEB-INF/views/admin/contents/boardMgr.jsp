@@ -30,13 +30,13 @@
 								<tr>
 									<th>작성자</th>
 									<td>
-										<input type="text" name="we_ins_name" id="we_ins_name" value="${weUserNick }"/>
+										<input type="text" name="we_ins_name" id="we_ins_name" value="${fn:escapeXml(weUserNick)}"/>
 									</td>
 								</tr>
 								<tr>
 									<th>제목</th>
 									<td>
-										<input type="text" name="we_bbs_title" id="we_bbs_title" value="${weWikiTitle }" />
+										<input type="text" name="we_bbs_title" id="we_bbs_title" value="${fn:escapeXml(weWikiTitle)}" />
 									</td>
 								</tr>
 								<tr>
@@ -51,7 +51,7 @@
 										<select id="spaceInfoList" title="공간정보목록" STYLE="width:400px;">
 											<option value="">공간을 선택하세요.</option>
 											<c:forEach items="${spaceList }" var="spaceList" varStatus="stat">
-											<option value="${spaceList.we_space_idx}" <c:if test="${spaceIdx eq spaceList.we_space_idx}">selected</c:if>>${spaceList.we_space_name }</option>
+											<option value="${spaceList.we_space_idx}" <c:if test="${spaceIdx eq spaceList.we_space_idx}">selected</c:if>>${fn:escapeXml(spaceList.we_space_name)}</option>
 									        </c:forEach>
 										</select>
 									</td>
@@ -82,8 +82,8 @@
 							<c:forEach items="${bbsSearchList }" var="bbsSearchList" varStatus="i">
 							<tr>
 								<td>${bbsSearchList.we_bbs_idx }</td>
-								<td style="text-align:left"><a href="javascript:getContent('${bbsSearchList.we_bbs_idx }')">${gf:cut(bbsSearchList.we_bbs_title ,50)} (${bbsSearchList.row_num }) </a></td>
-								<td>${bbsSearchList.we_ins_name }</td>
+								<td style="text-align:left"><a href="javascript:getContent('${bbsSearchList.we_bbs_idx }')">${fn:escapeXml(gf:cut(bbsSearchList.we_bbs_title ,50))} (${bbsSearchList.row_num }) </a></td>
+								<td>${fn:escapeXml(bbsSearchList.we_ins_name)}</td>
 								<td>${gf:articleDate(bbsSearchList.we_ins_date,'yyyy.MM.dd')}</td>
 								<td>${bbsSearchList.we_hit_count }</td>
 								<td>구분</td>

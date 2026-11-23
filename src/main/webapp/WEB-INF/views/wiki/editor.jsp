@@ -314,7 +314,7 @@
 							<strong>태그</strong>
 						</div>
 
-						<input type="text" class="inp_txt" name="weTag" value="${weTag }"/>
+						<input type="text" class="inp_txt" name="weTag" value="${fn:escapeXml(weTag)}"/>
 						<c:if test="${editMode eq 'edit'}">
 						<div class="lab">
 							<strong>수정사유 </strong>
@@ -328,7 +328,7 @@
 								<c:when test="${!empty fileList }">
 								<c:forEach items="${fileList }" var="fileList" varStatus="idx">
 									<div id="display_items_${fileList.we_file_idx }" style="padding: 4px;">
-									${fileList.we_file_real_name }
+									${fn:escapeXml(fileList.we_file_real_name)}
 									<a href="javascript:removeFile('1', '${fileList.we_file_idx }')" title="삭제">삭제</a>
 									</div>
 									<input type="hidden" name="weFileIdx" id="weFileIdx_${fileList.we_file_idx }" value='${fileList.we_file_idx }'>

@@ -1,6 +1,7 @@
 <%@tag language="java" pageEncoding="UTF-8"
 %><%@tag body-content="empty"
 %><%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" 
+%><%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"
 %><%@taglib prefix="gf" uri="http://www.gliderwiki.org/gftags"
 %><%@attribute name="taglist" required="true" rtexprvalue="true" type="java.lang.Object" description="태그리스트객체" 
 %>
@@ -10,7 +11,7 @@
 </c:when>
 <c:otherwise>
 	<c:forEach items="${taglist}" var="tagVoList" varStatus="stat">	
-       <a href="/space/tag/${tagVoList.weTag}" class="tag"><strong>${tagVoList.weTag} (${tagVoList.tagCnt})</strong></a>,
+       <a href="/space/tag/${fn:escapeXml(tagVoList.weTag)}" class="tag"><strong>${fn:escapeXml(tagVoList.weTag)} (${tagVoList.tagCnt})</strong></a>,
        </c:forEach>	
    </c:otherwise>
 </c:choose>	 

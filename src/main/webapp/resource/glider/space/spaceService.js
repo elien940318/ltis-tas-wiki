@@ -561,12 +561,12 @@
 				inHtml += "    </div>";
 				inHtml += "    <div class=\"user\">";
 				inHtml += "        <span class=\"name\">"; 
-				inHtml += "            <a href=\"#\" role=\"button\" class=\"tooltip\" data-user-idx=\""+recentUpdate[i].we_user_idx+"\">"+recentUpdate[i].we_user_nick+"</a>";
+				inHtml += "            <a href=\"#\" role=\"button\" class=\"tooltip\" data-user-idx=\""+recentUpdate[i].we_user_idx+"\">"+GliderWiki.Utils.escapeHtml(recentUpdate[i].we_user_nick)+"</a>";
 				inHtml += "        </span>";
 				inHtml += "        <span class=\"time\">"+recentUpdate[i].insert_date+"</span>";
 				inHtml += "    </div>";
 				inHtml += "    <div class=\"cont\">";
-				inHtml += "    <div style=\"font-weight:bold; color : #666;\"><a href=\"/wiki/"+recentUpdate[i].we_wiki_idx+"\">"+title+"</a></div>";
+				inHtml += "    <div style=\"font-weight:bold; color : #666;\"><a href=\"/wiki/"+recentUpdate[i].we_wiki_idx+"\">"+GliderWiki.Utils.escapeHtml(title)+"</a></div>";
 				inHtml += text;
 				inHtml += "    </div>";				
 				inHtml += "</li>";

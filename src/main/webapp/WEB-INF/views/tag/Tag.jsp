@@ -20,16 +20,16 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 			<c:forEach items="${weSpaceList }" var="weSpaceList" varStatus="index">
 			<div class="box">
 
-				<h3 class="tit-sec">${weSpaceList.spaceName }</h3>
+				<h3 class="tit-sec">${fn:escapeXml(weSpaceList.spaceName)}</h3>
 				<ul class="list type1">
 					<c:forEach items="${wikiList }" var="wikiList" varStatus="idx">
 					<c:if test="${wikiList.weSpaceIdx eq weSpaceList.spaceIdx }">
 					<li>
 						<div class="title">
-							<a href="/wiki/${wikiList.weWikiIdx}">${wikiList.weWikiTitle}</a>
+							<a href="/wiki/${wikiList.weWikiIdx}">${fn:escapeXml(wikiList.weWikiTitle)}</a>
 						</div>
 						<div class="user">
-							<a href="#" class="name textCenter">${wikiList.weUserNick}</a>
+							<a href="#" class="name textCenter">${fn:escapeXml(wikiList.weUserNick)}</a>
 						</div>
 						<div class="time textCenter">
 							${wikiList.weInsDate}

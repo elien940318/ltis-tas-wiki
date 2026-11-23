@@ -12,12 +12,12 @@
 				<div class="box">
 					<h3>제목</h3>
 					<p class="tit">
-						<strong>${spaceInfo.spaceName}</strong>
+						<strong>${fn:escapeXml(spaceInfo.spaceName)}</strong>
 					</p>
 				</div>
 				<div class="box">
 					<h3>설명</h3>
-					<p>${spaceInfo.spaceDesc}
+					<p>${fn:escapeXml(spaceInfo.spaceDesc)}
 				</div>
 				<div class="box">
 					<h3>Privacy 정책</h3>
@@ -32,7 +32,7 @@
 				</div>
 				<div class="box">
 					<h3>관리자</h3>
-					<p>${adminName}</p>
+					<p>${fn:escapeXml(adminName)}</p>
 				</div>
 				<div class="box">
 					<h3>공간의 위키를 볼 수 있는 그룹</h3>

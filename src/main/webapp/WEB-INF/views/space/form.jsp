@@ -117,7 +117,7 @@
 <script type="text/javascript" src="/resource/glider/common/tas-api.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
-	var write = new GliderWiki.Space.Write($(".edit"),'${adminName}', '${loginUser.weUserIdx}').create();
+	var write = new GliderWiki.Space.Write($(".edit"),'${gf:js(adminName)}', '${loginUser.weUserIdx}').create();
 });
 </script>
 </js:scripts>

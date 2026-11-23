@@ -16,7 +16,7 @@
 	<tr>
 		<td>${wikiList.we_wiki_idx}</td>
 		<td>${wikiList.we_wiki_parent_idx}</td>
-		<td><c:forEach begin="1" end="${wikiList.we_wiki_order_idx}">&nbsp;&nbsp;&nbsp;</c:forEach><a href="/wiki/${wikiList.we_wiki_idx}">${wikiList.we_wiki_title }</a></td>
+		<td><c:forEach begin="1" end="${wikiList.we_wiki_order_idx}">&nbsp;&nbsp;&nbsp;</c:forEach><a href="/wiki/${wikiList.we_wiki_idx}">${fn:escapeXml(wikiList.we_wiki_title)}</a></td>
 		<td>${wikiList.we_ins_user }</td>
 		<td>${wikiList.we_ins_date }</td>
 	</tr>

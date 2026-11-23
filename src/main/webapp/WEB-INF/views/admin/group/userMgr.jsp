@@ -32,19 +32,19 @@
 								<tr>
 									<th>닉네임</th>
 									<td>
-										<input type="text" name="we_user_nick" id="we_user_nick" value="${weUser.we_user_nick }" />
+										<input type="text" name="we_user_nick" id="we_user_nick" value="${fn:escapeXml(weUser.we_user_nick)}" />
 									</td>
 								</tr>
 								<tr>
 									<th>회원명</th>
 									<td>
-										<input type="text" name="we_user_name" id="we_user_name" value="${weUser.we_user_name }" />
+										<input type="text" name="we_user_name" id="we_user_name" value="${fn:escapeXml(weUser.we_user_name)}" />
 									</td>
 								</tr>
 								<tr>
 									<th>이메일</th>
 									<td>
-										<input type="text" name="we_user_id" id="we_user_id" value="${weUser.we_user_id }" />
+										<input type="text" name="we_user_id" id="we_user_id" value="${fn:escapeXml(weUser.we_user_id)}" />
 									</td>
 								</tr>
 								<tr>
@@ -70,7 +70,7 @@
 										<c:otherwise>
 											<option value="">선택하세요.</option>
 											<c:forEach items="${groupList }" var="groupList" varStatus="i">
-											<option value="${groupList.weGroupIdx }" title="${groupList.weGroupName }">${groupList.weGroupName } - 관리자 : ${groupList.weUserNick } </option>
+											<option value="${groupList.weGroupIdx }" title="${fn:escapeXml(groupList.weGroupName)}">${fn:escapeXml(groupList.weGroupName)} - 관리자 : ${fn:escapeXml(groupList.weUserNick)} </option>
 											</c:forEach>
 										</c:otherwise>
 										</c:choose>
@@ -106,9 +106,9 @@
 							<tr class="dtlView">
 								<td><input type="checkbox" id="chkUser_${mailUserList.weUserIdx }" value="${mailUserList.weUserIdx }"/></td>
 								<td>${mailUserList.weUserIdx }</td>
-								<td><a style="cursor:pointer" name="userDetail"  id="userId_${mailUserList.weUserIdx }" title="${mailUserList.weUserIdx }">${mailUserList.weUserId }</a></td>
-								<td>${mailUserList.weUserNick }</td>
-								<td>${mailUserList.weUserName }</td>
+								<td><a style="cursor:pointer" name="userDetail"  id="userId_${mailUserList.weUserIdx }" title="${mailUserList.weUserIdx }">${fn:escapeXml(mailUserList.weUserId)}</a></td>
+								<td>${fn:escapeXml(mailUserList.weUserNick)}</td>
+								<td>${fn:escapeXml(mailUserList.weUserName)}</td>
 								<td>${gf:articleDate(mailUserList.weUserJoinDate,'yyyy.MM.dd')}</td>
 								<td>${mailUserList.weGrade }</td>
 								<td>${mailUserList.wePoint }</td>
@@ -280,16 +280,16 @@ function callBackUserDetail(obj) {
 		inHtml += "<table class=\"tbl-info\">";
 		inHtml += "	   <tr>";
 		inHtml += "        <th>아이디</th>";
-		inHtml += "        <td>"+weUser.we_user_id+"</td>";
+		inHtml += "        <td>"+GliderWiki.Utils.escapeHtml(weUser.we_user_id)+"</td>";
 		inHtml += "        <input type=\"hidden\" name=\"we_user_idx\" id=\"we_user_idx\" value=\""+weUser.we_user_idx+"\"/>";
 		inHtml += "    </tr>";
 		inHtml += "	   <tr>";
 		inHtml += "        <th>닉네임</th>";
-		inHtml += "        <td>"+weUser.we_user_nick+"</td>";
+		inHtml += "        <td>"+GliderWiki.Utils.escapeHtml(weUser.we_user_nick)+"</td>";
 		inHtml += "    </tr>";
 		inHtml += "	   <tr>";
 		inHtml += "        <th>회원명</th>";
-		inHtml += "        <td>"+weUser.we_user_name+"</td>";
+		inHtml += "        <td>"+GliderWiki.Utils.escapeHtml(weUser.we_user_name)+"</td>";
 		inHtml += "    </tr>";
 		inHtml += "	   <tr>";
 		inHtml += "        <th>가입일</th>";
@@ -381,7 +381,7 @@ function callBackUserDetail(obj) {
 		inHtml += "        <th>가입그룹목록 </th>";
 		inHtml += "        <td>";
 		for (var i = 0 ; i < listSize ; i++){
-			inHtml += " " + weGroupList[i].we_group_name+"<br/>";
+			inHtml += " " +GliderWiki.Utils.escapeHtml(weGroupList[i].we_group_name)+"<br/>";
 		}
 		inHtml += "        </td>";
 		inHtml += "    </tr>";
@@ -409,9 +409,9 @@ function callBackUserGradeList(obj) {
 			inHtml += "<tr class=\"dtlView\">";
 			inHtml += "	   <td class=\"check\"><input type=\"checkbox\" id=\"chkUser_"+weUserList[i].weUserIdx+"\" value=\""+weUserList[i].weUserIdx+"\" /></td>";
 			inHtml += "	   <td>"+weUserList[i].weUserIdx+"</td>"; 
-			inHtml += "	   <td><a href=\"javascript:userDetailData('userId_"+weUserList[i].weUserIdx+ "', "+weUserList[i].weUserIdx+")\" name=\"userDetail\"  id=\"userId_"+weUserList[i].weUserIdx+"\" title=\""+weUserList[i].weUserIdx+"\">"+weUserList[i].weUserId+"</a></td>"; 
-			inHtml += "	   <td>"+weUserList[i].weUserNick+"</td>";
-			inHtml += "	   <td>"+weUserList[i].weUserName+"</td>";
+			inHtml += "	   <td><a href=\"javascript:userDetailData('userId_"+weUserList[i].weUserIdx+ "', "+weUserList[i].weUserIdx+")\" name=\"userDetail\"  id=\"userId_"+weUserList[i].weUserIdx+"\" title=\""+weUserList[i].weUserIdx+"\">"+GliderWiki.Utils.escapeHtml(weUserList[i].weUserId)+"</a></td>"; 
+			inHtml += "	   <td>"+GliderWiki.Utils.escapeHtml(weUserList[i].weUserNick)+"</td>";
+			inHtml += "	   <td>"+GliderWiki.Utils.escapeHtml(weUserList[i].weUserName)+"</td>";
 			inHtml += "	   <td>"+$.format.date(weUserList[i].weUserJoinDate, "yyyy.MM.dd")+"</td>";
 			inHtml += "	   <td>"+weUserList[i].weGrade+"</td>";
 			inHtml += "	   <td>"+weUserList[i].wePoint+"</td>";

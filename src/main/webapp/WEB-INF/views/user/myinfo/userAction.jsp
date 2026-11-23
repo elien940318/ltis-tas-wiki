@@ -25,13 +25,13 @@
 						
 						<c:forEach items="${spaceInfoList }" var="spaceInfoList" varStatus="stat">
 						<div class="box">
-							<h4 class="tit-sec">${spaceInfoList.weSpaceName}</h4>
+							<h4 class="tit-sec">${fn:escapeXml(spaceInfoList.weSpaceName)}</h4>
 							<ul class="list type1">
 								<c:forEach items="${wikiLogVoList }" var="wikiLogVoList" varStatus="i">
 								<c:if test="${spaceInfoList.weSpaceIdx == wikiLogVoList.weSpaceIdx }">
 								<li>
 									<div class="title">
-										<a href="/wiki/${wikiLogVoList.weWikiIdx}">${wikiLogVoList.weWikiTitle}</a>
+										<a href="/wiki/${wikiLogVoList.weWikiIdx}">${fn:escapeXml(wikiLogVoList.weWikiTitle)}</a>
 									</div>
 									<div class="time">
 										${wikiLogVoList.weInsDate }

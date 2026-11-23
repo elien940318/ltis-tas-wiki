@@ -271,7 +271,7 @@
 						</div>
 						<div class="e-textarea">
 							<div id='richHidden' style='display:none'></div>
-							<textarea id="wikiEditor" name="we_wiki_text"><c:if test="${fn:length(wikiForm.we_wiki_text) gt 0}">${wikiForm.we_wiki_text}</c:if></textarea>
+							<textarea id="wikiEditor" name="we_wiki_text"><c:if test="${fn:length(wikiForm.we_wiki_text) gt 0}">${fn:escapeXml(wikiForm.we_wiki_text)}</c:if></textarea>
 							<!-- <div id="wikiEditor" contenteditable="true"><p>Lorem ipsum</p></div> -->
 						</div>
 					</div>

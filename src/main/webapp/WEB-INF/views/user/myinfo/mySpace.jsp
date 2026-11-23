@@ -25,13 +25,13 @@
 						<c:otherwise>
 						<c:forEach items="${joinReqSpaceList }" var="joinReqSpaceList" varStatus="stat">
 						<div class="box" id="join_req_${joinReqSpaceList.weSpaceIdx}">
-							<h4 class="tit-sec">${joinReqSpaceList.weSpaceName}</h4>
+							<h4 class="tit-sec">${fn:escapeXml(joinReqSpaceList.weSpaceName)}</h4>
 							<ul class="list type1">
 								<c:forEach items="${joinList }" var="joinList" varStatus="i">
 								<c:if test="${joinReqSpaceList.weSpaceIdx == joinList.we_space_idx }">
 								<li>
 									<div class="title">
-										${joinReqSpaceList.weSpaceName} 공간에
+										${fn:escapeXml(joinReqSpaceList.weSpaceName)} 공간에
 										<c:choose>
 										<c:when test="${joinList.we_join_status == 'REQUEST'}">
 											<b>가입신청</b>되었습니다.
@@ -73,13 +73,13 @@
 						<c:otherwise>
 							<c:forEach items="${inviteSpaceList }" var="inviteSpaceList" varStatus="stat">
 							<div class="box" id="invite_req_${inviteSpaceList.weSpaceIdx}">
-								<h4 class="tit-sec">${inviteSpaceList.weSpaceName}</h4>
+								<h4 class="tit-sec">${fn:escapeXml(inviteSpaceList.weSpaceName)}</h4>
 								<ul class="list type1">
 									<c:forEach items="${inviteList }" var="inviteList" varStatus="i">
 									<c:if test="${inviteSpaceList.weSpaceIdx == inviteList.we_space_idx }">
 									<li>
 										<div class="title">
-											${inviteSpaceList.weSpaceName} 공간에  
+											${fn:escapeXml(inviteSpaceList.weSpaceName)} 공간에  
 											<c:choose>
 											<c:when test="${inviteList.we_join_status == 'REQUEST'}">
 												<b>초대</b>되었습니다.

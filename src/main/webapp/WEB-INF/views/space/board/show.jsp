@@ -10,14 +10,14 @@ pageContext.setAttribute("cr", "\r");
 		<h2 class="tit-cont">게시판 글보기</h2>
 		<div class="body-cont board">
 			<div class="view-board">
-				<h2 class="title" style="word-wrap :break-word">${bbs.we_bbs_title}</h2>
+				<h2 class="title" style="word-wrap :break-word">${fn:escapeXml(bbs.we_bbs_title)}</h2>
 				<div class="meta">
 					<span class="item">작성일 : ${gf:articleDate(bbs.we_ins_date,'yyyy.MM.dd')}</span>
 					<span class="item">조회수 : ${bbs.we_hit_count}</span>
-					<span class="item">작성자 : ${bbs.we_ins_name}</span>
+					<span class="item">작성자 : ${fn:escapeXml(bbs.we_ins_name)}</span>
 				</div>
 				<div class="cont">
-					 ${fn:replace(bbs.we_bbs_text, lf, "<br/>")}
+					 ${fn:replace(fn:escapeXml(bbs.we_bbs_text), lf, "<br/>")}
 				</div>
 				<div class="wrap-btn">
 					<a style="cursor:pointer" id="bbsList" class="btn">목록</a>
@@ -38,7 +38,7 @@ pageContext.setAttribute("cr", "\r");
 								<tr>
 									<th scope="row">작성자</th>
 									<td colspan="3">
-										<input type="text" name="userNick" value="${loginUser.weUserNick}" disabled />
+										<input type="text" name="userNick" value="${fn:escapeXml(loginUser.weUserNick)}" disabled />
 										<form:hidden path="we_ins_name" class="title" value="${loginUser.weUserNick}"/>
 									</td>
 								</tr>
@@ -68,7 +68,7 @@ pageContext.setAttribute("cr", "\r");
 					<li>
 						<div class="head">
 							<strong>
-								<a href="#">${commentList.we_ins_name} </a>
+								<a href="#">${fn:escapeXml(commentList.we_ins_name)} </a>
 							</strong>
 							<span class="time">${gf:articleDate(commentList.we_ins_date,'yyyy.MM.dd HH:mm:ss')}</span>
 							<div class="util">
@@ -77,7 +77,7 @@ pageContext.setAttribute("cr", "\r");
 							</div>
 						</div>
 						<div class="content">
-							${fn:replace(commentList.we_bbs_text, lf, "<br/>")}
+							${fn:replace(fn:escapeXml(commentList.we_bbs_text), lf, "<br/>")}
 						</div>
 					</li>
 					</c:forEach>

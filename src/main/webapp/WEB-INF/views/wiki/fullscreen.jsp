@@ -108,7 +108,7 @@ $(document).ready(function() {
 <body>
 	<section class="contents" role="main">
 		<div class="wrap-cont" id="wrap-cont">
-			<h2 class="tit-cont">${wikiHtml.we_wiki_title}</h2>
+			<h2 class="tit-cont">${fn:escapeXml(wikiHtml.we_wiki_title)}</h2>
 			
 
 			<div class="body-cont wiki" id="wikiViewArea">

@@ -67,8 +67,8 @@
 								<c:forEach items="${spaceList }" var="spaceList" varStatus="i">
 								<tr>
 									<td>${spaceList.we_space_idx }</td>
-									<td style="text-align: left;">${spaceList.we_space_name }</td>
-									<td>${spaceList.we_space_admin_nick }</td>
+									<td style="text-align: left;">${fn:escapeXml(spaceList.we_space_name)}</td>
+									<td>${fn:escapeXml(spaceList.we_space_admin_nick)}</td>
 									<td>${gf:articleDate(spaceList.we_ins_date ,'yyyy.MM.dd hh:mm:ss')}</td>									
 								</tr>
 								</c:forEach>
@@ -103,8 +103,8 @@
 								<c:otherwise>
 								<c:forEach items="${wikiList }" var="wikiList" varStatus="i">
 								<tr>
-									<td style="text-align: left;"><a style="cursor:pointer;" name="viewWiki" id="viewWiki_${wikiList.we_wiki_idx }" title="${wikiList.we_wiki_idx }">${wikiList.we_wiki_title }</a></td>
-									<td>${wikiList.we_user_nick }</td>
+									<td style="text-align: left;"><a style="cursor:pointer;" name="viewWiki" id="viewWiki_${wikiList.we_wiki_idx }" title="${wikiList.we_wiki_idx }">${fn:escapeXml(wikiList.we_wiki_title)}</a></td>
+									<td>${fn:escapeXml(wikiList.we_user_nick)}</td>
 									<td>${wikiList.we_wiki_protect }</td>
 									<td>${gf:articleDate(wikiList.we_ins_date ,'yyyy.MM.dd hh:mm:ss')}</td>									
 								</tr>

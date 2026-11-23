@@ -5,7 +5,7 @@
 <ul class="navi">
 	<c:forEach items="${mainList }" var="mainList" varStatus="idx">
 	<li>
-		<a href="${mainList.we_menu_url}" class="mainMenu" name="head_menu" id="head_${mainList.we_menu_idx}" title="${mainList.we_menu_group}" data-menu-name="${mainList.we_menu_name}">${mainList.we_menu_name}</a>
+		<a href="${fn:escapeXml(mainList.we_menu_url)}" class="mainMenu" name="head_menu" id="head_${mainList.we_menu_idx}" title="${mainList.we_menu_group}" data-menu-name="${fn:escapeXml(mainList.we_menu_name)}">${fn:escapeXml(mainList.we_menu_name)}</a>
 		<input type="hidden" id="input_head_${mainList.we_menu_idx}" value="${mainList.we_menu_idx}">
 	</li>
 	<c:choose>

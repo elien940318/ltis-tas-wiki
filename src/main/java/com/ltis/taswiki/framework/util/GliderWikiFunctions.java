@@ -30,4 +30,36 @@ public class GliderWikiFunctions {
 		}
 		return encoded;
 	}
+
+	/**
+	 * R-025: JS 문자열 리터럴('…' 또는 "…") 안에 넣을 값을 이스케이프한다. JSP에서 {@code gf:js(값)}으로 쓴다.
+	 * 따옴표·역슬래시·줄바꿈과 HTML 특수 문자(&lt; &gt; &amp;)·슬래시를 바꿔서,
+	 * {@code <script>} 안과 {@code onclick="…"}·{@code href="javascript:…"} 속성 안 모두에서 안전하다.
+	 */
+	public static String escapeJs(String value) {
+		if (value == null) {
+			return "";
+		}
+		StringBuilder sb = new StringBuilder(value.length() + 16);
+		for (int i = 0; i < value.length(); i++) {
+			char c = value.charAt(i);
+			switch (c) {
+			case '\\': sb.append("\\\\"); break;
+			case '\n': sb.append("\\n"); break;
+			case '\r': sb.append("\\r"); break;
+			case '\t': sb.append("\\t"); break;
+			case '\'': case '"': case '<': case '>': case '&': case '/': case '=': case '`':
+			case ' ': case ' ':
+				sb.append(String.format("\\u%04x", (int) c));
+				break;
+			default:
+				if (c < 0x20) {
+					sb.append(String.format("\\u%04x", (int) c));
+				} else {
+					sb.append(c);
+				}
+			}
+		}
+		return sb.toString();
+	}
 }

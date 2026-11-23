@@ -9,7 +9,7 @@
 				<c:when test="${spaceInfo.spaceIdx != null and spaceInfo.spaceIdx != ''}">
 					<c:if test="${titleList.we_menu_group eq 'SPACE'}">
 					<li>
-						<a href="${titleList.we_menu_url}" name="title_menu" id="title_${titleList.we_menu_idx}" title="${titleList.we_menu_name}" url="${titleList.we_menu_url }">${titleList.we_menu_name}</a>
+						<a href="${fn:escapeXml(titleList.we_menu_url)}" name="title_menu" id="title_${titleList.we_menu_idx}" title="${fn:escapeXml(titleList.we_menu_name)}" url="${fn:escapeXml(titleList.we_menu_url)}">${fn:escapeXml(titleList.we_menu_name)}</a>
 						<input type="hidden" id="input_title_${titleList.we_menu_idx}" value="${titleList.we_menu_idx}">
 					</li>
 					</c:if>
@@ -18,7 +18,7 @@
 				<c:when test="${weWiki.we_wiki_idx != null and weWiki.we_wiki_idx != ''}">
 					<c:if test="${titleList.we_menu_group eq 'WIKI'}">
 					<li>
-						<a href="${titleList.we_menu_url}" name="title_menu" id="title_${titleList.we_menu_idx}" title="${titleList.we_menu_name}" url="${titleList.we_menu_url }">${titleList.we_menu_name}</a>
+						<a href="${fn:escapeXml(titleList.we_menu_url)}" name="title_menu" id="title_${titleList.we_menu_idx}" title="${fn:escapeXml(titleList.we_menu_name)}" url="${fn:escapeXml(titleList.we_menu_url)}">${fn:escapeXml(titleList.we_menu_name)}</a>
 						<input type="hidden" id="input_title_${titleList.we_menu_idx}" value="${titleList.we_menu_idx}">
 					</li>
 					</c:if>

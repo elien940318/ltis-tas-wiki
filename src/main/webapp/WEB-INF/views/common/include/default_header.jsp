@@ -10,7 +10,7 @@
 			<form name="searchText" id="searchText" method="GET" action="/search">
 				<fieldset>
 					<legend class="ir">검색폼</legend>
-					<input type="text" id="qry" name="qry" value="${wiki_text }" />
+					<input type="text" id="qry" name="qry" value="${fn:escapeXml(wiki_text)}" />
 					<button type="button" onclick="javascript:searchQuery();">검색</button>
 				</fieldset>
 			</form>
@@ -207,7 +207,7 @@
 				}
 
 				if(title == 'EXPORT PDF') {
-					var uri = '${pageContext.request.requestURI}';	// 현재 URI
+					var uri = '${gf:js(pageContext.request.requestURI)}';	// 현재 URI
 					var pdfUrl = "/wiki/export/pdf/"+weWikiIdx+"?pdfView=ok";
 					var regexPattern = /\/wiki\/[0-9]*$/g;
 

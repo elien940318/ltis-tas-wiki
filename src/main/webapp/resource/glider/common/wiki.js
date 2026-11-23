@@ -222,14 +222,12 @@
 
 	GliderWiki.namespace("Utils");
 
+	// R-025: 서버 응답(JSON)의 값을 HTML 문자열에 넣을 때 쓴다. null·undefined는 빈 문자열, 숫자 등은 문자열로
 	GliderWiki.Utils.escapeHtml = function (str) {
-		if (str === null || str.length === 0) {
+		if (str === null || str === undefined) {
 			return "";
 		}
-
-		if($ !== undefined) {
-			//return $('<div/>').text(str).html()
-		}
+		str = String(str);
 
 		var escaped = str.replace(/&/g, "&amp;");
 		escaped = escaped.replace(/</g, "&lt;");

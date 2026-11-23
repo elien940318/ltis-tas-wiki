@@ -12,7 +12,7 @@
 
 <section class="contents" role="main">
 	<div class="wrap-cont">
-		<h2 class="tit-cont">버전비교 - "${wikiTitle}"</h2>
+		<h2 class="tit-cont">버전비교 - "${fn:escapeXml(wikiTitle)}"</h2>
 		
 		<div class="body-cont control">
 			<div class="diff">

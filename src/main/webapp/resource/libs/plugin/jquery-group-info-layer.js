@@ -44,21 +44,21 @@
 					
 					if(list[i].we_view_permit == '1') {
 						//console.log("permit "+list[i].we_view_permit+" = " + list[i].we_group_idx);
-						resourceHtml	+= "<td class=\"first\"><input type=\"checkbox\" name=\"group_idx\" value=\""+list[i].we_group_idx+"\" id=\"check_"+list[i].we_group_idx+"\"  title=\""+list[i].we_group_name+"\" checked />"+list[i].we_group_name+"</td>";
+						resourceHtml	+= "<td class=\"first\"><input type=\"checkbox\" name=\"group_idx\" value=\""+list[i].we_group_idx+"\" id=\"check_"+list[i].we_group_idx+"\"  title=\""+GliderWiki.Utils.escapeHtml(list[i].we_group_name)+"\" checked />"+GliderWiki.Utils.escapeHtml(list[i].we_group_name)+"</td>";
 					} else {
 						//console.log("-permit "+list[i].we_view_permit+" = " + list[i].we_group_idx);
-						resourceHtml	+= "<td class=\"first\"><input type=\"checkbox\" name=\"group_idx\" value=\""+list[i].we_group_idx+"\" id=\"check_"+list[i].we_group_idx+"\"  title=\""+list[i].we_group_name+"\" />"+list[i].we_group_name+"</td>";
+						resourceHtml	+= "<td class=\"first\"><input type=\"checkbox\" name=\"group_idx\" value=\""+list[i].we_group_idx+"\" id=\"check_"+list[i].we_group_idx+"\"  title=\""+GliderWiki.Utils.escapeHtml(list[i].we_group_name)+"\" />"+GliderWiki.Utils.escapeHtml(list[i].we_group_name)+"</td>";
 					}
 				} else if(checkType == 'update' && authorityType == 'edit') {
 					if(list[i].we_insert_permit == '1') {
-						resourceHtml	+= "<td class=\"first\"><input type=\"checkbox\" name=\"group_idx\" value=\""+list[i].we_group_idx+"\" id=\"check_"+list[i].we_group_idx+"\"  title=\""+list[i].we_group_name+"\" checked />"+list[i].we_group_name+"</td>";
+						resourceHtml	+= "<td class=\"first\"><input type=\"checkbox\" name=\"group_idx\" value=\""+list[i].we_group_idx+"\" id=\"check_"+list[i].we_group_idx+"\"  title=\""+GliderWiki.Utils.escapeHtml(list[i].we_group_name)+"\" checked />"+GliderWiki.Utils.escapeHtml(list[i].we_group_name)+"</td>";
 					} else {
-						resourceHtml	+= "<td class=\"first\"><input type=\"checkbox\" name=\"group_idx\" value=\""+list[i].we_group_idx+"\" id=\"check_"+list[i].we_group_idx+"\"  title=\""+list[i].we_group_name+"\" />"+list[i].we_group_name+"</td>";
+						resourceHtml	+= "<td class=\"first\"><input type=\"checkbox\" name=\"group_idx\" value=\""+list[i].we_group_idx+"\" id=\"check_"+list[i].we_group_idx+"\"  title=\""+GliderWiki.Utils.escapeHtml(list[i].we_group_name)+"\" />"+GliderWiki.Utils.escapeHtml(list[i].we_group_name)+"</td>";
 					}
 				} else {
-					resourceHtml	+= "<td class=\"first\"><input type=\"checkbox\" name=\"group_idx\" value=\""+list[i].we_group_idx+"\" id=\"check_"+list[i].we_group_idx+"\"  title=\""+list[i].we_group_name+"\" />"+list[i].we_group_name+"</td>";
+					resourceHtml	+= "<td class=\"first\"><input type=\"checkbox\" name=\"group_idx\" value=\""+list[i].we_group_idx+"\" id=\"check_"+list[i].we_group_idx+"\"  title=\""+GliderWiki.Utils.escapeHtml(list[i].we_group_name)+"\" />"+GliderWiki.Utils.escapeHtml(list[i].we_group_name)+"</td>";
 				}
-				resourceHtml	+= "	<td class=\"name\">"+list[i].we_user_nick+"</td>";
+				resourceHtml	+= "	<td class=\"name\">"+GliderWiki.Utils.escapeHtml(list[i].we_user_nick)+"</td>";
 				resourceHtml	+= "	<td class=\"name\">"+group_type+"</td>";
 				resourceHtml	+= "	<td class=\"name\">"+$.format.date(list[i].we_ins_date, "yyyy.MM.dd")+"</td>";
 				resourceHtml	+= "	</tr>";

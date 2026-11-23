@@ -29,7 +29,7 @@
 						<c:forEach items="${spaceList }" var="spaceList" varStatus="stat">	
 						<li id="tab_space_${spaceList.weSpaceIdx }">
 							<div class="title">
-								<a href="/space/${spaceList.weSpaceIdx }">${spaceList.weSpaceName }</a>
+								<a href="/space/${spaceList.weSpaceIdx }">${fn:escapeXml(spaceList.weSpaceName)}</a>
 							</div>
 							<div class="time">
 								${spaceList.weAddDate }
@@ -69,7 +69,7 @@
 						<c:forEach items="${wikiList }" var="wikiList" varStatus="stat">	
 						<li id="tab_wiki_${wikiList.weWikiIdx  }">
 							<div class="title">
-								<a href="/wiki/${wikiList.weWikiIdx }">${wikiList.weWikiTitle }</a>
+								<a href="/wiki/${wikiList.weWikiIdx }">${fn:escapeXml(wikiList.weWikiTitle)}</a>
 							</div>
 							<div class="time">
 								${wikiList.weAddDate }

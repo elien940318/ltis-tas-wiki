@@ -457,12 +457,12 @@
 			for(var i = 0 ; i < listSize ; i++){
 				inHtml += "<li>";
 				inHtml += "    <div class=\"title\">";
-				inHtml += "    <a style=\"cursor:pointer\" class=\"checkAccessBtn\" data-space-idx=\""+recentWiki[i].we_space_idx+"\" data-wiki-idx=\""+recentWiki[i].idx+"\" data-authority-type=\""+recentWiki[i].we_view_privacy+"\" data-admin-user=\""+recentWiki[i].we_ins_user+"\">"+recentWiki[i].title+"</a>";
+				inHtml += "    <a style=\"cursor:pointer\" class=\"checkAccessBtn\" data-space-idx=\""+recentWiki[i].we_space_idx+"\" data-wiki-idx=\""+recentWiki[i].idx+"\" data-authority-type=\""+recentWiki[i].we_view_privacy+"\" data-admin-user=\""+recentWiki[i].we_ins_user+"\">"+GliderWiki.Utils.escapeHtml(recentWiki[i].title)+"</a>";
 				inHtml += "    </div>";
 				inHtml += "    <div class=\"time textCenter\">"+recentWiki[i].insert_date+"</div>";
 				inHtml += "    <div class=\"user textCenter\">";
 				inHtml += "    <span class=\"name\">";
-				inHtml += "    <a style=\"cursor:pointer\" role=\"button\" class=\"tooltip\" data-user-idx=\""+recentWiki[i].we_ins_user+"\">"+recentWiki[i].we_user_nick+"</a>";
+				inHtml += "    <a style=\"cursor:pointer\" role=\"button\" class=\"tooltip\" data-user-idx=\""+recentWiki[i].we_ins_user+"\">"+GliderWiki.Utils.escapeHtml(recentWiki[i].we_user_nick)+"</a>";
 				inHtml += "    </span>";
 				inHtml += "    </div>";
 				inHtml += "    <div class=\"info\">";
@@ -503,11 +503,11 @@
 			for(var i = 0 ; i < listSize ; i++){
 				inHtml += "<li>";
 				inHtml += "    <div class=\"title\">";
-				inHtml += "    <a style=\"cursor:pointer\" class=\"checkAccessBtn\" data-space-idx=\""+recentSpaceList[i].we_space_idx+"\" data-space-name=\""+recentSpaceList[i].we_space_name+"\" data-authority-type=\""+recentSpaceList[i].we_view_privacy+"\" data-admin-user=\""+recentSpaceList[i].we_ins_user+"\">"+recentSpaceList[i].we_space_name+"</a>";
+				inHtml += "    <a style=\"cursor:pointer\" class=\"checkAccessBtn\" data-space-idx=\""+recentSpaceList[i].we_space_idx+"\" data-space-name=\""+GliderWiki.Utils.escapeHtml(recentSpaceList[i].we_space_name)+"\" data-authority-type=\""+recentSpaceList[i].we_view_privacy+"\" data-admin-user=\""+recentSpaceList[i].we_ins_user+"\">"+GliderWiki.Utils.escapeHtml(recentSpaceList[i].we_space_name)+"</a>";
 				inHtml += "    </div>";
 				inHtml += "    <div class=\"time textCenter\">"+recentSpaceList[i].insert_date+"</div>";
 				inHtml += "    <div class=\"user textCenter\">";
-				inHtml += "    <a style=\"cursor:pointer\" class=\"name tooltip\" data-user-idx=\""+recentSpaceList[i].we_ins_user+"\">"+recentSpaceList[i].we_user_nick+"</a>";
+				inHtml += "    <a style=\"cursor:pointer\" class=\"name tooltip\" data-user-idx=\""+recentSpaceList[i].we_ins_user+"\">"+GliderWiki.Utils.escapeHtml(recentSpaceList[i].we_user_nick)+"</a>";
 				inHtml += "    </div>";
 				inHtml += "    <div class=\"info textCenter\">";
 				if(recentSpaceList[i].favorited > 0) {					
@@ -544,7 +544,7 @@
 			for(var i = 0 ; i < listSize ; i++){
 				inHtml += "<li>";
 				inHtml += "    <div class=\"title\">";
-				inHtml += "    <a href=\"/space/"+myNotiList[i].we_space_idx+"/board/"+myNotiList[i].we_bbs_idx+"\">"+myNotiList[i].we_bbs_title+"</a>"
+				inHtml += "    <a href=\"/space/"+myNotiList[i].we_space_idx+"/board/"+myNotiList[i].we_bbs_idx+"\">"+GliderWiki.Utils.escapeHtml(myNotiList[i].we_bbs_title)+"</a>"
 				inHtml += "    </div>";
 				inHtml += "    <div class=\"time textRight\">"+myNotiList[i].we_ins_date+"</div>";
 				inHtml += "</li>";
@@ -580,12 +580,12 @@
 				inHtml += "    </div>";
 				inHtml += "    <div class=\"user\">";
 				inHtml += "        <span class=\"name\">"; 
-				inHtml += "            <a href=\"#\" role=\"button\" class=\"tooltip\" data-user-idx=\""+recentUpdate[i].we_user_idx+"\">"+recentUpdate[i].we_user_nick+"</a>";
+				inHtml += "            <a href=\"#\" role=\"button\" class=\"tooltip\" data-user-idx=\""+recentUpdate[i].we_user_idx+"\">"+GliderWiki.Utils.escapeHtml(recentUpdate[i].we_user_nick)+"</a>";
 				inHtml += "        </span>";
 				inHtml += "        <span class=\"time\">"+recentUpdate[i].insert_date+"</span>";
 				inHtml += "    </div>";
 				inHtml += "    <div class=\"cont\">";
-				inHtml += "    <div style=\"font-weight:bold; color : #666;\"><a href=\"/wiki/"+recentUpdate[i].we_wiki_idx+"\">"+title+"</a></div>";
+				inHtml += "    <div style=\"font-weight:bold; color : #666;\"><a href=\"/wiki/"+recentUpdate[i].we_wiki_idx+"\">"+GliderWiki.Utils.escapeHtml(title)+"</a></div>";
 				inHtml += text;
 				inHtml += "    </div>";				
 				inHtml += "</li>";

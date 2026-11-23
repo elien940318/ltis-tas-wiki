@@ -31,6 +31,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
@@ -175,7 +176,7 @@ public class LoginServiceImpl implements LoginService {
 						userId = startId[0].substring(0, idLen-4) + "****@" + startId[1];
 					}
 
-					resultBean.setRtnMsg("* 가입한 ID는 <span class=\"keyword\">" + userId + "</span> 입니다.");
+					resultBean.setRtnMsg("* 가입한 ID는 <span class=\"keyword\">" + HtmlUtils.htmlEscape(userId) + "</span> 입니다."); // R-025: 메시지는 화면에서 HTML로 넣는다
 					resultBean.setRtnResult(1);
 				} else {
 					resultBean.setRtnMsg("* 비밀번호가 올바르지 않습니다.<br />다시 시도하세요.");

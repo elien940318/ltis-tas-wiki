@@ -92,9 +92,9 @@ taglib prefix="gf" uri="http://www.gliderwiki.org/gftags"%>
 											<td class="check">
 												<input type="checkbox" name="groupAllCheck" id="checkGroup_${groupList.weGroupIdx }"  value="${groupList.weGroupIdx }" disabled/>
 											</td>
-											<td class="title" width="200px"><a href="javascript:groupUserView('${groupList.weGroupIdx }', '${groupList.weGroupName }');">${groupList.weGroupName }</a></td>
+											<td class="title" width="200px"><a href="javascript:groupUserView('${groupList.weGroupIdx }', '${gf:js(groupList.weGroupName)}');">${fn:escapeXml(groupList.weGroupName)}</a></td>
 											<td class="admin" width="80px">${groupList.weGroupType }</td>
-											<td class="admin" width="110px">${groupList.weUserNick }</td>
+											<td class="admin" width="110px">${fn:escapeXml(groupList.weUserNick)}</td>
 										</tr>
 										</c:forEach>
 										</c:otherwise>
@@ -352,8 +352,8 @@ function callBackUserList(obj) {
 		for(i=0 ; i < listSize ; i++){
 			inHtml += "<tr class=\"dtlView\">";
 			inHtml += "	   <td class=\"check\"><input type=\"checkbox\" name=\"checkUserGroup\" id=\"groupUser_"+weUserList[i].weUserIdx+"\" value=\""+weUserList[i].weUserIdx+"\" /></td>";
-			inHtml += "	   <td class=\"tit_id\" width=\"150px\">"+weUserList[i].weUserId+"</td>"; 
-			inHtml += "	   <td class=\"admin\" width=\"100px\">"+weUserList[i].weUserNick+"</td>";
+			inHtml += "	   <td class=\"tit_id\" width=\"150px\">"+GliderWiki.Utils.escapeHtml(weUserList[i].weUserId)+"</td>"; 
+			inHtml += "	   <td class=\"admin\" width=\"100px\">"+GliderWiki.Utils.escapeHtml(weUserList[i].weUserNick)+"</td>";
 			inHtml += "	   <td class=\"admin\" width=\"150px\">"+$.format.date(weUserList[i].weInsDate, "yyyy.MM.dd hh:mm:ss")+"</td>";
 			inHtml += "</tr>";
 		}

@@ -37,11 +37,11 @@
 							<td>
 								<input name="chk" type="checkbox" />
 							</td>
-							<td style="text-align: left;">${wikiList.we_wiki_title}</td>
+							<td style="text-align: left;">${fn:escapeXml(wikiList.we_wiki_title)}</td>
 							<td>${gf:articleDate(wikiList.we_ins_date, 'yyyy.MM.dd')}</td>
-							<td>${wikiList.we_edit_text}</td>
+							<td>${fn:escapeXml(wikiList.we_edit_text)}</td>
 							<td>${wikiList.we_wiki_revision}</td>
-							<td>${wikiList.we_user_nick}</td>
+							<td>${fn:escapeXml(wikiList.we_user_nick)}</td>
 						</tr>
 					</c:forEach>
 					</tbody>

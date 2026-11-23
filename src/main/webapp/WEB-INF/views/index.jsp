@@ -53,7 +53,7 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 					<c:otherwise>
 						<div style="font-size:14px;">
 							<div class="row">
-								<b>환영합니다.</b> ${loginUser.weUserNick } 님!
+								<b>환영합니다.</b> ${fn:escapeXml(loginUser.weUserNick)} 님!
 							</div>
 							<div class="row">
 								<b>현재 활동 포인트</b> : ${loginUser.wePoint } Point

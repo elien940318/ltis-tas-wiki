@@ -9,7 +9,7 @@
 				
 		<form id="frmFile" name="frmFile" method="post" enctype="multipart/form-data">
 		<input type="hidden" id="isUpload" name="isUpload" title="파일업로드확인" value=""/>
-		<input type="hidden" id="weUserName" name="weUserName" title="이름" value="${weUser.we_user_name }"/>
+		<input type="hidden" id="weUserName" name="weUserName" title="이름" value="${fn:escapeXml(weUser.we_user_name)}"/>
 		<input type="hidden" id="weFileIdx" name="weFileIdx" title="파일인덱스" value=""/>
 		<input type="hidden" id="weUserIdx" name="weUserIdx" title="회원번호" value="${weUser.we_user_idx }"/>
 		
@@ -17,15 +17,15 @@
 				<div class="sub edit-profile">
 					<div class="row type1">
 						<strong class="tit">닉네임</strong>
-						<input type="text" id="weUserNick" name="weUserNick" title="닉네임" value="${weUser.we_user_nick }"/>
+						<input type="text" id="weUserNick" name="weUserNick" title="닉네임" value="${fn:escapeXml(weUser.we_user_nick)}"/>
 					</div>
 					<div class="row type1">
 						<strong class="tit">이름</strong>
-						<input type="text" id="userName" name="userName" title="이름"  value="${weUser.we_user_name }" disabled /></p>
+						<input type="text" id="userName" name="userName" title="이름"  value="${fn:escapeXml(weUser.we_user_name)}" disabled /></p>
 					</div>
 					<div class="row type1">
 						<strong class="tit">홈페이지</strong>
-						<input type="text" id="weUserSite" name="weUserSite" title="홈페이지"  value="${weProfile.we_user_site }" /></p>
+						<input type="text" id="weUserSite" name="weUserSite" title="홈페이지"  value="${fn:escapeXml(weProfile.we_user_site)}" /></p>
 					</div>
 					<div class="profile-img">
 						<strong class="tit">나를 표현할 수 있는 프로필 이미지를 등록하세요.</strong>
@@ -36,7 +36,7 @@
 								<img id="preImg" src="" alt="" />
 							</c:when>
 							<c:otherwise>
-								<img id="preImg" src="/resource/real${thumbImg }" height="98px" width="168px" alt="${weUser.we_user_nick }님의 프로필 이미지" />
+								<img id="preImg" src="/resource/real${thumbImg }" height="98px" width="168px" alt="${fn:escapeXml(weUser.we_user_nick)}님의 프로필 이미지" />
 							</c:otherwise> 
 						</c:choose>
 						</span>

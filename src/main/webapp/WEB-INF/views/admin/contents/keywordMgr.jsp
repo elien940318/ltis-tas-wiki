@@ -35,8 +35,8 @@
 								<tr class="dtlView" id="keyword_list_${keywordList.weWikiTagIdx }">
 									<td><input type="checkbox" id="chkUser_${keywordList.weWikiTagIdx}" value="${keywordList.weWikiTagIdx}"/></td>
 									<td>${keywordList.weWikiTagIdx }</td>
-									<td style="text-align:left">${keywordList.weWikiTitle  } (ver.${keywordList.weWikiRevision  })</td>
-									<td>${keywordList.weTag} </td>
+									<td style="text-align:left">${fn:escapeXml(keywordList.weWikiTitle)} (ver.${keywordList.weWikiRevision  })</td>
+									<td>${fn:escapeXml(keywordList.weTag)} </td>
 									<td>${gf:articleDate(keywordList.weInsDate,'yyyy.MM.dd')}</td>
 									<td><button type="button" class="btn-down" name="deleteKeyword" id="deleteKeywor_${keywordList.weWikiTagIdx }" title="${keywordList.weWikiTagIdx}">키워드삭제</button></td>
 								</tr>
@@ -115,8 +115,8 @@ function callBackMoreData(obj) {
 			inHtml += "<tr class=\"dtlView\" id=\"keyword_list_"+keywordList[i].weWikiTagIdx+"\">";
 			inHtml += "	   <td><input type=\"checkbox\" id=\"chkUser_"+keywordList[i].weWikiTagIdx+"\" value=\""+keywordList[i].weWikiTagIdx+"\" /></td>";
 			inHtml += "	   <td>"+keywordList[i].weWikiTagIdx+"</td>"; 
-			inHtml += "	   <td style=\"text-align:left\">"+keywordList[i].weWikiTitle +" (ver."+keywordList[i].weWikiRevision+")</td>"; 
-			inHtml += "	   <td>"+keywordList[i].weTag+"</td>";
+			inHtml += "	   <td style=\"text-align:left\">"+GliderWiki.Utils.escapeHtml(keywordList[i].weWikiTitle)+" (ver."+keywordList[i].weWikiRevision+")</td>"; 
+			inHtml += "	   <td>"+GliderWiki.Utils.escapeHtml(keywordList[i].weTag)+"</td>";
 			inHtml += "	   <td>"+$.format.date(keywordList[i].weInsDate, "yyyy.MM.dd")+"</td>";
 			inHtml += "	   <td><button type=\"button\" class=\"btn-down\" name=\"deleteKeyword\" id=\"deleteKeywor_"+keywordList[i].weWikiTagIdx+"\" title=\""+keywordList[i].weWikiTagIdx+"\">키워드삭제</button></td>";
 			inHtml += "</tr>";

@@ -4,7 +4,7 @@
 <section class="contents " role="main">
 	<div class="wrap-cont">
 
-		<h2 class="tit-cont">${template.we_template_name }</h2>
+		<h2 class="tit-cont">${fn:escapeXml(template.we_template_name)}</h2>
 
 		<div class="body-cont wiki" id="wikiViewArea">
 			<article class="viewer">
@@ -17,7 +17,7 @@
 					<table>
 						<tr>
 							<th scope="row">작성자</th>
-							<th>${userNick}</th>
+							<th>${fn:escapeXml(userNick)}</th>
 						</tr>
 						<tr>
 							<td>작성일</td>

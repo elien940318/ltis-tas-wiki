@@ -88,7 +88,7 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 					<c:forEach var="list" items="${myNotiList}">
 					<li>
 						<div class="title">
-							<a href="/space/${list.we_space_idx}/board/${list.we_bbs_idx}">${list.we_bbs_title}</a>
+							<a href="/space/${list.we_space_idx}/board/${list.we_bbs_idx}">${fn:escapeXml(list.we_bbs_title)}</a>
 						</div>
 						<div class="time textRight">
 							${list.we_ins_date}
@@ -132,7 +132,7 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 					<c:forEach var="list" items="${agreeList}">
 					<li>
 						<div class="title">
-							<a href="/wiki/${list.we_wiki_idx}">${list.we_wiki_title}</a>
+							<a href="/wiki/${list.we_wiki_idx}">${fn:escapeXml(list.we_wiki_title)}</a>
 						</div>
 						<div class="info">
 							${list.we_wiki_agree}건
@@ -154,7 +154,7 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 					<c:forEach var="list" items="${favorList}">
 					<li>
 						<div class="title">
-							<a href="/wiki/${list.we_wiki_idx}">${list.we_wiki_title}</a>
+							<a href="/wiki/${list.we_wiki_idx}">${fn:escapeXml(list.we_wiki_title)}</a>
 						</div>
 						<div class="info">
 							${list.cnt}건
@@ -177,7 +177,7 @@ taglib prefix="common" tagdir="/WEB-INF/tags/common" %>
 					<c:forEach var="list" items="${userPointList}">
 					<li>
 							<div class="title">
-								<a href="#" class="tooltip" data-user-idx="${list.we_user_idx}">${list.we_user_nick}</a>
+								<a href="#" class="tooltip" data-user-idx="${list.we_user_idx}">${fn:escapeXml(list.we_user_nick)}</a>
 							</div>
 							<div class="info">
 								${list.we_point}점

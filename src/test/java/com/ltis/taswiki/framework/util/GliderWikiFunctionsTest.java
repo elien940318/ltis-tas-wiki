@@ -44,4 +44,18 @@ public class GliderWikiFunctionsTest {
 		assertThat(afterStr, is("프로필 보기"));
 
 	}
+
+	@Test
+	public void escapeJs_따옴표와_HTML_특수문자를_유니코드로() {
+		// onclick="f('${gf:js(name)}')" 안에서 문자열을 끝내거나 속성을 끝낼 수 없어야 한다
+		assertThat(GliderWikiFunctions.escapeJs("a'\"<i>&b"), is("a\\u0027\\u0022\\u003ci\\u003e\\u0026b"));
+		assertThat(GliderWikiFunctions.escapeJs("</script>"), is("\\u003c\\u002fscript\\u003e"));
+		assertThat(GliderWikiFunctions.escapeJs("a\\b\r\n"), is("a\\\\b\\r\\n"));
+	}
+
+	@Test
+	public void escapeJs_한글과_null() {
+		assertThat(GliderWikiFunctions.escapeJs("첨부 파일.txt"), is("첨부 파일.txt"));
+		assertThat(GliderWikiFunctions.escapeJs(null), is(""));
+	}
 }

@@ -24,13 +24,13 @@
 						<c:forEach items="${tempList }" var="tempList" varStatus="stat">	
 						<li id="">
 							<div class="title" style="width:498px">
-								<a href="/template/view/${tempList.we_template_idx }">${tempList.we_template_name }</a>
+								<a href="/template/view/${tempList.we_template_idx }">${fn:escapeXml(tempList.we_template_name)}</a>
 							</div>
 							<div class="time" style="width:120px;text-align: center;">
 								${gf:articleDate(tempList.we_ins_date,'yyyy.MM.dd hh:mm:ss')}
 							</div>
 							<div class="time" style="width:120px;text-align: center;">
-								${tempList.we_user_nick }
+								${fn:escapeXml(tempList.we_user_nick)}
 							</div>
 							<c:if test="${loginUser.weGrade > 2}">
 							<!-- TODOLIST 레벨 3인 사용자와 실제 작성자만 삭제가 가능하다.  -->

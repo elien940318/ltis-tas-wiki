@@ -24,11 +24,11 @@
 	<meta name="robots" content="index,follow" />
 	<c:choose>
 	<c:when test="${empty title }">
-	<meta property="og:title" content="${siteTitle }" />
+	<meta property="og:title" content="${fn:escapeXml(siteTitle)}" />
 	<meta name="description" content="Enterprise OpenSource WIKI - KMS Platform for collaboration" />
 	</c:when>
 	<c:otherwise>
-	<meta property="og:title" content="${title }" />
+	<meta property="og:title" content="${fn:escapeXml(title)}" />
 	<meta name="description" content="${htmlContent }" />
 	</c:otherwise>
 	</c:choose>

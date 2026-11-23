@@ -25,13 +25,13 @@
 								<tr>
 									<th>작성자</th>
 									<td>
-										<input type="text" name="we_user_nick" id="we_user_nick" value="${weUserNick }"/>
+										<input type="text" name="we_user_nick" id="we_user_nick" value="${fn:escapeXml(weUserNick)}"/>
 									</td>
 								</tr>
 								<tr>
 									<th>제목</th>
 									<td>
-										<input type="text" name="we_wiki_title" id="we_wiki_title" value="${weWikiTitle }" />
+										<input type="text" name="we_wiki_title" id="we_wiki_title" value="${fn:escapeXml(weWikiTitle)}" />
 									</td>
 								</tr>
 								<tr>
@@ -43,7 +43,7 @@
 								<tr>
 									<th>공간명</th>
 									<td>
-										<input type="text" name="we_space_name" id="we_space_name" value="${weSpaceName }" />
+										<input type="text" name="we_space_name" id="we_space_name" value="${fn:escapeXml(weSpaceName)}" />
 									</td>
 								</tr>
 							</table>
@@ -75,8 +75,8 @@
 							<tr class="dtlView">
 								<td><input type="checkbox" name="chkWiki" id="chkUser_${searchWikiList.we_wiki_idx }" value="${searchWikiList.we_wiki_idx }"/></td>
 								<td>${searchWikiList.we_wiki_idx }</td>
-								<td style="text-align:left"> <a href="javascript:wikiDetailData('userId_${searchWikiList.we_wiki_idx }', '${searchWikiList.we_wiki_idx }' );" name="spaceDetail" id="userId_${searchWikiList.we_wiki_idx }" title="${searchWikiList.we_wiki_idx }">${searchWikiList.we_wiki_title}</a></td>
-								<td>${searchWikiList.we_user_nick  }</td>
+								<td style="text-align:left"> <a href="javascript:wikiDetailData('userId_${searchWikiList.we_wiki_idx }', '${searchWikiList.we_wiki_idx }' );" name="spaceDetail" id="userId_${searchWikiList.we_wiki_idx }" title="${searchWikiList.we_wiki_idx }">${fn:escapeXml(searchWikiList.we_wiki_title)}</a></td>
+								<td>${fn:escapeXml(searchWikiList.we_user_nick)}</td>
 								<td>${gf:articleDate(searchWikiList.we_ins_date,'yyyy.MM.dd')}</td>
 								<td>${searchWikiList.we_wiki_quota  }</td>
 								<td>${searchWikiList.we_wiki_protect  }</td>
@@ -200,7 +200,7 @@ function callBackWikiDetail(obj) {
 		inHtml += "<table class=\"tbl-info\">";
 		inHtml += "	   <tr>";
 		inHtml += "        <th>공간명</th>";
-		inHtml += "        <td>"+weSpace.we_space_name+"</td>";
+		inHtml += "        <td>"+GliderWiki.Utils.escapeHtml(weSpace.we_space_name)+"</td>";
 		inHtml += "    </tr>";
 		inHtml += "	   <tr>";
 		inHtml += "        <th>위키번호</th>";
@@ -209,11 +209,11 @@ function callBackWikiDetail(obj) {
 		inHtml += "    </tr>";
 		inHtml += "	   <tr>";
 		inHtml += "        <th>위키제목</th>";
-		inHtml += "        <td>"+weWiki.we_wiki_title+"</td>";
+		inHtml += "        <td>"+GliderWiki.Utils.escapeHtml(weWiki.we_wiki_title)+"</td>";
 		inHtml += "    </tr>";
 		inHtml += "	   <tr>";
 		inHtml += "        <th>개설자</th>";
-		inHtml += "        <td>"+weWiki.we_user_nick+"</td>";
+		inHtml += "        <td>"+GliderWiki.Utils.escapeHtml(weWiki.we_user_nick)+"</td>";
 		inHtml += "    </tr>";
 		inHtml += "	   <tr>";
 		inHtml += "        <th>개설일</th>";

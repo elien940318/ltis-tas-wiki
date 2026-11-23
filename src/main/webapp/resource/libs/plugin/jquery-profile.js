@@ -4,9 +4,10 @@
 	 * 사용자 프로필 레이어 팝업을 출력한다. 
 	 */
 	jQuery.userProfile = function(params){
-		var email = params.email;
-		var nick = params.nick;
-		var homepage = params.homepage;
+		// R-025: 사용자가 입력한 값을 HTML로 넣으므로 이스케이프
+		var email = GliderWiki.Utils.escapeHtml(params.email);
+		var nick = GliderWiki.Utils.escapeHtml(params.nick);
+		var homepage = GliderWiki.Utils.escapeHtml(params.homepage);
 		var friends = params.friends;
 		var image = params.image;
 		var joinDt = params.joinDt;

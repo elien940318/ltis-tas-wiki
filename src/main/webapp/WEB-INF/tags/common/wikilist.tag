@@ -1,6 +1,7 @@
 <%@tag language="java" pageEncoding="UTF-8"
 %><%@tag body-content="empty"
 %><%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"
+%><%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"
 %><%@taglib prefix="gf" uri="http://www.gliderwiki.org/gftags"
 %><%@taglib prefix="sec" uri="http://www.springframework.org/security/tags"%><%@attribute name="wikiList" required="true" rtexprvalue="true" type="java.lang.Object" description="위키리스트객체"
 %>
@@ -14,7 +15,7 @@
 	<c:forEach items="${wikiList}" var="list" varStatus="stat">
     <li>
 	<div class="title">
-		<a style="cursor:pointer" class="checkAccessBtn" data-space-idx="${list.we_space_idx}" data-wiki-idx="${list.idx}" data-authority-type="${list.we_view_privacy}" data-admin-user="${list.we_ins_user}">${list.title}</a>
+		<a style="cursor:pointer" class="checkAccessBtn" data-space-idx="${list.we_space_idx}" data-wiki-idx="${list.idx}" data-authority-type="${list.we_view_privacy}" data-admin-user="${list.we_ins_user}">${fn:escapeXml(list.title)}</a>
 	</div>
 
 	
@@ -23,7 +24,7 @@
 	</div>
 	<div class="user textCenter">
 		<span class="name">
-			<a style="cursor:pointer" role="button" class="tooltip" data-user-idx="${list.we_ins_user}">${list.we_user_nick}</a>
+			<a style="cursor:pointer" role="button" class="tooltip" data-user-idx="${list.we_ins_user}">${fn:escapeXml(list.we_user_nick)}</a>
 		</span>
 	</div>
 

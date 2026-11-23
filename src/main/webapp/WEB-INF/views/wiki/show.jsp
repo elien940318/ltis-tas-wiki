@@ -20,7 +20,7 @@ pageContext.setAttribute("cr", "\r");
 <section class="contents " role="main">
 	<div class="wrap-cont">
 
-		<h2 class="tit-cont">${weWiki.we_wiki_title }</h2>
+		<h2 class="tit-cont">${fn:escapeXml(weWiki.we_wiki_title)}</h2>
 
 		<div class="body-cont wiki" id="wikiViewArea">
 			<article class="viewer" style="word-wrap :break-word">
@@ -75,7 +75,7 @@ pageContext.setAttribute("cr", "\r");
 			<h5 style="padding-bottom:5px">관련 키워드</h5>
 			<span>
 			<c:forEach items="${tagList }" var="tag" varStatus="idx">
-			<a href="/space/tag/${tag.we_tag }">${tag.we_tag }</a>
+			<a href="/space/tag/${fn:escapeXml(tag.we_tag)}">${fn:escapeXml(tag.we_tag)}</a>
 			<c:choose>
 				<c:when test="${idx.last}"></c:when>
 				<c:otherwise>,</c:otherwise>
@@ -88,7 +88,7 @@ pageContext.setAttribute("cr", "\r");
 			<h5 style="padding-bottom:10px">첨부파일목록</h5>
 			<span>
 			<c:forEach items="${fileList }" var="fileList" varStatus="idx">
-				<a style="cursor:pointer" name="targetFiles" onclick="javascript:downloadFileServer('${fileList.we_file_idx }', '${fileList.we_file_real_name }');" title="${fileList.we_file_real_name }"><img src="/resource/glider/front/images/file/ic_file_${fn:toUpperCase(fileList.we_file_type)}.jpg"></a> &nbsp;&nbsp;
+				<a style="cursor:pointer" name="targetFiles" onclick="javascript:downloadFileServer('${fileList.we_file_idx }', '${gf:js(fileList.we_file_real_name)}');" title="${fn:escapeXml(fileList.we_file_real_name)}"><img src="/resource/glider/front/images/file/ic_file_${fn:toUpperCase(fileList.we_file_type)}.jpg"></a> &nbsp;&nbsp;
 			</c:forEach>
 			</span>
 			</c:if>
@@ -117,14 +117,14 @@ pageContext.setAttribute("cr", "\r");
 						<a href="javascript:addQuota();" class="btn-wiki" id="addQuota">신고하기</a>
 						<a href="javascript:addFriend();" class="btn-wiki" id="addFriend">관심인맥추가</a>
 						<a href="javascript:printView();" class="btn-wiki" id="printView">인쇄하기</a>
-						<a href="javascript:htmlDownload('${weWiki.we_wiki_idx}', '${weWiki.we_wiki_title }');" class="btn-wiki" id="htmlDownload">HTML로 저장</a>
+						<a href="javascript:htmlDownload('${weWiki.we_wiki_idx}', '${gf:js(weWiki.we_wiki_title)}');" class="btn-wiki" id="htmlDownload">HTML로 저장</a>
 						<a href="javascript:fullscreen('${weWiki.we_wiki_idx}');" class="btn-wiki" id="fullscreen">전체화면 보기</a>
 					</div>
 					<div class="info">
 						<table>
 							<tr>
 								<th scope="row">작성자</th>
-								<th>${userNick}</th>
+								<th>${fn:escapeXml(userNick)}</th>
 							</tr>
 							<tr>
 								<td>작성일</td>
@@ -189,7 +189,7 @@ pageContext.setAttribute("cr", "\r");
 								<tr>
 									<th scope="row">작성자</th>
 									<td colspan="3">
-										<input type="text" name="userNick" value="${loginUser.weUserNick}" disabled />
+										<input type="text" name="userNick" value="${fn:escapeXml(loginUser.weUserNick)}" disabled />
 										<form:hidden path="we_ins_name" class="title" value="${loginUser.weUserNick}"/>
 									</td>
 								</tr>
@@ -219,7 +219,7 @@ pageContext.setAttribute("cr", "\r");
 					<li>
 						<div class="head">
 							<strong>
-								<a href="#">${commentList.we_ins_name} </a>
+								<a href="#">${fn:escapeXml(commentList.we_ins_name)} </a>
 							</strong>
 							<span class="time">${gf:articleDate(commentList.we_ins_date,'yyyy.MM.dd HH:mm:ss')}</span>
 							<div class="util">
@@ -228,7 +228,7 @@ pageContext.setAttribute("cr", "\r");
 							</div>
 						</div>
 						<div class="content">
-							${fn:replace(commentList.we_bbs_text, lf, "<br/>")}
+							${fn:replace(fn:escapeXml(commentList.we_bbs_text), lf, "<br/>")}
 						</div>
 					</li>
 					</c:forEach>

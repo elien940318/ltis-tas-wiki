@@ -28,7 +28,7 @@
 - 개발 계정(로컬 전용): `admin@taswiki.local`(관리자), `user@taswiki.local`, 비밀번호 `taswiki1234`
 - 코드 변경 반영: `docker compose restart app` (컨테이너 안에서 Maven으로 다시 빌드). 빌드에 실패하면 앱이 뜨지 않으니 `docker compose logs app`을 확인한다. `docker/app/Dockerfile`을 바꿨으면 `docker compose --profile app build app`.
 - 로컬에 JDK·Maven이 없어도 된다. 빌드와 테스트는 앱 컨테이너 이미지(Tomcat 7 + JDK 8 + Maven)로 한다: `docker compose --profile app run --rm --no-deps -T app mvn -B -f /src/pom.xml -Dbuild.dir=/tmp/target test` (검증 문서의 B1, B2, B4).
-- 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-23: 22건 실행, 실패 0). 테스트가 실패하면 `mvn test`·`mvn package`가 실패한다. 실패를 무시하는 설정을 넣지 않는다.
+- 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-23: 24건 실행, 실패 0). 테스트가 실패하면 `mvn test`·`mvn package`가 실패한다. 실패를 무시하는 설정을 넣지 않는다.
 
 ## 꼭 지킬 것 (겪은 문제에서 나온 규칙)
 - **코드를 지우거나 시그니처를 바꾸면** 참조 검색 범위에 `src/main`과 함께 **`src/test`도 넣고**, 단위 테스트(B4, `mvn test`)를 실행한다. 앱 컨테이너는 테스트를 생략하고 빌드해서(`-DskipTests`) 테스트가 깨져도 드러나지 않는다.
@@ -36,6 +36,7 @@
 - **프로그램 방식 트랜잭션(`tx.getTransaction()`)은 본문을 `try/finally`로 감싸고 finally에서 `TransactionUtil.rollbackIfActive(tx, status)`를 부른다(R-040).** 커밋·롤백 없이 빠져나가면 연결이 작업 스레드에 남아 다른 사용자의 저장이 커밋되지 않는다. 새 코드는 선언 방식(`@Transactional`)을 쓴다. 앱 로그의 `트랜잭션 누수` ERROR는 이 규칙을 어긴 곳이다.
 - **보안 설정은 기본 거부다(R-036).** 새 경로는 자동으로 로그인이 필요하다. 비로그인 허용은 로그인·가입·아이디 찾기와 그 화면의 정적 파일뿐이다(R-041). 업로드 파일(`/resource/real`, `/resource/temp`)을 `filters="none"`으로 열지 않는다. 비로그인으로 열 경로는 `applicationContext-web-security.xml`의 `/**` 규칙 위에 명시하고, 좁은 규칙을 넓은 규칙보다 먼저 둔다.
 - **REST API(`/api/**`)는 회원 번호를 요청 값으로 받지 않고 로그인 세션(`@LoginUser`)에서 가져온다. 도메인 객체(`WeUser` 등)를 그대로 내보내지 않는다**(비밀번호 암호문과 키가 들어 있다. DWR이 이렇게 해서 노출됐다, R-022). 규칙은 `sdd/01_planning/05_api/api-conventions.md`.
+- **JSP에서 사용자가 입력한 값을 출력할 때는 이스케이프한다(R-025).** HTML 본문·속성은 `${fn:escapeXml(값)}`, JS 문자열 안(`onclick="f('…')"` 등)은 `${gf:js(값)}`, JS에서 응답 값으로 HTML을 만들 때는 `GliderWiki.Utils.escapeHtml(값)`. 저장 값은 원문 그대로 둔다. 규칙은 `runtime-architecture.md` "출력 이스케이프".
 - **결과를 HashMap으로 받는 MyBatis 쿼리는 파생 테이블 컬럼에 별칭을 붙인다**(`a.col AS col`). MySQL 5.7의 `derived_merge` 때문에 키가 대문자가 되어 JSP에서 값이 비어 보인다.
 - curl로 한글을 보낼 때는 UTF-8로 퍼센트 인코딩한 본문을 `--data-binary @file`로 보낸다. Windows 명령줄 인자는 CP949로 넘어간다.
 - 검증 명령은 `docker compose`로 실행해서 OS와 셸에 관계없이 같다. 시나리오의 curl 명령만 Git Bash 기준이다.

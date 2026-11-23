@@ -271,7 +271,7 @@
 						</div>
 						<div class="e-textarea">
 							<div id='richHidden' style='display:none'></div>
-							<textarea id="wikiEditor" name="we_wiki_text"><c:if test="${fn:length(wikiForm.we_wiki_text) gt 0}">${wikiForm.we_wiki_text}</c:if></textarea>
+							<textarea id="wikiEditor" name="we_wiki_text"><c:if test="${fn:length(wikiForm.we_wiki_text) gt 0}">${fn:escapeXml(wikiForm.we_wiki_text)}</c:if></textarea>
 							<!-- <div id="wikiEditor" contenteditable="true"><p>Lorem ipsum</p></div> -->
 						</div>
 					</div>
@@ -316,7 +316,7 @@
 							<strong>연관키워드</strong>
 						</div>
 
-						<input type="text" class="inp_txt" name="weTag" value="${weTag }"/>
+						<input type="text" class="inp_txt" name="weTag" value="${fn:escapeXml(weTag)}"/>
 						<c:if test="${editMode eq 'edit'}">
 						<div class="lab">
 							<strong>수정사유 </strong>
@@ -330,7 +330,7 @@
 								<c:when test="${!empty fileList }">
 								<c:forEach items="${fileList }" var="fileList" varStatus="idx">
 									<div id="display_items_${fileList.we_file_idx }" style="padding: 4px;">
-									${fileList.we_file_real_name }
+									${fn:escapeXml(fileList.we_file_real_name)}
 									<a href="javascript:removeFile('1', '${fileList.we_file_idx }')" title="삭제">삭제</a>
 									</div>
 									<input type="hidden" name="weFileIdx" id="weFileIdx_${fileList.we_file_idx }" value='${fileList.we_file_idx }'>
@@ -427,7 +427,8 @@
 				return false;
 			}
 
-			var rtnObj = eval('${template}');
+			// R-025: eval('...') 안에 넣으면 템플릿 이름의 따옴표로 문자열이 끝난다. JSON을 그대로 대입한다(json-lib가 슬래시를 이스케이프해서 script 종료 태그가 생기지 않음)
+			var rtnObj = ${empty template ? 'undefined' : template};
 
 
 			var resourceHtml = "";
@@ -446,7 +447,7 @@
 				resourceHtml += "<div class=\"layer-edit\" id=\"templateBox\">";
 				resourceHtml += "	<ul>";
 				for(var i=0 ; i < rtnSize ; i++){
-					resourceHtml += "		<li id=\"temp_"+rtnObj[i].we_template_idx+"\"><a href=\"javascript:callTemplate("+rtnObj[i].we_template_idx+")\">"+rtnObj[i].we_template_name+"</a></li>";
+					resourceHtml += "		<li id=\"temp_"+rtnObj[i].we_template_idx+"\"><a href=\"javascript:callTemplate("+rtnObj[i].we_template_idx+")\">"+GliderWiki.Utils.escapeHtml(rtnObj[i].we_template_name)+"</a></li>";
 				}
 				resourceHtml += "	</ul>";
 				resourceHtml += "</div>";

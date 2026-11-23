@@ -5,7 +5,7 @@
 <ul class="navi">
 	<c:forEach items="${systemList }" var="systemList" varStatus="idx">
 	<li>
-		<a href="#">${systemList.we_menu_name}</a>
+		<a href="#">${fn:escapeXml(systemList.we_menu_name)}</a>
 	</li>
 	<c:choose>
 		<c:when test="${idx.last}"></c:when>

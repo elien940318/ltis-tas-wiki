@@ -1,6 +1,7 @@
 <%@tag language="java" pageEncoding="UTF-8"
 %><%@tag body-content="empty"
 %><%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"
+%><%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"
 %><%@taglib prefix="gf" uri="http://www.gliderwiki.org/gftags"
 %><%@taglib prefix="sec" uri="http://www.springframework.org/security/tags"%><%@attribute name="list" required="true" rtexprvalue="true" type="java.lang.Object" description="최근업데이트리스트객체"
 %>
@@ -13,13 +14,13 @@
 	</div>
 	<div class="user">
 		<span class="name">
-			<a href="#" role="button" class="tooltip" data-user-idx="${list.we_user_idx}">${list.we_user_nick}</a>
+			<a href="#" role="button" class="tooltip" data-user-idx="${list.we_user_idx}">${fn:escapeXml(list.we_user_nick)}</a>
 		</span>
 		<span class="time">${gf:articleDate(list.we_ins_date,'yyyy.MM.dd')}</span>
 	</div>
 	<div class="cont">
-		<div style="font-weight:bold; color : #666;"><a href="/wiki/${list.we_wiki_idx}">${gf:cut(list.we_wiki_title,23)}</a></div>
-		${gf:cutAndRemoveTag(list.we_wiki_text,64)}
+		<div style="font-weight:bold; color : #666;"><a href="/wiki/${list.we_wiki_idx}">${fn:escapeXml(gf:cut(list.we_wiki_title,23))}</a></div>
+		${fn:escapeXml(gf:cutAndRemoveTag(list.we_wiki_text,64))}
 	</div>
 </li>
 </c:forEach>

@@ -14,9 +14,9 @@ taglib prefix="space" tagdir="/WEB-INF/tags/space" %>
 <section class="contents space-main" role="main">
 	<div class="wrap-cont">
 	<div class="space-intro">
-		<h2>${gf:cut(spaceInfo.spaceName,50)}</h2>
+		<h2>${fn:escapeXml(gf:cut(spaceInfo.spaceName,50))}</h2>
 		<div class="txt">
-			${spaceInfo.spaceDesc}
+			${fn:escapeXml(spaceInfo.spaceDesc)}
 		</div>
 		<img src="/resource/real${spaceInfo.profileImg}" alt="" class="symbol" onerror="this.src='/resource/glider/front/images/default_big.jpg';">
 	</div>
@@ -25,7 +25,7 @@ taglib prefix="space" tagdir="/WEB-INF/tags/space" %>
 			<div class="col left" style="width:460px">
 				<div class="box">
 					<h3 class="tit-sec">
-						<em>${spaceInfo.spaceName}</em> 기본정보
+						<em>${fn:escapeXml(spaceInfo.spaceName)}</em> 기본정보
 					</h3>
 					<ul class="list type1 info">
 					<c:choose>
@@ -38,16 +38,16 @@ taglib prefix="space" tagdir="/WEB-INF/tags/space" %>
 								</c:forEach>
 								<c:choose>
 								<c:when test="${wikiList.row_num eq 0}">
-								<a href="/wiki/${wikiList.we_wiki_idx}">${wikiList.we_wiki_title} (0)</a>
+								<a href="/wiki/${wikiList.we_wiki_idx}">${fn:escapeXml(wikiList.we_wiki_title)} (0)</a>
 								</c:when>
 								<c:otherwise>
-								<a href="/wiki/${wikiList.we_wiki_idx}">${gf:cut(wikiList.we_wiki_title,25)} (${wikiList.row_num})</a>
+								<a href="/wiki/${wikiList.we_wiki_idx}">${fn:escapeXml(gf:cut(wikiList.we_wiki_title,25))} (${wikiList.row_num})</a>
 								</c:otherwise>
 								</c:choose>
 							</div>
 							<div class="user" style="text-align: center; width:90px">
 								<span class="name" style="text-align: center;">
-									<a href="#" role="button" class="tooltip" data-user-idx="${wikiList.we_ins_user}">${wikiList.we_user_nick}</a>
+									<a href="#" role="button" class="tooltip" data-user-idx="${wikiList.we_ins_user}">${fn:escapeXml(wikiList.we_user_nick)}</a>
 								</span>
 							</div>
 							<div class="time" style="text-align: center;">
@@ -74,7 +74,7 @@ taglib prefix="space" tagdir="/WEB-INF/tags/space" %>
 						<c:forEach items="${boardList}" var="boardList" varStatus="stat">
 						<li>
 							<div class="title">
-								<a href="/space/${spaceInfo.spaceIdx}/board/${boardList.we_bbs_idx}">${boardList.we_bbs_title} (${boardList.row_num})</a>
+								<a href="/space/${spaceInfo.spaceIdx}/board/${boardList.we_bbs_idx}">${fn:escapeXml(boardList.we_bbs_title)} (${boardList.row_num})</a>
 							</div>
 						</li>
 						</c:forEach>
@@ -105,14 +105,14 @@ taglib prefix="space" tagdir="/WEB-INF/tags/space" %>
 						<li>
 							<div class="title">
 								<img src="/resource/glider/front/images/file/ic_file_${fn:toUpperCase(list.we_file_type)}.jpg" width="22">
-								<a style="cursor:pointer" name="targetFiles" onclick="javascript:downloadFileServer('${list.we_file_idx }', '${list.we_file_real_name }');" title="${list.we_file_real_name }">${gf:cut(list.we_file_real_name,14)}</a>
+								<a style="cursor:pointer" name="targetFiles" onclick="javascript:downloadFileServer('${list.we_file_idx }', '${gf:js(list.we_file_real_name)}');" title="${fn:escapeXml(list.we_file_real_name)}">${fn:escapeXml(gf:cut(list.we_file_real_name,14))}</a>
 							</div>
 							<div class="time">
 								${gf:articleDate(list.we_ins_date,'yyyy.MM.dd')}
 							</div>
 							<div class="user">
 								<span class="name">
-									<a href="#" role="button">${list.we_user_nick}</a>
+									<a href="#" role="button">${fn:escapeXml(list.we_user_nick)}</a>
 								</span>
 							</div>
 							<div class="info">

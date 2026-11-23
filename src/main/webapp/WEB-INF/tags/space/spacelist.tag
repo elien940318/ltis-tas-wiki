@@ -1,6 +1,7 @@
 <%@tag language="java" pageEncoding="UTF-8"
 %><%@tag body-content="empty"
 %><%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"
+%><%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"
 %><%@taglib prefix="gf" uri="http://www.gliderwiki.org/gftags"
 %><%@taglib prefix="sec" uri="http://www.springframework.org/security/tags"%><%@attribute name="list" required="true" rtexprvalue="true" type="java.lang.Object" description="공간리스트객체"
 %><%@attribute name="listType" required="true" rtexprvalue="true" type="java.lang.String" description="리스트타입"
@@ -10,14 +11,14 @@
 <c:forEach var="list" items="${list}">
 <li>
 	<div class="title"> 
-		<a style="cursor:pointer" class="checkAccessBtn" data-space-idx="${list.we_space_idx}" data-space-name="${list.we_space_name}" data-authority-type="${list.we_view_privacy}" data-admin-user="${list.we_ins_user}">${gf:cut(list.we_space_name,40)}</a>
+		<a style="cursor:pointer" class="checkAccessBtn" data-space-idx="${list.we_space_idx}" data-space-name="${fn:escapeXml(list.we_space_name)}" data-authority-type="${list.we_view_privacy}" data-admin-user="${list.we_ins_user}">${fn:escapeXml(gf:cut(list.we_space_name,40))}</a>
 	</div>
 
 	<div class="time textCenter">
 		${gf:articleDate(list.we_ins_date,'yyyy.MM.dd')}
 	</div>
 	<div class="user textCenter">
-		<a style="cursor:pointer" class="name tooltip" data-user-idx="${list.we_ins_user}">${list.we_user_nick}</a>
+		<a style="cursor:pointer" class="name tooltip" data-user-idx="${list.we_ins_user}">${fn:escapeXml(list.we_user_nick)}</a>
 	</div>
 	<c:if test="${not empty list.wikiCnt }">
 	<div class="active textCenter">

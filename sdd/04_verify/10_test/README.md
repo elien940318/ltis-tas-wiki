@@ -22,13 +22,13 @@ mvnc -q -DskipTests package; echo "mvn exit=$?"
 ```bash
 mvnc test | grep -E "Tests run:|FAIL|BUILD"
 ```
-판정 (2026-11-23, `17-transaction-leak` 기준선): `Tests run: 22, Failures: 0, Errors: 0, Skipped: 0`과 `BUILD SUCCESS`.
-- 테스트 클래스 10개: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(2), `SecretKeyPBECipherTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3). 모두 테스트 대상 클래스와 같은 패키지에 있다.
+판정 (2026-11-23, `19-xss-minimum` 기준선): `Tests run: 24, Failures: 0, Errors: 0, Skipped: 0`과 `BUILD SUCCESS`.
+- 테스트 클래스 10개: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(4), `SecretKeyPBECipherTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3). 모두 테스트 대상 클래스와 같은 패키지에 있다.
 - **테스트가 하나라도 실패하면 빌드가 실패한다**(`BUILD FAILURE`, exit 1). 실패를 무시하는 설정은 없다.
 - 테스트는 DB·네트워크 없이 돈다(Mockito, 순수 단위 테스트). `src/test`에 `main` 프로그램이나 `@Ignore`를 두지 않는다.
 
 실패·오류가 하나라도 있거나 실행 수가 줄면 회귀다. 테스트를 추가하면 이 판정 숫자를 함께 갱신한다.
-- 이력: 2026-11-22 `09-test-cleanup` 기준선은 16건(클래스 8개). 2026-11-23 R-040에서 6건 추가.
+- 이력: 2026-11-22 `09-test-cleanup` 기준선은 16건(클래스 8개). 2026-11-23 R-040에서 6건, R-025에서 2건(`gf:js`) 추가.
 - 이력: Maven 도입 직후(`07-maven`)는 `Tests run: 30, Failures: 2, Skipped: 4`였다. 실패 2건(예제 `CalculatorTest`)과 Skipped 4건(동작하지 않는 Spring 컨텍스트 테스트)은 `09-test-cleanup`에서 테스트가 아닌 파일과 함께 지웠다.
 
 ## B2. 기동 (DB 연결)
@@ -95,6 +95,13 @@ for i in 1 2 3 4; do curl -s -b $U -o /dev/null -X POST $B/wiki/new; done
 curl -s -b $U -d 'weUserIdx=2&weUserName=user&weUserNick=user&isUpload=0&userPassword=WRONG&weUserPwd=x' $B/user/updateUserProfile   # "result":"-3"
 docker compose exec -T mysql mysql -uroot -ppass -N -e "select count(*) from information_schema.innodb_trx"   # 0
 docker compose logs app 2>&1 | grep -c '트랜잭션 누수'                         # 0
+
+# F14 출력 이스케이프 (R-025). 개발 DB를 백업하고 표시용 값을 넣은 뒤 화면을 연다. 끝나면 백업으로 되돌린다
+docker compose exec -T mysql mysqldump -uroot -ppass --single-transaction glider > backup.sql
+docker compose exec -T mysql mysql -uroot -ppass glider -e "update we_wiki set we_wiki_title='t''\"<i>X03</i>' where we_wiki_idx=2"
+for p in /dashboard /wiki/2 /wiki/pdf/2 /space/main/1; do curl -s -b $U $B$p | grep -cE '<i>X[0-9]+</i>'; done   # 모두 0
+curl -s -b $U $B/wiki/2 | grep -o "htmlDownload([^)]*)"                       # 't'"<i>X03...'
+docker compose exec -T mysql mysql -uroot -ppass glider < backup.sql
 ```
 ### 가입·승인, 메일 제거, 로그 (2026-11-23, `10-security-cleanup`, `11-remove-mail`)
 ```bash

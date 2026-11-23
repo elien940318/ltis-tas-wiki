@@ -23,7 +23,7 @@
 							<c:forEach items="${entryList}" var="list" varStatus="stat">
 							<li>
 								<div class="title">
-									${list.we_user_nick}
+									${fn:escapeXml(list.we_user_nick)}
 								</div>
 								<div class="time">
 									${gf:articleDate(list.we_ins_date,'yyyy.MM.dd')}
@@ -53,7 +53,7 @@
 							<c:forEach items="${inviteList}" var="list" varStatus="stat">	 
 							<li>
 								<div class="title">
-									<a href="#">${list.we_user_nick}</a>
+									<a href="#">${fn:escapeXml(list.we_user_nick)}</a>
 								</div>
 								<div class="time">
 									${gf:articleDate(list.we_ins_date,'yyyy.MM.dd')}

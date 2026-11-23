@@ -45,9 +45,9 @@ taglib prefix="space" tagdir="/WEB-INF/tags/space" %>
 						<tr>
 							<td>${((nowPage-1)*10)+row.count}</td>
 							<td class="title">
-								<a href="/space/${spaceIdx}/board/${list.we_bbs_idx}">${list.we_bbs_title} (${list.row_num})</a>
+								<a href="/space/${spaceIdx}/board/${list.we_bbs_idx}">${fn:escapeXml(list.we_bbs_title)} (${list.row_num})</a>
 							</td>
-							<td>${list.we_ins_name}</td>
+							<td>${fn:escapeXml(list.we_ins_name)}</td>
 							<td>${gf:articleDate(list.we_ins_date,'yyyy.MM.dd')}</td>
 							<td>${list.we_hit_count}</td>
 						</tr>

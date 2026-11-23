@@ -23,13 +23,13 @@
 							<c:forEach items="${myFriendList }" var="myFriendList" varStatus="stat">
 							<li>
 								<div class="title">
-									<a href="javascript:viewProfile('${myFriendList.weTargetUserIdx }')">${myFriendList.weUserNick }</a>
+									<a href="javascript:viewProfile('${myFriendList.weTargetUserIdx }')">${fn:escapeXml(myFriendList.weUserNick)}</a>
 								</div>
 								<div class="time">
 									${myFriendList.weAddDate }
 								</div>
 								<div class="action">
-									<a style="cursor:pointer" name="delele_relation" title="${myFriendList.weTargetUserIdx }" user-name="${myFriendList.weUserNick }" role="button" class="btn-relation">인맥끊기</a>
+									<a style="cursor:pointer" name="delele_relation" title="${myFriendList.weTargetUserIdx }" user-name="${fn:escapeXml(myFriendList.weUserNick)}" role="button" class="btn-relation">인맥끊기</a>
 								</div>
 							</li>
 							</c:forEach>
@@ -52,7 +52,7 @@
 							<c:forEach items="${myConnectionList }" var="myConnectionList" varStatus="stat">	 
 							<li>
 								<div class="title">
-									<a href="javascript:viewProfile('${myConnectionList.weUserIdx }')">${myConnectionList.weUserNick }</a>
+									<a href="javascript:viewProfile('${myConnectionList.weUserIdx }')">${fn:escapeXml(myConnectionList.weUserNick)}</a>
 								</div>
 								<div class="time">
 									${myConnectionList.weAddDate }

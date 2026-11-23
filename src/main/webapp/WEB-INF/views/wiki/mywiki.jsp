@@ -18,7 +18,7 @@
 				</c:when>
 				<c:otherwise>
 				<c:forEach items="${spaceInfoList }" var="spaceInfoList" varStatus="stat">
-				<h3 class="tit-sec"><em>${spaceInfoList.weSpaceName}</em></h3>
+				<h3 class="tit-sec"><em>${fn:escapeXml(spaceInfoList.weSpaceName)}</em></h3>
 				<table class="history">
 					<colgroup>
 						<col style="width:auto;" />
@@ -40,7 +40,7 @@
 					<c:forEach items="${wikiLogVoList }" var="wikiLogVoList" varStatus="i">
 						<c:if test="${spaceInfoList.weSpaceIdx == wikiLogVoList.weSpaceIdx }">
 						<tr>
-							<td class="subject"  style="padding-left:10px"><a href="/wiki/${wikiLogVoList.weWikiIdx}">${wikiLogVoList.weWikiTitle}</a></td>
+							<td class="subject"  style="padding-left:10px"><a href="/wiki/${wikiLogVoList.weWikiIdx}">${fn:escapeXml(wikiLogVoList.weWikiTitle)}</a></td>
 							<td>${wikiLogVoList.weInsDate }</td>
 							<td>${wikiLogVoList.weWikiAgree }</td>
 							<td>${wikiLogVoList.weWikiViewCnt }</td>

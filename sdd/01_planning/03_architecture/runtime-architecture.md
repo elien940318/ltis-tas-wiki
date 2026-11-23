@@ -60,6 +60,13 @@
 - **새 경로를 만들면 기본으로 로그인이 필요하다.** 비로그인으로 열어야 하면 보안 설정에 명시하고 이유를 주석으로 적는다.
 - 거부: 비로그인은 로그인 화면(`/api/**`는 401 JSON), 로그인했지만 권한이 없으면 403. GET은 오류 화면(레이아웃 포함), 그 밖의 방식은 `sendError(403)`(레이아웃의 `c:import`가 POST로 불려 500이 나던 문제 때문), `/api/**`는 403 JSON.
 
+## 출력 이스케이프 (2026-11-23, R-025 3단계 몫)
+- 저장할 때는 이스케이프하지 않는다(DB에는 원문). **출력할 때 위치에 맞게 이스케이프한다.**
+- JSP의 HTML 본문·속성: `${fn:escapeXml(값)}`. 자르기·줄바꿈 변환과 함께 쓸 때는 `fn:escapeXml(gf:cut(값, n))`, `fn:replace(fn:escapeXml(값), lf, '<br/>')`.
+- JSP의 JS 문자열 안(`<script>`, `onclick="f('…')"`, `href="javascript:…"`): `${gf:js(값)}`(`GliderWikiFunctions.escapeJs`). 속성 안의 값은 JS 실행 전에 HTML 디코딩되므로 `fn:escapeXml`로는 막히지 않는다.
+- JS에서 서버 응답(JSON)으로 HTML 문자열을 만들 때: `GliderWiki.Utils.escapeHtml(값)`(`wiki.js`, 모든 레이아웃). JSON을 `<script>`에 넣을 때는 `eval('…')`로 감싸지 않고 그대로 대입한다.
+- 예외: 위키 본문(`we_wiki_markup`)과 그 목차 제목(`we_summary_title`, 파서가 `"`를 `&#34;`로 저장하고 앵커 `id`와 맞춰 씀)은 그대로 출력한다. 8단계(새니타이저)에서 다룬다. Spring 폼 태그(`form:input` 등)는 스스로 이스케이프하므로 감싸지 않는다.
+
 ## 화면과 서버의 통신 (2026-11-23, R-022)
 - 화면(JSP + jQuery)의 AJAX는 REST API(`/api/**`, JSON)를 부른다. 규칙과 API 목록은 `01_planning/05_api/api-conventions.md`, 화면 쪽 도우미는 `resource/glider/common/tas-api.js`.
 - **DWR은 없다**(R-022에서 삭제). 그 전에는 `/dwr/**`에 보안 규칙이 없어서 로그인 없이 회원 비밀번호 암호문·키까지 받을 수 있었다.
