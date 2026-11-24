@@ -3,6 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-033 |
+| 이후 변경 | `14-approve-default-group`(승인할 때 기본 그룹에 넣음) |
 | 계획 | `02_plan/01_feature/11-remove-mail.md` |
 | 검증 | `04_verify/01_feature/11-remove-mail.md` |
 | 구현일 | 2026-11-23 |

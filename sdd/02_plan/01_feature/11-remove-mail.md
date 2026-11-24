@@ -5,6 +5,7 @@
 | 요구사항 | R-033 (`01_planning/01_feature/requirements.md`) |
 | 로드맵 | 3단계 "Boot 이전 사전 정리"의 두 번째 작업 |
 | 상태 | 완료 (2026-11-23) |
+| 이후 변경 | `14-approve-default-group`(승인할 때 기본 그룹에 넣음) |
 | 작성일 | 2026-11-23 |
 | 구현 기록 | `03_build/01_feature/11-remove-mail.md` |
 | 검증 기록 | `04_verify/01_feature/11-remove-mail.md` |

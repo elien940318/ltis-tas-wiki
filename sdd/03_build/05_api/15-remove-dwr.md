@@ -3,6 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-022 |
+| 이후 변경 | `16-default-deny`(보안 기본 거부), `22-csrf`(`/api/**` CSRF 토큰), `23-space-permission`(공간 권한 검사) |
 | 계획 | `02_plan/05_api/15-remove-dwr.md` |
 | 검증 | `04_verify/05_api/15-remove-dwr.md` |
 | API 규칙 | `01_planning/05_api/api-conventions.md` |

@@ -4,6 +4,7 @@
 |---|---|
 | 요구사항 | R-003 (`01_planning/01_feature/requirements.md`) |
 | 상태 | 완료 (F8 인스톨러는 범위 밖, 남은 위험으로 기록) |
+| 이후 변경 | `07-maven`(Maven 빌드), `21-spring5-java11`(Tomcat 9·JDK 11 이미지), `24-spring-boot`(실행형 WAR `java -jar`) |
 | 작성일 | 2026-11-22 |
 | 기획 문서 | `01_planning/06_iac/local-dev-environment.md` |
 | 구현 기록 | `03_build/06_iac/02-local-mysql-container.md` |

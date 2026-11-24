@@ -5,6 +5,7 @@
 | 요구사항 | R-022 (`01_planning/01_feature/requirements.md`) |
 | 로드맵 | 3단계. 다음은 R-036(기본 거부, 2026-11-23 3단계로 앞당김) |
 | 상태 | 완료 (2026-11-23, 1~3차. 4차 R-036은 별도 계획) |
+| 이후 변경 | `16-default-deny`(보안 기본 거부), `22-csrf`(`/api/**` CSRF 토큰), `23-space-permission`(공간 권한 검사) |
 | 작성일 | 2026-11-23 |
 | 구현 기록 | `03_build/05_api/15-remove-dwr.md` |
 | 검증 기록 | `04_verify/05_api/15-remove-dwr.md` |

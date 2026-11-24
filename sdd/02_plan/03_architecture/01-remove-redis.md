@@ -4,6 +4,7 @@
 |---|---|
 | 요구사항 | R-001 (`01_planning/01_feature/requirements.md`) |
 | 상태 | 완료 (F8 인스톨러만 미확인, 남은 위험으로 기록) |
+| 이후 변경 | `03-remove-notification`(남은 알림 기능 전체 제거) |
 | 작성일 | 2026-11-22 |
 | 기획 문서 | `01_planning/03_architecture/runtime-architecture.md` (Redis 제거 반영) |
 | 구현 기록 | `03_build/03_architecture/01-remove-redis.md` |

@@ -5,6 +5,7 @@
 | 요구사항 | R-024 (`01_planning/01_feature/requirements.md`) |
 | 로드맵 | 3단계 "Boot 이전 사전 정리"의 첫 작업 (`03_architecture/06-refactoring-roadmap.md`) |
 | 상태 | 완료 (2026-11-23) |
+| 이후 변경 | `11-remove-mail`(메일 설정 화면 삭제) |
 | 작성일 | 2026-11-23 |
 | 구현 기록 | `03_build/09_security/10-security-cleanup.md` |
 | 검증 기록 | `04_verify/09_security/10-security-cleanup.md` |

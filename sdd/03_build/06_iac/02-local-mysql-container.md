@@ -3,6 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-003 (`01_planning/01_feature/requirements.md`) |
+| 이후 변경 | `07-maven`(Maven 빌드), `21-spring5-java11`(Tomcat 9·JDK 11 이미지), `24-spring-boot`(실행형 WAR `java -jar`) |
 | 계획 | `02_plan/06_iac/02-local-mysql-container.md` |
 | 일자 | 2026-11-22 |
 | 앱 코드 변경 | 없음 |

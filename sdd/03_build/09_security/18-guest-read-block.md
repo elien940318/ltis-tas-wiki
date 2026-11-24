@@ -3,6 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-041 |
+| 이후 변경 | `20-remove-remote-patch`(`/service/*` 삭제) |
 | 계획 | `02_plan/09_security/18-guest-read-block.md` |
 | 검증 | `04_verify/09_security/18-guest-read-block.md` |
 | 구현일 | 2026-11-23 |

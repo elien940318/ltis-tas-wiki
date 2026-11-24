@@ -3,6 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-001 (`01_planning/01_feature/requirements.md`) |
+| 이후 변경 | `03-remove-notification`(남은 알림 기능 전체 제거) |
 | 계획 | `02_plan/03_architecture/01-remove-redis.md` |
 | 커밋 | `6d92ce1` Remove Redis and realtime notification popup |
 | 일자 | 2026-11-22 |

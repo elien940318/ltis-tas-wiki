@@ -3,6 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-040 |
+| 이후 변경 | `24-spring-boot`(안전망 필터 등록을 `web.xml`에서 `TasWikiWebConfig`로) |
 | 계획 | `02_plan/03_architecture/17-transaction-leak.md` |
 | 검증 | `04_verify/03_architecture/17-transaction-leak.md` |
 | 구현일 | 2026-11-23 |

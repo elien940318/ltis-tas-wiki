@@ -4,6 +4,7 @@
 |---|---|
 | 요구사항 | R-005 (`01_planning/01_feature/requirements.md`) |
 | 상태 | 완료 (VS Code UI에서의 실제 디버깅은 미확인, 남은 위험으로 기록) |
+| 이후 변경 | `07-maven`(VS Code 작업·설정), `21-spring5-java11`(Java 11), `24-spring-boot`(디버그는 `TASWIKI_DEBUG` JDWP) |
 | 작성일 | 2026-11-22 |
 | 기획 문서 | `01_planning/06_iac/local-dev-environment.md` (VS Code 항목 추가) |
 | 구현 기록 | `03_build/06_iac/04-vscode-run.md` |

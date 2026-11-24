@@ -5,6 +5,7 @@
 | 요구사항 | R-036 (`01_planning/01_feature/requirements.md`) |
 | 로드맵 | 3단계 (2026-11-23 사용자 결정으로 4단계에서 앞당김). R-022(DWR 제거) 다음 |
 | 상태 | 완료 (2026-11-23) |
+| 이후 변경 | `18-guest-read-block`(비로그인 허용 경로 축소), `20-remove-remote-patch`(`/service/*` 삭제) |
 | 작성일 | 2026-11-23 |
 | 구현 기록 | `03_build/09_security/16-default-deny.md` |
 | 검증 기록 | `04_verify/09_security/16-default-deny.md` |

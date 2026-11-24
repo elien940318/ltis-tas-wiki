@@ -12,7 +12,9 @@
 ## 작업 방식 (sdd)
 - **새 요구사항은 작업 전에 `sdd/01_planning/01_feature/requirements.md`에 `R-NNN`으로 등록한다.** 작업 문서 헤더에 요구사항 ID를 적고, 끝나면 대장의 상태(완료)와 변경 이력을 갱신한다. 끝난 요구사항도 지우지 않는다(대장이 처리 이력이다).
 - 개발 작업은 `.claude/skills/sdd/SKILL.md` 순서를 따른다: 기획 확인(`sdd/01_planning`) → 계획(`sdd/02_plan/<section>/NN-<topic>.md`) → 구현 → 구현 기록(`sdd/03_build`) → 검증 기록(`sdd/04_verify`) → 커밋·푸시.
-- 같은 작업은 02_plan, 03_build, 04_verify에서 같은 파일 이름을 쓴다. 번호는 기존 작업 다음 번호를 쓴다.
+- 같은 작업은 02_plan, 03_build, 04_verify에서 같은 섹션, 같은 파일 이름을 쓴다. **번호는 섹션과 상관없는 sdd 전체 일련번호**이고 다음 번호는 작업 목록 `sdd/02_plan/README.md` 맨 위에 있다. 섹션은 작업이 주로 바꾸는 대상 하나로 고른다. 규칙은 `sdd/README.md` "문서 체계"(R-047).
+- **작업 기록(`NN-<topic>.md`)은 작업이 끝난 시점의 기록이다. 끝난 뒤 본문을 고치지 않는다.** 지금 상태는 `01_planning`에 둔다. 뒤 작업이 앞 작업의 결과를 바꾸면 앞 작업의 02_plan·03_build 헤더에 `| 이후 변경 | NN-topic(무엇) |` 행을 추가한다.
+- 작업 문서를 만들거나 헤더를 고치면 `sdd/99_toolchain/tasks/build_index.py`로 작업 목록을 다시 만들고, 커밋 전에 `--check`를 통과시킨다(명령은 그 폴더의 README).
 - `docs/` 폴더를 만들지 않는다. 문서는 모두 `sdd/`에 둔다.
 - 배포 환경(DEV/PROD)이 아직 없다. `05_operate`를 채우지 말고 검증 기록에 "배포하지 않음"이라고 적는다.
 - 회귀 범위는 `sdd/02_plan/10_test/regression_verification.md`에서 고르고, 검증 명령은 `sdd/04_verify/10_test/README.md`를 쓴다.

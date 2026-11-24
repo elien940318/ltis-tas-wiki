@@ -3,6 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-024 |
+| 이후 변경 | `11-remove-mail`(메일 설정 화면 삭제) |
 | 계획 | `02_plan/09_security/10-security-cleanup.md` |
 | 검증 | `04_verify/09_security/10-security-cleanup.md` |
 | 구현일 | 2026-11-23 |

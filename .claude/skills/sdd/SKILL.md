@@ -65,6 +65,8 @@ Do not use this skill for:
 ### 2. Create Or Update The Plan
 
 - Create or reuse a durable plan file under `sdd/02_plan/<section>/`.
+  - In this repo, follow `sdd/README.md` "문서 체계": the file name is `NN-<topic>.md` where `NN` is the next number across all of `sdd` (top of `sdd/02_plan/README.md`), the section is the one the task mainly changes, and the header table has `요구사항` and `상태` rows.
+  - Find earlier tasks on the same area (task index, ledger). If this task changes their result, plan to add `| 이후 변경 | ... |` to their 02_plan and 03_build headers when this task finishes.
 - Prefer the repo's planning scaffold if available.
 - The plan must include:
   - scope
@@ -114,7 +116,8 @@ Do not use this skill for:
   - `03_build/01_feature` for feature implementation summaries
   - `03_build/02_screen` for screen implementation summaries
   - `03_build/03_architecture`, `06_iac`, `10_test` for current-state cross-cutting summaries
-- Keep entries factual and current-state only: implemented scope, modules, assets, contracts, and current user-visible behavior.
+- Keep entries factual: implemented scope, modules, assets, contracts, and user-visible behavior as of this task's completion.
+- In this repo, task records (`NN-<topic>.md`) are snapshots and are not rewritten after the task ends. Current state belongs in `sdd/01_planning` (update it when the architecture or behavior changes). When this task changes an earlier task's result, add the `이후 변경` row to that earlier task's 02_plan and 03_build headers.
 
 ### 5. Record Verification
 
@@ -179,6 +182,7 @@ By the end of an implementation task, the expected trail is:
 - build summary written,
 - verification summary written, including selected regression scope and residual risk,
 - operate status updated if rollout occurred,
+- in this repo, task index regenerated and `sdd/99_toolchain/tasks/build_index.py --check` passing,
 - coherent git commit created and pushed,
 - publishable package/CLI인 경우 registry publish and latest verification completed unless the user explicitly forbade it.
 

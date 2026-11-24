@@ -3,6 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-011 (`01_planning/01_feature/requirements.md`) |
+| 이후 변경 | `21-spring5-java11`(라이브러리 버전, Tomcat 9), `24-spring-boot`(실행형 WAR) |
 | 계획 | `02_plan/03_architecture/07-maven.md` |
 | 검증 | `04_verify/03_architecture/07-maven.md` |
 | 날짜 | 2026-11-22 |
