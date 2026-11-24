@@ -62,7 +62,10 @@ docker-compose.yml
 | Context7 | `.mcp.json` `context7`: 원격 HTTP `https://mcp.context7.com/mcp`, 키 없음 | React·Vite·UI 라이브러리의 최신 문서. 로컬 프로세스가 필요 없다. 키 없이 동작한다(한도가 낮음. 필요하면 사용자 범위에 키, 저장소에는 넣지 않음) |
 | Playwright MCP | `.mcp.json` `playwright`: `cmd /c npx -y @playwright/mcp@0.0.84 --browser msedge --isolated --allowed-origins http://localhost:8080;http://localhost:5173 --output-dir .playwright-mcp` | Windows 11 기본 Edge(브라우저 내려받기 없음), 프로필을 디스크에 남기지 않음(평소 브라우저와 분리), 앱(8080)·Vite(5173)만 허용, 결과물은 git에서 제외한 `.playwright-mcp/`. 버전 고정 |
 
-- 프로젝트 범위 MCP라서 PC마다 Claude Code를 처음 열 때 한 번 승인한다(`claude mcp list`에 `Pending approval`이면 승인 전).
+- 프로젝트 범위 MCP라서 PC마다 한 번 승인한다(`claude mcp list`에 `Pending approval`이면 승인 전). 방법: 저장소 폴더에서 `claude`를 처음 실행할 때 뜨는 창, 세션 안의 `/mcp`, 또는 `.claude/settings.local.json`(PC별, git 제외)에 `"enabledMcpjsonServers": ["context7", "playwright"]`.
+- **Context7 API 키**(선택, 요청 한도를 늘림)는 저장소에 넣지 않고 **사용자 범위에 같은 이름·같은 주소로, 키는 헤더로** 등록한다. 같은 이름의 사용자 범위 설정이 `.mcp.json`보다 우선하고, 키가 없는 PC는 `.mcp.json`을 그대로 쓴다.
+  `claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp --header "CONTEXT7_API_KEY: <키>"`
+  로컬 `npx @upstash/context7-mcp --api-key <키>` 방식은 쓰지 않는다. 키가 명령 인자라 `claude mcp list` 출력과 프로세스 목록에 보이고, 주소가 달라 "defined in multiple scopes with different endpoints" 경고가 난다(2026-11-24 겪음).
 - `.mcp.json`은 Windows용(`cmd /c`)이다. macOS·Linux에서는 같은 인자로 `command`를 `npx`로 바꿔 사용자 범위(`claude mcp add --scope user`)에 추가한다.
 - 규칙(CLAUDE.md "꼭 지킬 것"): Context7에는 라이브러리 이름·주제만 보낸다. Playwright MCP는 로컬 주소·개발 계정에만 쓰고, 결과는 진단용이다. 검증 증거는 `99_toolchain/browser` 같은 다시 실행할 수 있는 스크립트로 남긴다.
 

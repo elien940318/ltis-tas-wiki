@@ -24,3 +24,6 @@ sdd/99_toolchain/dashboard/out/
 
 # Playwright MCP 결과물(스크린샷 등, R-048). 진단용이라 저장소에 남기지 않는다
 .playwright-mcp/
+
+# Claude Code PC별 설정(MCP 승인 등, R-048). 시크릿이 들어갈 수 있어 올리지 않는다
+.claude/settings.local.json
