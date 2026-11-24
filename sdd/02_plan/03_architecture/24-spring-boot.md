@@ -40,7 +40,7 @@
 | 5-1 | R-015 | Boot 2.7.18 실행형 WAR, `@ImportResource`, `web.xml` 이전, 자동 설정 정리, HikariCP·커넥터 8, logback, actuator health, Docker `java -jar` |
 | 5-2 | R-030 | `application.yml`로 설정 이전(`jdbc.properties`·`config.properties` 제거, 컨테이너의 `sed` 제거), 업로드·임시 파일 데이터 폴더와 Docker 볼륨 |
 | 5-3 | R-039 | Flyway V1 기준선, `migration/` 규칙을 Flyway로 바꾸고 `schema-management.md` 갱신 |
-| 5-4 | R-020 | compose·실행 문서 정리, 회귀 전체(R-026 브라우저, R-043 권한 행렬, curl 시나리오) |
+| 5-4 | R-020 | compose·실행 문서 정리, 회귀 전체(R-026 브라우저, R-043 권한 행렬, curl 시나리오), R-046 리뷰에서 찾은 2건 정리(아래 6항) |
 
 **제외**: Java 설정으로 옮기기, JSP 제거(9단계), 운영용 이미지·시크릿 분리(10단계), MySQL 8(11단계), Jackson 날짜 형식 변경
 
@@ -82,6 +82,7 @@
 4. 권한 행렬 재확인: `bash sdd/99_toolchain/permission/all.sh <백업>`(OK 38, !! 0).
 5. 그다음 5-3 Flyway: `flyway-core`(Boot 2.7 BOM 8.5.x, MySQL 5.7 지원), V1 = `table_definition_utf-8.sql` + `data_insert.sql` + `migration/` 적용 결과, `baseline-on-migrate: true`·`baseline-version: 1`, 빈 DB에서 초기 관리자 생성 확인, `schema-management.md` 갱신.
 6. 5-4: `runtime-architecture.md`(Boot·데이터 폴더·필터 등록·타입 핸들러), CLAUDE.md 실행 문구, `04_verify/10_test/README.md` B2 판정(`Started TasWikiApplication`), 회귀 전체 → 대장 R-015·R-030·R-039·R-020 상태, 대시보드 갱신.
+   - (2026-11-24 사용자 결정, R-046 시험 리뷰에서 발견. `04_verify/06_iac/25-subagents.md` "리뷰가 찾은 것") ① `WEB-INF/views/common/include/counter.jsp`: 실행형 WAR에서 null인 `application.getRealPath`를 쓰고 include하는 곳이 없다 → 지우거나 `TasWikiPaths`로 옮긴다(지우는 쪽이 기본안. 참조 검색에 `src/test` 포함). ② CLAUDE.md "꼭 지킬 것"의 비로그인 허용 문구(R-041)에 Docker 헬스 체크용 `/actuator/health`(GET) 예외를 적는다. `runtime-architecture.md`의 보안 설명도 같은 내용인지 확인한다.
 
 ## 검증 방법
 `04_verify/03_architecture/24-spring-boot.md`에 기록한다.

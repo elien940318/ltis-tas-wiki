@@ -274,3 +274,4 @@
 | 2026-11-24 | R-047 | 완료. 기존 작업 기록은 헤더 행만 추가(본문 그대로), 0장 기록 방법에 5번(작업 문서 칸에 여러 작업) 추가 | `04_verify/03_architecture/26-sdd-doc-rules.md` |
 | 2026-11-24 | R-047, R-037 | 보완: 대시보드를 갱신할 때마다 작업 기록(`04_verify/06_iac/12-progress-dashboard.md`)에 이력 행을 덧붙이던 방식이 R-047 규칙(작업 기록은 끝난 뒤 고치지 않음)과 맞지 않아, 갱신 이력을 `99_toolchain/dashboard/README.md`로 옮김(기존 6행 포함). 대시보드를 커밋 `10ab118` 기준으로 갱신 | `99_toolchain/dashboard/README.md` "갱신 이력" |
 | 2026-11-24 | R-046 | 완료. 시험: researcher가 `rollbackIfActive` 참조 35곳·테스트 3곳을 직접 grep과 같게 보고, reviewer가 커밋 `9902d12`에서 실제 문제 2건(쓰지 않는 `counter.jsp`의 `getRealPath`, CLAUDE.md 비로그인 허용 문구에 `/actuator/health` 예외 없음)을 찾음(거짓 위반 0), verifier의 B4 판정 줄이 메인 실행과 같음(33건·실패 0). 찾은 2건은 범위 밖이라 처리하지 않음 | `04_verify/06_iac/25-subagents.md` |
+| 2026-11-24 | R-015, R-020 | 범위 추가(5-4): R-046 시험 리뷰에서 찾은 쓰지 않는 `counter.jsp`의 `getRealPath` 정리, CLAUDE.md 비로그인 허용 문구에 `/actuator/health` 예외 명시 | 사용자 결정 "둘 다 5-4에서 정리", `02_plan/03_architecture/24-spring-boot.md` 6항 |
