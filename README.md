@@ -30,7 +30,7 @@
 ## 디렉터리 구조
 
 ```
-├─ pom.xml                  Maven 빌드 설정 (의존성, WAR 패키징)
+├─ pom.xml                  Maven 빌드 설정 (의존성, WAR 패키징, React 화면 빌드)
 ├─ src/
 │   ├─ main/
 │   │   ├─ java/            Java 소스 (패키지 com.ltis.taswiki, 시작 클래스 TasWikiApplication)
@@ -40,10 +40,12 @@
 │   │       │   └─ views/           JSP 화면
 │   │       └─ resource/    JS, CSS, 이미지 (업로드 파일은 웹앱 밖 데이터 폴더)
 │   └─ test/                단위 테스트 (java/, resources/)
+├─ frontend/                React 화면 (Vite·TypeScript·Mantine, 주소 /app/..., 빌드 결과는 WAR에 들어감)
 ├─ lib/repo/                Maven Central에 없는 jar 1개 (lib/repo/README.md)
 ├─ docker/                  로컬 Docker 환경 (앱 이미지·실행 스크립트, 개발 계정 시드 flyway-dev/)
 ├─ docker-compose.yml       로컬 MySQL·앱 컨테이너 정의
 ├─ .vscode/                 VS Code 실행·디버깅 설정
+├─ .mcp.json               Claude Code용 MCP 설정 (Context7, Playwright)
 └─ sdd/                     설계·계획·구현·검증·운영 문서
 ```
 

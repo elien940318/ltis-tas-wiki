@@ -30,8 +30,10 @@ CLAUDE.md에 아래 표에 없는 규칙이 새로 생겼으면 그 규칙도 �
 | 8 | Spring Boot | `getRealPath` 사용, 새 `Filter` 빈이 보안 체인 안에서 쓰이는데 자동 등록을 끄지 않았는지 |
 | 9 | MyBatis | HashMap 결과 쿼리의 파생 테이블 컬럼에 별칭(`a.col AS col`)이 있는지 |
 | 10 | 시크릿·메일 | 새 키·비밀번호·토큰, 메일 기능 코드(`javax.mail` 등)가 들어왔는지 |
-| 11 | 시그니처·삭제 | 지우거나 시그니처를 바꾼 심볼이 `src/test`에 남아 있는지(Grep). 있으면 B4가 필요하다고 적는다 |
+| 11 | 시그니처·삭제 | 지우거나 시그니처를 바꾼 심볼이 `src/test`·`frontend/src`에 남아 있는지(Grep). 있으면 B4가 필요하다고 적는다 |
 | 12 | sdd 문서 체계 (R-047) | 아래 "sdd 점검" |
+| 13 | React 화면 (R-019) | `frontend/src`에서 `fetch(`를 `src/api/client.ts` 밖에서 직접 쓰는지, `dangerouslySetInnerHTML`, 새 `/api` 응답이 camelCase 전용 VO인지, `package.json` 버전이 정확한 값(`^`·`~` 없음)이고 `package-lock.json`이 함께 바뀌었는지, 보안 XML에 `/app` 허용이 새로 생겼는지, 옮긴 화면의 옛 주소가 남아 이동시키는지 |
+| 14 | MCP (R-048) | `.mcp.json`에 키·토큰이 들어갔는지, `@playwright/mcp` 버전이 고정인지, `.playwright-mcp/`·`.claude/settings.local.json`이 커밋에 들어갔는지 |
 
 ### sdd 점검
 - `--check` 실행 (저장소 루트, Git Bash): `MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)":/repo -w /repo python:3-alpine python sdd/99_toolchain/tasks/build_index.py --check` → 마지막 줄 `OK`와 exit 0. 명령이 바뀌었을 수 있으니 `sdd/99_toolchain/tasks/README.md`를 먼저 본다. 이 명령 말고는 docker를 쓰지 않는다

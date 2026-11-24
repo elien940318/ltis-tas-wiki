@@ -20,7 +20,7 @@ model: sonnet
 
 ## 할 일
 1. **참조 검색**: Grep으로 아래 범위를 모두 찾는다. **`src/test`를 절대 빠뜨리지 않는다**(테스트가 깨져도 앱 컨테이너는 `-DskipTests`로 떠서 드러나지 않는다).
-   - `src/main/java`, `src/test`, `src/main/resources`(spring XML·매퍼 XML·`application.yml`), `src/main/webapp`(JSP·JS·태그 파일), `docker`, `pom.xml`
+   - `src/main/java`, `src/test`, `src/main/resources`(spring XML·매퍼 XML·`application.yml`), `src/main/webapp`(JSP·JS·태그 파일), `frontend/src`·`frontend/package.json`(React 화면, API 경로 문자열 포함, 2026-11-24 R-019), `docker`, `pom.xml`
    - 이름 그대로 쓴 곳 + 문자열로 쓴 곳(URL 경로 `"/wiki/edit"`, 매퍼 쿼리 ID, 빈 이름, JSP의 `${...}` 속성, JS의 AJAX 주소)
 2. **호출 경로**: Controller → Service → DAO → 매퍼 쿼리 순서로 따라간다. 다음과 엮이면 표시한다.
    - 공간에 딸린 데이터(공간·위키·게시판·첨부·댓글) → `SpacePermissionService` 검사 대상 (R-043)

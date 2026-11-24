@@ -8,7 +8,7 @@
 |---|---|---|
 | B1 | 전체 빌드 (Maven 컴파일·WAR 패키징) | `04_verify/10_test/README.md`의 B1 (`mvn package`) |
 | B2 | Spring 컨텍스트 기동 | 같은 문서의 B2 (`docker compose --profile app`). Root context, `applicationContext`, `rest` 서블릿 초기화 로그 확인 |
-| B3 | 금지 참조 0건 | 작업별로 지정한 grep 패턴. **검색 범위는 `src`(main·test 모두), `docker`, `pom.xml`. `src/test`를 빠뜨리지 않는다** |
+| B3 | 금지 참조 0건 | 작업별로 지정한 grep 패턴. **검색 범위는 `src`(main·test 모두), `frontend/src`(2026-11-24 R-019), `docker`, `pom.xml`. `src/test`를 빠뜨리지 않는다** |
 | B4 | 단위 테스트 | 같은 문서의 B4 (`mvn test`). 기준선(같은 문서의 판정 기준)보다 나빠지지 않아야 함. 코드를 지우거나 시그니처를 바꾸는 작업에서는 필수 |
 
 ## 2. 공통 화면 셸

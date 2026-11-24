@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-11-24 (R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
 
-화면(지금은 JSP + jQuery, 7단계부터 React)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
+화면(JSP + jQuery, 2026-11-24 7단계부터 옮긴 화면은 React)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 
 ## URL
 - 모두 `/api/`로 시작한다. 관리자 기능은 `/api/admin/`.
