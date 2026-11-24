@@ -1,6 +1,6 @@
 # REST API 규칙 (현재 기준)
 
-최종 갱신: 2026-11-24 (R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
+최종 갱신: 2026-11-25 (R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
 
 화면(JSP + jQuery, 2026-11-24 7단계부터 옮긴 화면은 React)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 
@@ -34,6 +34,7 @@
 | 403 | `CSRF_INVALID` | CSRF 토큰이 없거나 틀림(R-026). 화면은 새로고침(토큰 다시 받기) 뒤 다시 시도한다 |
 | 403 | `PASSWORD_CHANGE_REQUIRED` | 관리자가 비밀번호를 초기화해 바꾸기 전까지 쓸 수 없음(R-034). 화면은 `/user/password`로 이동한다
 | 404 | `NOT_FOUND` | 대상 없음. 경로 자체가 없으면 Tomcat 404 화면(JSON 아님) |
+| 409 | `CONFLICT` | 다른 사람이 먼저 바꿈(2026-11-25 R-016: 마크다운 위키 수정의 리비전 충돌). 화면은 최신 내용을 다시 읽게 안내한다 |
 | 405 | `METHOD_NOT_ALLOWED` | 요청 방식이 틀림 |
 | 500 | `INTERNAL_ERROR` | 그 밖의 서버 오류(메시지는 일반 문장, 자세한 내용은 서버 로그) |
 
@@ -63,6 +64,10 @@
 | POST | `/api/account/find-id` | 누구나 | `LoginService.findUserIdDWR` |
 | GET | `/api/me` → `{userIdx, userId, nick, grade, admin, passwordChangeRequired}` | 로그인 | — (2026-11-24 새, React 공통 레이아웃) |
 | GET | `/api/me/favorites` → `{spaces:[{spaceIdx, name, addedAt}], wikis:[{wikiIdx, spaceIdx, title, addedAt}]}` (지금 볼 수 있는 공간의 것만, R-043) | 로그인 | — (2026-11-24 새, JSP `/user/favorite` 대체) |
+| POST | `/api/markdown/render` `{markdown}` → `{html, headings:[{level, text, id}], mermaidCount}` (미리보기, 저장 안 함, 200,000자까지) | 로그인 | — (2026-11-25 새, R-016) |
+| GET | `/api/wikis/{wikiIdx}` → `{wikiIdx, spaceIdx, spaceName, title, format, revision, authorNick, updatedAt, canEdit, tags, markdown?, html?, headings?, mermaidCount?}` (`MARKDOWN` 문서만 원문·HTML. 조회수는 올리지 않음) | 위키 공간 조회 | — (2026-11-25 새) |
+| POST | `/api/spaces/{spaceIdx}/wikis` `{title, markdown, tags[]}` → `{wikiIdx, revision}` (공간의 맨 위 마크다운 문서) | 공간 수정 | — (2026-11-25 새) |
+| PUT | `/api/wikis/{wikiIdx}` `{title, markdown, tags[], editReason?, baseRevision}` → `{wikiIdx, revision}` (리비전이 다르면 409 `CONFLICT`, 옛 형식 문서는 400) | 위키 공간 수정 | — (2026-11-25 새) |
 | GET | `/api/users?nick=&email=&name=` | 로그인 | `CommonService.getWeUserList` |
 | GET | `/api/groups` | 로그인 | `CommonService.getGroupList` |
 | POST | `/api/friends` `{targetUserIdx}` | 로그인 | `WikiFunctionService.addUserFriend` |

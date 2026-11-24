@@ -22,14 +22,14 @@ mvnc -q -DskipTests package; echo "mvn exit=$?"
 ```bash
 mvnc test | grep -E "Tests run:|FAIL|BUILD"
 ```
-판정 (2026-11-24, `29-react-foundation` 기준선): 자바 `Tests run: 56, Failures: 0, Errors: 0, Skipped: 0`, 화면(Vitest) `Test Files  2 passed (2)`·`Tests  12 passed (12)`, `BUILD SUCCESS`.
-- 테스트 클래스 15개: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3), `SpacePermissionServiceTest`(9), `GliderwikiHandlerExceptionResolverTest`(5), `V2__bcrypt_passwordsTest`(4), `PasswordServiceTest`(5), `PasswordChangeRequiredInterceptorTest`(6), `RememberMeKeyTest`(2), `MeApiVoTest`(3), `FrontendControllerTest`(2) — 17개. 모두 테스트 대상 클래스와 같은 패키지에 있다.
+판정 (2026-11-25, `30-markdown-engine` 기준선): 자바 `Tests run: 69, Failures: 0, Errors: 0, Skipped: 0`, 화면(Vitest) `Test Files  2 passed (2)`·`Tests  12 passed (12)`, `BUILD SUCCESS`.
+- 테스트 클래스: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3), `SpacePermissionServiceTest`(9), `GliderwikiHandlerExceptionResolverTest`(5), `V2__bcrypt_passwordsTest`(4), `PasswordServiceTest`(5), `PasswordChangeRequiredInterceptorTest`(6), `RememberMeKeyTest`(2), `MeApiVoTest`(3), `FrontendControllerTest`(2), `MarkdownRendererTest`(10), `WikiDraftTest`(3) — 19개. 모두 테스트 대상 클래스와 같은 패키지에 있다.
 - 화면 테스트 2개(`frontend/src`): `api/client.test.ts`(8: CSRF 헤더, 오류 해석, 401·비밀번호 변경 이동, 로그아웃), `pages/FavoritesPage.test.tsx`(4: 목록·링크, 빈 목록, 삭제 확인 → DELETE + CSRF → 다시 조회, 조회 실패 안내). `mvn test`의 `test` 단계에서 `npm test`로 돈다(`-DskipTests`·`-Dskip.frontend=true`면 건너뜀).
 - **테스트가 하나라도 실패하면 빌드가 실패한다**(`BUILD FAILURE`, exit 1). 실패를 무시하는 설정은 없다.
 - 테스트는 DB·네트워크 없이 돈다(Mockito, 순수 단위 테스트). `src/test`에 `main` 프로그램이나 `@Ignore`를 두지 않는다.
 
 실패·오류가 하나라도 있거나 실행 수가 줄면 회귀다. 테스트를 추가하면 이 판정 숫자를 함께 갱신한다.
-- 이력: 2026-11-22 `09-test-cleanup` 기준선은 16건(클래스 8개). 2026-11-23 R-040에서 6건, R-025에서 2건(`gf:js`) 추가, R-043에서 9건(공간 권한 판정), 2026-11-24 R-044에서 5건(화면 오류 응답) 추가, R-018·R-034에서 `SecretKeyPBECipherTest`(4)를 지우고 17건(V2 변환·비밀번호·변경 강제·자동 로그인 키) 추가, R-019에서 자바 5건(새 API VO·React 시작 파일)과 화면 테스트 12건 추가.
+- 이력: 2026-11-22 `09-test-cleanup` 기준선은 16건(클래스 8개). 2026-11-23 R-040에서 6건, R-025에서 2건(`gf:js`) 추가, R-043에서 9건(공간 권한 판정), 2026-11-24 R-044에서 5건(화면 오류 응답) 추가, R-018·R-034에서 `SecretKeyPBECipherTest`(4)를 지우고 17건(V2 변환·비밀번호·변경 강제·자동 로그인 키) 추가, R-019에서 자바 5건(새 API VO·React 시작 파일)과 화면 테스트 12건 추가, 2026-11-25 R-016에서 13건(마크다운 렌더링·새니타이저·링크 목록, 저장 값 검사) 추가.
 - 이력: Maven 도입 직후(`07-maven`)는 `Tests run: 30, Failures: 2, Skipped: 4`였다. 실패 2건(예제 `CalculatorTest`)과 Skipped 4건(동작하지 않는 Spring 컨텍스트 테스트)은 `09-test-cleanup`에서 테스트가 아닌 파일과 함께 지웠다.
 
 ## B2. 기동 (DB 연결)
@@ -214,6 +214,18 @@ pc $U -X DELETE -w ' %{http_code}\n' $B/api/favorites/SPACE/1                   
 - 권한: `99_toolchain/permission/all.sh`의 목록 실측에서 `/api/me/favorites`가 `stranger[]`(권한 잃은 비공개 공간 즐겨찾기가 보이지 않음).
 - 화면 동작: `bash sdd/99_toolchain/browser/run.sh react`(로그인 → `/user/favorite` → 삭제 → 화면 안 이동·404 → 로그아웃 → 비로그인 접근 → 로그인 뒤 복귀). 판정 "403 또는 토큰 없음 0", 콘솔·페이지 오류 0.
 - 개발 서버: PC에서 `npm run dev` 뒤 `http://localhost:5173/app/favorites`가 같은 데이터로 열리고 삭제가 된다(프록시, CSRF). 로그인 뒤 이동이 5173에 머문다.
+
+## 마크다운 위키 확인 (F19, 2026-11-25 R-016)
+앱이 떠 있어야 한다. 위키를 만들고 고치므로 개발 DB를 백업한 뒤 실행하고 끝나면 되돌린다. `MSYS_NO_PATHCONV=1`을 켜지 않는다.
+```bash
+docker compose exec -T mysql mysqldump -uroot -ppass --single-transaction --default-character-set=utf8 glider > backup.sql
+bash sdd/99_toolchain/markdown/api.sh | tee f19.txt
+grep -c "^OK" f19.txt; grep "^!!" f19.txt          # 53, 없음
+docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
+```
+판정(2026-11-25): `!!` 없음. 미리보기(표·알림 블록·Mermaid 코드 블록, script·onerror·javascript: 없음), 작성(형식 `MARKDOWN`, 원문 md5가 보낸 값과 같음, 제목·링크·각주·태그 파생 행), 조회(원문·html·태그, html에 위험 값 없음), 수정(리비전 2, `WE_WIKI_BAK`에 형식 `MARKDOWN`과 이전 원문, 이전 리비전 파생 행 `N`), 옛 리비전 409 `CONFLICT`, 비로그인 401, CSRF 없음 403, 빈 제목·`baseRevision` 없음·200,000자 초과 400, 없는 위키 404, 옛 편집기로 만든 문서 `GLIDER`(조회 API는 HTML을 내보내지 않음, 마크다운 API 수정 400, 옛 편집기 수정은 그대로).
+- 권한: `99_toolchain/permission/all.sh`의 "마크다운 위키 API" 11줄(stranger·viewer 작성·수정 403, stranger 조회 403, editor 작성·수정 200·옛 리비전 409, 옛 편집기 열기 302·저장 FAIL).
+- 렌더링 결과의 모양과 XSS 사례는 단위 테스트 `MarkdownRendererTest`(B4)가 고정한다.
 
 ## 초기 관리자 확인 (F8)
 

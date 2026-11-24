@@ -53,5 +53,6 @@
 		<mapper resource="com/ltis/taswiki/sql/MainManage.xml" />
 		<mapper resource="com/ltis/taswiki/sql/WikiManage.xml" />
 		<mapper resource="com/ltis/taswiki/sql/BoardManage.xml" />
+		<mapper resource="com/ltis/taswiki/sql/MarkdownWiki.xml" />
 	</mappers>
 </configuration>

@@ -1,6 +1,6 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-24 (React 화면 기반 R-019 7단계 `02_plan/03_architecture/29-react-foundation.md`; 비밀번호 BCrypt·계정 R-018·R-034 `02_plan/09_security/27-bcrypt-account.md`; Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
+최종 갱신: 2026-11-25 (마크다운 위키 엔진 R-016 8단계 `02_plan/01_feature/30-markdown-engine.md`; React 화면 기반 R-019 7단계 `02_plan/03_architecture/29-react-foundation.md`; 비밀번호 BCrypt·계정 R-018·R-034 `02_plan/09_security/27-bcrypt-account.md`; Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
@@ -15,6 +15,7 @@
 | 헬스 체크 | actuator `/actuator/health`(DB 포함)만 연다. 비로그인 GET 허용. 그 밖의 actuator 끝점은 꺼져 있다 | `application.yml`, 보안 XML |
 | 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`, `spring-boot-maven-plugin` repackage). Central에 없는 jar 1개(flexjson 1.9.2)는 저장소 안의 `lib/repo`. React 화면은 같은 `mvn package` 안에서 `frontend-maven-plugin`이 Node 26.13.1로 빌드해 WAR의 `/app/`에 넣는다(아래 "프런트엔드") | `pom.xml`, `lib/repo/README.md` |
 | 화면 | JSP + jQuery(대부분)와 **React 19**(옮긴 화면, 주소 `/app/**`, 2026-11-24 R-019 7단계부터): Vite 8, TypeScript 5.9, React Router 7, TanStack Query 5, Mantine 9. 버전은 정확한 값으로 고정 | `frontend/package.json`, `package-lock.json` |
+| 마크다운 | flexmark 0.64.8(GFM 확장·각주) + OWASP Java HTML Sanitizer 20261107.1. 문서 형식 `GLIDER`/`MARKDOWN`(2026-11-25 R-016, 아래 "마크다운 위키") | `pom.xml`, `web/wiki/markdown` |
 | Java 패키지 | `com.ltis.taswiki` (원본 `org.gliderwiki`에서 변경). 클래스 이름의 `Gliderwiki*`, DB 이름 `glider`는 원본 그대로 | `src/main/java/com/ltis/taswiki` |
 | 컨텍스트 경로 | `/`(ROOT). JSP가 `/resource/...` 같은 절대 경로를 씀 | `application.yml` |
 
@@ -104,7 +105,7 @@
 - JSP의 HTML 본문·속성: `${fn:escapeXml(값)}`. 자르기·줄바꿈 변환과 함께 쓸 때는 `fn:escapeXml(gf:cut(값, n))`, `fn:replace(fn:escapeXml(값), lf, '<br/>')`.
 - JSP의 JS 문자열 안(`<script>`, `onclick="f('…')"`, `href="javascript:…"`): `${gf:js(값)}`(`GliderWikiFunctions.escapeJs`). 속성 안의 값은 JS 실행 전에 HTML 디코딩되므로 `fn:escapeXml`로는 막히지 않는다.
 - JS에서 서버 응답(JSON)으로 HTML 문자열을 만들 때: `GliderWiki.Utils.escapeHtml(값)`(`wiki.js`, 모든 레이아웃). JSON을 `<script>`에 넣을 때는 `eval('…')`로 감싸지 않고 그대로 대입한다.
-- 예외: 위키 본문(`we_wiki_markup`)과 그 목차 제목(`we_summary_title`, 파서가 `"`를 `&#34;`로 저장하고 앵커 `id`와 맞춰 씀)은 그대로 출력한다. 8단계(새니타이저)에서 다룬다. Spring 폼 태그(`form:input` 등)는 스스로 이스케이프하므로 감싸지 않는다.
+- 예외: 위키 본문(`we_wiki_markup`)과 그 목차 제목(`we_summary_title`, 파서가 `"`를 `&#34;`로 저장하고 앵커 `id`와 맞춰 씀)은 그대로 출력한다. 마크다운 문서(2026-11-25 R-016)의 `we_wiki_markup`은 저장할 때 새니타이저를 거친 값이라 안전하다(아래 "마크다운 위키"). 옛 형식 문서는 변환(8-1) 전까지 그대로다. Spring 폼 태그(`form:input` 등)는 스스로 이스케이프하므로 감싸지 않는다.
 
 ## 공간 권한 (2026-11-23, R-043)
 - 공간의 조회·수정 권한은 각각 `ALLGROUP`(로그인한 모두) / `GROUP`(지정 그룹) / `USER`(지정 회원)이고, 개설자는 `we_admin_idx`다. **서버가 판정한다**: `SpacePermissionService`(`web/space/service`). 화면 메뉴의 확인(`/api/authority/wiki`, `/space/checkSearchSpaceInfo`)도 같은 판정을 쓰지만 표시용일 뿐이다.
@@ -141,6 +142,17 @@
 - 빌드(`pom.xml`): `frontend/`를 빌드 폴더로 복사(`initialize`, 컨테이너의 소스 마운트가 읽기 전용) → Node 설치·`npm ci`·`npm run build`(`generate-resources`, 출력 `${build.dir}/frontend-dist`, Node·npm 캐시는 Maven 로컬 저장소 = 볼륨 `m2-cache`) → `npm test`(`test`) → WAR `webResources`로 `app/`. `-Dskip.frontend=true`(앱 컨테이너는 `TASWIKI_SKIP_FRONTEND=true`)면 모두 건너뛰고 `/app`은 404. `-DskipTests`면 화면 테스트도 건너뛴다. Node 26은 `libatomic`이 필요해 앱 이미지에 넣었다.
 - 개발: PC의 Vite 개발 서버(`frontend/`에서 `npm run dev`, `http://localhost:5173/app/`). `/app` 밖의 요청은 모두 앱(8080)으로 넘기고 Host를 바꾸지 않아 로그인 뒤 이동도 5173에 머문다. 사용법은 `01_planning/06_iac/local-dev-environment.md`.
 - 테스트: Vitest + jsdom + Testing Library(`frontend/src/**/*.test.ts(x)`). `mvn test`(B4)에 들어간다.
+
+## 마크다운 위키 (2026-11-25 R-016 8단계, 30에서 서버 몫)
+- **문서 형식 두 가지**: `WE_WIKI.WE_WIKI_FORMAT`(V3) `GLIDER`(옛 자체 태그 문서, 기존 문서 전부)·`MARKDOWN`. 리비전 백업 `WE_WIKI_BAK`도 형식을 남긴다. 옛 문서는 변환 도구(8-1, R-017)를 돌리기 전까지 옛 JSP 편집기·태그 파서를 쓴다.
+- **형식 컬럼은 자체 ORM 엔티티(`WeWiki`)에 넣지 않는다.** 자체 ORM은 INSERT·UPDATE에 모든 컬럼을 넣으므로 엔티티에 있으면 형식을 모르는 옛 경로(조회수 증가 등)가 값을 덮어쓴다. `MarkdownWiki.xml`(`MarkdownWikiDao`)에서만 읽고 쓰고, 옛 경로의 INSERT는 기본값 `GLIDER`가 된다.
+- **원문 보존**: 마크다운 문서의 `WE_WIKI_TEXT`는 받은 그대로 저장한다(서버가 고치지 않음). `WE_WIKI_MARKUP`에는 새니타이즈한 HTML을 두고(옛 목록 요약·JSP 보기·내보내기용), API는 읽을 때마다 원문을 다시 렌더링한다.
+- **렌더링** `MarkdownRenderer`(`web/wiki/markdown`, 빈 `markdownRenderer`): flexmark 0.64.8, CommonMark + GFM(표·취소선·작업 목록·자동 링크) + 각주 + 제목 id + GitHub 알림 블록(`> [!NOTE]` 등, flexmark에 없어 직접 확장 → `div.markdown-alert`). ```` ```mermaid ```` 블록은 `<pre><code class="language-mermaid">`로 두고 화면이 그린다. 원문 최대 200,000자.
+- **새니타이저** `MarkdownHtmlPolicy`(OWASP Java HTML Sanitizer, 허용 목록): 렌더링 결과 전체를 거른다. 원문 HTML은 `sup`·`sub`·`u`·`details`·`summary` 등 허용 목록만 남고 스크립트·이벤트 속성·`javascript:`·`iframe`·임의 `style`(표 정렬 `text-align` 말고)·임의 `class`(렌더러가 만드는 것 말고)는 지운다. 링크는 `http`·`https`·`mailto`·상대 주소, 모든 링크에 `rel="nofollow noopener"`. **화면에 넣어도 되는 HTML은 이 결과뿐이다.**
+- **파생 데이터**: 구문 트리에서 제목 → `WE_WIKI_SUMMARY`(`h1`~`h6`), 링크 → `WE_WIKI_LINK`(새니타이저와 같은 스킴만, 같은 주소 한 번, `we_link_text`는 이스케이프해 만듦), 각주 → `WE_WIKI_NOTE`. 수정하면 이전 리비전 행은 `N`, 새 리비전으로 다시 넣는다. `WE_WIKI_GRAPH`는 쓰지 않는다.
+- **저장** `MarkdownWikiService`(`@Transactional`, R-040): 작성은 공간의 맨 위 글만(하위 글은 31 뒤). 수정은 `SELECT … FOR UPDATE`로 잠그고 편집을 시작한 리비전(`baseRevision`)이 지금과 다르면 409 `CONFLICT`(늦게 저장한 쪽이 앞 저장을 덮어쓰지 않음). 이전 본은 `insertSelectedWikiBak`, 작성·수정 기록(`WE_WIKI_LOG` I·U)과 포인트는 옛 저장과 같다.
+- **옛 경로와의 공존**: JSP 편집 화면(`GET /wiki/edit/{idx}`)은 마크다운 문서를 보기로 보내고, 옛 저장(`POST /wiki/edit`)은 FAIL로 거부한다(태그 파서가 원문을 망가뜨림). JSP 보기는 31 전까지 새니타이즈된 `WE_WIKI_MARKUP`을 보여 준다. 조회 API는 옛 문서의 HTML(새니타이즈 안 됨)을 내보내지 않는다.
+- API는 `api-conventions.md`(`/api/markdown/render`, `/api/wikis/{idx}`, `/api/spaces/{idx}/wikis`). 화면(CodeMirror 6 편집기, Mermaid)은 31.
 
 ## 화면과 서버의 통신 (2026-11-23, R-022)
 

@@ -35,6 +35,11 @@ public class ApiException extends RuntimeException {
 		return new ApiException(HttpServletResponse.SC_UNAUTHORIZED, "UNAUTHORIZED", "로그인이 필요합니다.");
 	}
 
+	/** 409: 다른 사람이 먼저 바꿈(리비전 충돌 등, 2026-11-25 R-016) */
+	public static ApiException conflict(String message) {
+		return new ApiException(HttpServletResponse.SC_CONFLICT, "CONFLICT", message);
+	}
+
 	public static ApiException forbidden() {
 		return new ApiException(HttpServletResponse.SC_FORBIDDEN, "FORBIDDEN", "권한이 없습니다.");
 	}

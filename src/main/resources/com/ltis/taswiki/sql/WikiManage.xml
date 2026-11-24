@@ -195,6 +195,7 @@
 		     , WE_UPD_USER
 		     , WE_UPD_DATE
 		     , WE_MOV_DATE
+		     , WE_WIKI_FORMAT
 		)
 		SELECT (
 		        SELECT IFNULL(MAX(LAST_INSERT_ID(WE_BAK_IDX)) + 1, 1) as WE_BAK_IDX
@@ -215,6 +216,7 @@
 		      , WE_UPD_USER
 		      , WE_UPD_DATE
 		      , NOW()
+		      , WE_WIKI_FORMAT
 		  FROM WE_WIKI
 		 WHERE WE_WIKI_IDX = #{we_wiki_idx}
 	</insert>

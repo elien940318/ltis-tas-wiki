@@ -1,0 +1,205 @@
+package com.ltis.taswiki.api;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import com.ltis.taswiki.web.domain.WeSpace;
+import com.ltis.taswiki.web.domain.WeWikiTag;
+import com.ltis.taswiki.web.space.service.SpacePermissionService;
+import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
+import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownRenderer;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiService;
+import com.ltis.taswiki.web.wiki.markdown.RenderedMarkdown;
+import com.ltis.taswiki.web.wiki.markdown.WikiDraft;
+
+/**
+ * 마크다운 위키 문서 API (R-016 8단계, 30-markdown-engine). React 위키 화면(31)이 쓴다.
+ * 새 API라서 camelCase 전용 값으로 내보낸다. 회원은 로그인 세션, 공간은 서버가 위키 번호로 찾는다(R-043).
+ * 화면에 넣을 수 있는 HTML은 서버 렌더러가 새니타이즈한 값(html)뿐이다. 옛 형식(GLIDER) 문서의 HTML은 내보내지 않는다.
+ */
+@Controller
+public class MarkdownWikiApiController {
+
+	@Resource(name = "markdownRenderer")
+	private MarkdownRenderer markdownRenderer;
+
+	@Resource(name = "markdownWikiService")
+	private MarkdownWikiService markdownWikiService;
+
+	@Resource(name = "spacePermissionService")
+	private SpacePermissionService spacePermissionService;
+
+	/** 미리보기(저장하지 않음) */
+	@RequestMapping(value = "/api/markdown/render", method = RequestMethod.POST)
+	@ResponseBody
+	public Map<String, Object> render(@LoginUser MemberSessionVo loginUser, @RequestBody RenderRequest request) {
+		ApiResponses.requireLogin(loginUser);
+		String markdown = request.getMarkdown() == null ? "" : request.getMarkdown();
+		if (markdown.length() > MarkdownRenderer.MAX_LENGTH) {
+			throw ApiException.badRequest("본문은 " + MarkdownRenderer.MAX_LENGTH + "자까지 쓸 수 있습니다.");
+		}
+		RenderedMarkdown rendered = markdownRenderer.render(markdown);
+		Map<String, Object> data = new LinkedHashMap<String, Object>();
+		data.put("html", rendered.getHtml());
+		data.put("headings", headings(rendered));
+		data.put("mermaidCount", rendered.getMermaidCount());
+		return ApiResponses.ok(data);
+	}
+
+	/** 위키 문서 조회. 조회수는 올리지 않는다 */
+	@RequestMapping(value = "/api/wikis/{wikiIdx}", method = RequestMethod.GET)
+	@ResponseBody
+	public Map<String, Object> get(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx) throws Throwable {
+		ApiResponses.requireLogin(loginUser);
+		WeSpace space = spacePermissionService.requireView(loginUser, spacePermissionService.spaceOfWiki(wikiIdx));
+		Map<String, Object> row = markdownWikiService.getWiki(wikiIdx);
+		if (row == null) {
+			throw ApiException.notFound("위키를 찾을 수 없습니다.");
+		}
+		String format = (String) row.get("format");
+		int revision = ((Number) row.get("revision")).intValue();
+
+		Map<String, Object> data = new LinkedHashMap<String, Object>();
+		data.put("wikiIdx", wikiIdx);
+		data.put("spaceIdx", row.get("spaceIdx"));
+		data.put("spaceName", row.get("spaceName"));
+		data.put("title", row.get("title"));
+		data.put("format", format);
+		data.put("revision", revision);
+		data.put("authorNick", row.get("authorNick"));
+		data.put("updatedAt", row.get("updatedAt"));
+		data.put("canEdit", spacePermissionService.canEdit(loginUser, space));
+		List<String> tags = new ArrayList<String>();
+		for (WeWikiTag tag : markdownWikiService.getTags(wikiIdx, revision)) {
+			tags.add(tag.getWe_tag());
+		}
+		data.put("tags", tags);
+		if (MarkdownWikiService.FORMAT_MARKDOWN.equals(format)) {
+			String markdown = (String) row.get("markdown");
+			RenderedMarkdown rendered = markdownRenderer.render(markdown);
+			data.put("markdown", markdown);
+			data.put("html", rendered.getHtml());
+			data.put("headings", headings(rendered));
+			data.put("mermaidCount", rendered.getMermaidCount());
+		}
+		return ApiResponses.ok(data);
+	}
+
+	/** 새 마크다운 위키(공간의 맨 위 글) */
+	@RequestMapping(value = "/api/spaces/{spaceIdx}/wikis", method = RequestMethod.POST)
+	@ResponseBody
+	public Map<String, Object> create(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
+			@RequestBody WikiRequest request, HttpServletRequest http) throws Throwable {
+		ApiResponses.requireLogin(loginUser);
+		spacePermissionService.requireEdit(loginUser, spaceIdx);
+		WikiDraft draft = WikiDraft.of(request.getTitle(), request.getMarkdown(), request.getTags(), null);
+		int wikiIdx = markdownWikiService.create(loginUser, spaceIdx, draft, http.getRemoteAddr());
+		Map<String, Object> data = new LinkedHashMap<String, Object>();
+		data.put("wikiIdx", wikiIdx);
+		data.put("revision", 1);
+		return ApiResponses.ok(data);
+	}
+
+	/** 마크다운 위키 수정. baseRevision은 편집을 시작할 때의 리비전(다르면 409 CONFLICT) */
+	@RequestMapping(value = "/api/wikis/{wikiIdx}", method = RequestMethod.PUT)
+	@ResponseBody
+	public Map<String, Object> update(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx,
+			@RequestBody WikiRequest request, HttpServletRequest http) throws Throwable {
+		ApiResponses.requireLogin(loginUser);
+		spacePermissionService.requireEditWiki(loginUser, wikiIdx);
+		if (request.getBaseRevision() == null) {
+			throw ApiException.badRequest("편집을 시작한 리비전(baseRevision)이 없습니다.");
+		}
+		WikiDraft draft = WikiDraft.of(request.getTitle(), request.getMarkdown(), request.getTags(), request.getEditReason());
+		int revision = markdownWikiService.update(loginUser, wikiIdx, draft, request.getBaseRevision(), http.getRemoteAddr());
+		Map<String, Object> data = new LinkedHashMap<String, Object>();
+		data.put("wikiIdx", wikiIdx);
+		data.put("revision", revision);
+		return ApiResponses.ok(data);
+	}
+
+	private static List<Map<String, Object>> headings(RenderedMarkdown rendered) {
+		List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
+		for (RenderedMarkdown.Heading h : rendered.getHeadings()) {
+			Map<String, Object> item = new LinkedHashMap<String, Object>();
+			item.put("level", h.getLevel());
+			item.put("text", h.getText());
+			item.put("id", h.getId());
+			list.add(item);
+		}
+		return list;
+	}
+
+	public static class RenderRequest {
+		private String markdown;
+
+		public String getMarkdown() {
+			return markdown;
+		}
+
+		public void setMarkdown(String markdown) {
+			this.markdown = markdown;
+		}
+	}
+
+	public static class WikiRequest {
+		private String title;
+		private String markdown;
+		private List<String> tags;
+		private String editReason;
+		private Integer baseRevision;
+
+		public String getTitle() {
+			return title;
+		}
+
+		public void setTitle(String title) {
+			this.title = title;
+		}
+
+		public String getMarkdown() {
+			return markdown;
+		}
+
+		public void setMarkdown(String markdown) {
+			this.markdown = markdown;
+		}
+
+		public List<String> getTags() {
+			return tags;
+		}
+
+		public void setTags(List<String> tags) {
+			this.tags = tags;
+		}
+
+		public String getEditReason() {
+			return editReason;
+		}
+
+		public void setEditReason(String editReason) {
+			this.editReason = editReason;
+		}
+
+		public Integer getBaseRevision() {
+			return baseRevision;
+		}
+
+		public void setBaseRevision(Integer baseRevision) {
+			this.baseRevision = baseRevision;
+		}
+	}
+}

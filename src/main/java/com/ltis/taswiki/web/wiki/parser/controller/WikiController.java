@@ -78,6 +78,7 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.TempUploadVo;
 import com.ltis.taswiki.web.vo.WikiLogVo;
 import com.ltis.taswiki.web.wiki.common.service.CommonService;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiService;
 import com.ltis.taswiki.web.wiki.parser.service.WikiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -129,6 +130,14 @@ public class WikiController {
 	// R-043: 공간 권한의 서버 판정
 	@Resource(name = "spacePermissionService")
 	private SpacePermissionService spacePermissionService;
+
+	// R-016: 마크다운 문서는 옛 편집기(태그 파서)로 저장하지 않는다(원문이 망가진다)
+	@Resource(name = "markdownWikiService")
+	private MarkdownWikiService markdownWikiService;
+
+	private boolean isMarkdown(Integer wikiIdx) {
+		return wikiIdx != null && MarkdownWikiService.FORMAT_MARKDOWN.equals(markdownWikiService.getFormat(wikiIdx));
+	}
 
 	/** 위키 댓글의 수정·삭제: 댓글이 이 위키의 것이고, 작성자 또는 공간 개설자·등급 9 (R-043) */
 	private void requireCommentAuthorOrManager(MemberSessionVo loginUser, WeWikiComment comment, Integer wikiIdx, String commentIdx) throws Throwable {
@@ -463,6 +472,10 @@ public class WikiController {
 		// R-043: 위키의 실제 공간으로 수정 권한을 본다
 		wikiForm.setWe_space_idx(spacePermissionService.spaceOfWiki(wikiIdx));
 		spacePermissionService.requireEdit(loginUser, wikiForm.getWe_space_idx());
+		if (isMarkdown(wikiIdx)) {
+			// R-016: 마크다운 문서는 옛 편집기로 열지 않는다(31에서 React 편집 화면으로)
+			return "redirect:/wiki/" + wikiIdx;
+		}
 		WeSpace searchSpace = new WeSpace();
 		searchSpace.setWe_use_yn("Y");
 		searchSpace.setWe_space_idx(wikiForm.getWe_space_idx());
@@ -672,6 +685,13 @@ public class WikiController {
 		// R-043: 위키의 실제 공간으로 수정 권한을 본다(폼의 공간 번호를 믿지 않음. 다른 공간으로 옮겨지지 않게 덮어씀)
 		wikiForm.setWe_space_idx(spacePermissionService.spaceOfWiki(wikiForm.getWe_wiki_idx()));
 		spacePermissionService.requireEdit(loginUser, wikiForm.getWe_space_idx());
+		if (isMarkdown(wikiForm.getWe_wiki_idx())) {
+			// R-016: 마크다운 문서를 옛 태그 파서로 저장하면 원문이 망가진다
+			result.setMessage("마크다운 문서는 이 편집기로 수정할 수 없습니다.");
+			res.setStatus(ResponseStatus.FAIL);
+			res.setResponse(result);
+			return res;
+		}
 		WeSpace searchSpace = new WeSpace();
 		searchSpace.setWe_use_yn("Y");
 		searchSpace.setWe_space_idx(wikiForm.getWe_space_idx());

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+	마크다운 위키 문서 (R-016 8단계, 30-markdown-engine).
+	WE_WIKI_FORMAT은 엔티티(WeWiki, 자체 ORM)에 넣지 않고 여기서만 읽고 쓴다.
+	자체 ORM은 INSERT·UPDATE에 모든 컬럼을 넣으므로, 엔티티에 있으면 형식 값을 모르는 옛 경로가 덮어쓸 수 있다.
+-->
+<mapper namespace="MarkdownWiki">
+
+	<!-- 위키 형식(GLIDER/MARKDOWN). 없는 위키는 null -->
+	<select id="MarkdownWiki.getFormat" parameterType="int" resultType="string">
+		SELECT WE_WIKI_FORMAT FROM WE_WIKI WHERE WE_WIKI_IDX = #{wikiIdx}
+	</select>
+
+	<!-- 화면용 조회(사용 중인 위키). 공간 이름·작성자 닉네임 -->
+	<select id="MarkdownWiki.getWiki" parameterType="int" resultType="java.util.HashMap">
+		SELECT w.WE_WIKI_IDX       AS wikiIdx
+		     , w.WE_SPACE_IDX      AS spaceIdx
+		     , s.WE_SPACE_NAME     AS spaceName
+		     , w.WE_WIKI_TITLE     AS title
+		     , w.WE_WIKI_FORMAT    AS format
+		     , w.WE_WIKI_TEXT      AS markdown
+		     , w.WE_WIKI_REVISION  AS revision
+		     , w.WE_INS_USER       AS authorIdx
+		     , u.WE_USER_NICK      AS authorNick
+		     , DATE_FORMAT(IFNULL(w.WE_UPD_DATE, w.WE_INS_DATE), '%Y-%m-%d %H:%i:%s') AS updatedAt
+		  FROM WE_WIKI w
+		  LEFT JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = w.WE_INS_USER
+		 WHERE w.WE_WIKI_IDX = #{wikiIdx}
+		   AND w.WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 수정 전 잠금(같은 위키를 동시에 저장하면 한쪽은 리비전 검사에서 409) -->
+	<select id="MarkdownWiki.lockWiki" parameterType="int" resultType="java.util.HashMap">
+		SELECT WE_WIKI_IDX      AS wikiIdx
+		     , WE_SPACE_IDX     AS spaceIdx
+		     , WE_WIKI_REVISION AS revision
+		     , WE_WIKI_FORMAT   AS format
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_IDX = #{wikiIdx}
+		   AND WE_USE_YN = 'Y'
+		   FOR UPDATE
+	</select>
+
+	<!-- 새 마크다운 위키. 맨 위 글이므로 부모는 자기 자신(옛 저장과 같음)으로 바로 뒤에 맞춘다 -->
+	<insert id="MarkdownWiki.insertWiki" parameterType="com.ltis.taswiki.web.domain.WeWiki"
+			useGeneratedKeys="true" keyProperty="we_wiki_idx" keyColumn="WE_WIKI_IDX">
+		INSERT INTO WE_WIKI (
+		       WE_SPACE_IDX, WE_WIKI_PARENT_IDX, WE_WIKI_ORDER_IDX, WE_WIKI_DEPTH_IDX
+		     , WE_WIKI_TITLE, WE_WIKI_TEXT, WE_WIKI_MARKUP, WE_WIKI_FORMAT
+		     , WE_WIKI_REVISION, WE_WIKI_STATUS, WE_WIKI_AGREE, WE_WIKI_VIEW_CNT
+		     , WE_USER_IP, WE_WIKI_PROTECT, WE_USE_YN, WE_INS_USER, WE_INS_DATE, WE_EDIT_YN
+		) VALUES (
+		       #{we_space_idx}, 0, 0, 0
+		     , #{we_wiki_title}, #{we_wiki_text}, #{we_wiki_markup}, 'MARKDOWN'
+		     , 1, 'S', 0, 0
+		     , #{we_user_ip}, '0', 'Y', #{we_ins_user}, NOW(), 'Y'
+		)
+	</insert>
+
+	<update id="MarkdownWiki.setSelfParent" parameterType="int">
+		UPDATE WE_WIKI SET WE_WIKI_PARENT_IDX = WE_WIKI_IDX WHERE WE_WIKI_IDX = #{wikiIdx}
+	</update>
+
+	<!-- 수정: 리비전을 올린다(이전 본은 먼저 WikiManage.insertSelectedWikiBak으로 복사) -->
+	<update id="MarkdownWiki.updateWiki" parameterType="com.ltis.taswiki.web.domain.WeWiki">
+		UPDATE WE_WIKI
+		   SET WE_WIKI_TITLE    = #{we_wiki_title}
+		     , WE_WIKI_TEXT     = #{we_wiki_text}
+		     , WE_WIKI_MARKUP   = #{we_wiki_markup}
+		     , WE_WIKI_REVISION = #{we_wiki_revision}
+		     , WE_EDIT_TEXT     = #{we_edit_text}
+		     , WE_USER_IP       = #{we_user_ip}
+		     , WE_UPD_USER      = #{we_upd_user}
+		     , WE_UPD_DATE      = NOW()
+		 WHERE WE_WIKI_IDX = #{we_wiki_idx}
+		   AND WE_WIKI_FORMAT = 'MARKDOWN'
+	</update>
+</mapper>

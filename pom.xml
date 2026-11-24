@@ -28,6 +28,8 @@
     <maven.compiler.release>11</maven.compiler.release>
     <!-- 빌드 출력 위치. 소스를 읽기 전용으로 마운트한 컨테이너에서는 -Dbuild.dir=/tmp/target 처럼 바꾼다 -->
     <build.dir>${project.basedir}/target</build.dir>
+    <!-- 마크다운 렌더링 (2026-11-25 8단계, R-016). 0.64.8은 Java 11 바이트코드 -->
+    <flexmark.version>0.64.8</flexmark.version>
 
     <!-- React 화면 (2026-11-24 7단계, R-019). frontend/를 빌드 폴더에 복사해 Node로 빌드하고 WAR의 /app/에 넣는다.
          Node는 PC 개발용(Vite 개발 서버)과 같은 버전으로 고정한다(frontend/package.json engines).
@@ -144,6 +146,16 @@
     <dependency><groupId>net.sf.ezmorph</groupId><artifactId>ezmorph</artifactId><version>1.0.4</version></dependency>
     <dependency><groupId>net.sf.flexjson</groupId><artifactId>flexjson</artifactId><version>1.9.2</version></dependency>
     <dependency><groupId>com.google.code.gson</groupId><artifactId>gson</artifactId><version>2.1</version></dependency>
+
+    <!-- ===== 마크다운 위키 (2026-11-25 R-016 8단계) ===== -->
+    <!-- 서버 렌더링: flexmark(CommonMark + GFM 확장). 결과 HTML은 반드시 OWASP 새니타이저를 거친다(MarkdownHtmlPolicy) -->
+    <dependency><groupId>com.vladsch.flexmark</groupId><artifactId>flexmark</artifactId><version>${flexmark.version}</version></dependency>
+    <dependency><groupId>com.vladsch.flexmark</groupId><artifactId>flexmark-ext-tables</artifactId><version>${flexmark.version}</version></dependency>
+    <dependency><groupId>com.vladsch.flexmark</groupId><artifactId>flexmark-ext-gfm-strikethrough</artifactId><version>${flexmark.version}</version></dependency>
+    <dependency><groupId>com.vladsch.flexmark</groupId><artifactId>flexmark-ext-gfm-tasklist</artifactId><version>${flexmark.version}</version></dependency>
+    <dependency><groupId>com.vladsch.flexmark</groupId><artifactId>flexmark-ext-autolink</artifactId><version>${flexmark.version}</version></dependency>
+    <dependency><groupId>com.vladsch.flexmark</groupId><artifactId>flexmark-ext-footnotes</artifactId><version>${flexmark.version}</version></dependency>
+    <dependency><groupId>com.googlecode.owasp-java-html-sanitizer</groupId><artifactId>owasp-java-html-sanitizer</artifactId><version>20261107.1</version></dependency>
 
     <!-- ===== 공통 유틸 ===== -->
     <dependency><groupId>commons-lang</groupId><artifactId>commons-lang</artifactId></dependency>
