@@ -43,21 +43,17 @@
 | ID | 요구사항 | 분류 | 우선 | 출처 | 상태 | 로드맵 | 결정할 것 | 작업 문서 |
 |---|---|---|---|---|---|---|---|---|
 | R-025 | XSS 대응 | 보안 | 🔴 | 파생(R-021) | 진행 (3단계 완료, 8·9단계 남음) | 3, 8, 9 | — | `*/09_security/19-xss-minimum.md` |
-| R-015 | Java 11 + Spring Boot 전환 | 아키텍처 | 🟠 | 사용자 | 진행 (4단계 완료, 5단계 진행) | 4, 5 | — | `*/03_architecture/24-spring-boot.md` |
-| R-030 | 설정·업로드 경로 외부화 | 운영 | 🔴 | 파생(R-020) | 진행 | 5 | — | `*/03_architecture/24-spring-boot.md` |
-| R-039 | Flyway 도입 (스키마 기준선, 변경 SQL 이전) | 운영 | 🟠 | 파생(R-023) | 진행 | 5 | — | `*/03_architecture/24-spring-boot.md` |
 | R-018 | 계정 비밀번호 단방향 암호화 (Spring Security) | 보안 | 🔴 | 사용자 | 확정 | 6 | 다른 환경의 계정도 옮길지 | — |
 | R-034 | 로그인 계정은 자체 ID/PW로: 아이디 형식, 계정 승인, 관리자 비밀번호 초기화 | 기능·보안 | 🔴 | 사용자 | 확정 | 6 | 아이디 형식 (기본안: 이메일 형식 강제 해제), 비밀번호 초기화 후 변경 강제 여부 | — |
 | R-035 | 다른 프로젝트에서 관리하는 로그인 계정을 이 위키에 연동 | 기능·아키텍처 | 🟠 | 사용자 | 접수 | 6-1 (잠정) | 연동 방식(DB 공유·API·LDAP/AD·SSO), 시점, 기존 계정과의 매칭 기준 | — |
 | R-019 | 프런트엔드를 React로 전환 | 아키텍처 | 🟠 | 사용자 | 확정 (React) | 7, 9 | 상태 관리·UI·마크다운 에디터 라이브러리 (7단계 전) | — |
 | R-016 | 자체 위키 태그를 없애고 마크다운으로 위키 작성 | 기능 | 🟠 | 사용자 | 확정 | 8 | 대응 문법이 없는 태그(색·정렬·그래프 등)의 처리 정책 | — |
 | R-017 | 기존 위키 문서를 마크다운으로 변환 (다른 환경의 문서도) | 기능 | 🟠 | 사용자 | 확정 | 8-1 | 다른 환경의 DB 종류·버전, 합칠지 제자리 변환할지, 첨부 파일 이전 여부 | — |
-| R-020 | Docker 기반 운영 | 운영 | 🔴 | 사용자 | 진행 (5단계) | 5, 10 | — | `*/03_architecture/24-spring-boot.md` |
+| R-020 | Docker 기반 운영 | 운영 | 🔴 | 사용자 | 진행 (5단계 완료, 10단계 남음) | 5, 10 | — | `*/03_architecture/24-spring-boot.md` |
 | R-028 | 시크릿 분리와 키 교체 | 보안 | 🔴 | 파생(R-021) | 확정 | 10 | — | — |
 | R-029 | MySQL 8 전환, 쓰지 않는 테이블 정리 | 운영 | 🟡 | 파생(R-021) | 확정 | 11 | — | — |
 | R-031 | Java 17 + Spring Boot 3 전환 검토 | 아키텍처 | 🟡 | 파생(R-015) | 접수 | 12 | 운영 전에 전환할지 | — |
 | R-032 | 클래스 이름(`Gliderwiki*`)·DB 이름(`glider`) 변경 | 품질 | 🟡 | 파생(R-012) | 접수 | — | 할지 여부와 새 이름 | — |
-| R-044 | 화면 오류 뷰가 리눅스(Docker)에서 404로 보임 (뷰 이름 `/error/error`와 파일 `ERROR.jsp`의 대소문자 차이) | 품질 | 🟠 | 파생(R-043) | 접수 | — | 언제 할지(기본안: 5단계 Boot 전환 때 오류 화면 정리와 함께) | — |
 | R-045 | 위키 태그가 저장될 때 사용 안 함(`N`)으로 남아 태그 구름·태그 결과가 비어 있음 | 기능 | 🟡 | 파생(R-043) | 접수 | 8 | 고칠지, 마크다운 전환(8단계)에서 태그를 다시 설계할지 | — |
 
 ## 2. 완료
@@ -94,6 +90,10 @@
 | R-043 | 공간 권한(조회·수정·관리)을 서버에서 검사, 목록에서 볼 수 없는 공간 거르기, 게시글·댓글 작성자 확인 | 보안 | 파생(R-026) | 2026-11-23 | `1faec72` | `*/09_security/23-space-permission.md` |
 | R-047 | sdd 문서 체계 정리 (문서 성격 구분, 작업 번호·섹션 규칙, 이후 변경 표시, 작업 목록) | 문서 | 사용자 | 2026-11-24 | `f5497df` | `*/03_architecture/26-sdd-doc-rules.md` |
 | R-046 | 서브에이전트 도입 (영향 범위 조사·규칙 리뷰·검증 실행을 위임) | 개발환경 | 사용자 | 2026-11-24 | `24975b3` | `*/06_iac/25-subagents.md` |
+| R-030 | 설정·업로드 경로 외부화 (`application.yml`·환경 변수, 업로드·임시 파일을 웹앱 밖 데이터 폴더·Docker 볼륨으로) | 운영 | 파생(R-020) | 2026-11-24 | `9902d12`, (5-4) | `*/03_architecture/24-spring-boot.md` |
+| R-039 | Flyway 도입 (스키마 기준선 V1, 로컬 initdb 대체, 개발 계정은 반복 마이그레이션) | 운영 | 파생(R-023) | 2026-11-24 | `689e709`, (5-4) | `*/03_architecture/24-spring-boot.md` |
+| R-044 | 화면 오류가 리눅스(Docker)에서 404로 보이던 문제 (뷰 이름 대소문자), 화면 오류의 상태 코드·POST 응답·스택 노출 정리 | 품질 | 파생(R-043) | 2026-11-24 | (5-4) | `*/03_architecture/24-spring-boot.md` |
+| R-015 | Java 11 + Spring Boot 전환 (4단계 Spring 5.3·Security 5.7, 5단계 Boot 2.7.18 실행형 WAR) | 아키텍처 | 사용자 | 2026-11-24 | `c15b4ac`·`0ad379e`(4단계), `9902d12`, `689e709`, (5-4) | `*/03_architecture/21-spring5-java11.md`, `*/03_architecture/24-spring-boot.md` |
 
 ## 3. 보류·폐기·대체
 | ID | 요구사항 | 상태 | 날짜 | 이유·다시 꺼낼 조건 |
@@ -106,10 +106,6 @@
 진행·예정 요구사항의 내용과 완료 조건이다. 완료된 요구사항은 작업 문서(02_plan의 완료 기준, 04_verify의 결과)가 상세 기록이므로 여기서는 요약만 둔다.
 
 ### 진행·예정
-
-**R-015 Java 11 + Spring Boot 전환** (사용자, 처음 요청은 Boot 2.4.5)
-- 결정(2026-11-22): Java 11에서 쓸 수 있는 Boot는 2.x뿐이고 모두 무료 지원이 끝났다. 2.x 중 마지막인 **2.7.18**로 한다(로드맵 2장). 원인을 찾기 쉽도록 4단계(Spring 5.3 + Security 5.7, XML 설정 유지)와 5단계(Boot 전환)로 나눈다.
-- 완료 조건: Java 11 런타임, Boot 2.7.18, `application.yml`과 프로필(local/prod), actuator health, 기존 회귀 시나리오 통과.
 
 **R-016 마크다운 위키 작성** (사용자)
 - 자체 위키 태그를 없애고 마크다운으로 쓰고 보여 준다. 에디터와 뷰어는 React 컴포넌트로 만든다(R-019 다음). 서버 렌더링은 flexmark-java, 출력은 HTML 새니타이저를 거친다.
@@ -137,11 +133,6 @@
 - 같은 결과라면 Docker 운영에 유리한 쪽을 고른다(`CLAUDE.md`). 운영 이미지는 실행형 JAR 하나, 컨테이너 1개를 목표로 한다.
 - 완료 조건: 운영용 이미지, 설정·시크릿·업로드가 이미지 밖(R-028, R-030), health check.
 
-**R-039 Flyway 도입** (파생: R-023, 2026-11-23)
-- R-023에서 분리했다. 5단계(Spring Boot)에서 Flyway를 넣고, 지금의 스키마·기본 데이터로 기준선(V1)을 만든 뒤 `WEB-INF/databases/mysql/migration/`의 변경 SQL을 V2부터 옮긴다. 인스톨러만 쓰던 SQL 파일도 그때 정리한다. 할 일은 `01_planning/04_data/schema-management.md` "5단계(Flyway)에서 할 일".
-- 2026-11-24 (5-3 구현): V1 = `table_definition_utf-8.sql` + `data_insert.sql`. `migration/`의 2개는 V1에 이미 반영돼 있고 배포한 환경이 없어 V2로 옮기지 않았다. 원본 SQL(`databases/mysql/` 전체)은 지웠다. 로컬 initdb도 Flyway로 바꾸고, 개발 계정은 compose에서만 더하는 반복 마이그레이션(`docker/flyway-dev/R__dev_seed.sql`)으로 옮겼다.
-- **Flyway 버전 7.15.0**: Boot 2.7 BOM의 8.5.13은 Community Edition에서 MySQL 5.7을 거부한다("MySQL 5.7 is no longer supported by Flyway Community Edition"). 7.15.0은 MySQL 5.7을 지원하는 마지막 Community 버전이고 Boot 2.7.18 자동 설정과 함께 동작함을 확인했다. **MySQL 8 전환(R-029, 11단계) 때 BOM 버전(8.5 + `flyway-mysql`)으로 올린다.**
-
 **R-041 비로그인 조회 차단** (사용자, 2026-11-23)
 - 사용자 요청: "로그인하지 않은 사용자에게는 공개 공간 및 위키 조회가 불가하도록 막아야 한다." R-036에서 기존 동작으로 남겨 둔 비로그인 읽기를 없앤다.
 - 비로그인 허용은 로그인·가입·아이디 찾기와 그 화면에 필요한 정적 파일(`/resource/glider/**`, `/resource/libs/**`)만 남긴다. 메인(`/dashboard`), 검색, 공간·게시판·위키 보기, 댓글 조회, PDF·HTML 내보내기, 첨부 내려받기, 프로필 보기, 레이아웃 조각(`/menu/**`, `GET /api/authority/wiki`)은 로그인 필요.
@@ -166,10 +157,6 @@
 - JSP의 이스케이프 없는 출력 약 392곳, 위키 본문을 그대로 출력. 3단계는 최소 조치(제목·닉네임 등), 8단계는 새니타이저, 9단계(React 전환)에서 근본 해결.
 - 3단계 몫 완료(2026-11-23, `*/09_security/19-xss-minimum.md`): 출력할 때 이스케이프(HTML은 `fn:escapeXml`, JS 문자열은 `gf:js`, JS 조립은 `GliderWiki.Utils.escapeHtml`). 저장 값은 원문. 남은 것: 위키 본문·목차 제목·미리보기·비교(8단계), 관리자 전용 JS, CSP(8단계 검토).
 
-**R-044 화면 오류 뷰의 대소문자** (파생: R-043 검증 중 발견)
-- 오류 처리기의 기본 뷰 이름이 `/error/error`인데 파일은 `WEB-INF/views/error/ERROR.jsp`다. 리눅스(Docker)는 대소문자를 구분해서 뷰를 찾지 못하고, 화면 오류(`GliderwikiException` 등)가 오류 안내 대신 Tomcat 404로 보인다. R-043의 403은 `ERROR403`을 지정해 피했다.
-- 완료 조건: 화면 오류가 오류 안내 화면(알맞은 상태 코드)으로 보임, POST에서 500이 나지 않음.
-
 **R-045 위키 태그 저장** (파생: R-043 검증 중 발견)
 - 위키를 저장·수정하면 `we_wiki_tag` 행이 `we_use_yn = N`으로 남는다. 태그 구름(`/space/tag`)과 태그 결과가 `Y`만 세서 비어 있다. 태그 이름은 공간 권한과 관계없이 구름에 보인다(제목은 R-043에서 거름).
 - 결정할 것: 지금 고칠지, 8단계(마크다운)에서 태그를 다시 설계할지.
@@ -182,9 +169,6 @@
 - 5.7은 2023-10에 지원이 끝났다. utf8mb4, 쓰지 않는 알림 테이블 3개와 `WE_NOTI_CHECKED` 제거.
 - 2026-11-23: R-033 뒤에 쓰지 않게 되는 `we_send_mail` 테이블도 지운다. `WE_USER_AUTH`(인증 코드) 컬럼은 R-034에서 계정 승인 방식을 정한 뒤 판단한다.
 - 2026-11-24 (R-039): Flyway를 MySQL 5.7을 지원하는 7.15.0으로 고정했다. 8.0으로 올릴 때 Flyway도 Boot BOM 버전(8.5 + `flyway-mysql`)으로 올린다. 스키마 변경은 Flyway V 파일로 한다.
-
-**R-030 설정·업로드 경로 외부화** (파생: Docker 운영)
-- `getRealPath`로 webapp 안의 properties를 고치고 업로드도 webapp 안에 저장한다. 컨테이너를 다시 만들면 사라진다.
 
 **R-031 Java 17 + Boot 3 검토** (파생)
 - Boot 2.x는 모두 지원이 끝났다. JSP·SiteMesh가 사라진 뒤(9단계)에는 전환 부담이 작다. 운영 전에 사용자가 결정한다.
@@ -220,6 +204,10 @@
 - **R-043**: 공간의 조회·수정·관리 권한을 서버(`SpacePermissionService`)가 검사한다(전에는 화면 메뉴의 AJAX에서만). 공간·위키·게시판·리비전·내보내기·첨부·API·템플릿 경로에 적용하고, 대상의 공간은 위키·글 번호로 서버가 찾는다. 여러 공간을 가로지르는 목록(대시보드, 검색, 더 보기, 태그)에서 볼 수 없는 공간의 위키를 거른다. 함께 찾은 빈틈(게시글·댓글 수정·삭제의 작성자 확인, 공간 설정의 개설자 확인, `/common/download` 경로 조작, `/moreitem`의 요청 값 회원 번호)도 고쳤다. 확인 도구는 `99_toolchain/permission/`.
 - **R-047**: 작업 기록(`NN-<topic>.md`)을 현재 상태로 오해하지 않도록 문서 성격(현재 기준 `01_planning` / 작업 끝 시점의 기록)을 나누고, 번호(sdd 전체 일련번호)·섹션(주로 바꾸는 대상 하나)·헤더 규칙을 `sdd/README.md` "문서 체계"에 적었다. 기존 작업 11개에 `이후 변경` 행을 채우고, 번호순 작업 목록(`sdd/02_plan/README.md`)과 규칙 검사(`99_toolchain/tasks/build_index.py --check`)를 더했다. 폴더 구조는 그대로(A안).
 - **R-046**: SDD 흐름 중 결과만 필요한 세 단계를 `.claude/agents/`의 서브에이전트에 맡긴다. 영향 범위 조사 `sdd-researcher`, 구현 뒤 규칙 리뷰 `sdd-reviewer`(CLAUDE.md "꼭 지킬 것"과 sdd 문서 체계, `--check`), 검증 실행 `sdd-verifier`(개발 DB가 하나라 한 번에 하나, 판정 줄 원문 보고). 세 에이전트는 보고만 하고 계획·구현·기록·커밋은 메인 세션이 한다. 위임 기준은 SKILL.md "Delegation Points".
+- **R-030**: 설정은 `application.yml`과 환경 변수(`DB_*`, `TASWIKI_DATA_DIR`)로 옮기고 `jdbc.properties`와 컨테이너의 `sed`를 지웠다. 업로드·임시 파일·방문 기록은 웹앱 밖 데이터 폴더(`TasWikiPaths`, Docker 볼륨 `app-data`)에 두어 재배포해도 남는다. 주소(`/resource/real/**`)는 그대로다. `config.properties`의 시크릿 분리는 R-028.
+- **R-039**: Flyway 7.15.0(MySQL 5.7을 지원하는 마지막 Community 버전, MySQL 8 전환 때 BOM 버전으로). 기준선 `V1__baseline.sql`(스키마 + 기본 데이터), 기존 DB는 `baseline-on-migrate`로 V1 표시. 로컬 initdb를 Flyway로 바꾸고 개발 계정은 compose에서만 더하는 `R__dev_seed.sql`. 원본 SQL(`databases/mysql/`)은 지웠다. 규칙은 `01_planning/04_data/schema-management.md`.
+- **R-044**: 화면 오류의 기본 뷰를 `/ERROR`(파일 `ERROR.jsp`)로 맞춰 Docker에서 404 대신 오류 안내가 보인다. 상태 코드는 요청 오류 400·지원하지 않는 방식 405·서버 오류 500(전에는 모두 400), GET 외 화면 요청은 레이아웃 없는 오류 응답(POST 500 방지). 오류 화면의 원인·스택 출력을 지우고 메시지를 이스케이프했다. 쓰지 않는 `INFO.jsp`·`EXCEPTION_INFO.jsp` 삭제.
+- **R-015**: 4단계에서 Java 11·Spring 5.3·Security 5.7·MyBatis 3.5(XML 설정 유지), 5단계에서 Spring Boot 2.7.18 실행형 WAR(내장 Tomcat 9, XML은 `@ImportResource`, HikariCP·커넥터 8, logback, actuator health)로 바꿨다. Java 설정으로 옮기는 것은 React 전환 때. Java 17 + Boot 3 검토는 R-031.
 
 ---
 
@@ -279,3 +267,7 @@
 | 2026-11-24 | R-046 | 완료. 시험: researcher가 `rollbackIfActive` 참조 35곳·테스트 3곳을 직접 grep과 같게 보고, reviewer가 커밋 `9902d12`에서 실제 문제 2건(쓰지 않는 `counter.jsp`의 `getRealPath`, CLAUDE.md 비로그인 허용 문구에 `/actuator/health` 예외 없음)을 찾음(거짓 위반 0), verifier의 B4 판정 줄이 메인 실행과 같음(33건·실패 0). 찾은 2건은 범위 밖이라 처리하지 않음 | `04_verify/06_iac/25-subagents.md` |
 | 2026-11-24 | R-015, R-020 | 범위 추가(5-4): R-046 시험 리뷰에서 찾은 쓰지 않는 `counter.jsp`의 `getRealPath` 정리, CLAUDE.md 비로그인 허용 문구에 `/actuator/health` 예외 명시 | 사용자 결정 "둘 다 5-4에서 정리", `02_plan/03_architecture/24-spring-boot.md` 6항 |
 | 2026-11-24 | R-039, R-029 | 5-3(Flyway) 구현·중간 검증. Flyway 버전을 계획의 8.5(Boot BOM)에서 7.15.0으로 바꿈(8.5 Community는 MySQL 5.7 거부). 로컬 initdb를 Flyway로 바꾸고 개발 계정은 compose에서만 더하는 반복 마이그레이션으로. R-029에 Flyway 버전 올리기 추가 | `02_plan/03_architecture/24-spring-boot.md` "5-3 Flyway 상세", 기동 로그 |
+| 2026-11-24 | R-044 | 진행. 5단계 5-4에 포함(로드맵 5). 범위: 뷰 이름 대소문자, 화면 오류의 상태 코드(요청 오류 400·서버 오류 500), GET 외 화면 요청은 레이아웃 없는 오류 응답, 오류 화면의 스택 출력 제거와 메시지 이스케이프, 쓰지 않는 오류 JSP 2개 삭제 | 사용자 결정 "포함시킨 후 진행하자", `02_plan/03_architecture/24-spring-boot.md` |
+| 2026-11-24 | R-044 | 완료. 화면 오류 기본 뷰를 `/ERROR`로(Docker에서 404 대신 오류 안내), 상태 코드 400·405·500 구분, GET 외 화면 요청은 레이아웃 없는 오류 응답, 오류 화면의 스택 출력 제거·메시지 이스케이프, 쓰지 않는 오류 JSP 2개 삭제. 영향: F15의 GET 차단 주소가 404 대신 405·400(실행 안 되는 것은 같음) | `04_verify/03_architecture/24-spring-boot.md` |
+| 2026-11-24 | R-015, R-030, R-039 | 완료(5단계). 5-4: R-046 리뷰 2건(`counter.jsp` 삭제, CLAUDE.md 비로그인 허용에 `/actuator/health`), 런타임 아키텍처에 Flyway·화면 예외 처리 반영, 전체 회귀(B1~B4, S1~S4, F1~F16, D2, 브라우저 join·main·rest, 권한 행렬 OK 38) | `04_verify/03_architecture/24-spring-boot.md` |
+| 2026-11-24 | R-020 | 5단계 몫 완료(실행형 WAR, 설정 외부화, 데이터 볼륨, 헬스 체크, Flyway). 운영용 이미지·시크릿 분리는 10단계. 상태를 "진행 (5단계 완료, 10단계 남음)"으로 | `04_verify/03_architecture/24-spring-boot.md` |

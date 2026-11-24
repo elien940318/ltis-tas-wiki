@@ -5,6 +5,7 @@
 | 요구사항 | R-043 |
 | 계획 | `02_plan/09_security/23-space-permission.md` |
 | 검증 | `04_verify/09_security/23-space-permission.md` |
+| 이후 변경 | `24-spring-boot`(R-044 화면 오류 응답: GET 외 화면 요청의 레이아웃 없는 응답을 권한 거부·대상 없음에서 모든 예외로, 감싼 예외의 상태 코드) |
 | 구현일 | 2026-11-23 |
 
 ## 판정 (새로 추가)

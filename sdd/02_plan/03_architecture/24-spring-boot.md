@@ -2,9 +2,9 @@
 
 | 항목 | 내용 |
 |---|---|
-| 요구사항 | R-015(5단계 몫), R-030, R-039, R-020(5단계 몫) (`01_planning/01_feature/requirements.md`) |
+| 요구사항 | R-015(5단계 몫), R-030, R-039, R-020(5단계 몫), R-044 (`01_planning/01_feature/requirements.md`) |
 | 로드맵 | 5단계. 4단계(Spring 5.3·Security 5.7, XML 설정)와 R-043 다음 |
-| 상태 | 진행 |
+| 상태 | 완료 (2026-11-24) |
 | 작성일 | 2026-11-24 |
 | 구현 기록 | `03_build/03_architecture/24-spring-boot.md` |
 | 검증 기록 | `04_verify/03_architecture/24-spring-boot.md` |
@@ -40,7 +40,7 @@
 | 5-1 | R-015 | Boot 2.7.18 실행형 WAR, `@ImportResource`, `web.xml` 이전, 자동 설정 정리, HikariCP·커넥터 8, logback, actuator health, Docker `java -jar` |
 | 5-2 | R-030 | `application.yml`로 설정 이전(`jdbc.properties`·`config.properties` 제거, 컨테이너의 `sed` 제거), 업로드·임시 파일 데이터 폴더와 Docker 볼륨 |
 | 5-3 | R-039 | Flyway V1 기준선, `migration/` 규칙을 Flyway로 바꾸고 `schema-management.md` 갱신 |
-| 5-4 | R-020 | compose·실행 문서 정리, 회귀 전체(R-026 브라우저, R-043 권한 행렬, curl 시나리오), R-046 리뷰에서 찾은 2건 정리(아래 6항) |
+| 5-4 | R-020, R-044 | compose·실행 문서 정리, 회귀 전체(R-026 브라우저, R-043 권한 행렬, curl 시나리오), R-046 리뷰에서 찾은 2건 정리(아래 6항), 화면 오류 응답 정리(R-044, 아래 "5-4 상세") |
 
 **제외**: Java 설정으로 옮기기, JSP 제거(9단계), 운영용 이미지·시크릿 분리(10단계), MySQL 8(11단계), Jackson 날짜 형식 변경
 
@@ -65,14 +65,35 @@
 - 빈 DB에서 만든 스키마와 기존 DB의 스키마가 같음(`mysqldump --no-data` 비교)
 - B1·B4·B2·B3, 권한 행렬(OK 38)
 
+## 5-4 상세 (2026-11-24)
+### R-044 화면 오류 응답 (사용자 결정 "포함시킨 후 진행하자")
+조사 결과(Docker, 관리자 로그인):
+- `GET /wiki/abc`(타입 오류, 앱 로그 ERROR) → **404 "찾을 수 없음" 화면**. 처리기가 뷰 `/error/error`(prefix `/error` + `GliderwikiException.DEFAULT_VIEW_NAME` `/error`)를 찾는데 파일은 `ERROR.jsp`다. 실행형 WAR 안의 JSP는 대소문자를 구분한다. `/space/**`는 뷰 `/error/space`(`space.jsp`)라 보인다.
+- `POST /wiki/edit`(바인딩 오류) → 404, 레이아웃이 있는 화면. R-043은 권한 거부·대상 없음만 레이아웃 없는 `sendError`로 바꿨다.
+- 감싼 예외(`GliderwikiException`이 아닌 예외)도 `GliderwikiException.getHttpStatusCode()` 기본값 400으로 응답한다(서버 오류도 400).
+- `ERROR.jsp`는 `javax.servlet.error.exception`의 원인 메시지·스택을 화면에 출력한다(뷰를 찾게 되면 드러남). `ERROR.jsp`·`space.jsp`의 `${message}`는 이스케이프하지 않는다(대상 없음 메시지 인자에 주소의 번호 값이 들어감).
+- `INFO.jsp`·`EXCEPTION_INFO.jsp`는 참조가 없다(`src/main`·`src/test`). `EXCEPTION_INFO.jsp`도 스택을 출력한다.
+
+결정:
+- `GliderwikiException.DEFAULT_VIEW_NAME`을 `/ERROR`로(파일 이름은 그대로. `ErrorPageRegistrar`·보안 설정이 `ERROR*.jsp`를 쓴다). `SpaceAccessDeniedException`의 `/ERROR403` 지정은 403 화면이라 그대로 둔다.
+- 상태 코드: `GliderwikiException`(하위 클래스 포함)은 자기 값. 감싼 예외는 요청 오류(`TypeMismatchException`, `MissingServletRequestParameterException`, `BindException`, `HttpMessageNotReadableException`, `IllegalArgumentException`) 400, `HttpRequestMethodNotSupportedException` 405, 그 밖은 500. API(`/api/**`)와 같은 분류를 한 곳에서 쓴다.
+- GET이 아닌 화면 요청은 예외 종류와 상관없이 메시지를 요청 속성 `message`에 넣고 `sendError(상태)`(레이아웃 없음. 오류 디스패치에는 SiteMesh·보안 필터가 걸리지 않는다).
+- `ERROR.jsp`: 스크립틀릿(원인·스택 출력) 제거, `${fn:escapeXml(message)}`, 메시지가 없으면 기본 문구. `space.jsp`도 이스케이프. (구현 중 추가) `ErrorPageRegistrar`에 기본 오류 페이지 `ERROR.jsp`(GET 전용 주소에 POST하면 405가 Tomcat 기본 화면으로 나갔음). `INFO.jsp`·`EXCEPTION_INFO.jsp` 삭제.
+- 확인: `GET /wiki/abc` 400 오류 안내(레이아웃), 서버 오류 500 오류 안내, `GET /wiki/99999` 404, `POST /wiki/edit`(잘못된 값) 400·레이아웃 없음·500 아님, `/space/abc` 오류 안내, 공간 권한 403(권한 행렬), 화면에 스택·예외 클래스 이름 없음.
+
+### R-046 리뷰 2건
+- ① `counter.jsp` 삭제(참조 없음, `src/test` 포함 확인).
+- ② CLAUDE.md "꼭 지킬 것"의 비로그인 허용 문구에 `/actuator/health`(GET, Docker 헬스 체크) 예외를 적는다. `runtime-architecture.md` 접근 제어 절도 같게.
+
 ## 완료 기준
-- [ ] `java -jar`로 기동, `/actuator/health` UP(DB 포함), 기존 화면·API 동작
-- [ ] 필터 순서·한 번만 실행(트랜잭션 안전망, 인코딩, `_method`, 보안, SiteMesh), 오류 페이지, 쿠키 세션
-- [ ] DB 접속·데이터 폴더를 환경 변수로 바꿀 수 있음, 앱을 다시 빌드해도 업로드 파일이 남음
-- [ ] 빈 DB에서 Flyway로 스키마 생성 + 초기 관리자 생성, 기존 DB는 기준선으로 인식
-- [ ] 로그에 비밀번호·SQL이 남지 않음(R-024 규칙 유지)
-- [ ] B1·B2·B3·B4, R-026 브라우저 확인, R-043 권한 행렬, curl 시나리오
-- [ ] 줄바꿈, 배포하지 않음
+- [x] `java -jar`로 기동, `/actuator/health` UP(DB 포함), 기존 화면·API 동작
+- [x] 필터 순서·한 번만 실행(트랜잭션 안전망, 인코딩, `_method`, 보안, SiteMesh), 오류 페이지, 쿠키 세션
+- [x] DB 접속·데이터 폴더를 환경 변수로 바꿀 수 있음, 앱을 다시 빌드해도 업로드 파일이 남음
+- [x] 빈 DB에서 Flyway로 스키마 생성 + 초기 관리자 생성, 기존 DB는 기준선으로 인식
+- [x] 로그에 비밀번호·SQL이 남지 않음(R-024 규칙 유지)
+- [x] B1·B2·B3·B4, R-026 브라우저 확인, R-043 권한 행렬, curl 시나리오
+- [x] 화면 오류가 Docker에서 오류 안내와 알맞은 상태 코드로 보이고, GET 외 요청에서 500이 나지 않음, 화면에 스택 없음(R-044)
+- [x] 줄바꿈, 배포하지 않음
 
 ## 회귀 범위
 | 선택 | ID | 이유 |
@@ -87,7 +108,7 @@
 - [x] 2. 5-1 Boot 기동 (구현·검증. 브라우저 rest는 두 번째 PC에서 확인)
 - [x] 3. 5-2 설정·데이터 폴더 외부화 (구현·중간 검증)
 - [x] 4. 5-3 Flyway (구현·중간 검증)
-- [ ] 5. 5-4 Docker·문서·회귀, sdd 기록, 커밋·푸시 ← 다음
+- [x] 5. 5-4 Docker·문서·회귀(R-044, R-046 리뷰 2건 포함), sdd 기록, 커밋·푸시
 
 ## 현재 메모
 - 2026-11-24: XML을 그대로 가져오는 방식으로 정했다(결정 참고).
@@ -96,6 +117,8 @@
 - 2026-11-24: 5-1·5-2를 중간 커밋했다(다른 PC에서 이어 하려고). 브라우저 rest 확인이 끝나지 않았다(검증 기록 "미확정").
 - 2026-11-24 (두 번째 PC): 이어서 1~4를 확인했다. 기동·health UP, 테스트 33건, 브라우저 join·main·rest를 깨끗한 데이터에서 한 번에 실행해 모두 통과(미확정 해소), 권한 행렬 OK 38. 권한 행렬 도구가 시험 데이터 번호를 고정해 DB 상태에 따라 실패하던 것을 고쳤다. 다음은 5-3 Flyway.
 - 2026-11-24: 5-3 Flyway 구현·중간 검증. 계획의 8.5(BOM)는 Community가 MySQL 5.7을 거부해서 7.15.0으로 고정(위 "5-3 Flyway 상세"). 기존 DB 기준선·빈 DB(시드 있음/없음+초기 관리자)·스키마 일치·권한 행렬 OK 38 확인. 다음은 5-4. 아래 "다른 PC에서 이어서" 5번은 끝났다.
+
+- 2026-11-24: 5-4 완료. R-044를 사용자 결정으로 포함(화면 오류 응답, 위 "5-4 상세"). R-046 리뷰 2건 처리. 런타임 아키텍처에 5-3 Flyway가 반영되지 않았던 것을 함께 고쳤다. 전체 회귀 통과(검증 기록 "5-4 결과"). R-044 영향으로 F15의 GET 차단 주소 기대값이 404 → 405·400. 아래 "다른 PC에서 이어서"는 모두 끝났다.
 
 ## 다른 PC에서 이어서
 1. `git pull origin community` → Docker Desktop 실행 → `docker compose --profile app up -d` → `docker compose logs -f app`에서 `Started TasWikiApplication`, `curl -s localhost:8080/actuator/health`가 UP인지 본다. 앱 이미지가 JDK 8이면 `docker compose --profile app build app`.

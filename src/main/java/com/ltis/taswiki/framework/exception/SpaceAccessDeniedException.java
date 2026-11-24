@@ -13,7 +13,6 @@ public class SpaceAccessDeniedException extends GliderwikiException {
 		super(message);
 		setMessageCode("exception.space_access_denied.message");
 		setLogLevel(LogLevel.INFO);
-		// 기본 뷰(/error/error)는 실제 파일(ERROR.jsp)과 대소문자가 달라 리눅스(Docker)에서 찾지 못하고 404가 된다.
 		// 403 화면을 지정한다(/space/** 경로는 오류 처리기 설정의 /error/space가 우선)
 		setViewName("/ERROR403");
 	}

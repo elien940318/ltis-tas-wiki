@@ -27,7 +27,7 @@
 				<div class="info-error">
 					<h3 class="tit-sub">에러정보</h3>
 					<div class="txt-error">
-						${message}
+						${fn:escapeXml(message)}
 					</div>
 				</div>
 			</div>

@@ -20,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.BindException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.servlet.HandlerExceptionResolver;
@@ -60,21 +61,47 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 
 		GliderwikiException gliderwikiException = refineException(ex);
 		logException(gliderwikiException);
+		int status = httpStatusOf(ex, gliderwikiException);
 
-		if ((ex instanceof SpaceAccessDeniedException || ex instanceof ResourceNotFoundException) && !"GET".equalsIgnoreCase(request.getMethod())) {
-			// R-043: GET이 아닌 요청(AJAX·폼 제출)은 레이아웃 없는 403/404. 오류 화면을 그리면 레이아웃의 c:import(/menu/*)가
-			// POST로 불려 500이 난다(R-036에서 접근 거부 처리기를 같은 이유로 바꿈)
+		if (!"GET".equalsIgnoreCase(request.getMethod())) {
+			// GET이 아닌 요청(AJAX·폼 제출)은 레이아웃 없는 오류 응답(ErrorPageRegistrar의 ERROR*.jsp). 오류 화면을 그리면
+			// 레이아웃의 c:import(/menu/*)가 POST로 불려 500이 난다(R-036 접근 거부 처리기, R-043 권한 거부, R-044 모든 예외)
+			request.setAttribute("message", messageOf(gliderwikiException));
 			try {
-				response.sendError(gliderwikiException.getHttpStatusCode());
+				response.sendError(status);
 			} catch (IOException e) {
 				log.error("오류 응답을 쓰지 못함", e);
 			}
 			return new ModelAndView();
 		}
 		ModelAndView mav = generateView(request, gliderwikiException);
-		setHttpResponseStatus(response, gliderwikiException);
+		response.setStatus(status);
 
 		return mav;
+	}
+
+	/**
+	 * 화면 오류의 상태 코드 (R-044). GliderwikiException(하위 클래스 포함)은 자기 값, 감싼 예외는 요청 오류 400·
+	 * 지원하지 않는 방식 405·그 밖은 500. 전에는 감싼 예외도 GliderwikiException 기본값 400이었다.
+	 */
+	protected int httpStatusOf(Exception ex, GliderwikiException gliderwikiException) {
+		if (ex instanceof GliderwikiException) {
+			return gliderwikiException.getHttpStatusCode();
+		}
+		if (isBadRequest(ex)) {
+			return HttpServletResponse.SC_BAD_REQUEST;
+		}
+		if (ex instanceof HttpRequestMethodNotSupportedException) {
+			return HttpServletResponse.SC_METHOD_NOT_ALLOWED;
+		}
+		return HttpServletResponse.SC_INTERNAL_SERVER_ERROR;
+	}
+
+	/** 요청 값이 잘못된 예외 (화면·API 공통) */
+	static boolean isBadRequest(Exception ex) {
+		return ex instanceof MissingServletRequestParameterException || ex instanceof TypeMismatchException
+				|| ex instanceof BindException || ex instanceof HttpMessageNotReadableException
+				|| ex instanceof IllegalArgumentException;
 	}
 
 	/**
@@ -102,8 +129,7 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 			code = "NOT_FOUND";
 			message = "대상을 찾을 수 없습니다.";
 			log.info("API 대상 없음: {}", ex.getMessage());
-		} else if (ex instanceof MissingServletRequestParameterException || ex instanceof TypeMismatchException
-				|| ex instanceof HttpMessageNotReadableException || ex instanceof IllegalArgumentException) {
+		} else if (isBadRequest(ex)) {
 			status = HttpServletResponse.SC_BAD_REQUEST;
 			code = "BAD_REQUEST";
 			message = "요청 값이 올바르지 않습니다.";
@@ -163,12 +189,15 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 	protected ModelAndView generateView(HttpServletRequest request, GliderwikiException gliderwikiException) {
 		String viewName = parseViewName(request, gliderwikiException);
 		ModelAndView mav = new ModelAndView(viewName);
-		String message = messageSourceAccessor.getMessage(gliderwikiException.getMessageCode(),
-				gliderwikiException.getMessageArgs());
-
-		mav.addObject("message", message);
+		mav.addObject("message", messageOf(gliderwikiException));
 
 		return mav;
+	}
+
+	/** 화면에 보일 안내 문구(메시지 코드). 예외 자체의 메시지·원인은 화면에 내보내지 않는다 */
+	protected String messageOf(GliderwikiException gliderwikiException) {
+		return messageSourceAccessor.getMessage(gliderwikiException.getMessageCode(),
+				gliderwikiException.getMessageArgs());
 	}
 
 	protected String parseViewName(HttpServletRequest request, GliderwikiException gliderwikiException) {
@@ -190,9 +219,5 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 		}
 
 		return prefix + viewName;
-	}
-
-	protected void setHttpResponseStatus(HttpServletResponse response, GliderwikiException gliderwikiException) {
-		response.setStatus(gliderwikiException.getHttpStatusCode());
 	}
 }

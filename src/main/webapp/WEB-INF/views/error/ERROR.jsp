@@ -4,7 +4,6 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jstl/fmt_rt"%>
-<%@ page import="javax.servlet.*" %>
 <!doctype html>
 <!--[if lt IE 8]> <html class="lt-ie8" lang="ko"> <![endif]-->
 <!--[if gt IE 7]><!--> <html lang="ko"> <!--<![endif]-->
@@ -35,41 +34,8 @@
 				<div class="info-error">
 					<h3 class="tit-sub">에러정보</h3>
 					<div class="txt-error">
-						<h3>${message}</h3><br/><br/>
-						<%
-							try {
-								// The Servlet spec guarantees this attribute will be available
-								Throwable exceptions = (Throwable) request.getAttribute("javax.servlet.error.exception");
-				
-								if (exceptions != null) {
-									if (exceptions instanceof ServletException) {	
-										
-										ServletException servletErr = (ServletException) exceptions;
-										Throwable rootCause = servletErr.getRootCause();
-										if (rootCause == null) {
-											rootCause = servletErr;
-										}
-										out.println("Message : Root cause is - " + rootCause.getMessage());
-										rootCause.printStackTrace(new java.io.PrintWriter(out));
-									} else {
-				
-										System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-										System.out.println("getMessage : " + exceptions.getMessage());
-										System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-										System.out.println("getStackTrace : " + exceptions.getStackTrace());				
-										System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-										out.println("Message :  Root cause is - <B>" + exceptions.getCause() + "</B>");
-										out.println("<BR><BR>");
-										out.println("Exception Occured!! Check the server trace log for more information.");
-									}
-								} else {
-									out.println("No error information available");
-								}
-				
-							} catch (Exception ex) {
-								ex.printStackTrace(new java.io.PrintWriter(out));
-							}
-						%>
+						<%-- R-044: 예외 원인·스택을 화면에 내보내지 않는다(앱 로그에만 남김). 안내 문구는 메시지 코드로 만든다 --%>
+						<h3><c:out value="${empty message ? '오류가 발생하였습니다. 관리자에게 문의해 주십시오.' : message}" /></h3>
 					</div>
 				</div>
 			</div>

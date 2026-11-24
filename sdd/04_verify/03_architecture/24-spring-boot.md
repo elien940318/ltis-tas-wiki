@@ -2,9 +2,9 @@
 
 | 항목 | 내용 |
 |---|---|
-| 요구사항 | R-015(5단계 몫), R-030, R-039, R-020(5단계 몫) |
+| 요구사항 | R-015(5단계 몫), R-030, R-039, R-020(5단계 몫), R-044 |
 | 계획 | `02_plan/03_architecture/24-spring-boot.md` |
-| 검증일 | 2026-11-24 (중간 기록: 5-1·5-2·5-3) |
+| 검증일 | 2026-11-24 (5-1~5-4 완료) |
 | 환경 | 로컬 Docker(앱: JDK 11 + 내장 Tomcat 9, `java -jar`, MySQL 5.7). **배포하지 않음** |
 
 ## 결과 (5-1·5-2)
@@ -61,5 +61,46 @@
 
 남은 위험: Flyway 7.15.0은 2021년 버전이라 보안 수정이 더 나오지 않는다(로컬·사내 DB 접속에만 쓰고, MySQL 8 전환 R-029 때 BOM 버전으로 올림). Boot 2.7.18 자동 설정은 Flyway 8 기준이라 Flyway 8에만 있는 `spring.flyway.*` 속성을 쓰면 기동이 실패할 수 있다(지금 쓰는 속성은 7.15에도 있음).
 
-## 아직 안 한 것
-- 5-4 전체 회귀 재실행(브라우저 join·main·rest 포함), 줄바꿈 확인 최종본
+## 5-4 결과 (2026-11-24, 전체 회귀)
+커밋 `689e709`(5-3) 위에 5-4 변경(R-044 화면 오류 응답, `counter.jsp` 삭제, 문서)을 더해 `docker compose restart app`으로 다시 빌드·기동했다. 회귀 범위는 계획의 "회귀 범위"(B1~B4, S1~S4, F1~F16, D1·D2) 그대로.
+
+| ID | 확인 | 결과 |
+|---|---|---|
+| B1·B4 | `mvn test` | ✅ `Tests run: 38, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` (R-044 단위 테스트 `GliderwikiHandlerExceptionResolverTest` 5건 추가, 기준선 33 → 38) |
+| B2·헬스 | 로그, `/actuator/health`, `docker compose ps` | ✅ `Started TasWikiApplication in 19.474 seconds`, `{"status":"UP"}`, app `healthy` |
+| B3 | `getRealPath`, `/error/error`, `INFO.jsp`, `EXCEPTION_INFO`, `counter.jsp`, `printStackTrace(new java.io.PrintWriter(out))`, `javax.servlet.error.exception` (`src` main·test, `docker`, `pom.xml`) | ✅ 코드 참조 0 (주석 3줄: `CommonInfoController`·`TasWikiPaths`의 이전 방식 설명, 새 테스트의 이유 설명) |
+| D1 | 매퍼·DAO | 해당 없음(매퍼 변경 없음) |
+| D2 | 스키마 | ✅ 스키마 변경 없음(새 V 파일 없음). 시험 뒤 원래 개발 DB로 되돌리고 재기동: `Successfully validated 2 migrations`, `Schema glider is up to date` |
+| R-044 화면 오류 | 관리자·사용자 로그인 curl | ✅ 아래 표 |
+| F1~F16 curl | `04_verify/10_test/README.md` 시나리오 (스크립트로 실행, 아래 메모) | ✅ 아래 "달라진 기대값" 외에는 기대대로 |
+| F10 | 시나리오 중 앱 로그의 SQL·비밀번호·키 | ✅ 0 |
+| F13 | 실패 요청 뒤 열린 트랜잭션·`트랜잭션 누수` 로그 | ✅ 0, 0 |
+| 브라우저 | 시드 상태 DB에서 `run.sh join` → `main` → `rest WIKI=1 NEWUSER=3` 한 번에 | ✅ join 3건, main 14건, rest 10건 모두 "403 또는 토큰 없음 0", 콘솔·페이지 오류 0 (S4) |
+| F16 권한 | `all.sh <시드 SQL>` | ✅ `OK` 38, `!!` 0. 조회 표·목록 실측이 R-043 기록과 같음(공간 권한 403이 R-044 뒤에도 그대로) |
+| 되돌리기 | 시험 전 백업으로 복원 | ✅ 회원 3명, 공간 2개, 위키 21개, Flyway 이력 2행, 열린 트랜잭션 0 |
+
+### R-044 화면 오류 (변경 전 → 변경 후)
+| 요청 | 변경 전 | 변경 후 |
+|---|---|---|
+| `GET /wiki/abc` (타입 오류) | 404 "찾을 수 없음" | ✅ 400, 레이아웃 안의 오류 안내("오류가 발생하였습니다…"), 화면에 `Exception`·스택 0 |
+| `GET /wiki/999999` (대상 없음) | 404 | ✅ 404, "999999 자원이 존재하지 않습니다." |
+| `POST /wiki/edit` (바인딩 오류) | 404, 레이아웃 있는 화면 | ✅ 400, 레이아웃 없는 오류 안내(로그아웃 링크 0) |
+| `POST /wiki/replace/abc/2/1` | — | ✅ 400 |
+| `GET /space/abc` | 400 공간 오류 화면 | ✅ 400, "공간 에러공지"(그대로) |
+| 서버 오류(감싼 일반 예외) | 400 + 404 화면 | ✅ 500 + 오류 안내 (단위 테스트. 실제 예: 아래 `/upload`) |
+| `POST /tempupload` (GET 전용 주소) | 405 Tomcat 기본 화면("HTTP Status 405") | ✅ 405, 오류 안내(`ERROR.jsp`, 기본 오류 페이지 추가) |
+
+### 달라진 기대값 (R-044 영향)
+- F15 "GET으로 상태를 바꾸던 주소는 GET으로 실행되지 않음": `/user/addfriend`, `/admin/group/adduser`, `/template/delete/1`, `/wiki/replace/1/1/1`은 **405**, `/wiki/removeFile`은 **400**(`/wiki/{번호}` 매핑과 겹쳐 타입 오류). 전에는 모두 404였는데, 오류 화면 JSP를 찾지 못한 404였다. 실행되지 않는 것은 같다. `GET /logout`은 404 그대로. `04_verify/10_test/README.md`의 기대값을 고쳤다.
+- F4 가입 신청 `0`, 초대 `"FAIL"`: 개발 DB에 회원 2의 공간 1 가입 신청(`APPROVE`)과 초대가 이미 있어서 서비스가 중복으로 건너뛴 것이다(`SpaceService.joinRequest`의 `checkDuplicateJoinUser` → 0, `inviteRequest`의 `checkDuplicateInvitedUser` → `FAIL`. 데이터 상태). 브라우저 join·rest(가입 승인)와 권한 행렬(가입 승인)에서 동작을 확인했다.
+
+### 시험 메모
+- 시나리오는 README의 명령을 스크립트로 묶어 실행했다(위키 번호는 DB에서 조회. F14는 표시용 제목을 넣고 4개 화면에서 `<i>` 0 확인, 끝에 전체 백업으로 되돌림).
+- 시험 중 Docker Desktop이 재시작되어 두 컨테이너가 종료(255)됐다. `docker compose --profile app up -d`로 다시 띄운 뒤 이어서 했다(앱 문제 아님).
+- `POST /upload`(`CommonController.uploadFile`)는 500이다. 원본의 예제 코드라 작성자를 `bluepoet`로 고정하고 없는 테이블 `attachments`에 넣는다. 화면에서 부르는 곳이 없고(실제 업로드는 `/wiki/fileUpload`·`/user/profileUpload`, 브라우저 main에서 확인), 전에는 404 화면에 가려져 있었다. 이번 범위 밖(남은 위험).
+- 화면 오류의 로그 레벨: 요청 값 오류(400)·지원하지 않는 방식(405)도 기존처럼 ERROR와 스택으로 남는다. 레벨 조정은 하지 않았다.
+
+## 남은 위험
+- `POST /upload` 예제 코드(위 메모). 지우거나 고칠지는 정하지 않았다.
+- 오류 처리기의 뷰 이름과 JSP 파일 이름은 대소문자까지 맞아야 한다(`runtime-architecture.md` "화면 예외 처리"). 새 오류 화면을 만들 때 단위 테스트(`GliderwikiHandlerExceptionResolverTest`)에 뷰 이름을 추가한다.
+- 운영용 이미지·시크릿 분리는 10단계(R-020·R-028). 배포하지 않음.

@@ -2,10 +2,10 @@
 
 | 항목 | 내용 |
 |---|---|
-| 요구사항 | R-015(5단계 몫), R-030, R-039, R-020(5단계 몫) |
+| 요구사항 | R-015(5단계 몫), R-030, R-039, R-020(5단계 몫), R-044 |
 | 계획 | `02_plan/03_architecture/24-spring-boot.md` |
 | 검증 | `04_verify/03_architecture/24-spring-boot.md` |
-| 구현일 | 2026-11-24 (진행 중: 5-1·5-2·5-3 구현, 5-4 남음) |
+| 구현일 | 2026-11-24 (5-1~5-4) |
 
 ## 5-1 Boot 기동 (R-015)
 ### 의존성 (`pom.xml`)
@@ -58,5 +58,29 @@
 | `docker/app/run.sh` | `mvn clean package -DskipTests` 뒤 `exec java … -jar /tmp/target/ltis-tas-wiki.war`. `TASWIKI_DEBUG=true`면 JDWP. `jdbc.properties`를 고치던 `sed` 제거 |
 | `docker-compose.yml` | app: `TASWIKI_DATA_DIR: /data`, 볼륨 `app-data:/data`, healthcheck `curl -fs http://localhost:8080/actuator/health`(start_period 180s) |
 
-## 남은 일
-- 5-4 문서(`runtime-architecture.md`, CLAUDE.md 실행 문구, README B2 판정 문구 `Started TasWikiApplication`, 회귀 문서) — 계획 "다른 PC에서 이어서" 참고
+## 5-4 마무리 (R-020, R-044)
+### R-044 화면 오류 응답
+| 파일 | 내용 |
+|---|---|
+| `GliderwikiException` | `DEFAULT_VIEW_NAME` `/error` → `/ERROR`. 오류 처리기 prefix `/error`와 합쳐 `/error/ERROR` → `WEB-INF/views/error/ERROR.jsp`(전에는 `/error/error`라 실행형 WAR·리눅스에서 JSP를 찾지 못해 404) |
+| `GliderwikiHandlerExceptionResolver` | 상태 코드 `httpStatusOf`: `GliderwikiException`(하위 포함)은 자기 값, 감싼 예외는 `isBadRequest`(타입 변환·필수 파라미터·`BindException`·본문 읽기·`IllegalArgumentException`) 400, `HttpRequestMethodNotSupportedException` 405, 그 밖 500(전에는 모두 `GliderwikiException` 기본값 400). `isBadRequest`는 API 오류 분류와 같이 씀(API에 `BindException`이 400으로 추가됨). **GET이 아닌 화면 요청은 예외 종류와 상관없이** 요청 속성 `message`에 안내 문구를 넣고 `sendError(상태)`(전에는 권한 거부·대상 없음만). 안내 문구는 `messageOf`(메시지 코드)로만 만든다. 쓰지 않게 된 `setHttpResponseStatus` 제거 |
+| `SpaceAccessDeniedException` | 대소문자 문제를 피하려던 주석만 정리(`/ERROR403` 지정은 403 화면이라 유지) |
+| `views/error/ERROR.jsp` | `javax.servlet.error.exception`의 원인 메시지·스택을 출력하던 스크립틀릿과 `javax.servlet.*` import 제거. `<c:out value="${empty message ? '기본 문구' : message}"/>`(이스케이프) |
+| `views/error/space.jsp` | `${message}` → `${fn:escapeXml(message)}` |
+| `TasWikiWebConfig` | `ErrorPageRegistrar`에 기본 오류 페이지(`ERROR.jsp`) 추가. 등록하지 않은 상태(GET 전용 주소에 POST한 405 등)가 Tomcat 기본 화면으로 나가던 것 |
+| `views/error/INFO.jsp`, `EXCEPTION_INFO.jsp` | 삭제(참조 없음. `EXCEPTION_INFO`는 스택 출력) |
+| `GliderwikiHandlerExceptionResolverTest`(새) | 5건: GET 서버 오류 → `/error/ERROR`·500·안내 문구, 요청 값 오류 400, `SpaceAccessDeniedException` → `/error/ERROR403`·403, `/space/**` → `/error/space`, POST → 빈 `ModelAndView`·`sendError`·요청 속성 `message` |
+
+### R-046 리뷰 2건
+| 파일 | 내용 |
+|---|---|
+| `views/common/include/counter.jsp` | 삭제. `application.getRealPath`를 쓰고 include하는 곳이 없었다(`src/main`·`src/test` 확인) |
+| `CLAUDE.md` | "꼭 지킬 것"의 비로그인 허용에 `GET /actuator/health`(Docker 헬스 체크) 명시 |
+
+### 문서 (현재 기준)
+| 문서 | 내용 |
+|---|---|
+| `runtime-architecture.md` | 스택 표에 "스키마"(Flyway) 행, "DB 준비와 초기 관리자"를 Flyway 기준으로, 접근 제어의 비로그인 허용에 health, "Spring Boot 구성"에 "화면 예외 처리"(상태·뷰·GET 외 응답·스택 비노출), CSRF 절의 "POST 전용 주소의 GET" 응답(405·400) |
+| `04_verify/10_test/README.md` | B4 기준선 38건·테스트 클래스 12개, F15의 GET 차단 주소 기대값(405·400), R-044 화면 오류 확인 명령 |
+| README·CLAUDE.md·sdd README·로드맵 | 5단계 완료, 테스트 기준선 |
+| 앞 작업 헤더 | `22-csrf`·`23-space-permission`의 02_plan·03_build에 `이후 변경`(화면 오류 응답) |

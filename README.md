@@ -136,9 +136,9 @@ DEBUG_PORT=8001
 | Java 11 + Spring 5.3 | Tomcat 9, Spring Security 5.7, MyBatis 3.5, Jackson 2 (XML 설정 유지) | `sdd/*/03_architecture/21-spring5-java11.md` |
 | CSRF 보호 | 모든 GET 외 요청에 토큰(쿠키 `XSRF-TOKEN`), GET으로 상태를 바꾸던 5곳과 로그아웃을 POST로 | `sdd/*/09_security/22-csrf.md` |
 | 공간 권한 서버 검사 | 공간 조회·수정·관리 권한을 서버가 판정, 목록에서 볼 수 없는 공간 거르기, 글·댓글 작성자 확인 | `sdd/*/09_security/23-space-permission.md` |
-| Spring Boot 2.7.18 (진행 중) | 실행형 WAR·내장 Tomcat, `application.yml`·환경 변수, HikariCP·커넥터 8, logback, 헬스 체크, 업로드 파일을 데이터 폴더(볼륨)로. Flyway 스키마 관리. 남은 것: 문서·전체 회귀 | `sdd/*/03_architecture/24-spring-boot.md` |
+| Spring Boot 2.7.18 | 실행형 WAR·내장 Tomcat, `application.yml`·환경 변수, HikariCP·커넥터 8, logback, 헬스 체크, 업로드 파일을 데이터 폴더(볼륨)로, Flyway 스키마 관리, 화면 오류 응답 정리(Docker에서 404로 보이던 문제) | `sdd/*/03_architecture/24-spring-boot.md` |
 
-**예정**: 5단계 마무리(문서·전체 회귀) → 비밀번호 단방향 암호화(BCrypt)·관리자 비밀번호 초기화 → (미정) 외부 계정 연동 → React 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 React 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
+**예정**: 비밀번호 단방향 암호화(BCrypt)·관리자 비밀번호 초기화 → (미정) 외부 계정 연동 → React 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 React 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
 
 ## 알려진 제약
 

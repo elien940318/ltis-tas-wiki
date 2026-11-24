@@ -22,13 +22,13 @@ mvnc -q -DskipTests package; echo "mvn exit=$?"
 ```bash
 mvnc test | grep -E "Tests run:|FAIL|BUILD"
 ```
-판정 (2026-11-23, `23-space-permission` 기준선): `Tests run: 33, Failures: 0, Errors: 0, Skipped: 0`과 `BUILD SUCCESS`.
-- 테스트 클래스 11개: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(4), `SecretKeyPBECipherTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3), `SpacePermissionServiceTest`(9). 모두 테스트 대상 클래스와 같은 패키지에 있다.
+판정 (2026-11-24, `24-spring-boot` 기준선): `Tests run: 38, Failures: 0, Errors: 0, Skipped: 0`과 `BUILD SUCCESS`.
+- 테스트 클래스 12개: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(4), `SecretKeyPBECipherTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3), `SpacePermissionServiceTest`(9), `GliderwikiHandlerExceptionResolverTest`(5). 모두 테스트 대상 클래스와 같은 패키지에 있다.
 - **테스트가 하나라도 실패하면 빌드가 실패한다**(`BUILD FAILURE`, exit 1). 실패를 무시하는 설정은 없다.
 - 테스트는 DB·네트워크 없이 돈다(Mockito, 순수 단위 테스트). `src/test`에 `main` 프로그램이나 `@Ignore`를 두지 않는다.
 
 실패·오류가 하나라도 있거나 실행 수가 줄면 회귀다. 테스트를 추가하면 이 판정 숫자를 함께 갱신한다.
-- 이력: 2026-11-22 `09-test-cleanup` 기준선은 16건(클래스 8개). 2026-11-23 R-040에서 6건, R-025에서 2건(`gf:js`) 추가, R-043에서 9건(공간 권한 판정) 추가.
+- 이력: 2026-11-22 `09-test-cleanup` 기준선은 16건(클래스 8개). 2026-11-23 R-040에서 6건, R-025에서 2건(`gf:js`) 추가, R-043에서 9건(공간 권한 판정), 2026-11-24 R-044에서 5건(화면 오류 응답) 추가.
 - 이력: Maven 도입 직후(`07-maven`)는 `Tests run: 30, Failures: 2, Skipped: 4`였다. 실패 2건(예제 `CalculatorTest`)과 Skipped 4건(동작하지 않는 Spring 컨텍스트 테스트)은 `09-test-cleanup`에서 테스트가 아닌 파일과 함께 지웠다.
 
 ## B2. 기동 (DB 연결)
@@ -83,7 +83,7 @@ curl -s -b $G -o /dev/null -w '%{http_code}\n' -d 'j_username=admin@taswiki.loca
 curl -s -b $G -o /dev/null -w '%{http_code}\n' -d 'j_username=admin@taswiki.local&j_password=taswiki1234&_csrf=bad' $B/user/login   # 403
 curl -s -b $U -X POST $B/api/wikis/1/agree                            # {"error":{"code":"CSRF_INVALID",...}} (403)
 curl -s -b $U -o /dev/null -w '%{http_code}\n' -d 'spaceIdx=1' $B/space/addFavorite                    # 403
-for p in "/user/addfriend?arrayCheckId=2" "/admin/group/adduser?checkGroupIdx=1&arrayCheckId=2" "/wiki/removeFile?chkType=0&weFileIdx=0" /template/delete/1 /wiki/replace/1/1/1 /logout; do curl -s -b $A -o /dev/null -w "%{http_code} $p\n" "$B$p"; done   # 모두 404 (실행 안 됨)
+for p in "/user/addfriend?arrayCheckId=2" "/admin/group/adduser?checkGroupIdx=1&arrayCheckId=2" "/wiki/removeFile?chkType=0&weFileIdx=0" /template/delete/1 /wiki/replace/1/1/1 /logout; do curl -s -b $A -o /dev/null -w "%{http_code} $p\n" "$B$p"; done   # 실행 안 됨: /logout 404, /wiki/removeFile 400(/wiki/{번호} 매핑과 겹쳐 타입 오류), 나머지 405 (2026-11-24 R-044 전에는 오류 화면을 못 찾아 모두 404)
 # 로그아웃은 POST만. remember-me 쿠키도 지운다 (이 단계는 시나리오 끝에서. 아래 명령은 관리자 쿠키 파일을 로그아웃시킨다)
 # pc $A -o /dev/null -w '%{http_code} %{redirect_url}\n' -X POST $B/logout                       # 302 http://localhost:8080/
 
@@ -103,6 +103,11 @@ pc $U -o /dev/null -w '%{http_code}\n' -d weUserIdx=2 $B/admin/user/approve   # 
 curl -s -o /dev/null -w '%{http_code}\n' $B/wiki/2                                # 302 (R-041: 비로그인은 공간·위키도 로그인 화면으로)
 curl -s -o /dev/null -w '%{http_code}\n' $B/resource/glider/common/tas-api.js     # 200 (로그인 화면의 정적 파일만 비로그인 허용)
 curl -s -o /dev/null -w '%{http_code}\n' $B/join                                  # 200 (로그인·가입·아이디 찾기는 비로그인 허용)
+
+# 화면 오류 응답 (2026-11-24 R-044). 오류 안내 화면과 상태 코드, GET 외 요청은 레이아웃 없음, 화면에 스택 없음
+curl -s -b $U -o /tmp/e.html -w '%{http_code}\n' $B/wiki/abc; grep -c '에러가 발생하였습니다' /tmp/e.html; grep -c 'Exception\|at com\.' /tmp/e.html   # 400, 1, 0
+curl -s -b $U -o /dev/null -w '%{http_code}\n' $B/wiki/999999                    # 404 (자원이 존재하지 않습니다)
+pc $U -o /tmp/e.html -w '%{http_code}\n' -d we_wiki_idx=abc $B/wiki/edit; grep -c 'GliderWiki.logout' /tmp/e.html   # 400, 0 (레이아웃 없음, 500 아님)
 
 # F13 트랜잭션 누수 없음 (R-040). 실패하는 요청 뒤에도 열린 트랜잭션이 없어야 한다
 for i in 1 2 3 4; do pc $U -o /dev/null -X POST $B/wiki/new; done

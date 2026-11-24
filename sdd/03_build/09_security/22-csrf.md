@@ -5,6 +5,7 @@
 | 요구사항 | R-026 |
 | 계획 | `02_plan/09_security/22-csrf.md` |
 | 검증 | `04_verify/09_security/22-csrf.md` |
+| 이후 변경 | `24-spring-boot`(R-044 화면 오류 응답: POST 전용 주소의 GET이 404 대신 405·400) |
 | 구현일 | 2026-11-23 |
 
 ## 보안 설정

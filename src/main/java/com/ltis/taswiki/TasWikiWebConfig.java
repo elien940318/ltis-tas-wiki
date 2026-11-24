@@ -131,13 +131,14 @@ public class TasWikiWebConfig {
 		return new ServletListenerRegistrationBean<RequestContextListener>(new RequestContextListener());
 	}
 
-	/** web.xml의 error-page와 같은 JSP */
+	/** web.xml의 error-page와 같은 JSP. 그 밖의 상태(405 등)는 기본 오류 페이지 ERROR.jsp(R-044, 전에는 Tomcat 기본 화면) */
 	@Bean
 	public ErrorPageRegistrar errorPageRegistrar() {
 		return registry -> registry.addErrorPages(
 				new ErrorPage(HttpStatus.BAD_REQUEST, "/WEB-INF/views/error/ERROR.jsp"),
 				new ErrorPage(HttpStatus.FORBIDDEN, "/WEB-INF/views/error/ERROR403.jsp"),
 				new ErrorPage(HttpStatus.NOT_FOUND, "/WEB-INF/views/error/ERROR404.jsp"),
-				new ErrorPage(HttpStatus.INTERNAL_SERVER_ERROR, "/WEB-INF/views/error/ERROR.jsp"));
+				new ErrorPage(HttpStatus.INTERNAL_SERVER_ERROR, "/WEB-INF/views/error/ERROR.jsp"),
+				new ErrorPage("/WEB-INF/views/error/ERROR.jsp"));
 	}
 }

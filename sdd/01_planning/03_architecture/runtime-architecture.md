@@ -1,6 +1,6 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-24 (Spring Boot 2.7.18 실행형 WAR, 5단계 5-1·5-2 — `02_plan/03_architecture/24-spring-boot.md`. 5-3 Flyway·5-4 남음)
+최종 갱신: 2026-11-24 (Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
@@ -10,6 +10,7 @@
 | 프레임워크 | Spring 5.3.39, Spring Security 5.7.14, MyBatis 3.5.16 + mybatis-spring 2.1.2, Jackson 2.15.4, SiteMesh 2.4. Boot BOM보다 높은 4단계 버전을 BOM import 순서로 유지. **설정은 XML**(`classpath:spring/**`)을 `@ImportResource`로 가져온다. DWR은 2026-11-23 삭제(R-022) | `pom.xml`, `src/main/resources/spring` |
 | 설정 값 | `application.yml`(프로필 `local` 기본·`prod`). DB 접속은 환경 변수 `DB_HOST`·`DB_PORT`·`DB_NAME`·`DB_USERNAME`·`DB_PASSWORD`, 데이터 폴더는 `TASWIKI_DATA_DIR`. 앱 설정 `config.properties`(`we.active.key` 등)는 classpath에 남아 있다(분리는 10단계 R-028) | `src/main/resources/application.yml` |
 | DB 연결 | HikariCP(Boot) + MySQL 커넥터 8(`com.mysql:mysql-connector-j`). 접속 주소에 `useSSL=false`(JDK 11이 MySQL 5.7의 TLS를 거부), `sendFractionalSeconds=false`(밀리초를 보내면 저장 직후 같은 값으로 다시 조회하지 못함), `zeroDateTimeBehavior=CONVERT_TO_NULL`, `serverTimezone=Asia/Seoul` | `application.yml` |
+| 스키마 | Flyway 7.15.0(MySQL 5.7을 지원하는 마지막 Community 버전). 앱이 기동할 때 `classpath:db/migration`의 `V<N>__*.sql`을 적용한다. 기준선 `V1__baseline.sql`(테이블 43개 + 기본 데이터), 이력 테이블이 없는 기존 DB는 V1로 표시(`baseline-on-migrate`), `clean-disabled`. 규칙은 `01_planning/04_data/schema-management.md` | `application.yml` `spring.flyway` |
 | 로그 | logback(Boot 기본) + slf4j, 콘솔 출력. log4j 1.x·log4jdbc는 없다 | `application.yml` `logging.level` |
 | 헬스 체크 | actuator `/actuator/health`(DB 포함)만 연다. 비로그인 GET 허용. 그 밖의 actuator 끝점은 꺼져 있다 | `application.yml`, 보안 XML |
 | 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`, `spring-boot-maven-plugin` repackage). Central에 없는 jar 1개(flexjson 1.9.2)는 저장소 안의 `lib/repo` | `pom.xml`, `lib/repo/README.md` |
@@ -60,7 +61,7 @@
 
 ## 접근 제어 (2026-11-23, R-036)
 - 보안 설정(`applicationContext-web-security.xml`)은 **기본 거부**다. 맨 끝 `/**`가 로그인 필요이고, 비로그인으로 열어 두는 경로만 위에 적는다. 먼저 맞는 규칙이 적용되므로 좁은 규칙(쓰기 화면)을 넓은 허용 규칙(보기)보다 위에 둔다.
-- 비로그인 허용(R-041, 2026-11-23): 로그인·가입·아이디 찾기(`/`, `/index`, `/join`, `/registUser`, `/checkUesrId`, `/checkUesrNick`, `POST /api/account/find-id`), 관리자 로그인 화면, 로그인 화면의 정적 파일(`/resource/glider/**`, `/resource/libs/**`, 보안 필터 밖). 메인·검색·공간·게시판·위키·레이아웃 조각과 업로드 파일(`/resource/real`, `/resource/temp`), HTML 내보내기는 로그인 필요. `/resource/data/**`(샘플·방문 기록)와 `/admin/**`·`/sysinfo`·`/list`·`/api/admin/**`는 등급 9.
+- 비로그인 허용(R-041, 2026-11-23. 2026-11-24 Docker 헬스 체크 `GET /actuator/health` 추가, R-015 5단계): 로그인·가입·아이디 찾기(`/`, `/index`, `/join`, `/registUser`, `/checkUesrId`, `/checkUesrNick`, `POST /api/account/find-id`), 관리자 로그인 화면, 로그인 화면의 정적 파일(`/resource/glider/**`, `/resource/libs/**`, 보안 필터 밖). 메인·검색·공간·게시판·위키·레이아웃 조각과 업로드 파일(`/resource/real`, `/resource/temp`), HTML 내보내기는 로그인 필요. `/resource/data/**`(샘플·방문 기록)와 `/admin/**`·`/sysinfo`·`/list`·`/api/admin/**`는 등급 9.
 - 로그인 후에는 로그인 전에 보려던 주소(저장된 요청)로 돌아가고, 없으면 `/dashboard`로 간다(성공 처리기의 `defaultTargetUrl`). 로그인 폼에 `spring-security-redirect`를 넣으면 저장된 요청이 무시되므로 넣지 않는다(관리자 로그인 화면은 `/admin/index`로 고정).
 - **새 경로를 만들면 기본으로 로그인이 필요하다.** 비로그인으로 열어야 하면 보안 설정에 명시하고 이유를 주석으로 적는다.
 - 거부: 비로그인은 로그인 화면(`/api/**`는 401 JSON), 로그인했지만 권한이 없으면 403. GET은 오류 화면(레이아웃 포함), 그 밖의 방식은 `sendError(403)`(레이아웃의 `c:import`가 POST로 불려 500이 나던 문제 때문), `/api/**`는 403 JSON.
@@ -69,7 +70,12 @@
 - **설정 XML은 그대로다.** `TasWikiApplication`이 `classpath:spring/` 아래 루트(global-settings → jdbc·트랜잭션·MyBatis)·서블릿(MVC)·보안 XML을 `@ImportResource`로 가져와 컨텍스트 하나로 합친다. Java 설정으로 옮기는 것은 React 전환 때 컨트롤러와 함께 한다. 새 빈은 지금처럼 XML 또는 `@Service`·`@Controller` 스캔으로 만든다.
 - **끈 자동 설정**: Security·UserDetailsService·ManagementWebSecurity(XML이 보안 정의), WebMvc(XML이 핸들러 매핑·어댑터 선언), Multipart(XML의 `CommonsMultipartResolver`), ErrorMvc(기존 JSP 오류 페이지), Transaction(XML 트랜잭션 빈과 이름 충돌), Gson(앱의 gson 2.1). DataSource는 Boot 것(HikariCP)을 쓴다.
 - **필터·리스너**(`TasWikiWebConfig`, 옛 `web.xml`): 트랜잭션 안전망(맨 앞) → 인코딩(Boot, `force`) → `_method`(`OrderedHiddenHttpMethodFilter`) → 보안 체인(Boot `DelegatingFilterProxy`, -100, REQUEST만) → SiteMesh(order 0, REQUEST·FORWARD). `RequestContextListener`. **`Filter` 빈은 Boot가 서블릿 필터로 자동 등록한다** → 보안 필터 빈과 `ipFilter`는 `BeanFactoryPostProcessor`로 자동 등록을 끈다(켜져 있으면 보안 체인 밖에서 한 번 더 돌아 정적 파일이 500이었다). 새 `Filter` 빈을 만들 때 이 점을 확인한다.
-- **오류 페이지**: `ErrorPageRegistrar`가 400·403·404·500을 `/WEB-INF/views/error/*.jsp`로 보낸다(Boot의 `/error`는 끔).
+- **오류 페이지**: `ErrorPageRegistrar`가 400·403·404·500을 `/WEB-INF/views/error/*.jsp`로, 그 밖의 상태(405 등)는 기본 오류 페이지 `ERROR.jsp`로 보낸다(Boot의 `/error`는 끔. 기본 오류 페이지는 R-044에서 추가).
+- **화면 예외 처리**(R-044, 2026-11-24): `/api/**`가 아닌 요청의 예외는 `GliderwikiHandlerExceptionResolver`가 처리한다.
+  - 상태: `GliderwikiException`(하위 포함)은 자기 값(기본 400, 권한 403, 대상 없음 404), 감싼 예외는 요청 오류(타입 변환·필수 파라미터·바인딩·`IllegalArgumentException`) 400, 지원하지 않는 방식 405, 그 밖은 500.
+  - GET: 레이아웃 안의 오류 화면. 뷰는 prefix `/error` + 예외의 뷰 이름(기본 `/ERROR` → `ERROR.jsp`, 공간 권한 `/ERROR403`, `/space/**`는 `space.jsp`). **JSP 파일 이름은 대소문자까지 맞춘다**(실행형 WAR·리눅스는 구분한다. 전에는 `/error/error`라 404였다).
+  - GET 외: 요청 속성 `message`에 안내 문구를 넣고 `sendError(상태)` → 레이아웃 없는 `ERROR*.jsp`(오류 디스패치에는 보안·SiteMesh 필터가 없다). 레이아웃의 `c:import`가 POST로 불려 500이 나는 것을 막는다.
+  - 화면에는 메시지 코드의 안내 문구만 이스케이프해서 보인다. 예외 메시지·원인·스택은 앱 로그에만 남는다.
 - **날짜 타입**: 커넥터 8은 DATETIME을 `LocalDateTime`으로 돌려준다. HashMap 결과의 날짜를 JSP `fmt:formatDate`가 처리하지 못해(500) `LegacyDateTimeTypeHandler`(`mybatis-config.xml`)가 `Timestamp`로 바꾼다. VO의 `Date` 필드는 그대로 동작한다.
 - **웹앱 폴더 경로**: 실행형 WAR에서는 `ServletContext.getRealPath`가 null이다. 파일 경로는 `TasWikiPaths`(데이터 폴더)로, WAR 안의 파일(양식 `/resource/data`)은 `getResourceAsStream`으로 읽는다. 새 코드에서 `getRealPath`를 쓰지 않는다.
 
@@ -104,7 +110,7 @@
 - 토큰은 쿠키 `XSRF-TOKEN`(`CookieCsrfTokenRepository`, JS가 읽도록 HttpOnly 끔)에 있다. 헤더 `X-XSRF-TOKEN` 또는 파라미터 `_csrf`로 보낸다. 로그인하면 토큰이 바뀐다. React(7단계)도 같은 쿠키·헤더를 쓴다.
 - 화면은 `wiki.js`(모든 레이아웃이 불러옴)가 처리한다. **AJAX**는 `$.ajaxPrefilter`가 헤더를 붙이고(jQuery·`TasApi`·jquery.form 모두), **폼**은 제출 순간(`submit` 이벤트, `form.submit()`)에 숨은 `_csrf` 필드를 넣는다. 요청을 보낼 때 쿠키를 읽으므로 다른 탭에서 다시 로그인해도 열려 있던 화면이 동작한다. Spring `form:form`은 서버도 필드를 넣는다.
 - **업로드(multipart)는 XHR로만 보낸다**(jquery.form `ajaxForm`·`ajaxSubmit`). CSRF 필터가 multipart 본문의 `_csrf`를 읽지 못해서 네이티브로 제출하는 multipart 폼은 403이 된다. 주소에 토큰을 붙이지 않는다(로그·Referer로 샌다).
-- **상태를 바꾸는 요청은 GET으로 만들지 않는다**(CSRF 필터는 GET을 검사하지 않는다). R-026에서 그룹 회원 추가·인맥 추가·첨부 삭제·템플릿 삭제·리비전 되돌리기를 POST로 바꿨다. 화면 주소에 POST 매핑만 있으면 GET은 404 화면이다(같은 접두사의 `/{번호}` 매핑과 겹치거나 오류 처리기가 404로 보냄).
+- **상태를 바꾸는 요청은 GET으로 만들지 않는다**(CSRF 필터는 GET을 검사하지 않는다). R-026에서 그룹 회원 추가·인맥 추가·첨부 삭제·템플릿 삭제·리비전 되돌리기를 POST로 바꿨다. 화면 주소에 POST 매핑만 있으면 GET은 실행되지 않고 405 오류 화면이다(같은 접두사의 `/{번호}` 매핑과 겹치면 타입 오류 400. 2026-11-24 R-044 전에는 오류 화면 JSP를 찾지 못해 404였다).
 - **로그아웃은 POST `/logout`만** 처리된다. 화면은 `GliderWiki.logout(이동할 주소)`. 로그아웃은 세션과 remember-me 쿠키를 함께 지운다.
 - JS 없이 부르는 클라이언트(curl 등)는 먼저 GET으로 쿠키를 받고 그 값을 헤더로 보낸다(`04_verify/10_test/README.md`의 `pc`).
 
@@ -116,8 +122,9 @@
 - DWR이 아닌 기존 AJAX 경로(`/space/addFavorite`, `/user/addfriend`, `/admin/group/adduser` 등, `json_` 뷰)는 그대로다(R-026에서 GET이던 것은 POST로만 바꿈). React 전환 때 화면별로 `/api`로 옮긴다.
 
 ## DB 준비와 초기 관리자 (2026-11-23, R-023)
-- **웹 인스톨러가 없다.** 스키마와 기본 데이터는 SQL 파일로 만든다(Flyway는 5단계). 순서와 변경 SQL 규칙은 `01_planning/04_data/schema-management.md`.
-- 앱이 시작될 때 `InitialAdminCreator`(루트 컨텍스트의 `@Service`)가 `we_user`의 행 수를 센다. 사용자가 없고 `TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD`가 있으면 관리자를 1번 사용자(등급 9)로 만든다. 사용자가 있으면 아무것도 하지 않는다.
+- **웹 인스톨러가 없다.** 스키마와 기본 데이터는 앱이 기동할 때 Flyway가 만든다(2026-11-24, R-039). 빈 DB에서는 V1 기준선이, 기존 DB에서는 그 뒤의 V 파일만 적용된다. 규칙은 `01_planning/04_data/schema-management.md`.
+- 로컬 개발 계정은 WAR에 넣지 않는다. compose의 앱 서비스만 `SPRING_FLYWAY_LOCATIONS`로 `docker/flyway-dev/R__dev_seed.sql`(반복 마이그레이션)을 더한다.
+- 앱이 시작될 때 Flyway 다음에(`@DependsOnDatabaseInitialization`) `InitialAdminCreator`(`@Service`)가 `we_user`의 행 수를 센다. 사용자가 없고 `TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD`가 있으면 관리자를 1번 사용자(등급 9)로 만든다. 사용자가 있으면 아무것도 하지 않는다.
 - 관리자는 1번 사용자여야 한다(기본 데이터가 참조한다).
 
 ## 설정·데이터의 위치 (Docker 대응 시 주의)
