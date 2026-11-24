@@ -4,7 +4,7 @@
 
 ## 프로젝트
 - 사내 위키 웹앱(ltis-tas-wiki). GPL-3.0 원본 코드베이스를 리팩토링하는 중이다. **최종 목표는 Docker 기반 운영**이다. 같은 결과라면 Docker 운영에 유리한 쪽을 고른다.
-- 스택: Java 11, Spring Boot 2.7.18 실행형 WAR(내장 Tomcat 9) + Spring 5.3 / Spring Security 5.7 (XML 설정을 `@ImportResource`로 가져옴, `src/main/resources/spring`), MyBatis 3.5, JSP + REST API(`/api/**`, 규칙은 `sdd/01_planning/05_api/api-conventions.md`), MySQL 5.7(커넥터 8, HikariCP). 스키마는 Flyway 7.15(`src/main/resources/db/migration`, 기동할 때 적용. 바꿀 때는 새 `V<N>__*.sql`을 추가하고 이미 커밋한 V 파일은 고치지 않는다. 규칙은 `sdd/01_planning/04_data/schema-management.md`). 설정은 `application.yml`과 환경 변수(`DB_*`, `TASWIKI_DATA_DIR`), 업로드 파일은 데이터 폴더(Docker 볼륨 `app-data`). 빌드는 Maven(`pom.xml`, 표준 디렉터리 `src/main/java`·`src/main/resources`·`src/main/webapp`·`src/test`). Central에 없는 jar 1개(flexjson)만 `lib/repo`에 있다(새 jar를 추가하지 않는다). Java 패키지는 `com.ltis.taswiki`(원본 `org.gliderwiki`).
+- 스택: Java 11, Spring Boot 2.7.18 실행형 WAR(내장 Tomcat 9) + Spring 5.3 / Spring Security 5.7 (XML 설정을 `@ImportResource`로 가져옴, `src/main/resources/spring`), MyBatis 3.5, JSP + REST API(`/api/**`, 규칙은 `sdd/01_planning/05_api/api-conventions.md`) + React 화면(`frontend/`, 주소 `/app/**`, 7단계부터 화면 단위로 옮김. Vite·TypeScript·React Router·TanStack Query·Mantine. 앱에 묶어 같은 출처로 내려 준다), MySQL 5.7(커넥터 8, HikariCP). 스키마는 Flyway 7.15(`src/main/resources/db/migration`, 기동할 때 적용. 바꿀 때는 새 `V<N>__*.sql`을 추가하고 이미 커밋한 V 파일은 고치지 않는다. 규칙은 `sdd/01_planning/04_data/schema-management.md`). 설정은 `application.yml`과 환경 변수(`DB_*`, `TASWIKI_DATA_DIR`), 업로드 파일은 데이터 폴더(Docker 볼륨 `app-data`). 빌드는 Maven(`pom.xml`, 표준 디렉터리 `src/main/java`·`src/main/resources`·`src/main/webapp`·`src/test`). Central에 없는 jar 1개(flexjson)만 `lib/repo`에 있다(새 jar를 추가하지 않는다). Java 패키지는 `com.ltis.taswiki`(원본 `org.gliderwiki`).
 - 목표 스택(로드맵): Maven, Java 11 + Spring Boot 2.7.18, Spring Security 5(BCrypt), React SPA(REST API), 마크다운 위키, MySQL 8.
 - **작업을 시작하기 전에 먼저 읽는다**: `sdd/01_planning/01_feature/requirements.md`(요구사항 대장: 진행·예정·완료와 변경 이력), `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`(개정 로드맵, 단계 순서와 이유), `sdd/02_plan/03_architecture/00-refactoring-baseline.md`(기준선: 현재 상태, 기술 부채). 아키텍처는 `sdd/01_planning/03_architecture/runtime-architecture.md`
 - 로드맵 단계를 시작할 때는 06 문서 7장 "미결 사항" 중 해당 단계 항목을 먼저 사용자에게 확인한다.
@@ -31,7 +31,8 @@
 - 개발 계정(로컬 전용): `admin@taswiki.local`(관리자), `user@taswiki.local`, 비밀번호 `taswiki1234`
 - 코드 변경 반영: `docker compose restart app` (컨테이너 안에서 Maven으로 다시 빌드한 뒤 `java -jar`). 빌드에 실패하면 앱이 뜨지 않으니 `docker compose logs app`을 확인한다. `docker/app/Dockerfile`을 바꿨으면 `docker compose --profile app build app`.
 - 로컬에 JDK·Maven이 없어도 된다. 빌드와 테스트는 앱 컨테이너 이미지(Tomcat 9 + JDK 11 + Maven)로 한다: `docker compose --profile app run --rm --no-deps -T app mvn -B -f /src/pom.xml -Dbuild.dir=/tmp/target test` (검증 문서의 B1, B2, B4).
-- 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-24: 51건 실행, 실패 0). 테스트가 실패하면 `mvn test`·`mvn package`가 실패한다. 실패를 무시하는 설정을 넣지 않는다.
+- 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-24: 자바 56건·화면 12건 실행, 실패 0). 테스트가 실패하면 `mvn test`·`mvn package`가 실패한다. 실패를 무시하는 설정을 넣지 않는다.
+- React 화면 빌드는 `mvn package`에 들어 있다(`frontend-maven-plugin`, 처음에는 Node·npm 패키지를 내려받아 몇 분). 자바만 고칠 때는 `.env`에 `TASWIKI_SKIP_FRONTEND=true`(`-Dskip.frontend=true`, `/app`은 404). 화면 개발은 PC의 Vite 개발 서버(`frontend/`에서 `npm ci` 뒤 `npm run dev`, http://localhost:5173/app/, 앱 컨테이너가 떠 있어야 함). Windows에서 `npm test`는 대문자 드라이브 경로(`C:\…`)에서 실행한다.
 - UI 개발 도구(R-048): 저장소 `.mcp.json`의 Context7(라이브러리 최신 문서, 원격)과 Playwright MCP(PC의 Edge로 화면 조작). PC에 Node LTS가 필요하고 처음 한 번 승인한다. 설정과 이유는 `sdd/01_planning/06_iac/local-dev-environment.md` "UI 개발 도구". 빌드·테스트·검증은 Node 없이 Docker로만 한다.
 
 ## 꼭 지킬 것 (겪은 문제에서 나온 규칙)
@@ -50,3 +51,4 @@
 - 검증 명령은 `docker compose`로 실행해서 OS와 셸에 관계없이 같다. 시나리오의 curl 명령만 Git Bash 기준이다.
 - 시크릿(`we.active.key`, `activekey.txt`, git 이력의 메일 비밀번호)이 저장소에 있다. 새로 추가하지 말고, 외부 서비스로 보내지 않는다. 메일 기능은 없다(R-033). 다시 넣지 않는다.
 - **MCP 사용 규칙(R-048).** Context7에는 라이브러리 이름과 주제만 보낸다(소스 코드·시크릿·사내 주소·개인 정보를 질의에 넣지 않는다. 외부 서비스다). API 키는 저장소에 넣지 않는다. Playwright MCP는 로컬 주소(`--allowed-origins`)와 개발 계정에만 쓰고, 결과(스크린샷 등, `.playwright-mcp/`)는 개발 중 진단용이다. **검증 기록(04_verify)의 증거는 다시 실행할 수 있는 `99_toolchain` 스크립트로 남긴다.** MCP 패키지 버전은 고정하고 올릴 때도 공개 후 2주 넘은 버전을 쓴다.
+- **React 화면(R-019).** 서버 호출은 `frontend/src/api/client.ts`(`api.get/post/put/del`)로만 한다(CSRF 헤더, 401·`PASSWORD_CHANGE_REQUIRED` 이동, `ApiError`). 새 API는 camelCase 이름의 전용 VO로 내보낸다. `dangerouslySetInnerHTML`을 쓰지 않는다(8단계 새니타이저 HTML만 허용 예정). 화면을 옮기면 옛 주소는 남겨 `/app/...`로 이동시킨다(메뉴 `we_menu`가 옛 주소를 쓴다). npm 패키지는 정확한 버전으로 고정하고 공개 후 2주 넘은 버전만 쓰며 `package-lock.json`을 커밋한다. 보안 규칙에 `/app` 허용을 따로 넣지 않는다(로그인 필요가 기본).

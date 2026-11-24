@@ -17,12 +17,15 @@ bash sdd/99_toolchain/browser/run.sh main      # 관리자: 로그인, 위키 �
 docker compose exec -T mysql mysql -uroot -ppass glider -N -e "select max(we_wiki_idx) from we_wiki where we_wiki_title like 'r026%'; select we_user_idx from we_user where we_user_id='r026@taswiki.test'"
 bash sdd/99_toolchain/browser/run.sh rest WIKI=<위키 번호> NEWUSER=<회원 번호>   # 첨부 삭제, 위키 수정, 댓글, 리비전 되돌리기, 가입 승인, 첫 화면 로그아웃, 새 회원 로그인, 토큰이 바뀐 뒤 열려 있던 화면의 AJAX
 bash sdd/99_toolchain/browser/run.sh account NEWUSER=<회원 번호>   # (rest 다음) 관리자 회원 상세의 비밀번호 초기화, 임시 비밀번호 로그인 → 변경 화면으로만 이동, 비밀번호 변경, 새 비밀번호 로그인 (2026-11-24 R-034)
+bash sdd/99_toolchain/browser/run.sh react     # React 화면(R-019): 로그인 → /user/favorite → /app/favorites, JSP AJAX로 넣은 즐겨찾기를 React에서 삭제(fetch + X-XSRF-TOKEN), 화면 안 이동·404, 로그아웃, 비로그인 접근 → 로그인 뒤 복귀 (2026-11-24)
 
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
 ```
 - 업로드한 파일은 데이터 폴더(앱 컨테이너 `/data/real`, 볼륨 `app-data`)에 남는다. 앱을 다시 빌드해도 남으므로 필요하면 지운다(5단계, R-030).
 - compose 프로젝트 이름이 달라 네트워크 이름이 `ltis-tas-wiki_default`가 아니면 `NET=<네트워크> bash .../run.sh ...`.
-- 판정 예(2026-11-24): join 3건, main 14건, rest 10건, account 6건 모두 "403 또는 토큰 없음 0", 콘솔·페이지 오류 0.
+- 판정 예(2026-11-24): join 3건, main 14건, rest 10건(R-019 실행 때 11건), account 6건, react 5건 모두 "403 또는 토큰 없음 0", 콘솔·페이지 오류 0. react는 앱이 화면 빌드를 포함해 떠 있어야 한다.
+- 개발 DB에 파일이 없는 프로필 사진(예전 시험 데이터)이 있으면 `/dashboard`에서 콘솔 오류(자원 404)가 난다. 시드 상태 DB에서 실행하면 없다.
+- main의 "인맥 추가"가 가끔 `page.goto: net::ERR_ABORTED`로 실패한다(앞 스텝 템플릿 삭제 뒤의 자동 이동과 겹침). 다시 실행하면 통과한다.
 
 ## 고칠 때
-화면의 선택자(`#saveWiki`, `#okBtn` 등)에 의존한다. 화면을 React로 옮기면(7단계) 시나리오를 새로 쓴다.
+화면의 선택자(`#saveWiki`, `#okBtn` 등)에 의존한다. 화면을 React로 옮기면 그 화면의 시나리오를 새로 쓴다(2026-11-24 즐겨찾기는 react 단계, 역할·이름으로 찾는다).

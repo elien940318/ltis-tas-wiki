@@ -15,20 +15,21 @@ mvnc(){ docker compose --profile app run --rm --no-deps -T app mvn -B -f /src/po
 ```bash
 mvnc -q -DskipTests package; echo "mvn exit=$?"
 ```
-판정: `mvn exit=0`이면 통과.
+판정: `mvn exit=0`이면 통과. 2026-11-24(R-019)부터 React 화면 빌드가 들어 있어 로그에 `vite v8.3.7 building …`·`✓ built in`이 나오고, WAR에 `app/index.html`·`app/assets/*`가 들어간다(`jar tf … | grep ^app/`, 컨테이너에 `unzip`은 없다).
 
 ## B4. 단위 테스트 (`mvn test`)
 `docker/app/run.sh`는 테스트를 생략하고 빌드한다(`-DskipTests`). 그래서 `src/test`가 깨져도 앱은 뜬다. **코드를 지우거나 시그니처를 바꾼 작업은 반드시 이 단계를 돌린다.** (참조 grep 범위에 `src/test`를 포함한다.)
 ```bash
 mvnc test | grep -E "Tests run:|FAIL|BUILD"
 ```
-판정 (2026-11-24, `27-bcrypt-account` 기준선): `Tests run: 51, Failures: 0, Errors: 0, Skipped: 0`과 `BUILD SUCCESS`.
-- 테스트 클래스 15개: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3), `SpacePermissionServiceTest`(9), `GliderwikiHandlerExceptionResolverTest`(5), `V2__bcrypt_passwordsTest`(4), `PasswordServiceTest`(5), `PasswordChangeRequiredInterceptorTest`(6), `RememberMeKeyTest`(2). 모두 테스트 대상 클래스와 같은 패키지에 있다.
+판정 (2026-11-24, `29-react-foundation` 기준선): 자바 `Tests run: 56, Failures: 0, Errors: 0, Skipped: 0`, 화면(Vitest) `Test Files  2 passed (2)`·`Tests  12 passed (12)`, `BUILD SUCCESS`.
+- 테스트 클래스 15개: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3), `SpacePermissionServiceTest`(9), `GliderwikiHandlerExceptionResolverTest`(5), `V2__bcrypt_passwordsTest`(4), `PasswordServiceTest`(5), `PasswordChangeRequiredInterceptorTest`(6), `RememberMeKeyTest`(2), `MeApiVoTest`(3), `FrontendControllerTest`(2) — 17개. 모두 테스트 대상 클래스와 같은 패키지에 있다.
+- 화면 테스트 2개(`frontend/src`): `api/client.test.ts`(8: CSRF 헤더, 오류 해석, 401·비밀번호 변경 이동, 로그아웃), `pages/FavoritesPage.test.tsx`(4: 목록·링크, 빈 목록, 삭제 확인 → DELETE + CSRF → 다시 조회, 조회 실패 안내). `mvn test`의 `test` 단계에서 `npm test`로 돈다(`-DskipTests`·`-Dskip.frontend=true`면 건너뜀).
 - **테스트가 하나라도 실패하면 빌드가 실패한다**(`BUILD FAILURE`, exit 1). 실패를 무시하는 설정은 없다.
 - 테스트는 DB·네트워크 없이 돈다(Mockito, 순수 단위 테스트). `src/test`에 `main` 프로그램이나 `@Ignore`를 두지 않는다.
 
 실패·오류가 하나라도 있거나 실행 수가 줄면 회귀다. 테스트를 추가하면 이 판정 숫자를 함께 갱신한다.
-- 이력: 2026-11-22 `09-test-cleanup` 기준선은 16건(클래스 8개). 2026-11-23 R-040에서 6건, R-025에서 2건(`gf:js`) 추가, R-043에서 9건(공간 권한 판정), 2026-11-24 R-044에서 5건(화면 오류 응답) 추가, R-018·R-034에서 `SecretKeyPBECipherTest`(4)를 지우고 17건(V2 변환·비밀번호·변경 강제·자동 로그인 키) 추가.
+- 이력: 2026-11-22 `09-test-cleanup` 기준선은 16건(클래스 8개). 2026-11-23 R-040에서 6건, R-025에서 2건(`gf:js`) 추가, R-043에서 9건(공간 권한 판정), 2026-11-24 R-044에서 5건(화면 오류 응답) 추가, R-018·R-034에서 `SecretKeyPBECipherTest`(4)를 지우고 17건(V2 변환·비밀번호·변경 강제·자동 로그인 키) 추가, R-019에서 자바 5건(새 API VO·React 시작 파일)과 화면 테스트 12건 추가.
 - 이력: Maven 도입 직후(`07-maven`)는 `Tests run: 30, Failures: 2, Skipped: 4`였다. 실패 2건(예제 `CalculatorTest`)과 Skipped 4건(동작하지 않는 Spring 컨텍스트 테스트)은 `09-test-cleanup`에서 테스트가 아닌 파일과 함께 지웠다.
 
 ## B2. 기동 (DB 연결)
@@ -192,7 +193,30 @@ curl -s -o /dev/null -w '%{http_code}\n' -b "SPRING_SECURITY_REMEMBER_ME_COOKIE=
 판정: 위 기대값. 로그에 평문·임시 비밀번호·저장 값(`$2a$10`)이 없고 초기화 로그는 `비밀번호 초기화 : weUserIdx=…, 결과=true`만. 화면 JS는 `99_toolchain/browser/run.sh account`.
 - 로그인 실패를 Referer 없이 curl로 보내면 `/user/null`로 이동한다(기존 실패 처리 동작).
 
+## React 화면 확인 (F18, 2026-11-24 R-019)
+앱이 화면 빌드를 포함해 떠 있어야 한다(`TASWIKI_SKIP_FRONTEND`가 아님). 즐겨찾기를 바꾸므로 개발 DB를 백업한 뒤 실행한다. 위 `tok`·`pc`를 쓴다.
+```bash
+G=/tmp/g; U=/tmp/u; rm -f $G $U
+curl -s -c $G -b $G -o /dev/null -w '%{http_code} %{redirect_url}\n' $B/app/favorites      # 302 http://localhost:8080/
+curl -s -b $G -w ' %{http_code}\n' $B/api/me                                               # UNAUTHORIZED 401
+pc $G -o /dev/null -w '%{redirect_url}\n' -d 'j_username=user@taswiki.local&j_password=taswiki1234' $B/user/login   # .../app/favorites (저장된 요청)
+pc $U -o /dev/null -d 'j_username=user@taswiki.local&j_password=taswiki1234' $B/user/login
+curl -s -b $U -o /dev/null -w '%{http_code} %{redirect_url}\n' $B/user/favorite             # 302 .../app/favorites
+curl -s -b $U -D - -o /tmp/i.html $B/app/favorites | grep -i '^cache-control'                 # no-cache
+grep -c 'id="root"' /tmp/i.html; grep -c 'name="Subject"' /tmp/i.html                         # 1, 0 (SiteMesh 레이아웃 없음)
+JS=$(grep -o '/app/assets/[^"]*\.js' /tmp/i.html); curl -s -b $U -D - -o /dev/null $B$JS | grep -iE '^HTTP|^cache-control'   # 200, max-age=31536000
+curl -s -b $U -o /dev/null -w '%{http_code}\n' $B/app/no/such                              # 200 (화면이 404 안내)
+curl -s -b $U $B/api/me; curl -s -b $U $B/api/me/favorites                                    # camelCase, 비밀번호 값 없음
+curl -s -b $U -X DELETE -w ' %{http_code}\n' $B/api/favorites/SPACE/1                         # CSRF_INVALID 403
+pc $U -X DELETE -w ' %{http_code}\n' $B/api/favorites/SPACE/1                                  # {"data":…} 200
+```
+- 비밀번호 변경 필요 회원(`WE_USER_PWD_RESET_YN='Y'`로 바꾸고 다시 로그인): `/app/favorites` → 302 `/user/password`, `/api/me/favorites` → 403 `PASSWORD_CHANGE_REQUIRED`.
+- 권한: `99_toolchain/permission/all.sh`의 목록 실측에서 `/api/me/favorites`가 `stranger[]`(권한 잃은 비공개 공간 즐겨찾기가 보이지 않음).
+- 화면 동작: `bash sdd/99_toolchain/browser/run.sh react`(로그인 → `/user/favorite` → 삭제 → 화면 안 이동·404 → 로그아웃 → 비로그인 접근 → 로그인 뒤 복귀). 판정 "403 또는 토큰 없음 0", 콘솔·페이지 오류 0.
+- 개발 서버: PC에서 `npm run dev` 뒤 `http://localhost:5173/app/favorites`가 같은 데이터로 열리고 삭제가 된다(프록시, CSRF). 로그인 뒤 이동이 5173에 머문다.
+
 ## 초기 관리자 확인 (F8)
+
 개발 DB의 사용자를 잠시 지우고 확인한 뒤 되돌린다. 되돌리기가 번거로우면 끝난 뒤 `docker compose --profile app down -v`로 DB를 새로 만들어도 된다(시드 계정으로 돌아감).
 ```bash
 S=<임시 폴더>   # Git Bash

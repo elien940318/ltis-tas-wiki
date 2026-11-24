@@ -29,6 +29,16 @@
     <!-- 빌드 출력 위치. 소스를 읽기 전용으로 마운트한 컨테이너에서는 -Dbuild.dir=/tmp/target 처럼 바꾼다 -->
     <build.dir>${project.basedir}/target</build.dir>
 
+    <!-- React 화면 (2026-11-24 7단계, R-019). frontend/를 빌드 폴더에 복사해 Node로 빌드하고 WAR의 /app/에 넣는다.
+         Node는 PC 개발용(Vite 개발 서버)과 같은 버전으로 고정한다(frontend/package.json engines).
+         -Dskip.frontend=true: 화면 빌드 전체를 건너뜀(자바만 고칠 때, /app은 404). -DskipTests: 화면 테스트도 건너뜀 -->
+    <frontend.node.version>v26.13.1</frontend.node.version>
+    <frontend.work.dir>${build.dir}/frontend</frontend.work.dir>
+    <frontend.dist.dir>${build.dir}/frontend-dist</frontend.dist.dir>
+    <skipTests>false</skipTests>
+    <frontend.skip>false</frontend.skip>
+    <frontend.test.skip>${skipTests}</frontend.test.skip>
+
     <spring.version>5.3.39</spring.version>
     <spring-security.version>5.7.14</spring-security.version>
     <!-- Spring Boot (2026-11-24 5단계, R-015). BOM은 Spring 5.3.31·Security 5.7.11이지만 위 버전(4단계)을 유지한다 -->
@@ -186,6 +196,75 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-resources-plugin</artifactId>
         <version>3.3.1</version>
+        <executions>
+          <!-- React 화면 소스를 빌드 폴더로 복사한다. 컨테이너는 소스를 읽기 전용으로 마운트해서 frontend/에 node_modules를 만들 수 없다(R-019) -->
+          <execution>
+            <id>copy-frontend</id>
+            <phase>initialize</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <skip>${frontend.skip}</skip>
+              <outputDirectory>${frontend.work.dir}</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/frontend</directory>
+                  <excludes>
+                    <exclude>node_modules/**</exclude>
+                    <exclude>dist/**</exclude>
+                  </excludes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- React 화면 빌드 (R-019 7단계). Node는 빌드 폴더에 설치하고, 내려받은 파일은 Maven 로컬 저장소에 캐시한다
+           (컨테이너는 볼륨 m2-cache). npm 캐시도 같은 볼륨 안(.m2/npm-cache) -->
+      <plugin>
+        <groupId>com.github.eirslett</groupId>
+        <artifactId>frontend-maven-plugin</artifactId>
+        <version>1.15.1</version>
+        <configuration>
+          <workingDirectory>${frontend.work.dir}</workingDirectory>
+          <installDirectory>${build.dir}</installDirectory>
+          <nodeVersion>${frontend.node.version}</nodeVersion>
+        </configuration>
+        <executions>
+          <execution>
+            <id>install-node</id>
+            <phase>generate-resources</phase>
+            <goals><goal>install-node-and-npm</goal></goals>
+            <configuration><skip>${frontend.skip}</skip></configuration>
+          </execution>
+          <execution>
+            <id>npm-ci</id>
+            <phase>generate-resources</phase>
+            <goals><goal>npm</goal></goals>
+            <configuration>
+              <skip>${frontend.skip}</skip>
+              <arguments>ci --no-audit --no-fund --cache ${settings.localRepository}/../npm-cache</arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>npm-build</id>
+            <phase>generate-resources</phase>
+            <goals><goal>npm</goal></goals>
+            <configuration>
+              <skip>${frontend.skip}</skip>
+              <arguments>run build</arguments>
+              <environmentVariables><TASWIKI_FRONTEND_OUT_DIR>${frontend.dist.dir}</TASWIKI_FRONTEND_OUT_DIR></environmentVariables>
+            </configuration>
+          </execution>
+          <execution>
+            <id>npm-test</id>
+            <phase>test</phase>
+            <goals><goal>npm</goal></goals>
+            <configuration>
+              <skip>${frontend.test.skip}</skip>
+              <arguments>test</arguments>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -197,6 +276,15 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-war-plugin</artifactId>
         <version>3.4.0</version>
+        <configuration>
+          <!-- React 화면 빌드 결과를 WAR의 /app/에 (FrontendController, /app/assets/**, R-019) -->
+          <webResources>
+            <resource>
+              <directory>${frontend.dist.dir}</directory>
+              <targetPath>app</targetPath>
+            </resource>
+          </webResources>
+        </configuration>
       </plugin>
       <!-- 실행형 WAR (java -jar). 5단계 -->
       <plugin>
@@ -218,4 +306,30 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- -Dskip.frontend=true: React 화면 복사·Node 설치·npm·화면 테스트를 모두 건너뛴다(R-019) -->
+    <profile>
+      <id>skip-frontend</id>
+      <activation>
+        <property><name>skip.frontend</name><value>true</value></property>
+      </activation>
+      <properties>
+        <frontend.skip>true</frontend.skip>
+        <frontend.test.skip>true</frontend.test.skip>
+      </properties>
+      <build>
+        <plugins>
+          <!-- 화면 빌드 결과 폴더가 없으므로 WAR에 넣지 않는다(없는 webResources 폴더는 WAR 플러그인이 실패로 처리한다) -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-war-plugin</artifactId>
+            <configuration>
+              <webResources combine.self="override" />
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

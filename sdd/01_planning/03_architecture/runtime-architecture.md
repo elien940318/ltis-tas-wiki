@@ -1,6 +1,6 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-24 (비밀번호 BCrypt·계정 R-018·R-034 `02_plan/09_security/27-bcrypt-account.md`; Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
+최종 갱신: 2026-11-24 (React 화면 기반 R-019 7단계 `02_plan/03_architecture/29-react-foundation.md`; 비밀번호 BCrypt·계정 R-018·R-034 `02_plan/09_security/27-bcrypt-account.md`; Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
@@ -13,7 +13,8 @@
 | 스키마 | Flyway 7.15.0(MySQL 5.7을 지원하는 마지막 Community 버전). 앱이 기동할 때 `classpath:db/migration`의 `V<N>__*.sql`을 적용한다. 기준선 `V1__baseline.sql`(테이블 43개 + 기본 데이터), 이력 테이블이 없는 기존 DB는 V1로 표시(`baseline-on-migrate`), `clean-disabled`. 규칙은 `01_planning/04_data/schema-management.md` | `application.yml` `spring.flyway` |
 | 로그 | logback(Boot 기본) + slf4j, 콘솔 출력. log4j 1.x·log4jdbc는 없다 | `application.yml` `logging.level` |
 | 헬스 체크 | actuator `/actuator/health`(DB 포함)만 연다. 비로그인 GET 허용. 그 밖의 actuator 끝점은 꺼져 있다 | `application.yml`, 보안 XML |
-| 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`, `spring-boot-maven-plugin` repackage). Central에 없는 jar 1개(flexjson 1.9.2)는 저장소 안의 `lib/repo` | `pom.xml`, `lib/repo/README.md` |
+| 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`, `spring-boot-maven-plugin` repackage). Central에 없는 jar 1개(flexjson 1.9.2)는 저장소 안의 `lib/repo`. React 화면은 같은 `mvn package` 안에서 `frontend-maven-plugin`이 Node 26.13.1로 빌드해 WAR의 `/app/`에 넣는다(아래 "프런트엔드") | `pom.xml`, `lib/repo/README.md` |
+| 화면 | JSP + jQuery(대부분)와 **React 19**(옮긴 화면, 주소 `/app/**`, 2026-11-24 R-019 7단계부터): Vite 8, TypeScript 5.9, React Router 7, TanStack Query 5, Mantine 9. 버전은 정확한 값으로 고정 | `frontend/package.json`, `package-lock.json` |
 | Java 패키지 | `com.ltis.taswiki` (원본 `org.gliderwiki`에서 변경). 클래스 이름의 `Gliderwiki*`, DB 이름 `glider`는 원본 그대로 | `src/main/java/com/ltis/taswiki` |
 | 컨텍스트 경로 | `/`(ROOT). JSP가 `/resource/...` 같은 절대 경로를 씀 | `application.yml` |
 
@@ -123,8 +124,27 @@
 - **로그아웃은 POST `/logout`만** 처리된다. 화면은 `GliderWiki.logout(이동할 주소)`. 로그아웃은 세션과 remember-me 쿠키를 함께 지운다.
 - JS 없이 부르는 클라이언트(curl 등)는 먼저 GET으로 쿠키를 받고 그 값을 헤더로 보낸다(`04_verify/10_test/README.md`의 `pc`).
 
+## 프런트엔드 (React, 2026-11-24 R-019 7단계)
+- **별도 서버 없이 Spring Boot 앱에 묶는다**(사용자 결정). 같은 주소·포트라 CORS 설정이 없고, 세션 쿠키·CSRF 쿠키 토큰·보안 규칙(기본 거부)을 그대로 쓴다. 컨테이너는 앱 하나다.
+- 주소: React 화면은 `/app/**`(React Router `basename="/app"`). `/app/assets/**`(해시 이름의 JS·CSS)는 `TasWikiWebConfig`의 리소스 핸들러(WAR 안 `/app/assets/`, 1년 캐시), 그 밖의 `GET /app`·`/app/**`는 `FrontendController`가 `index.html`을 돌려준다(`getResourceAsStream`, `Cache-Control: no-cache`, 빌드 결과가 없으면 404와 WARN). SiteMesh는 `/app/*`를 꾸미지 않는다(`decorators.xml`).
+- 보안: 새 허용 규칙은 없다. `/app/**`(자산 포함)도 맨 끝 `/**` 규칙(로그인 필요)이라 비로그인은 로그인 화면으로 가고, 로그인 뒤 저장된 요청으로 원래 화면에 돌아온다. 관리자가 비밀번호를 초기화한 회원은 `PasswordChangeRequiredInterceptor`가 `/app` 화면을 `/user/password`로, `/api/**`를 403 `PASSWORD_CHANGE_REQUIRED`로 막는다.
+- 옮긴 화면의 옛 주소는 남기고 `/app/...`로 이동시킨다(메뉴 `we_menu`·JSP 링크가 옛 주소를 쓴다). 아직 JSP인 화면은 React에서 일반 링크(`<a href>`, 전체 새로고침)로 연다.
+
+| React 화면 | 옛 주소(이동) | 데이터 |
+|---|---|---|
+| `/app/favorites` 내 즐겨찾기 | `/user/favorite` | `GET /api/me/favorites`, `DELETE /api/favorites/{SPACE\|WIKI}/{idx}` |
+| 공통 레이아웃(헤더: 메뉴·닉네임·관리자 링크·로그아웃) | — | `GET /api/me`, `POST /logout` |
+
+- 서버 호출은 `frontend/src/api/client.ts`(`api.get/post/put/del`)로만 한다: 같은 출처 쿠키, GET 외에는 쿠키 `XSRF-TOKEN` → 헤더 `X-XSRF-TOKEN`, 응답 `{data}`·`{error}` → `ApiError`(상태·코드·문장), 401이면 화면을 다시 열어 서버가 로그인 화면으로 보내게 한다(Vite 개발 서버에서는 `/`), `PASSWORD_CHANGE_REQUIRED`면 `/user/password`.
+- 서버 데이터는 TanStack Query(조회 키는 `src/api/*.ts`, 4xx는 다시 시도하지 않음), 화면 부품은 Mantine(`AppShell`·`Modal`·알림). 전역 상태 라이브러리는 없다.
+- XSS: React는 문자열을 이스케이프해 출력한다. `dangerouslySetInnerHTML`은 쓰지 않는다(8단계 마크다운에서 새니타이저를 거친 HTML에만 허용할 예정, R-025).
+- 빌드(`pom.xml`): `frontend/`를 빌드 폴더로 복사(`initialize`, 컨테이너의 소스 마운트가 읽기 전용) → Node 설치·`npm ci`·`npm run build`(`generate-resources`, 출력 `${build.dir}/frontend-dist`, Node·npm 캐시는 Maven 로컬 저장소 = 볼륨 `m2-cache`) → `npm test`(`test`) → WAR `webResources`로 `app/`. `-Dskip.frontend=true`(앱 컨테이너는 `TASWIKI_SKIP_FRONTEND=true`)면 모두 건너뛰고 `/app`은 404. `-DskipTests`면 화면 테스트도 건너뛴다. Node 26은 `libatomic`이 필요해 앱 이미지에 넣었다.
+- 개발: PC의 Vite 개발 서버(`frontend/`에서 `npm run dev`, `http://localhost:5173/app/`). `/app` 밖의 요청은 모두 앱(8080)으로 넘기고 Host를 바꾸지 않아 로그인 뒤 이동도 5173에 머문다. 사용법은 `01_planning/06_iac/local-dev-environment.md`.
+- 테스트: Vitest + jsdom + Testing Library(`frontend/src/**/*.test.ts(x)`). `mvn test`(B4)에 들어간다.
+
 ## 화면과 서버의 통신 (2026-11-23, R-022)
-- 화면(JSP + jQuery)의 AJAX는 REST API(`/api/**`, JSON)를 부른다. 규칙과 API 목록은 `01_planning/05_api/api-conventions.md`, 화면 쪽 도우미는 `resource/glider/common/tas-api.js`.
+
+- 화면(JSP + jQuery)의 AJAX는 REST API(`/api/**`, JSON)를 부른다. 규칙과 API 목록은 `01_planning/05_api/api-conventions.md`, 화면 쪽 도우미는 `resource/glider/common/tas-api.js`. React 화면은 `frontend/src/api/client.ts`(위 "프런트엔드").
 - **DWR은 없다**(R-022에서 삭제). 그 전에는 `/dwr/**`에 보안 규칙이 없어서 로그인 없이 회원 비밀번호 암호문·키까지 받을 수 있었다.
 - API의 회원 번호는 로그인 세션에서 가져오고, 회원 정보는 `UserSummaryVo`로만 내보낸다. `/api/admin/**`는 보안 설정과 컨트롤러 양쪽에서 등급 9만 허용한다.
 - `/api/**`의 오류는 화면 대신 JSON(`{"error": {code, message}}`)이고, 로그인하지 않으면 로그인 화면 대신 401이다.
@@ -147,7 +167,7 @@
 - SQL·파라미터 값을 로그에 남기지 않는다. 5단계에서 log4jdbc를 지웠다(그 전에는 `jdbc.*` 로거를 off로 두었다. 2026-11-23 R-033, 가입 실패 시 비밀번호 키가 남았음). SQL 오류는 MyBatis·Spring 예외로 앱 로그에 남는다. MyBatis 매퍼 로거(`com.ltis.taswiki` 아래 debug)를 켜면 파라미터가 찍히므로 로컬에서만 켜고 커밋하지 않는다.
 
 ## 로컬 개발 환경
-- `docker-compose.yml`로 MySQL(과 선택적으로 앱)을 띄운다. 앱 컨테이너는 `mvn clean package`로 실행형 WAR를 빌드해 `java -jar`로 실행한다(DB 호스트는 환경 변수 `DB_HOST=mysql`). 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
+- `docker-compose.yml`로 MySQL(과 선택적으로 앱)을 띄운다. 앱 컨테이너는 `mvn clean package`로 실행형 WAR를 빌드해 `java -jar`로 실행한다(DB 호스트는 환경 변수 `DB_HOST=mysql`). 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다. React 화면은 같은 빌드에 들어가고, 화면 개발은 PC의 Vite 개발 서버로 한다(R-019).
 
 ## 알려진 기술 부채
 - `<task:annotation-driven/>`이 없어서 `@Async`를 붙여도 동기로 실행된다. 지금은 `@Async`를 쓰는 코드가 없지만, 새로 쓸 때는 설정부터 추가해야 한다.

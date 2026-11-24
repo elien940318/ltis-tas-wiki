@@ -5,9 +5,11 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import javax.servlet.DispatcherType;
 import javax.servlet.Filter;
+import javax.servlet.ServletContext;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
@@ -25,6 +27,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
+import org.springframework.web.context.support.ServletContextResource;
 import org.springframework.web.servlet.handler.SimpleUrlHandlerMapping;
 import org.springframework.web.servlet.resource.ResourceHttpRequestHandler;
 
@@ -106,14 +110,28 @@ public class TasWikiWebConfig {
 	}
 
 	/**
-	 * 업로드 파일 주소는 그대로 두고 데이터 폴더(taswiki.data-dir)에서 내려준다. 접근 권한은 보안 설정의 규칙(로그인 필요)을 따른다.
-	 * 컨트롤러 매핑보다 먼저 보도록 순서를 앞에 둔다(같은 주소를 쓰는 컨트롤러는 없다).
+	 * React 화면의 JS·CSS (주소 /app/assets/**, R-019 7단계). WAR 안의 /app/assets/(frontend/ Vite 빌드 결과).
+	 * 파일 이름에 내용 해시가 들어가므로 1년 캐시한다. 시작 파일 index.html은 FrontendController가 캐시 없이 내려 준다.
 	 */
 	@Bean
-	public SimpleUrlHandlerMapping uploadResourceHandlerMapping(TasWikiPaths paths) {
+	public ResourceHttpRequestHandler frontendAssetResourceHandler(ServletContext servletContext) {
+		ResourceHttpRequestHandler handler = new ResourceHttpRequestHandler();
+		handler.setLocations(Collections.<Resource>singletonList(new ServletContextResource(servletContext, "/app/assets/")));
+		handler.setCacheControl(CacheControl.maxAge(365, TimeUnit.DAYS).cachePublic());
+		return handler;
+	}
+
+	/**
+	 * 업로드 파일 주소는 그대로 두고 데이터 폴더(taswiki.data-dir)에서 내려준다. 접근 권한은 보안 설정의 규칙(로그인 필요)을 따른다.
+	 * 컨트롤러 매핑보다 먼저 보도록 순서를 앞에 둔다(같은 주소를 쓰는 컨트롤러는 없다).
+	 * React 화면의 자산(/app/assets/**)도 여기서 내려 준다. 그 밖의 /app/**는 FrontendController(컨트롤러 매핑).
+	 */
+	@Bean
+	public SimpleUrlHandlerMapping uploadResourceHandlerMapping(TasWikiPaths paths, ServletContext servletContext) {
 		Map<String, Object> urlMap = new LinkedHashMap<String, Object>();
 		urlMap.put("/resource/real/**", uploadRealResourceHandler(paths));
 		urlMap.put("/resource/temp/**", uploadTempResourceHandler(paths));
+		urlMap.put("/app/assets/**", frontendAssetResourceHandler(servletContext));
 		SimpleUrlHandlerMapping mapping = new SimpleUrlHandlerMapping(urlMap);
 		mapping.setOrder(0);
 		return mapping;

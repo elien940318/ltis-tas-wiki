@@ -1,0 +1,49 @@
+package com.ltis.taswiki.web.frontend;
+
+import java.io.IOException;
+import java.io.InputStream;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Controller;
+import org.springframework.util.StreamUtils;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+
+/**
+ * React 화면의 시작 파일 (R-019 7단계).
+ *
+ * 화면 빌드 결과(frontend/, Vite)는 WAR의 /app/에 들어간다. /app/assets/**(해시 이름의 JS·CSS)는
+ * TasWikiWebConfig의 리소스 핸들러가 내려 주고, 그 밖의 /app 아래 GET은 모두 index.html을 돌려준다
+ * (React Router가 주소를 보고 화면을 고른다). 실행형 WAR라서 getRealPath 대신 getResourceAsStream을 쓴다.
+ * 접근 권한은 보안 설정의 맨 끝 /** 규칙(로그인 필요)을 따른다.
+ */
+@Controller
+public class FrontendController {
+
+	static final String INDEX_HTML = "/app/index.html";
+
+	private static final Logger logger = LoggerFactory.getLogger(FrontendController.class);
+
+	@RequestMapping(value = { "/app", "/app/**" }, method = RequestMethod.GET)
+	public void index(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		InputStream in = request.getServletContext().getResourceAsStream(INDEX_HTML);
+		if (in == null) {
+			// -Dskip.frontend=true로 빌드했거나 IDE에서 화면 빌드 없이 실행한 경우
+			logger.warn("React 화면 빌드 결과가 없습니다: " + INDEX_HTML + " (mvn package로 다시 빌드하세요)");
+			response.sendError(HttpServletResponse.SC_NOT_FOUND);
+			return;
+		}
+		try {
+			response.setContentType("text/html;charset=UTF-8");
+			// 새로 배포하면 바뀐 자산 이름을 바로 읽도록 시작 파일은 캐시하지 않는다(자산은 해시 이름이라 오래 캐시)
+			response.setHeader("Cache-Control", "no-cache");
+			StreamUtils.copy(in, response.getOutputStream());
+		} finally {
+			in.close();
+		}
+	}
+}

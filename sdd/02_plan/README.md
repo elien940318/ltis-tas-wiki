@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **29**
+- 다음 작업 번호: **30**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -15,7 +15,7 @@
 | 04 | 06_iac | VS Code에서 실행·디버깅 | R-005 | 완료 | 07, 21, 24 | [계획](06_iac/04-vscode-run.md) · [구현](../03_build/06_iac/04-vscode-run.md) · [검증](../04_verify/06_iac/04-vscode-run.md) |
 | 05 | 01_feature | 전체공간 보기에서 공간 제목이 나오지 않는 문제 | R-006 | 완료 | — | [계획](01_feature/05-fix-space-list-title.md) · [구현](../03_build/01_feature/05-fix-space-list-title.md) · [검증](../04_verify/01_feature/05-fix-space-list-title.md) |
 | 06 | 03_architecture | 리팩토링 로드맵 (개정) | R-010~R-035 | 기준 문서 | — | [계획](03_architecture/06-refactoring-roadmap.md) |
-| 07 | 03_architecture | Maven 도입 | R-011 | 완료 | 21, 24 | [계획](03_architecture/07-maven.md) · [구현](../03_build/03_architecture/07-maven.md) · [검증](../04_verify/03_architecture/07-maven.md) |
+| 07 | 03_architecture | Maven 도입 | R-011 | 완료 | 21, 24, 29 | [계획](03_architecture/07-maven.md) · [구현](../03_build/03_architecture/07-maven.md) · [검증](../04_verify/03_architecture/07-maven.md) |
 | 08 | 03_architecture | 패키지 이름 변경 | R-012 | 완료 | — | [계획](03_architecture/08-rename-package.md) · [구현](../03_build/03_architecture/08-rename-package.md) · [검증](../04_verify/03_architecture/08-rename-package.md) |
 | 09 | 10_test | 단위 테스트 정리 | R-013 | 완료 | — | [계획](10_test/09-test-cleanup.md) · [구현](../03_build/10_test/09-test-cleanup.md) · [검증](../04_verify/10_test/09-test-cleanup.md) |
 | 10 | 09_security | 보안 정리 (로그의 비밀번호, 매퍼 `${}`, 메일 설정 쓰기) | R-024 | 완료 | 11 | [계획](09_security/10-security-cleanup.md) · [구현](../03_build/09_security/10-security-cleanup.md) · [검증](../04_verify/09_security/10-security-cleanup.md) |
@@ -31,9 +31,10 @@
 | 20 | 01_feature | 원격 패치·확장 기능, 업체 서버용 REST, REST 예제 제거 | R-042 | 완료 | — | [계획](01_feature/20-remove-remote-patch.md) · [구현](../03_build/01_feature/20-remove-remote-patch.md) · [검증](../04_verify/01_feature/20-remove-remote-patch.md) |
 | 21 | 03_architecture | Java 11 + Spring 5.3 / Security 5.7 (XML 설정 유지, Tomcat 9) | R-015 | 완료 | 22, 24 | [계획](03_architecture/21-spring5-java11.md) · [구현](../03_build/03_architecture/21-spring5-java11.md) · [검증](../04_verify/03_architecture/21-spring5-java11.md) |
 | 22 | 09_security | CSRF 보호 | R-026 | 완료 | 24 | [계획](09_security/22-csrf.md) · [구현](../03_build/09_security/22-csrf.md) · [검증](../04_verify/09_security/22-csrf.md) |
-| 23 | 09_security | 공간 권한의 서버 검사 | R-043 | 완료 | 24, 27 | [계획](09_security/23-space-permission.md) · [구현](../03_build/09_security/23-space-permission.md) · [검증](../04_verify/09_security/23-space-permission.md) |
-| 24 | 03_architecture | Spring Boot 2.7.18 전환 (5단계) | R-015, R-030, R-039, R-020, R-044 | 완료 | 27 | [계획](03_architecture/24-spring-boot.md) · [구현](../03_build/03_architecture/24-spring-boot.md) · [검증](../04_verify/03_architecture/24-spring-boot.md) |
+| 23 | 09_security | 공간 권한의 서버 검사 | R-043 | 완료 | 24, 27, 29 | [계획](09_security/23-space-permission.md) · [구현](../03_build/09_security/23-space-permission.md) · [검증](../04_verify/09_security/23-space-permission.md) |
+| 24 | 03_architecture | Spring Boot 2.7.18 전환 (5단계) | R-015, R-030, R-039, R-020, R-044 | 완료 | 27, 29 | [계획](03_architecture/24-spring-boot.md) · [구현](../03_build/03_architecture/24-spring-boot.md) · [검증](../04_verify/03_architecture/24-spring-boot.md) |
 | 25 | 06_iac | 서브에이전트 도입 (조사·리뷰·검증 위임) | R-046 | 완료 | — | [계획](06_iac/25-subagents.md) · [구현](../03_build/06_iac/25-subagents.md) · [검증](../04_verify/06_iac/25-subagents.md) |
 | 26 | 03_architecture | sdd 문서 체계 정리 (문서 성격, 번호·섹션 규칙, 이후 변경, 작업 목록) | R-047 | 완료 | — | [계획](03_architecture/26-sdd-doc-rules.md) · [구현](../03_build/03_architecture/26-sdd-doc-rules.md) · [검증](../04_verify/03_architecture/26-sdd-doc-rules.md) |
 | 27 | 09_security | 비밀번호 BCrypt 전환과 자체 계정 정리 (6단계) | R-018, R-034 | 완료 | — | [계획](09_security/27-bcrypt-account.md) · [구현](../03_build/09_security/27-bcrypt-account.md) · [검증](../04_verify/09_security/27-bcrypt-account.md) |
 | 28 | 06_iac | UI 개발용 MCP(Context7·Playwright)와 로컬 Node | R-048 | 완료 | — | [계획](06_iac/28-ui-dev-mcp.md) · [구현](../03_build/06_iac/28-ui-dev-mcp.md) · [검증](../04_verify/06_iac/28-ui-dev-mcp.md) |
+| 29 | 03_architecture | React 프런트엔드 기반 (7단계) | R-019 | 완료 | — | [계획](03_architecture/29-react-foundation.md) · [구현](../03_build/03_architecture/29-react-foundation.md) · [검증](../04_verify/03_architecture/29-react-foundation.md) |

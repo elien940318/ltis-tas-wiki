@@ -8,7 +8,7 @@
 | 작성일 | 2026-11-23 |
 | 구현 기록 | `03_build/09_security/23-space-permission.md` |
 | 검증 기록 | `04_verify/09_security/23-space-permission.md` |
-| 이후 변경 | `24-spring-boot`(R-044 화면 오류 응답: GET 외 화면 요청의 레이아웃 없는 응답을 권한 거부·대상 없음에서 모든 예외로, 감싼 예외의 상태 코드), `27-bcrypt-account`(권한 행렬 시드 `setup.sql`에서 `WE_USER_KEY` 제거, 시드 SQL에 V2 스키마 변경) |
+| 이후 변경 | `24-spring-boot`(R-044 화면 오류 응답: GET 외 화면 요청의 레이아웃 없는 응답을 권한 거부·대상 없음에서 모든 예외로, 감싼 예외의 상태 코드), `27-bcrypt-account`(권한 행렬 시드 `setup.sql`에서 `WE_USER_KEY` 제거, 시드 SQL에 V2 스키마 변경), `29-react-foundation`(즐겨찾기 조회 `MemberManage.getMyFavorite*`에 `viewableSpace` 조각, 권한 행렬 `all.sh`에 권한 없는 회원의 즐겨찾기·`lists.sh`에 `/api/me/favorites`) |
 
 ## 배경
 R-026 조사에서 첨부 삭제·템플릿 삭제·리비전 되돌리기가 대상의 권한을 보지 않는 것을 발견해 R-043으로 접수했다. 더 조사해 보니 **공간의 조회·수정 권한을 서버가 전혀 검사하지 않는다**. 검사는 화면 메뉴의 AJAX뿐이다(공간 목록에서 들어갈 때 `/space/checkSearchSpaceInfo`, "위키생성하기" 메뉴의 `/api/authority/wiki`). 2026-11-23 사용자가 범위를 "서버 권한 검사 전체"로, 위키에 딸린 변경의 기준을 "공간 수정 권한"으로 정했다.

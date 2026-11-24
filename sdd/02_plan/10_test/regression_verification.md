@@ -26,7 +26,7 @@
 | F2 | 위키 작성·수정·조회 | `WikiController` |
 | F3 | 공감·즐겨찾기·인맥 추가 | `POST /api/wikis/{idx}/agree`(2026-11-23 R-022에서 DWR 대체), `/space/addFavorite`, `POST /user/addfriend`(2026-11-23 R-026에서 GET → POST) |
 | F4 | 공간 가입·초대 | `/space/joinRequest`, `/space/inviteRequest` |
-| F5 | 내 정보 화면 | `/user/profile`, `/user/action`, `/user/favorite`, `/user/connection`, `/user/myspace` (2026-11-22까지는 알림 목록이었으나 알림 제거로 항목을 바꿈) |
+| F5 | 내 정보 화면 | `/user/profile`, `/user/action`, `/user/favorite`, `/user/connection`, `/user/myspace` (2026-11-22까지는 알림 목록이었으나 알림 제거로 항목을 바꿈. 2026-11-24 R-019: `/user/favorite`은 React `/app/favorites`로 이동, F18) |
 | F6 | 파일 업로드 | `/upload`, `/tempupload` |
 | F7 | 관리자 시스템관리(접근 제어) | `/admin/filter` (2026-11-23: 메일 설정·테스트 메일은 R-033에서 제거. `/admin/mail`은 404가 정상. 정보관리 메뉴(패치·확장 기능·라이선스)와 `/service/*`는 R-042에서 제거, 404가 정상) |
 | F8 | 초기 관리자 자동 생성 (2026-11-23 R-023에서 웹 인스톨러를 대체. `/admin/install`은 404가 정상) | `InitialAdminCreator`: 사용자가 없는 DB + `TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD` → 1번 관리자 생성 → 로그인 |
@@ -39,6 +39,7 @@
 | F15 | CSRF 보호 (2026-11-23 R-026) | 토큰 없는·틀린 POST 403(`/api/**`는 `CSRF_INVALID`), 토큰을 붙이면 성공, GET으로 상태를 바꾸던 5곳과 GET `/logout`은 실행 안 됨(2026-11-24 R-044부터 405·400, `/logout`은 404). 화면 JS의 폼·AJAX·업로드는 `sdd/99_toolchain/browser/`로 확인(403·토큰 없음 0). `04_verify/10_test/README.md`의 F15 |
 | F16 | 공간 권한 (2026-11-23 R-043) | 비공개 공간에서 권한 없는 회원은 보기·쓰기 403, 조회만 있는 회원은 위키 작성·수정 403, 남의 글·댓글·템플릿·공간 설정 변경 403, 목록(대시보드·검색·더 보기·태그)에 비공개 제목 없음. `sdd/99_toolchain/permission/all.sh <백업>`(변경 행렬 `OK` 38·`!!` 0) |
 | F17 | 계정·비밀번호 (2026-11-24 R-018·R-034) | 비밀번호 저장 값이 BCrypt(`{bcrypt}`), `WE_USER_KEY` 없음, 이메일이 아닌 아이디 가입·로그인, 허용하지 않는 아이디 거부, 관리자 비밀번호 초기화(일반 회원 403) → 임시 비밀번호 로그인 뒤 `/user/password` 외 막힘 → 변경, 위조한 자동 로그인 쿠키 거부, 로그에 비밀번호 값 없음. `04_verify/10_test/README.md` "계정·비밀번호 확인", 화면은 `99_toolchain/browser` account |
+| F18 | React 화면 (2026-11-24 R-019) | 빌드에 화면 포함(WAR `app/`), 비로그인 `/app/**` → 로그인 → 원래 주소, `/user/favorite` → `/app/favorites`, 시작 파일 no-cache·자산 1년 캐시·SiteMesh 없음, `/api/me`·`/api/me/favorites`(camelCase, 권한 잃은 공간 제외), React 삭제의 CSRF, 비밀번호 변경 필요 회원 차단, Vite 개발 서버. `04_verify/10_test/README.md` "React 화면 확인", 화면은 `99_toolchain/browser` react |
 
 ## 4. 데이터
 | ID | 항목 |
@@ -51,4 +52,5 @@
 - F1~F5, S1~S3는 `04_verify/10_test/README.md`의 curl 시나리오로 반복 확인할 수 있다(반자동).
 - 공간 권한(F16)은 `sdd/99_toolchain/permission/`의 curl 권한 행렬로 확인한다(2026-11-23 R-043, 시험 데이터를 만들고 백업으로 되돌림).
 - 화면 JS가 보내는 요청(폼 제출·AJAX·업로드, F1·F2·F3·F5·F6·F7·F9·F15 일부)은 `sdd/99_toolchain/browser/`의 Playwright 스크립트로 확인할 수 있다(2026-11-23 R-026, 개발 DB를 바꾸므로 백업 후 실행).
+- React 화면(F18)은 Vitest 단위 테스트(B4에 포함)와 `99_toolchain/browser`의 react 단계로 확인한다(2026-11-24 R-019).
 - 그 밖의 S·F 항목에는 자동화 테스트가 없다. 수동 확인이 필요하며, 하지 못한 부분은 남은 위험으로 기록한다.

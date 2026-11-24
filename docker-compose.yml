@@ -57,6 +57,8 @@ services:
       TASWIKI_ADMIN_PASSWORD: "${TASWIKI_ADMIN_PASSWORD:-}"
       # 자동 로그인(remember-me) 쿠키 서명 키(R-018). 비우면 앱을 시작할 때마다 무작위 키(재시작하면 자동 로그인이 풀림). 32자 이상
       TASWIKI_REMEMBER_ME_KEY: "${TASWIKI_REMEMBER_ME_KEY:-}"
+      # true면 재시작할 때 React 화면 빌드(frontend/)를 건너뛴다(자바만 고칠 때, /app은 404). 화면 개발은 PC의 Vite 개발 서버로(R-019)
+      TASWIKI_SKIP_FRONTEND: "${TASWIKI_SKIP_FRONTEND:-false}"
     ports:
       - "${APP_PORT:-8080}:8080"
       - "127.0.0.1:${DEBUG_PORT:-8000}:8000"   # 디버거 포트는 이 PC에서만 접근 가능

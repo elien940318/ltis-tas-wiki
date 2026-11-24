@@ -40,14 +40,12 @@ import com.ltis.taswiki.web.system.SystemConst;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.user.service.UserActionService;
 import com.ltis.taswiki.web.user.service.UserConnectionService;
-import com.ltis.taswiki.web.user.service.UserFavorService;
 import com.ltis.taswiki.web.user.service.UserProfileService;
 import com.ltis.taswiki.web.vo.AddFriendVo;
 import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.ProfileVo;
 import com.ltis.taswiki.web.vo.TempUploadVo;
-import com.ltis.taswiki.web.vo.WikiFavoriteVo;
 import com.ltis.taswiki.web.vo.WikiLogVo;
 import com.ltis.taswiki.web.wiki.common.service.CommonService;
 import org.slf4j.Logger;
@@ -86,8 +84,6 @@ public class MyInfoController {
 	@Autowired
 	private UserActionService userActionService;
 
-	@Autowired
-	private UserFavorService userFavorService;
 
 	@Autowired
 	private UserConnectionService userConnectionService;
@@ -345,27 +341,12 @@ public class MyInfoController {
 	}
 
 	/**
-	 * 즐겨찾기 내역
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
+	 * 즐겨찾기 내역. R-019 7단계(2026-11-24): React 화면(/app/favorites, 데이터는 GET /api/me/favorites)으로 옮겼다.
+	 * 메뉴(we_menu)와 링크가 이 주소를 쓰므로 주소는 남기고 이동만 한다.
 	 */
 	@RequestMapping(value="/user/favorite", method = RequestMethod.GET)
-	public ModelAndView userFavorite(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		// 즐겨찾기 공간
-		List<WikiFavoriteVo> spaceList = userFavorService.getMyFavoriteSpaceList(loginUser.getWeUserIdx());
-
-		// 즐겨찾기 위키
-		List<WikiFavoriteVo> wikiList = userFavorService.getMyFavoriteWikiList(loginUser.getWeUserIdx());
-
-		modelAndView.addObject("spaceList", spaceList);
-		modelAndView.addObject("spaceSize", spaceList.size());
-		modelAndView.addObject("wikiList", wikiList);
-		modelAndView.addObject("wikiSize", wikiList.size());
-		modelAndView.setViewName("user/myinfo/userFavorite");
-		return modelAndView;
+	public String userFavorite() {
+		return "redirect:/app/favorites";
 	}
 
 	/**

@@ -1,0 +1,45 @@
+import { MantineProvider } from '@mantine/core';
+import { Notifications } from '@mantine/notifications';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Navigate, Route, Routes } from 'react-router';
+import { ApiError } from './api/client';
+import { AppLayout } from './layout/AppLayout';
+import { FavoritesPage } from './pages/FavoritesPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+
+export function createQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        // 4xx(권한·로그인·값 오류)는 다시 시도해도 같으므로 한 번만. 네트워크·5xx는 한 번 더
+        retry: (failureCount, error) =>
+          !(error instanceof ApiError && error.status >= 400 && error.status < 500) && failureCount < 1,
+        refetchOnWindowFocus: false,
+      },
+    },
+  });
+}
+
+/** 라우트. 주소 앞의 /app은 BrowserRouter의 basename(main.tsx) */
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={<Navigate to="/favorites" replace />} />
+        <Route path="favorites" element={<FavoritesPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export function App({ queryClient }: { queryClient: QueryClient }) {
+  return (
+    <MantineProvider>
+      <Notifications position="top-right" />
+      <QueryClientProvider client={queryClient}>
+        <AppRoutes />
+      </QueryClientProvider>
+    </MantineProvider>
+  );
+}

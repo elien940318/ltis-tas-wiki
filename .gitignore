@@ -27,3 +27,7 @@ sdd/99_toolchain/dashboard/out/
 
 # Claude Code PC별 설정(MCP 승인 등, R-048). 시크릿이 들어갈 수 있어 올리지 않는다
 .claude/settings.local.json
+
+# React 화면(frontend/, R-019) 패키지·직접 빌드 결과. Maven 빌드는 빌드 폴더(${build.dir})에 만든다
+frontend/node_modules/
+frontend/dist/

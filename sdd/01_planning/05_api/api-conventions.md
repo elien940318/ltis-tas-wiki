@@ -1,6 +1,6 @@
 # REST API 규칙 (현재 기준)
 
-최종 갱신: 2026-11-23 (R-022: DWR을 REST API로 바꾸면서 정함)
+최종 갱신: 2026-11-24 (R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
 
 화면(지금은 JSP + jQuery, 7단계부터 React)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 
@@ -41,7 +41,8 @@
 - 회원 정보는 `UserSummaryVo`(번호·아이디·닉네임·이름·가입일)로만 내보낸다. **도메인 객체(`WeUser`)를 그대로 내보내지 않는다**(비밀번호 저장 값이 들어 있음. R-018 전에는 복호화할 수 있는 암호문과 키도 있었다).
 
 ## 값 형식
-- JSON 속성 이름은 지금은 기존 화면 스크립트와 같은 이름을 쓴다(`we_user_idx` 등). React 전환(7단계)에서 camelCase로 바꿀지 정한다.
+- JSON 속성 이름: **새로 만드는 API는 camelCase 이름의 전용 VO**로 내보낸다(2026-11-24 R-019 결정, 예: `MeVo`·`FavoritesVo`). 기존 API는 기존 화면 스크립트와 같은 이름(`we_user_idx` 등)을 유지하고, 그 API를 쓰는 화면을 React로 옮길 때 바꾼다.
+- 새 API의 날짜: 쿼리가 이미 문자열로 만드는 값(`yyyy-MM-dd HH:mm:ss`)은 그대로 문자열로 둔다(`/api/me/favorites`의 `addedAt`). Jackson 전역 날짜 형식은 바꾸지 않았다.
 - 날짜는 Jackson 기본인 **epoch 밀리초**(숫자)다(1.9에서 2.15로 올린 뒤에도 같음, R-015). 화면은 `$.format.date`(숫자 지원)나 `new Date(값)`으로 다룬다. 5단계(Boot, Jackson 2)에서 ISO-8601 문자열로 바꿀지 정한다.
 - 페이지: `page`(1부터), `size`. 응답 `{"data": {"items": [...], "page": 1, "size": 20, "total": 123}}`. (지금 이 형식을 쓰는 API는 없다. 관리자 키워드 "더 보기"처럼 기존 방식이 있으면 그 방식을 유지하고 적어 둔다)
 
@@ -53,12 +54,15 @@
 - SiteMesh 데코레이터에서 `/api/*`를 뺀다(`decorators.xml`).
 
 ## 화면 구현
-- `/resource/glider/common/tas-api.js`의 `TasApi.get/post/put/del(url, data, onSuccess, onError)`. 성공하면 `data`를 넘기고, 실패하면 `onError`가 없을 때 오류 메시지를 알림으로 띄운다.
+- JSP: `/resource/glider/common/tas-api.js`의 `TasApi.get/post/put/del(url, data, onSuccess, onError)`. 성공하면 `data`를 넘기고, 실패하면 `onError`가 없을 때 오류 메시지를 알림으로 띄운다.
+- React(2026-11-24 R-019): `frontend/src/api/client.ts`의 `api.get/post/put/del(path, body)`. 성공하면 `data`, 실패하면 `ApiError`(`status`·`code`·`message`)를 던진다. CSRF 헤더를 붙이고, 401이면 로그인 화면으로, `PASSWORD_CHANGE_REQUIRED`면 `/user/password`로 보낸다.
 
 ## API 목록
 | 방식 | 경로 | 권한 | 대체한 DWR |
 |---|---|---|---|
 | POST | `/api/account/find-id` | 누구나 | `LoginService.findUserIdDWR` |
+| GET | `/api/me` → `{userIdx, userId, nick, grade, admin, passwordChangeRequired}` | 로그인 | — (2026-11-24 새, React 공통 레이아웃) |
+| GET | `/api/me/favorites` → `{spaces:[{spaceIdx, name, addedAt}], wikis:[{wikiIdx, spaceIdx, title, addedAt}]}` (지금 볼 수 있는 공간의 것만, R-043) | 로그인 | — (2026-11-24 새, JSP `/user/favorite` 대체) |
 | GET | `/api/users?nick=&email=&name=` | 로그인 | `CommonService.getWeUserList` |
 | GET | `/api/groups` | 로그인 | `CommonService.getGroupList` |
 | POST | `/api/friends` `{targetUserIdx}` | 로그인 | `WikiFunctionService.addUserFriend` |

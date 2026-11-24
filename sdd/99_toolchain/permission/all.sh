@@ -21,6 +21,9 @@ export W BBS WC BC SJ
 pc $J/owner -o /dev/null -d 'we_wiki_title=r043tpl&we_wiki_text=tplbody&we_wiki_markup=tplbody' $B/template/new/save
 TPL=$(q "select max(we_template_idx) from we_template"); export TPL
 pc $J/owner -o /dev/null -d "spaceIdx=2&wikiIdx=$W" $B/wiki/addFavorite
+# 즐겨찾기 뒤 권한을 잃은 경우: stranger(5)의 비공개 공간·위키 즐겨찾기를 직접 넣는다(화면으로는 권한이 없어 못 넣음).
+# 목록 실측의 /api/me/favorites에 이름·제목이 나오면 안 된다(2026-11-24 R-019 조사에서 발견, MemberManage.getMyFavorite*)
+q "insert into we_favorite (we_user_idx, we_favorite_type, we_space_idx, we_wiki_idx, we_use_yn, we_add_date) values (5,'SPACE',2,NULL,'Y',NOW()), (5,'WIKI',2,$W,'Y',NOW())"
 q "insert into we_wiki_file (we_wiki_idx, we_file_real_name, we_file_save_name, we_file_save_path, we_file_type, we_file_size, we_wiki_revision, we_file_down, we_use_yn) values ($W,'r043.txt','r043.txt','/x/','txt',1,2,0,'Y')"
 WF=$(q "select max(we_file_idx) from we_wiki_file where we_wiki_idx=$W"); export WF
 echo "데이터: wiki=$W bbs=$BBS wikiComment=$WC bbsComment=$BC join=$SJ $(q "select concat('tag=',count(*)) from we_wiki_tag where we_wiki_idx=$W") $(q "select concat('fav=',count(*)) from we_favorite where we_wiki_idx=$W")"

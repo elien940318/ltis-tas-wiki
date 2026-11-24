@@ -21,7 +21,7 @@
 | 언어 | Java 11 |
 | 실행 | Spring Boot 2.7.18 실행형 WAR (`java -jar`, 내장 Tomcat 9). 헬스 체크 `/actuator/health` |
 | 프레임워크 | Spring 5.3 (MVC, Security 5.7, XML 설정을 Boot가 가져옴), MyBatis 3.5, SiteMesh 2.4. 화면과 서버는 REST API(`/api/**`, JSON)로 통신 |
-| 화면 | JSP, jQuery 1.7 (React로 전환 예정, 7~9단계) |
+| 화면 | JSP, jQuery 1.7 + React 19 (`frontend/`, Vite·Mantine. 7단계부터 화면 단위로 옮기는 중, 9단계에서 JSP 제거) |
 | DB | MySQL 5.7 (커넥터 8, HikariCP) |
 | 설정 | `src/main/resources/application.yml` + 환경 변수(`DB_HOST`·`DB_PORT`·`DB_NAME`·`DB_USERNAME`·`DB_PASSWORD`, 데이터 폴더 `TASWIKI_DATA_DIR`) |
 | 빌드 | Maven (`pom.xml`, WAR 패키징). 로컬 JDK·Maven 없이 Docker 컨테이너에서 빌드 |
@@ -93,7 +93,22 @@ DEBUG_PORT=8001
 - `.env`는 PC마다 다른 설정이라 git에 올라가지 않습니다(`.gitignore`).
 - 어떤 프로그램이 포트를 쓰는지 확인하려면 Windows에서 `netstat -ano | findstr :8080`을 실행하세요.
 
+### React 화면 개발
+
+React 화면(`frontend/`, 주소 `/app/...`)은 앱을 빌드할 때 함께 빌드됩니다(처음 한 번은 Node·npm 패키지를 내려받아 몇 분 걸립니다). 화면을 고칠 때는 PC에 Node LTS를 설치하고 Vite 개발 서버를 씁니다. 저장하면 바로 반영됩니다.
+
+```
+cd frontend
+npm ci
+npm run dev      # http://localhost:5173/app/favorites (앱 컨테이너가 떠 있어야 합니다)
+```
+
+- API·로그인·JSP 화면 요청은 개발 서버가 앱(8080)으로 넘깁니다. `http://localhost:5173/`에서 로그인하면 됩니다.
+- 자바만 고칠 때는 `.env`에 `TASWIKI_SKIP_FRONTEND=true`를 넣으면 재시작이 빨라집니다(이때 `/app` 화면은 열리지 않습니다).
+- Windows에서 `npm test`는 `C:\`(대문자) 경로에서 실행하세요. 소문자 `c:\` 경로에서는 테스트 도구가 오동작합니다.
+
 ### UI 개발 도구 (선택)
+
 
 Claude Code로 화면을 개발할 때 쓰는 MCP 두 개가 `.mcp.json`에 있습니다. Context7(라이브러리 최신 문서)과 Playwright MCP(Edge로 화면을 열어 확인)입니다. Playwright MCP를 쓰려면 PC에 Node LTS를 설치하세요(`winget install OpenJS.NodeJS.LTS`). 빌드·실행에는 Node가 필요 없습니다. 처음 Claude Code를 열 때 두 서버의 사용을 한 번 승인합니다.
 
@@ -142,9 +157,10 @@ Claude Code로 화면을 개발할 때 쓰는 MCP 두 개가 `.mcp.json`에 있�
 | 공간 권한 서버 검사 | 공간 조회·수정·관리 권한을 서버가 판정, 목록에서 볼 수 없는 공간 거르기, 글·댓글 작성자 확인 | `sdd/*/09_security/23-space-permission.md` |
 | Spring Boot 2.7.18 | 실행형 WAR·내장 Tomcat, `application.yml`·환경 변수, HikariCP·커넥터 8, logback, 헬스 체크, 업로드 파일을 데이터 폴더(볼륨)로, Flyway 스키마 관리, 화면 오류 응답 정리(Docker에서 404로 보이던 문제) | `sdd/*/03_architecture/24-spring-boot.md` |
 | 비밀번호 BCrypt·자체 계정 | 비밀번호를 복호화할 수 없는 BCrypt로(기존 값 일괄 변환), 자동 로그인 쿠키 위조 차단, 이메일이 아닌 아이디 허용, 관리자 비밀번호 초기화와 첫 로그인 변경 | `sdd/*/09_security/27-bcrypt-account.md` |
+| React 화면 기반 | React 화면을 앱에 묶어 빌드·배포(같은 출처, 세션·CSRF 그대로), Vite 개발 서버, 첫 화면 "내 즐겨찾기"(권한 잃은 공간이 보이던 문제도 수정) | `sdd/*/03_architecture/29-react-foundation.md` |
 | UI 개발 도구 | Context7·Playwright MCP 등록, 화면 개발용 로컬 Node (빌드·검증은 Docker 그대로) | `sdd/*/06_iac/28-ui-dev-mcp.md` |
 
-**예정**: (미정) 외부 계정 연동 → React 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 React 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
+**예정**: (미정) 외부 계정 연동 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 React 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
 
 ## 알려진 제약
 

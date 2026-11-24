@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest   (rest는 환경 변수 WIKI, NEWUSER 필요)
+// phase: join | main | rest | account | react   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -249,6 +249,51 @@ async function login(page, id) {
       await user.fill('#j_username', 'r026@taswiki.test');
       await user.fill('#j_password', 'r034newpass');
       await Promise.all([user.waitForURL('**/dashboard', { timeout: 15000 }), user.click('#loginBtn')]);
+    });
+  }
+
+  if (phase === 'react') {
+    // R-019 (2026-11-24): React 화면(/app). /user/favorite → /app/favorites, 기존 JSP AJAX로 넣은 즐겨찾기를 React에서 지움(fetch + X-XSRF-TOKEN),
+    // 화면 안 이동·404, 로그아웃(POST /logout), 비로그인으로 열면 로그인 뒤 원래 주소로 돌아옴. 앱이 화면 빌드를 포함해 떠 있어야 한다
+    track(page, 'user');
+    await step('로그인', () => login(page, 'user@taswiki.local'));
+    await step('JSP 화면의 AJAX로 공간 즐겨찾기 추가', async () => {
+      const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/space/addFavorite',
+        data: { favoriteType: 'SPACE', spaceIdx: 1, wikiIdx: 0 }, complete: x => ok(x.status + ' ' + x.responseText) })));
+      console.log('     addFavorite: ' + res);
+    });
+    await step('/user/favorite → React 화면 /app/favorites', async () => {
+      await page.goto(B + '/user/favorite');
+      await page.waitForURL('**/app/favorites');
+      await page.getByRole('heading', { name: '즐겨찾기 목록' }).waitFor();
+      const spaces = await page.getByRole('region', { name: '공간 목록' }).getByRole('link').allTextContents();
+      console.log('     닉네임 ' + (await page.getByTestId('me-nick').textContent()) + ', 공간 ' + JSON.stringify(spaces));
+    });
+    await step('React에서 공간 즐겨찾기 삭제 (fetch DELETE, 확인 모달)', async () => {
+      const region = page.getByRole('region', { name: '공간 목록' });
+      await region.getByRole('button', { name: '삭제' }).first().click();
+      const [res] = await Promise.all([waitRes(page, '/api/favorites/SPACE/'), page.getByRole('button', { name: '지우기' }).click()]);
+      console.log('     delete: ' + res.status() + ' ' + (await res.text()));
+      await region.getByText('즐겨찾기한 공간 목록이 없습니다.').waitFor();
+    });
+    await step('화면 안 이동(새로고침 없음)과 없는 주소', async () => {
+      await page.goto(B + '/app/no-such-page');
+      await page.getByRole('heading', { name: '화면을 찾을 수 없습니다' }).waitFor();
+      await page.evaluate(() => { window.__noReload = true; });
+      await page.getByRole('link', { name: '내 즐겨찾기' }).click();
+      await page.getByRole('heading', { name: '즐겨찾기 목록' }).waitFor();
+      console.log('     ' + page.url().replace(B, '') + ', 새로고침 없음 ' + (await page.evaluate(() => window.__noReload === true)));
+    });
+    await step('로그아웃 (POST /logout) → 로그인 화면', async () => {
+      await Promise.all([page.waitForURL(u => String(u).replace(B, '') === '/'), page.getByRole('button', { name: '로그아웃' }).click()]);
+    });
+    await step('비로그인으로 /app/favorites → 로그인 → 원래 주소로', async () => {
+      await page.goto(B + '/app/favorites');
+      console.log('     비로그인 → ' + page.url().replace(B, ''));
+      await page.fill('#j_username', 'user@taswiki.local');
+      await page.fill('#j_password', 'taswiki1234');
+      await Promise.all([page.waitForURL('**/app/favorites', { timeout: 15000 }), page.click('#loginBtn')]);
+      await page.getByRole('heading', { name: '즐겨찾기 목록' }).waitFor();
     });
   }
 

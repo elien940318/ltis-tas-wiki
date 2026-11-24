@@ -1,6 +1,6 @@
 # 로컬 개발 환경 (Docker)
 
-최종 갱신: 2026-11-24 (UI 개발 도구 Context7·Playwright MCP와 PC의 Node: `02_plan/06_iac/28-ui-dev-mcp.md`. Flyway로 스키마·개발 계정 생성, initdb 제거: `02_plan/03_architecture/24-spring-boot.md` 5-3. Spring Boot 실행형 WAR·데이터 볼륨: `02_plan/03_architecture/24-spring-boot.md`. 웹 인스톨러 제거: `02_plan/06_iac/13-remove-web-installer.md`. 처음: `02_plan/06_iac/02-local-mysql-container.md`, 앱 컨테이너 Maven 빌드: `02_plan/03_architecture/07-maven.md`)
+최종 갱신: 2026-11-24 (React 화면 빌드·Vite 개발 서버: `02_plan/03_architecture/29-react-foundation.md`. UI 개발 도구 Context7·Playwright MCP와 PC의 Node: `02_plan/06_iac/28-ui-dev-mcp.md`. Flyway로 스키마·개발 계정 생성, initdb 제거: `02_plan/03_architecture/24-spring-boot.md` 5-3. Spring Boot 실행형 WAR·데이터 볼륨: `02_plan/03_architecture/24-spring-boot.md`. 웹 인스톨러 제거: `02_plan/06_iac/13-remove-web-installer.md`. 처음: `02_plan/06_iac/02-local-mysql-container.md`, 앱 컨테이너 Maven 빌드: `02_plan/03_architecture/07-maven.md`)
 
 ## 목표
 - 누구나 같은 DB 상태에서 개발하고 검증할 수 있게 한다. 명령 하나로 DB를 초기화하고 다시 만들 수 있어야 한다.
@@ -53,7 +53,21 @@ docker-compose.yml
 - 앱 컨테이너는 기본으로 디버그 모드(`TASWIKI_DEBUG=true`)로 뜬다. 빌드에 실패하면 앱을 시작하지 않는다.
 - VS Code Java 확장과 Eclipse·IntelliJ 모두 `pom.xml`로 프로젝트를 불러온다. IDE에서 직접 실행하려면 `docker compose up -d mysql`로 DB만 띄우고 `TasWikiApplication`을 실행한다(DB 기본값 `127.0.0.1:3306`, 데이터 폴더 기본 `./data`). 빈 DB에 개발 계정까지 만들려면 환경 변수 `SPRING_FLYWAY_LOCATIONS=classpath:db/migration,filesystem:docker/flyway-dev`를 준다.
 
+## React 화면 (R-019, 2026-11-24)
+- 앱 컨테이너의 빌드(`mvn clean package`)에 React 화면 빌드가 들어 있다(`frontend-maven-plugin`, Node 26.13.1). 처음에는 Node와 npm 패키지를 내려받아 몇 분 걸리고, 이후에는 볼륨 `m2-cache`의 캐시를 쓴다(`npm ci` + 빌드 수십 초). 앱 이미지(`docker/app/Dockerfile`)에 Node 26이 쓰는 `libatomic1`을 넣었다(2026-11-24, 이미지를 다시 만들어야 함: `docker compose --profile app build app` 뒤 `up -d`).
+- 자바만 고칠 때는 `.env`에 `TASWIKI_SKIP_FRONTEND=true`를 두면 재시작할 때 화면 빌드를 건너뛴다(이때 `/app`은 404).
+- 화면 개발은 PC의 **Vite 개발 서버**로 한다(앱은 컨테이너로 떠 있어야 함):
+  ```
+  cd frontend
+  npm ci            # 처음 한 번, package-lock.json 그대로
+  npm run dev       # http://localhost:5173/app/ (저장하면 바로 반영)
+  ```
+  `/app` 밖의 요청(API, 로그인, JSP 화면)은 모두 `http://localhost:8080`으로 넘어간다(포트를 바꿨으면 `TASWIKI_APP_URL`). `http://localhost:5173/`에서 로그인하면(또는 8080에서 로그인해 둔 쿠키로) 그대로 쓸 수 있다. 쿠키가 포트를 가리지 않아 CSRF·세션이 같게 동작한다.
+- 타입 검사·테스트: `npm run typecheck`, `npm test`(Vitest). **Windows에서는 드라이브 문자가 대문자인 경로에서 실행한다**(PowerShell `Set-Location C:\workspace\ltis-tas-wiki\frontend`). VS Code 터미널처럼 `c:\...`(소문자)에서 실행하면 Vitest가 모듈을 두 번 읽어 `Vitest failed to find the current suite`·`Cannot read properties of undefined (reading 'config')`로 모든 테스트가 실패한다(2026-11-24 겪음). 컨테이너(Linux)의 `mvn test`는 해당 없음.
+- npm 패키지는 정확한 버전으로 고정하고 공개 후 2주 넘은 버전만 쓴다. 올리면 `package-lock.json`을 함께 커밋한다.
+
 ## UI 개발 도구 (R-048, 2026-11-24)
+
 빌드·단위 테스트·검증은 지금처럼 Docker로만 한다. PC의 Node는 **개발 서버(7단계 Vite)와 MCP 전용**이다. Node가 없는 PC에서도 빌드·검증은 그대로 된다.
 
 | 항목 | 설정 | 이유 |

@@ -114,8 +114,10 @@
 
 
 
-	<!-- 내 즐겨찾기 공간 내역을 조회한다. -->
+	<!-- 내 즐겨찾기 공간 내역을 조회한다.
+	     R-043 (2026-11-24, 29-react-foundation): 즐겨찾기 뒤 권한을 잃은 공간은 빼고 보여 준다(조회자 = 즐겨찾기 주인) -->
 	<select id="MemberManage.getMyFavoriteSpaceList" resultType="wikiFavoriteVo">
+		<bind name="viewerIdx" value="_parameter" />
 		select /* MemberManage.getMyFavoriteSpaceList - 내 즐겨찾기 내역을 조회한다. (공간) */
 			   b.we_space_name 		as weSpaceName
 		     , b.we_space_desc 		as weSpaceDesc
@@ -132,10 +134,12 @@
 		and   a.we_use_yn = 'Y'
 		and   a.we_favorite_type = 'SPACE'
 		and   a.we_user_idx = #{weUserIdx}
+		and   <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
 	</select>
 
-	<!-- 내 즐겨찾기 위키  내역을 조회한다. -->
+	<!-- 내 즐겨찾기 위키  내역을 조회한다. R-043: 위키가 속한 공간을 볼 수 없으면 뺀다(위 공간 목록과 같음) -->
 	<select id="MemberManage.getMyFavoriteWikiList" resultType="wikiFavoriteVo">
+		<bind name="viewerIdx" value="_parameter" />
 		select /* MemberManage.getMyFavoriteWikiList - 내 즐겨찾기 내역을 조회한다. (위키) */
 			   b.we_wiki_title 		as weWikiTitle
 		     , b.we_wiki_revision	as weWikiRevision
@@ -152,6 +156,7 @@
 		and   a.we_use_yn = 'Y'
 		and   a.we_favorite_type = 'WIKI'
 		and   a.we_user_idx = #{weUserIdx}
+		and   <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
 	</select>
 
 	<!-- 내가 추가한 인맥을 조회한다. -->

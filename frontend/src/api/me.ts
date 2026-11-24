@@ -1,0 +1,54 @@
+// 로그인 회원 자신의 데이터 (GET /api/me, /api/me/favorites, DELETE /api/favorites/...)
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from './client';
+
+export interface Me {
+  userIdx: number;
+  userId: string;
+  nick: string;
+  grade: number;
+  admin: boolean;
+  passwordChangeRequired: boolean;
+}
+
+export interface FavoriteSpace {
+  spaceIdx: number;
+  name: string;
+  addedAt: string;
+}
+
+export interface FavoriteWiki {
+  wikiIdx: number;
+  spaceIdx: number;
+  title: string;
+  addedAt: string;
+}
+
+export interface Favorites {
+  spaces: FavoriteSpace[];
+  wikis: FavoriteWiki[];
+}
+
+export type FavoriteType = 'SPACE' | 'WIKI';
+
+export const meKeys = {
+  me: ['me'] as const,
+  favorites: ['me', 'favorites'] as const,
+};
+
+export function useMe() {
+  return useQuery({ queryKey: meKeys.me, queryFn: () => api.get<Me>('/api/me'), staleTime: 5 * 60 * 1000 });
+}
+
+export function useFavorites() {
+  return useQuery({ queryKey: meKeys.favorites, queryFn: () => api.get<Favorites>('/api/me/favorites') });
+}
+
+export function useDeleteFavorite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ type, idx }: { type: FavoriteType; idx: number }) =>
+      api.del<number>(`/api/favorites/${type}/${idx}`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: meKeys.favorites }),
+  });
+}
