@@ -154,6 +154,24 @@ Do not use this skill for:
 - For staged DEV -> PROD rollout, record the DEV gate, PROD gate, and any rollback outcome explicitly.
 - When the DEV deployment baseline is tied to `main`, do not treat a side-branch push as sufficient. Merge, cherry-pick, or otherwise replay the final change onto `main`, push `origin/main`, then record the deployment evidence against that `main` baseline.
 
+### Delegation Points (this repo, R-046)
+
+This repo defines three read/report-only subagents in `.claude/agents/`. They report; the main session decides, edits code, writes `sdd/` records, and commits.
+
+| Step | Who | When |
+|---|---|---|
+| Planning review, open decisions (roadmap ch.7), R-NNN registration | main | always (needs the user) |
+| Impact survey: references in `src/main` + `src/test`, call paths, regression ID candidates, earlier tasks and whether this task changes their result (`이후 변경`) | `sdd-researcher` | before writing the 02_plan, when the change deletes/renames/changes behavior across files |
+| 02_plan, implementation | main | always |
+| Rule review of the diff against `CLAUDE.md` "꼭 지킬 것" and `sdd/README.md` "문서 체계" (incl. `build_index.py --check`) | `sdd-reviewer` | after implementation, before verification. Fix violations in main, then re-run if the fix was not trivial |
+| Verification run (B1, B4, B2, B3, F scenarios, `99_toolchain`) | `sdd-verifier` | after review. **One at a time**: there is a single dev DB and port, and some tools mutate the DB |
+| 03_build, 04_verify, ledger, task index, commit, push | main | always |
+
+- Subagents start cold. Always pass: R-NNN, the task doc path, the target symbols or diff range, and (for the verifier) the regression IDs and baseline numbers.
+- Use as evidence in `04_verify` only the verbatim verdict lines a subagent reports (e.g. `Tests run: 33, Failures: 0, ...`). A report that says "passed" without them is not evidence; re-run in main.
+- Do not delegate tiny tasks (a one-line doc fix, a ledger update). The researcher and reviewer pay off on multi-file code changes; the verifier pays off whenever the run produces long logs.
+- Do not run implementation in parallel subagents: one working tree, one dev environment, and the 02/03/04 records must stay consistent.
+
 ## Guardrails
 
 - Do not create or repopulate a parallel `docs/` tree when `sdd/` exists.

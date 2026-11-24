@@ -15,6 +15,7 @@
 - 같은 작업은 02_plan, 03_build, 04_verify에서 같은 섹션, 같은 파일 이름을 쓴다. **번호는 섹션과 상관없는 sdd 전체 일련번호**이고 다음 번호는 작업 목록 `sdd/02_plan/README.md` 맨 위에 있다. 섹션은 작업이 주로 바꾸는 대상 하나로 고른다. 규칙은 `sdd/README.md` "문서 체계"(R-047).
 - **작업 기록(`NN-<topic>.md`)은 작업이 끝난 시점의 기록이다. 끝난 뒤 본문을 고치지 않는다.** 지금 상태는 `01_planning`에 둔다. 뒤 작업이 앞 작업의 결과를 바꾸면 앞 작업의 02_plan·03_build 헤더에 `| 이후 변경 | NN-topic(무엇) |` 행을 추가한다.
 - 작업 문서를 만들거나 헤더를 고치면 `sdd/99_toolchain/tasks/build_index.py`로 작업 목록을 다시 만들고, 커밋 전에 `--check`를 통과시킨다(명령은 그 폴더의 README).
+- **서브에이전트(R-046)**: 영향 범위 조사는 `sdd-researcher`, 구현 뒤 규칙 리뷰는 `sdd-reviewer`, 검증 실행은 `sdd-verifier`에 맡길 수 있다(`.claude/agents/`). 세 에이전트는 보고만 하고, 계획·구현·sdd 기록·커밋은 메인 세션이 한다. 검증은 개발 DB가 하나라 한 번에 하나만 돌리고, 04_verify에는 에이전트가 보고한 판정 줄 원문만 증거로 쓴다. 위임 기준은 SKILL.md "Delegation Points".
 - `docs/` 폴더를 만들지 않는다. 문서는 모두 `sdd/`에 둔다.
 - 배포 환경(DEV/PROD)이 아직 없다. `05_operate`를 채우지 말고 검증 기록에 "배포하지 않음"이라고 적는다.
 - 회귀 범위는 `sdd/02_plan/10_test/regression_verification.md`에서 고르고, 검증 명령은 `sdd/04_verify/10_test/README.md`를 쓴다.
