@@ -90,10 +90,10 @@
 | R-043 | 공간 권한(조회·수정·관리)을 서버에서 검사, 목록에서 볼 수 없는 공간 거르기, 게시글·댓글 작성자 확인 | 보안 | 파생(R-026) | 2026-11-23 | `1faec72` | `*/09_security/23-space-permission.md` |
 | R-047 | sdd 문서 체계 정리 (문서 성격 구분, 작업 번호·섹션 규칙, 이후 변경 표시, 작업 목록) | 문서 | 사용자 | 2026-11-24 | `f5497df` | `*/03_architecture/26-sdd-doc-rules.md` |
 | R-046 | 서브에이전트 도입 (영향 범위 조사·규칙 리뷰·검증 실행을 위임) | 개발환경 | 사용자 | 2026-11-24 | `24975b3` | `*/06_iac/25-subagents.md` |
-| R-030 | 설정·업로드 경로 외부화 (`application.yml`·환경 변수, 업로드·임시 파일을 웹앱 밖 데이터 폴더·Docker 볼륨으로) | 운영 | 파생(R-020) | 2026-11-24 | `9902d12`, (5-4) | `*/03_architecture/24-spring-boot.md` |
-| R-039 | Flyway 도입 (스키마 기준선 V1, 로컬 initdb 대체, 개발 계정은 반복 마이그레이션) | 운영 | 파생(R-023) | 2026-11-24 | `689e709`, (5-4) | `*/03_architecture/24-spring-boot.md` |
-| R-044 | 화면 오류가 리눅스(Docker)에서 404로 보이던 문제 (뷰 이름 대소문자), 화면 오류의 상태 코드·POST 응답·스택 노출 정리 | 품질 | 파생(R-043) | 2026-11-24 | (5-4) | `*/03_architecture/24-spring-boot.md` |
-| R-015 | Java 11 + Spring Boot 전환 (4단계 Spring 5.3·Security 5.7, 5단계 Boot 2.7.18 실행형 WAR) | 아키텍처 | 사용자 | 2026-11-24 | `c15b4ac`·`0ad379e`(4단계), `9902d12`, `689e709`, (5-4) | `*/03_architecture/21-spring5-java11.md`, `*/03_architecture/24-spring-boot.md` |
+| R-030 | 설정·업로드 경로 외부화 (`application.yml`·환경 변수, 업로드·임시 파일을 웹앱 밖 데이터 폴더·Docker 볼륨으로) | 운영 | 파생(R-020) | 2026-11-24 | `9902d12`, `76e8219` | `*/03_architecture/24-spring-boot.md` |
+| R-039 | Flyway 도입 (스키마 기준선 V1, 로컬 initdb 대체, 개발 계정은 반복 마이그레이션) | 운영 | 파생(R-023) | 2026-11-24 | `689e709`, `76e8219` | `*/03_architecture/24-spring-boot.md` |
+| R-044 | 화면 오류가 리눅스(Docker)에서 404로 보이던 문제 (뷰 이름 대소문자), 화면 오류의 상태 코드·POST 응답·스택 노출 정리 | 품질 | 파생(R-043) | 2026-11-24 | `76e8219` | `*/03_architecture/24-spring-boot.md` |
+| R-015 | Java 11 + Spring Boot 전환 (4단계 Spring 5.3·Security 5.7, 5단계 Boot 2.7.18 실행형 WAR) | 아키텍처 | 사용자 | 2026-11-24 | `c15b4ac`·`0ad379e`(4단계), `9902d12`, `689e709`, `76e8219` | `*/03_architecture/21-spring5-java11.md`, `*/03_architecture/24-spring-boot.md` |
 
 ## 3. 보류·폐기·대체
 | ID | 요구사항 | 상태 | 날짜 | 이유·다시 꺼낼 조건 |
