@@ -2,6 +2,9 @@
 
 이 저장소에서 작업하는 Claude를 위한 지침이다. 어느 PC에서 작업하든 이 규칙을 따른다.
 
+## 언어
+- **처리 과정도 반드시 한글로 쓴다**(2026-11-25 사용자 요구). 최종 답변뿐 아니라 도구 호출 사이의 진행 설명, 상태 알림, 대기 안내, 도구 호출의 설명(`description`), 서브에이전트에게 주는 지시와 보고 요청까지 모두 한글이다. 코드 식별자·명령·경로·로그 원문·라이브러리 이름 같은 기술 용어만 원래 표기로 둔다.
+
 ## 프로젝트
 - 사내 위키 웹앱(ltis-tas-wiki). GPL-3.0 원본 코드베이스를 리팩토링하는 중이다. **최종 목표는 Docker 기반 운영**이다. 같은 결과라면 Docker 운영에 유리한 쪽을 고른다.
 - 스택: Java 11, Spring Boot 2.7.18 실행형 WAR(내장 Tomcat 9) + Spring 5.3 / Spring Security 5.7 (XML 설정을 `@ImportResource`로 가져옴, `src/main/resources/spring`), MyBatis 3.5, JSP + REST API(`/api/**`, 규칙은 `sdd/01_planning/05_api/api-conventions.md`) + React 화면(`frontend/`, 주소 `/app/**`, 7단계부터 화면 단위로 옮김. Vite·TypeScript·React Router·TanStack Query·Mantine. 앱에 묶어 같은 출처로 내려 준다), 위키 본문은 옛 자체 태그(`GLIDER`)와 마크다운(`MARKDOWN`, 8단계부터, flexmark + OWASP 새니타이저) 두 형식, MySQL 5.7(커넥터 8, HikariCP). 스키마는 Flyway 7.15(`src/main/resources/db/migration`, 기동할 때 적용. 바꿀 때는 새 `V<N>__*.sql`을 추가하고 이미 커밋한 V 파일은 고치지 않는다. 규칙은 `sdd/01_planning/04_data/schema-management.md`). 설정은 `application.yml`과 환경 변수(`DB_*`, `TASWIKI_DATA_DIR`), 업로드 파일은 데이터 폴더(Docker 볼륨 `app-data`). 빌드는 Maven(`pom.xml`, 표준 디렉터리 `src/main/java`·`src/main/resources`·`src/main/webapp`·`src/test`). Central에 없는 jar 1개(flexjson)만 `lib/repo`에 있다(새 jar를 추가하지 않는다). Java 패키지는 `com.ltis.taswiki`(원본 `org.gliderwiki`).
