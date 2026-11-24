@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -63,18 +63,31 @@ async function login(page, id) {
   if (phase === 'main') {
     track(page, 'admin');
     await step('로그인 (폼 + jQuery submit)', () => login(page, 'admin@taswiki.local'));
-    await step('위키 작성: 첨부 업로드 (jquery.form XHR multipart)', async () => {
-      await page.goto(B + '/wiki/new/1');
-      await page.fill('#we_wiki_title', 'r026 csrf 확인');
-      await page.fill('#wikiEditor', 'r026 본문입니다');
+    // 2026-11-25(R-016 31)부터 새 문서는 React 작성 화면(마크다운)이다. 옛 편집기는 옛 형식 문서의 수정에 남으므로,
+    // 옛 형식 문서를 옛 저장 주소로 하나 만들고(화면 AJAX) 첨부 업로드·저장은 옛 편집기의 수정 화면에서 확인한다
+    await step('옛 형식 위키 만들기 (옛 저장 주소 POST /wiki/new, AJAX)', async () => {
+      await page.goto(B + '/dashboard');
+      const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/wiki/new',
+        data: { we_space_idx: 1, we_wiki_title: 'r026 csrf 확인', we_wiki_text: 'r026 본문입니다', we_wiki_markup: 'r026', weTag: '' },
+        complete: x => ok(x.status + ' ' + x.responseText.slice(0, 120)) })));
+      console.log('     wiki/new: ' + res);
+    });
+    let legacyWiki = '';
+    await step('옛 편집기(수정 화면): 첨부 업로드 (jquery.form XHR multipart)', async () => {
+      await page.goto(B + '/wiki/list/1');
+      const href = await page.locator('a[href^="/wiki/"]').filter({ hasText: 'r026 csrf 확인' }).first().getAttribute('href');
+      legacyWiki = href.replace(/\D+/g, '');
+      await page.goto(B + '/wiki/edit/' + legacyWiki);
+      await page.fill('#wikiEditor', 'r026 본문입니다(첨부)');
       const [res] = await Promise.all([waitRes(page, '/wiki/fileUpload'), page.setInputFiles('#file', PNG)]);
-      console.log('     fileUpload: ' + res.status());
+      console.log('     위키 ' + legacyWiki + ' fileUpload: ' + res.status());
       await page.waitForSelector('[id^=display_items_]');
     });
-    await step('위키 작성: 저장 (AJAX)', async () => {
+    await step('옛 편집기(수정 화면): 저장 (AJAX)', async () => {
+      await page.fill('#weEditText', 'r026 첨부');
       await page.click('#saveWiki');
-      const [res] = await Promise.all([waitRes(page, '/wiki/new'), okBtn(page)]);
-      console.log('     wiki/new: ' + (await res.text()).slice(0, 160));
+      const [res] = await Promise.all([waitRes(page, '/wiki/edit'), okBtn(page)]);
+      console.log('     wiki/edit: ' + (await res.text()).slice(0, 160));
     });
     await step('프로필: 사진 업로드 + 저장 (multipart XHR 두 번)', async () => {
       await page.goto(B + '/user/profile');
@@ -174,7 +187,10 @@ async function login(page, id) {
       await page.waitForLoadState();
     });
     await step('리비전 되돌리기 ($.form.get → $.form.post)', async () => {
-      await page.goto(B + '/wiki/diff/' + wiki + '/2/1');
+      // 지금 리비전과 리비전 1을 비교한 화면에서 되돌린다(지금 리비전은 앞 단계 수에 따라 달라서 조회한다, 2026-11-25)
+      const rev = (await (await page.request.get(B + '/api/wikis/' + wiki)).json()).data.revision;
+      console.log('     지금 리비전 ' + rev);
+      await page.goto(B + '/wiki/diff/' + wiki + '/' + rev + '/1');
       await page.click('#replace');
       await Promise.all([page.waitForURL('**/wiki/engine/' + wiki, { timeout: 15000 }), okBtn(page)]);
     });
@@ -295,6 +311,100 @@ async function login(page, id) {
       await Promise.all([page.waitForURL('**/app/favorites', { timeout: 15000 }), page.click('#loginBtn')]);
       await page.getByRole('heading', { name: '즐겨찾기 목록' }).waitFor();
     });
+  }
+
+  if (phase === 'markdown') {
+    // R-016 (2026-11-25, 31): React 위키 화면. 새 문서 주소 → 작성 화면, CodeMirror 입력·툴바, 미리보기(Mermaid SVG),
+    // 저장 → 보기(표·알림·Mermaid, 위험한 원문이 실행되지 않음), 댓글, 즐겨찾기, 옛 주소 이동, 수정, 다른 탭 저장 뒤 409 안내
+    track(page, 'user');
+    let wiki = 0;
+    const editor = p => p.getByRole('textbox', { name: '본문(마크다운)' });
+    const preview = p => p.getByLabel('미리보기 영역');
+    await step('로그인', () => login(page, 'user@taswiki.local'));
+    await step('새 문서 주소 /wiki/new/1 → React 작성 화면', async () => {
+      await page.goto(B + '/wiki/new/1');
+      await page.waitForURL('**/app/spaces/1/wikis/new');
+      await page.getByRole('heading', { name: '새 위키' }).waitFor();
+    });
+    await step('CodeMirror 입력과 툴바(알림 블록·Mermaid)', async () => {
+      await page.getByRole('textbox', { name: '제목' }).fill('r016 브라우저 문서');
+      await editor(page).click();
+      await editor(page).fill('# 개요\n\n| 이름 | 값 |\n|---|---:|\n| 가 | 1 |\n\n- [x] 끝남\n\n<img src=x onerror="window.__xss=1"> <script>window.__xss=2</script>\n\n');
+      await page.keyboard.press('Control+End');
+      await page.getByRole('button', { name: '알림 블록' }).click();
+      await page.getByRole('menuitem', { name: '경고 (WARNING)' }).click();
+      await page.keyboard.press('Control+End');
+      await page.getByRole('button', { name: 'Mermaid 다이어그램' }).click();
+      const text = await page.locator('.cm-content').innerText();
+      console.log('     원문에 알림 ' + text.includes('> [!WARNING]') + ', mermaid ' + text.includes('```mermaid'));
+    });
+    await step('미리보기: 표·알림·Mermaid SVG, 위험한 속성 없음', async () => {
+      await preview(page).locator('.mermaid-diagram svg').waitFor();
+      const r = await preview(page).evaluate(el => ({
+        table: !!el.querySelector('table'), alert: !!el.querySelector('.markdown-alert-warning'),
+        task: !!el.querySelector('input[type=checkbox][checked]'), onerror: el.innerHTML.includes('onerror'), script: !!el.querySelector('script'),
+      }));
+      console.log('     ' + JSON.stringify(r));
+      if (!r.table || !r.alert || r.onerror || r.script) throw new Error('미리보기 결과가 다름');
+    });
+    await step('저장 → 보기 화면', async () => {
+      const [res] = await Promise.all([waitRes(page, '/api/spaces/1/wikis'), page.getByRole('button', { name: '저장' }).click()]);
+      wiki = (await res.json()).data.wikiIdx;
+      await page.waitForURL('**/app/wikis/' + wiki);
+      await page.getByRole('heading', { level: 1, name: 'r016 브라우저 문서' }).waitFor();
+      await page.locator('.markdown-body .mermaid-diagram svg').waitFor();
+      const xss = await page.evaluate(() => window.__xss === undefined);
+      console.log('     위키 ' + wiki + ', Mermaid SVG 있음, 위험한 원문 실행 안 됨 ' + xss);
+      if (!xss) throw new Error('원문 스크립트가 실행됨');
+    });
+    await step('댓글 쓰기·수정 (fetch POST·PUT)', async () => {
+      await page.getByRole('textbox', { name: '댓글 쓰기' }).fill('<b>r016 댓글</b>');
+      await Promise.all([waitRes(page, `/api/wikis/${wiki}/comments`), page.getByRole('button', { name: '댓글 등록' }).click()]);
+      await page.getByText('<b>r016 댓글</b>').waitFor();
+      await page.getByLabel('댓글', { exact: true }).getByRole('button', { name: '수정' }).first().click();
+      await page.getByRole('textbox', { name: '댓글 수정' }).fill('r016 댓글 수정');
+      await Promise.all([waitRes(page, `/api/wikis/${wiki}/comments/`), page.getByLabel('댓글', { exact: true }).getByRole('button', { name: '저장' }).click()]);
+      await page.getByText('r016 댓글 수정').waitFor();
+    });
+    await step('즐겨찾기 (fetch POST)', async () => {
+      await Promise.all([waitRes(page, `/api/wikis/${wiki}/favorite`), page.getByRole('button', { name: '즐겨찾기' }).click()]);
+      await page.getByText('즐겨찾기에 넣었습니다.').waitFor();
+    });
+    await step('옛 주소 /wiki/{번호}·/wiki/edit/{번호} → React 화면', async () => {
+      await page.goto(B + '/wiki/' + wiki);
+      await page.waitForURL('**/app/wikis/' + wiki);
+      await page.goto(B + '/wiki/edit/' + wiki);
+      await page.waitForURL('**/app/wikis/' + wiki + '/edit');
+      await page.getByRole('heading', { name: '위키 수정' }).waitFor();
+    });
+    await step('수정 저장 → 리비전 2', async () => {
+      await editor(page).fill('# 개요\n\n수정한 본문');
+      await page.getByRole('textbox', { name: '수정 사유' }).fill('r016 수정');
+      await Promise.all([waitRes(page, `/api/wikis/${wiki}`), page.getByRole('button', { name: '저장' }).click()]);
+      await page.waitForURL('**/app/wikis/' + wiki);
+      await page.getByText(/리비전 2/).waitFor();
+    });
+    await step('다른 탭이 먼저 저장하면 409 안내, 쓴 내용은 남음', async () => {
+      const other = await ctx.newPage();
+      track(other, 'user2');
+      await page.goto(B + `/app/wikis/${wiki}/edit`);
+      await other.goto(B + `/app/wikis/${wiki}/edit`);
+      await editor(other).fill('다른 탭의 본문');
+      await Promise.all([waitRes(other, `/api/wikis/${wiki}`), other.getByRole('button', { name: '저장' }).click()]);
+      await other.waitForURL('**/app/wikis/' + wiki);
+      await editor(page).fill('늦게 쓴 본문');
+      const [res] = await Promise.all([waitRes(page, `/api/wikis/${wiki}`), page.getByRole('button', { name: '저장' }).click()]);
+      await page.getByRole('dialog', { name: '다른 사용자가 먼저 저장했습니다' }).waitFor();
+      await page.getByRole('button', { name: '계속 편집' }).click();
+      const kept = (await page.locator('.cm-content').innerText()).includes('늦게 쓴 본문');
+      console.log('     늦은 저장 ' + res.status() + ', 쓴 내용 남음 ' + kept);
+      await other.close();
+    });
+  }
+
+  if (phase === 'markdown') {
+    // 충돌 시험의 409는 일부러 낸 것이라 오류에서 뺀다(브라우저가 실패한 자원으로 기록한다)
+    for (let i = errors.length - 1; i >= 0; i--) if (errors[i].includes('status of 409')) errors.splice(i, 1);
   }
 
   console.log('\n== GET 외 요청');

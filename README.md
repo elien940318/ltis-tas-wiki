@@ -161,9 +161,10 @@ Claude Code로 화면을 개발할 때 쓰는 MCP 두 개가 `.mcp.json`에 있�
 | 비밀번호 BCrypt·자체 계정 | 비밀번호를 복호화할 수 없는 BCrypt로(기존 값 일괄 변환), 자동 로그인 쿠키 위조 차단, 이메일이 아닌 아이디 허용, 관리자 비밀번호 초기화와 첫 로그인 변경 | `sdd/*/09_security/27-bcrypt-account.md` |
 | React 화면 기반 | React 화면을 앱에 묶어 빌드·배포(같은 출처, 세션·CSRF 그대로), Vite 개발 서버, 첫 화면 "내 즐겨찾기"(권한 잃은 공간이 보이던 문제도 수정) | `sdd/*/03_architecture/29-react-foundation.md` |
 | UI 개발 도구 | Context7·Playwright MCP 등록, 화면 개발용 로컬 Node (빌드·검증은 Docker 그대로) | `sdd/*/06_iac/28-ui-dev-mcp.md` |
-| 마크다운 엔진 (진행 중) | 서버 마크다운 렌더링(GFM·알림 블록·각주, Mermaid는 화면에서)과 HTML 새니타이저, 문서 형식(옛 태그 / 마크다운), 미리보기·조회·작성·수정 API(리비전 충돌 409). 화면은 다음 작업 | `sdd/*/01_feature/30-markdown-engine.md` |
+| 마크다운 엔진 (진행 중) | 서버 마크다운 렌더링(GFM·알림 블록·각주, Mermaid는 화면에서)과 HTML 새니타이저, 문서 형식(옛 태그 / 마크다운), 미리보기·조회·작성·수정 API(리비전 충돌 409) | `sdd/*/01_feature/30-markdown-engine.md` |
+| 마크다운 위키 화면 (진행 중) | React 보기·작성·수정: CodeMirror 6 편집기·툴바·미리보기, Mermaid 다이어그램, 댓글·즐겨찾기, 새 문서는 마크다운, 잠긴 문서 수정 서버 차단 | `sdd/*/02_screen/31-markdown-wiki-screens.md` |
 
-**예정**: 마크다운 위키 화면(편집기 CodeMirror 6·Mermaid)·리비전·내보내기 → 기존 문서 변환기 → (미정) 외부 계정 연동 → 나머지 화면 React 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
+**예정**: 마크다운 문서의 리비전·템플릿·내보내기·첨부 → 기존 문서 변환기 → (미정) 외부 계정 연동 → 나머지 화면 React 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
 
 ## 알려진 제약
 

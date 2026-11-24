@@ -1,5 +1,6 @@
 package com.ltis.taswiki.web.wiki.markdown;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Repository;
@@ -31,5 +32,13 @@ public class MarkdownWikiDao extends AutowiredSqlSessionDaoSupport {
 
 	public int updateWiki(WeWiki wiki) {
 		return getSqlSession().update("MarkdownWiki.updateWiki", wiki);
+	}
+
+	public int increaseViewCount(int wikiIdx) {
+		return getSqlSession().update("MarkdownWiki.increaseViewCount", wikiIdx);
+	}
+
+	public List<Map<String, Object>> getComments(int wikiIdx) {
+		return getSqlSession().selectList("MarkdownWiki.getComments", wikiIdx);
 	}
 }

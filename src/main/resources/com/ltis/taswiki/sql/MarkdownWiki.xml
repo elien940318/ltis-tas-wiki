@@ -21,6 +21,10 @@
 		     , w.WE_WIKI_FORMAT    AS format
 		     , w.WE_WIKI_TEXT      AS markdown
 		     , w.WE_WIKI_REVISION  AS revision
+		     , w.WE_WIKI_PROTECT   AS protect
+		     , w.WE_WIKI_VIEW_CNT  AS viewCount
+		     , w.WE_WIKI_AGREE     AS agreeCount
+		     , DATE_FORMAT(w.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
 		     , w.WE_INS_USER       AS authorIdx
 		     , u.WE_USER_NICK      AS authorNick
 		     , DATE_FORMAT(IFNULL(w.WE_UPD_DATE, w.WE_INS_DATE), '%Y-%m-%d %H:%i:%s') AS updatedAt
@@ -37,6 +41,7 @@
 		     , WE_SPACE_IDX     AS spaceIdx
 		     , WE_WIKI_REVISION AS revision
 		     , WE_WIKI_FORMAT   AS format
+		     , WE_WIKI_PROTECT  AS protect
 		  FROM WE_WIKI
 		 WHERE WE_WIKI_IDX = #{wikiIdx}
 		   AND WE_USE_YN = 'Y'
@@ -77,4 +82,23 @@
 		 WHERE WE_WIKI_IDX = #{we_wiki_idx}
 		   AND WE_WIKI_FORMAT = 'MARKDOWN'
 	</update>
+
+	<!-- 조회수 +1 (React 보기 화면이 열릴 때 한 번, 31) -->
+	<update id="MarkdownWiki.increaseViewCount" parameterType="int">
+		UPDATE WE_WIKI SET WE_WIKI_VIEW_CNT = WE_WIKI_VIEW_CNT + 1 WHERE WE_WIKI_IDX = #{wikiIdx} AND WE_USE_YN = 'Y'
+	</update>
+
+	<!-- 위키 댓글 목록(사용 중인 것, 쓴 순서). 이름은 회원 닉네임(없으면 저장된 이름) -->
+	<select id="MarkdownWiki.getComments" parameterType="int" resultType="java.util.HashMap">
+		SELECT c.WE_WIKI_COMMENT_IDX AS commentIdx
+		     , c.WE_BBS_TEXT         AS text
+		     , c.WE_INS_USER         AS authorIdx
+		     , IFNULL(u.WE_USER_NICK, c.WE_INS_NAME) AS authorNick
+		     , DATE_FORMAT(c.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		  FROM WE_WIKI_COMMENT c
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = c.WE_INS_USER
+		 WHERE c.WE_WIKI_IDX = #{wikiIdx}
+		   AND c.WE_USE_YN = 'Y'
+		 ORDER BY c.WE_WIKI_COMMENT_IDX
+	</select>
 </mapper>

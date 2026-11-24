@@ -1,0 +1,34 @@
+import { useEffect, useRef } from 'react';
+import { Typography } from '@mantine/core';
+import './markdown.css';
+
+// 마크다운 본문 표시 (R-016, 31).
+// **dangerouslySetInnerHTML은 이 컴포넌트에서만, 서버가 새니타이즈한 html에만 쓴다**(CLAUDE.md React 규칙의 예외).
+// 원문(markdown)이나 다른 응답 값을 넣지 않는다. Mermaid 블록은 그 자리에서 그림으로 바꾼다.
+
+export function MarkdownView({ html, label = '본문' }: { html: string; label?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = ref.current;
+    if (!container || !container.querySelector('pre > code.language-mermaid')) return;
+    let cancelled = false;
+    void import('./mermaid').then(({ renderMermaidBlocks }) => renderMermaidBlocks(container, () => cancelled));
+    return () => {
+      cancelled = true;
+    };
+  }, [html]);
+
+  return (
+    <Typography className="markdown-body">
+      <div ref={ref} aria-label={label} dangerouslySetInnerHTML={{ __html: html }} />
+    </Typography>
+  );
+}
+
+/** 본문 안의 제목으로 이동. 화면의 다른 요소와 id가 겹쳐도 본문 안에서만 찾는다 */
+export function scrollToHeading(root: HTMLElement | null, id: string) {
+  if (!root) return;
+  const target = Array.from(root.querySelectorAll<HTMLElement>('[id]')).find((el) => el.id === id);
+  target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}

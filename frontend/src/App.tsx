@@ -1,10 +1,12 @@
-import { MantineProvider } from '@mantine/core';
+import { lazy, Suspense } from 'react';
+import { Loader, MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Navigate, Route, Routes } from 'react-router';
 import { ApiError } from './api/client';
 import { AppLayout } from './layout/AppLayout';
 import { FavoritesPage } from './pages/FavoritesPage';
+import { WikiViewPage } from './pages/WikiViewPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export function createQueryClient() {
@@ -20,6 +22,12 @@ export function createQueryClient() {
   });
 }
 
+// 작성·수정 화면은 편집기(CodeMirror)가 커서 그 화면을 열 때 불러온다
+const WikiEditPage = lazy(() => import('./pages/WikiEditPage').then((m) => ({ default: m.WikiEditPage })));
+const WikiNewPage = lazy(() => import('./pages/WikiEditPage').then((m) => ({ default: m.WikiNewPage })));
+
+const loading = <Loader aria-label="불러오는 중" />;
+
 /** 라우트. 주소 앞의 /app은 BrowserRouter의 basename(main.tsx) */
 export function AppRoutes() {
   return (
@@ -27,6 +35,9 @@ export function AppRoutes() {
       <Route element={<AppLayout />}>
         <Route index element={<Navigate to="/favorites" replace />} />
         <Route path="favorites" element={<FavoritesPage />} />
+        <Route path="wikis/:wikiIdx" element={<WikiViewPage />} />
+        <Route path="wikis/:wikiIdx/edit" element={<Suspense fallback={loading}><WikiEditPage /></Suspense>} />
+        <Route path="spaces/:spaceIdx/wikis/new" element={<Suspense fallback={loading}><WikiNewPage /></Suspense>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

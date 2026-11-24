@@ -1,0 +1,168 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MantineProvider } from '@mantine/core';
+import { Notifications, notifications } from '@mantine/notifications';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router';
+import { AppRoutes, createQueryClient } from '../App';
+import { navigation } from '../api/client';
+import type { Wiki } from '../api/wiki';
+
+// CodeMirror는 jsdom에서 입력을 흉내 내기 어렵다. 화면 흐름(저장 요청·충돌 안내)은 글상자로 바꿔 시험하고,
+// 실제 편집기 입력은 브라우저 도구(99_toolchain/browser markdown 단계)로 본다.
+vi.mock('../markdown/MarkdownEditor', () => ({
+  MarkdownEditor: ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
+    <textarea aria-label="본문(마크다운)" value={value} onChange={(e) => onChange(e.currentTarget.value)} />
+  ),
+}));
+
+const me = { userIdx: 2, userId: 'user@taswiki.local', nick: '사용자', grade: 1, admin: false, passwordChangeRequired: false };
+
+function respond(body: unknown, status = 200) {
+  return Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }));
+}
+
+function renderAt(path: string) {
+  return render(
+    <MantineProvider env="test">
+      <Notifications />
+      <QueryClientProvider client={createQueryClient()}>
+        <MemoryRouter initialEntries={[path]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </MantineProvider>,
+  );
+}
+
+function wiki(over: Partial<Wiki> = {}): Wiki {
+  return {
+    wikiIdx: 7,
+    spaceIdx: 1,
+    spaceName: '기본공간',
+    title: '<b>설계</b> 문서',
+    format: 'MARKDOWN',
+    revision: 3,
+    authorIdx: 1,
+    authorNick: '관리자',
+    createdAt: '2026-11-25 09:00:00',
+    updatedAt: '2026-11-25 10:00:00',
+    viewCount: 4,
+    agreeCount: 1,
+    locked: false,
+    canEdit: true,
+    canManage: false,
+    tags: ['설계'],
+    markdown: '# 개요\n\n<script>alert(1)</script>',
+    html: '<h1 id="개요">개요</h1><p>본문 문단</p><h2 id="다음">다음</h2>',
+    headings: [
+      { level: 1, text: '개요', id: '개요' },
+      { level: 2, text: '다음', id: '다음' },
+    ],
+    mermaidCount: 0,
+    ...over,
+  };
+}
+
+describe('위키 화면', () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+  let current: Wiki;
+  let calls: { url: string; method: string; body: unknown }[];
+  let putStatus: number;
+
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=abc';
+    current = wiki();
+    calls = [];
+    putStatus = 200;
+    fetchMock = vi.fn((url: string, init: RequestInit) => {
+      const method = init?.method ?? 'GET';
+      const body = init?.body ? JSON.parse(init.body as string) : undefined;
+      calls.push({ url, method, body });
+      if (url === '/api/me') return respond({ data: me });
+      if (url === '/api/wikis/7' && method === 'GET') return respond({ data: current });
+      if (url === '/api/wikis/7/views') return respond({ data: null });
+      if (url === '/api/wikis/7/comments' && method === 'GET')
+        return respond({
+          data: [{ commentIdx: 1, text: '<i>첫 댓글</i>', authorIdx: 2, authorNick: '사용자', createdAt: '2026-11-25 11:00:00', canEdit: true }],
+        });
+      if (url === '/api/markdown/render') return respond({ data: { html: `<p>미리보기:${body.markdown}</p>`, headings: [], mermaidCount: 0 } });
+      if (url === '/api/wikis/7' && method === 'PUT') {
+        if (putStatus === 409) return respond({ error: { code: 'CONFLICT', message: '다른 사용자가 먼저 저장했습니다(지금 리비전 4).' } }, 409);
+        return respond({ data: { wikiIdx: 7, revision: 4 } });
+      }
+      if (url === '/api/spaces/1/wikis' && method === 'POST') return respond({ data: { wikiIdx: 8, revision: 1 } });
+      return respond({ error: { code: 'NOT_FOUND', message: '없음' } }, 404);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  afterEach(() => {
+    cleanup();
+    notifications.clean();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('보기: 제목·태그·댓글은 글자로, 본문은 서버 html로, 목차와 조회수 기록', async () => {
+    renderAt('/wikis/7');
+    expect(await screen.findByRole('heading', { level: 1, name: '<b>설계</b> 문서' })).toBeTruthy();
+    expect(screen.getByText('본문 문단')).toBeTruthy();
+    expect(within(screen.getByRole('navigation', { name: '목차' })).getByText('다음')).toBeTruthy();
+    expect(screen.getByRole('link', { name: '설계' }).getAttribute('href')).toBe('/space/tag/%EC%84%A4%EA%B3%84');
+    expect(await screen.findByText('<i>첫 댓글</i>')).toBeTruthy();
+    expect(screen.getByRole('link', { name: '수정' }).getAttribute('href')).toBe('/wikis/7/edit');
+    expect(within(screen.getByLabelText('문서 동작')).queryByRole('button', { name: '삭제' })).toBeNull();
+    expect(document.querySelector('script')).toBeNull();
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/wikis/7/views' && c.method === 'POST')).toBe(true));
+  });
+
+  it('보기: 옛 형식 문서는 기존 화면으로 보낸다', async () => {
+    current = wiki({ format: 'GLIDER', html: undefined, markdown: undefined });
+    const assign = vi.spyOn(navigation, 'assign').mockImplementation(() => {});
+    renderAt('/wikis/7');
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/wiki/7'));
+    expect(calls.some((c) => c.url === '/api/wikis/7/views')).toBe(false);
+  });
+
+  it('수정: 원문을 고쳐 baseRevision과 함께 저장하고 보기로 간다', async () => {
+    const user = userEvent.setup();
+    renderAt('/wikis/7/edit');
+    const box = await screen.findByRole('textbox', { name: '본문(마크다운)' });
+    expect((box as HTMLTextAreaElement).value).toBe('# 개요\n\n<script>alert(1)</script>');
+    await user.clear(box);
+    await user.type(box, '새 본문');
+    await user.type(screen.getByRole('textbox', { name: '수정 사유' }), '오타');
+    await waitFor(() => expect(screen.getByText('미리보기:새 본문')).toBeTruthy(), { timeout: 3000 });
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/wikis/7' && c.method === 'PUT')).toBe(true));
+    const put = calls.find((c) => c.method === 'PUT')!;
+    expect(put.body).toEqual({ title: '<b>설계</b> 문서', markdown: '새 본문', tags: ['설계'], editReason: '오타', baseRevision: 3 });
+    expect(await screen.findByRole('heading', { level: 1, name: '<b>설계</b> 문서' })).toBeTruthy();
+  });
+
+  it('수정: 다른 사람이 먼저 저장했으면(409) 안내하고 쓴 내용은 남긴다', async () => {
+    putStatus = 409;
+    const user = userEvent.setup();
+    renderAt('/wikis/7/edit');
+    const box = await screen.findByRole('textbox', { name: '본문(마크다운)' });
+    await user.type(box, ' 추가');
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    const dialog = await screen.findByRole('dialog', { name: '다른 사용자가 먼저 저장했습니다' });
+    expect(within(dialog).getByText('다른 사용자가 먼저 저장했습니다(지금 리비전 4).')).toBeTruthy();
+    await user.click(within(dialog).getByRole('button', { name: '계속 편집' }));
+    expect((screen.getByRole('textbox', { name: '본문(마크다운)' }) as HTMLTextAreaElement).value).toContain(' 추가');
+  });
+
+  it('작성: 공간에 새 문서를 만들고 보기로 간다', async () => {
+    current = wiki({ wikiIdx: 8, title: '새 문서', tags: [] });
+    const user = userEvent.setup();
+    renderAt('/spaces/1/wikis/new');
+    await user.type(await screen.findByRole('textbox', { name: '제목' }), '새 문서');
+    await user.type(screen.getByRole('textbox', { name: '본문(마크다운)' }), '내용');
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/spaces/1/wikis')).toBe(true));
+    expect(calls.find((c) => c.url === '/api/spaces/1/wikis')!.body).toEqual({ title: '새 문서', markdown: '내용', tags: [] });
+  });
+});

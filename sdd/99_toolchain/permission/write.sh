@@ -48,6 +48,21 @@ t editor   200 "마크다운 수정 API" -X PUT -H "$JH" -d '{"title":"r016md2",
 t editor   409 "마크다운 수정 API(옛 리비전)" -X PUT -H "$JH" -d '{"title":"r016md3","markdown":"late","baseRevision":1}' $B/api/wikis/$MW
 t editor   302 "옛 편집기로 마크다운 문서 열기(보기로 보냄)" $B/wiki/edit/$MW
 t editor   200 "옛 편집기로 마크다운 문서 저장(FAIL)" -d "we_wiki_idx=$MW&we_space_idx=2&we_wiki_title=old&we_wiki_text=old&we_wiki_markup=old&we_wiki_revision=2&weTag=&weEditText=x" $B/wiki/edit
+echo "== 위키 보기 화면 API (2026-11-25 31: 댓글·즐겨찾기·조회수·잠금)"
+t editor   200 "댓글 쓰기 API" -H "$JH" -d '{"text":"r016editorcomment"}' $B/api/wikis/$MW/comments
+MC=$(q "select max(we_wiki_comment_idx) from we_wiki_comment where we_wiki_idx=${MW:-0}")
+t stranger 403 "댓글 목록 API" $B/api/wikis/$MW/comments
+t stranger 403 "댓글 쓰기 API" -H "$JH" -d '{"text":"x"}' $B/api/wikis/$MW/comments
+t viewer   200 "댓글 목록 API" $B/api/wikis/$MW/comments
+t viewer   403 "남의 댓글 수정 API" -X PUT -H "$JH" -d '{"text":"hacked"}' $B/api/wikis/$MW/comments/$MC
+t viewer   403 "남의 댓글 삭제 API" -X DELETE $B/api/wikis/$MW/comments/$MC
+t viewer   404 "댓글 수정 API(다른 위키 경로, 볼 수 있는 위키)" -X PUT -H "$JH" -d '{"text":"hacked"}' $B/api/wikis/$W/comments/$MC
+t owner    200 "남의 댓글 수정 API(공간 개설자)" -X PUT -H "$JH" -d '{"text":"r016byowner"}' $B/api/wikis/$MW/comments/$MC
+t stranger 403 "즐겨찾기 API" -X POST $B/api/wikis/$MW/favorite
+t viewer   200 "즐겨찾기 API" -X POST $B/api/wikis/$MW/favorite
+t stranger 403 "조회수 API" -X POST $B/api/wikis/$MW/views
+t admin    200 "잠금 API(등급 9)" -X PUT $B/api/wikis/$MW/protect
+t editor   403 "잠긴 문서 수정 API(등급 1)" -X PUT -H "$JH" -d '{"title":"locked","markdown":"locked","baseRevision":2}' $B/api/wikis/$MW
 echo "== 관리 권한 (공간)"
 t editor   403 "공간 설정 변경(PUT)" -d "_method=PUT&we_space_idx=2&we_space_name=hacked&we_space_desc=x&we_space_exposed=Y&we_view_privacy=ALLGROUP&we_edit_privacy=ALLGROUP" $B/space/create
 t stranger 403 "초대" -d "spaceIdx=2&arrUserIdx=5" $B/space/inviteRequest
@@ -62,7 +77,8 @@ c=$(curl -s -b $J/owner -o /dev/null -w '%{http_code}' "$B/common/download?filaN
 c=$(curl -s -b $J/admin -o $J/body -w '%{http_code}' "$B/common/download?filaName=../WEB-INF/web.xml"); echo "$(grep -q 'web-app' $J/body && echo !! || echo OK) admin     web.xml 내용 없음, 실제 $c  /common/download 경로 조작(관리자)"
 echo "== DB 확인"
 q "select concat('위키', we_wiki_idx, ' 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision) from we_wiki where we_wiki_idx=$W"
-q "select concat('마크다운 위키', we_wiki_idx, ' 형식=', we_wiki_format, ' 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision, ' 본문=', we_wiki_text) from we_wiki where we_wiki_idx=${MW:-0}"
+q "select concat('댓글', we_wiki_comment_idx, '=', we_bbs_text, ' 사용=', we_use_yn) from we_wiki_comment where we_wiki_comment_idx=${MC:-0}"
+q "select concat('마크다운 위키', we_wiki_idx, ' 형식=', we_wiki_format, ' 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision, ' 본문=', we_wiki_text, ' 보호=', we_wiki_protect) from we_wiki where we_wiki_idx=${MW:-0}"
 q "select concat('공간2 이름=', we_space_name, ' 조회=', we_view_privacy, ' 수정=', we_edit_privacy) from we_space where we_space_idx=2"
 q "select concat('글', we_bbs_idx, ' 제목=', we_bbs_title, ' 사용=', we_use_yn) from we_bbs where we_bbs_idx=$BBS"
 q "select concat('게시판댓글', we_bbs_comment_idx, '=', we_bbs_text, ' 사용=', we_use_yn) from we_bbs_comment where we_bbs_comment_idx=$BC"

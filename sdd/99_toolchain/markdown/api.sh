@@ -1,4 +1,4 @@
-# 마크다운 위키 API 확인 (F19, 2026-11-25 R-016 30-markdown-engine)
+# 마크다운 위키 API 확인 (F19, 2026-11-25 R-016 30-markdown-engine, 31에서 옛 주소 이동·잠금·댓글 추가)
 # 사용(저장소 루트, Git Bash, 앱이 떠 있어야 함): bash sdd/99_toolchain/markdown/api.sh
 # 개발 DB에 위키를 만들고 고친다. 먼저 백업하고 끝나면 되돌린다(README).
 # 각 줄: OK|!! 확인 내용. MSYS_NO_PATHCONV=1을 켜지 않는다(쿠키 파일 경로가 curl과 awk에서 달라짐).
@@ -71,7 +71,10 @@ has $J/g '"format":"MARKDOWN"' "형식"; has $J/g '"canEdit":true' "수정 가�
 # 원문(markdown 필드)에는 시험용 <script>가 글자로 들어 있다. 화면에 넣는 html 필드만 본다
 sed -n 's/.*"html":"\(.*\)","headings".*/\1/p' $J/g > $J/gh
 has $J/gh 'markdown-alert-note' "html 필드"; hasnt $J/gh '<script' "html에 script 없음"; hasnt $J/gh 'onerror' "html에 onerror 없음"; hasnt $J/gh 'javascript:' "html에 javascript: 없음"
-curl -s -b $U -o $J/v -w '%{http_code}' $B/wiki/$W > $J/code; ok "$(cat $J/code)" 200 "JSP 보기(31 전까지 새니타이즈 HTML)"; has $J/v 'markdown-alert-note' "JSP 보기에 렌더링 결과"; hasnt $J/v 'onerror=alert' "JSP 보기에 onerror 없음"
+curl -s -b $U -o /dev/null -w '%{http_code} %{redirect_url}' $B/wiki/$W > $J/code; ok "$(cat $J/code)" "302 $B/app/wikis/$W" "옛 보기 주소 → React 보기(31)"
+curl -s -b $U -o /dev/null -w '%{http_code} %{redirect_url}' $B/wiki/edit/$W > $J/code; ok "$(cat $J/code)" "302 $B/app/wikis/$W/edit" "옛 편집 주소 → React 수정(31)"
+curl -s -b $U -o /dev/null -w '%{http_code} %{redirect_url}' $B/wiki/new/1 > $J/code; ok "$(cat $J/code)" "302 $B/app/spaces/1/wikis/new" "새 문서 주소 → React 작성(31)"
+curl -s -b $U -o $J/v -w '%{http_code}' "$B/wiki/pdf/$W?pdfView=ok" > $J/code; ok "$(cat $J/code)" 200 "PDF용 JSP 보기는 그대로(새니타이즈 HTML)"; has $J/v 'markdown-alert-note' "PDF용 보기에 렌더링 결과"; hasnt $J/v 'onerror=alert' "PDF용 보기에 onerror 없음"
 
 echo "== 수정"
 printf '{"title":"r016 수정","markdown":"# 바뀐 제목\\n\\n본문","tags":["r016"],"editReason":"r016 수정","baseRevision":1}' > $J/u.json
@@ -82,6 +85,22 @@ ok "$(q "select concat(sum(we_wiki_revision=1 and we_use_yn='N'),'/',sum(we_wiki
 ok "$(q "select concat(sum(we_use_yn='N'),' ',sum(we_wiki_revision=2 and we_use_yn='Y')) from we_wiki_tag where we_wiki_idx=$W")" "2 1" "태그: 이전 N, 새 리비전 Y"
 pc $U -o $J/p -w '%{http_code}' -X PUT -H "$JH" --data-binary @$J/u.json $B/api/wikis/$W > $J/code; ok "$(cat $J/code)" 409 "옛 리비전으로 저장"; has $J/p '"code":"CONFLICT"' "CONFLICT"
 ok "$(q "select we_wiki_revision from we_wiki where we_wiki_idx=$W")" 2 "충돌 뒤에도 리비전 2"
+
+echo "== 보기 화면 API (31: 조회수·댓글·즐겨찾기)"
+V0=$(q "select we_wiki_view_cnt from we_wiki where we_wiki_idx=$W")
+curl -s -b $U -o /dev/null $B/api/wikis/$W; ok "$(q "select we_wiki_view_cnt from we_wiki where we_wiki_idx=$W")" "$V0" "조회 API는 조회수를 올리지 않음"
+pc $U -o /dev/null -X POST $B/api/wikis/$W/views; ok "$(q "select we_wiki_view_cnt from we_wiki where we_wiki_idx=$W")" "$((V0 + 1))" "조회수 API +1"
+printf '{"text":"  <b>r016 댓글</b>  "}' > $J/cm.json
+pc $U -o $J/e -w '%{http_code}' -H "$JH" --data-binary @$J/cm.json $B/api/wikis/$W/comments > $J/code; ok "$(cat $J/code)" 200 "댓글 쓰기"
+CM=$(q "select max(we_wiki_comment_idx) from we_wiki_comment where we_wiki_idx=$W")
+ok "$(q "select concat(we_bbs_text,'|',we_ins_name) from we_wiki_comment where we_wiki_comment_idx=$CM")" "<b>r016 댓글</b>|$(q "select we_user_nick from we_user where we_user_id='user@taswiki.local'")" "댓글 원문 그대로(앞뒤 공백만 제거), 이름은 로그인 닉네임"
+curl -s -b $U $B/api/wikis/$W/comments > $J/cl; has $J/cl '"text":"<b>r016 댓글</b>"' "댓글 목록(글자 그대로)"; has $J/cl '"canEdit":true' "자기 댓글 수정 가능"
+pc $U -o $J/e -w '%{http_code}' -X PUT -H "$JH" -d '{"text":"r016 edited"}' $B/api/wikis/$W/comments/$CM > $J/code; ok "$(cat $J/code)" 200 "댓글 수정"
+pc $U -o $J/e -w '%{http_code}' -H "$JH" -d '{"text":"   "}' $B/api/wikis/$W/comments > $J/code; ok "$(cat $J/code)" 400 "빈 댓글"
+pc $U -o $J/e -w '%{http_code}' -X DELETE $B/api/wikis/$W/comments/$CM > $J/code; ok "$(cat $J/code)" 200 "댓글 삭제"
+ok "$(q "select concat(we_bbs_text,' ',we_use_yn) from we_wiki_comment where we_wiki_comment_idx=$CM")" "r016 edited N" "댓글 삭제는 사용 N"
+pc $U -o $J/e -X POST $B/api/wikis/$W/favorite; has $J/e '"added":true' "즐겨찾기 추가"
+pc $U -o $J/e -X POST $B/api/wikis/$W/favorite; has $J/e '"added":false' "이미 즐겨찾기"
 
 echo "== 오류·보안"
 curl -s -c $G -b $G -o $J/e -w '%{http_code}' $B/api/wikis/$W > $J/code; ok "$(cat $J/code)" 401 "비로그인 조회"

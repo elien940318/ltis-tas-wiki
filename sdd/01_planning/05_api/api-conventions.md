@@ -1,6 +1,6 @@
 # REST API 규칙 (현재 기준)
 
-최종 갱신: 2026-11-25 (R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
+최종 갱신: 2026-11-25 (R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
 
 화면(JSP + jQuery, 2026-11-24 7단계부터 옮긴 화면은 React)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 
@@ -65,9 +65,14 @@
 | GET | `/api/me` → `{userIdx, userId, nick, grade, admin, passwordChangeRequired}` | 로그인 | — (2026-11-24 새, React 공통 레이아웃) |
 | GET | `/api/me/favorites` → `{spaces:[{spaceIdx, name, addedAt}], wikis:[{wikiIdx, spaceIdx, title, addedAt}]}` (지금 볼 수 있는 공간의 것만, R-043) | 로그인 | — (2026-11-24 새, JSP `/user/favorite` 대체) |
 | POST | `/api/markdown/render` `{markdown}` → `{html, headings:[{level, text, id}], mermaidCount}` (미리보기, 저장 안 함, 200,000자까지) | 로그인 | — (2026-11-25 새, R-016) |
-| GET | `/api/wikis/{wikiIdx}` → `{wikiIdx, spaceIdx, spaceName, title, format, revision, authorNick, updatedAt, canEdit, tags, markdown?, html?, headings?, mermaidCount?}` (`MARKDOWN` 문서만 원문·HTML. 조회수는 올리지 않음) | 위키 공간 조회 | — (2026-11-25 새) |
+| GET | `/api/wikis/{wikiIdx}` → `{wikiIdx, spaceIdx, spaceName, title, format, revision, authorIdx, authorNick, createdAt, updatedAt, viewCount, agreeCount, locked, canEdit(잠긴 문서는 등급 3 이상), canManage(삭제·잠금 버튼: 등급 3·8·9 + 공간 수정), tags, markdown?, html?, headings?, mermaidCount?}` (`MARKDOWN` 문서만 원문·HTML. 조회수는 올리지 않음) | 위키 공간 조회 | — (2026-11-25 새) |
 | POST | `/api/spaces/{spaceIdx}/wikis` `{title, markdown, tags[]}` → `{wikiIdx, revision}` (공간의 맨 위 마크다운 문서) | 공간 수정 | — (2026-11-25 새) |
-| PUT | `/api/wikis/{wikiIdx}` `{title, markdown, tags[], editReason?, baseRevision}` → `{wikiIdx, revision}` (리비전이 다르면 409 `CONFLICT`, 옛 형식 문서는 400) | 위키 공간 수정 | — (2026-11-25 새) |
+| PUT | `/api/wikis/{wikiIdx}` `{title, markdown, tags[], editReason?, baseRevision}` → `{wikiIdx, revision}` (리비전이 다르면 409 `CONFLICT`, 옛 형식 문서는 400, 잠긴 문서는 등급 3 미만 403) | 위키 공간 수정 | — (2026-11-25 새) |
+| POST | `/api/wikis/{wikiIdx}/views` (조회수 +1, 보기 화면이 처음 열릴 때 한 번) | 위키 공간 조회 | — (2026-11-25 새, 31) |
+| POST | `/api/wikis/{wikiIdx}/favorite` → `{added}`(이미 있으면 false) | 위키 공간 조회 | — (2026-11-25 새, JSP `POST /wiki/addFavorite`와 같은 저장) |
+| GET | `/api/wikis/{wikiIdx}/comments` → `[{commentIdx, text, authorIdx, authorNick, createdAt, canEdit}]` | 위키 공간 조회 | — (2026-11-25 새) |
+| POST | `/api/wikis/{wikiIdx}/comments` `{text}`(1,000자, 이름은 로그인 닉네임) | 위키 공간 조회 | — (2026-11-25 새, JSP `/wiki/{idx}/insertComment` 대응) |
+| PUT·DELETE | `/api/wikis/{wikiIdx}/comments/{commentIdx}` `{text}` (삭제는 사용 N. 다른 위키의 댓글은 404) | 작성자·공간 개설자·등급 9 | — (2026-11-25 새) |
 | GET | `/api/users?nick=&email=&name=` | 로그인 | `CommonService.getWeUserList` |
 | GET | `/api/groups` | 로그인 | `CommonService.getGroupList` |
 | POST | `/api/friends` `{targetUserIdx}` | 로그인 | `WikiFunctionService.addUserFriend` |

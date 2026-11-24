@@ -32,7 +32,7 @@ CLAUDE.md에 아래 표에 없는 규칙이 새로 생겼으면 그 규칙도 �
 | 10 | 시크릿·메일 | 새 키·비밀번호·토큰, 메일 기능 코드(`javax.mail` 등)가 들어왔는지 |
 | 11 | 시그니처·삭제 | 지우거나 시그니처를 바꾼 심볼이 `src/test`·`frontend/src`에 남아 있는지(Grep). 있으면 B4가 필요하다고 적는다 |
 | 12 | sdd 문서 체계 (R-047) | 아래 "sdd 점검" |
-| 13 | React 화면 (R-019) | `frontend/src`에서 `fetch(`를 `src/api/client.ts` 밖에서 직접 쓰는지, `dangerouslySetInnerHTML`, 새 `/api` 응답이 camelCase 전용 VO인지, `package.json` 버전이 정확한 값(`^`·`~` 없음)이고 `package-lock.json`이 함께 바뀌었는지, 보안 XML에 `/app` 허용이 새로 생겼는지, 옮긴 화면의 옛 주소가 남아 이동시키는지 |
+| 13 | React 화면 (R-019) | `frontend/src`에서 `fetch(`를 `src/api/client.ts` 밖에서 직접 쓰는지, `dangerouslySetInnerHTML`(`markdown/MarkdownView.tsx` 밖에서 쓰면 위반, 2026-11-25), 새 `/api` 응답이 camelCase 전용 VO인지, `package.json` 버전이 정확한 값(`^`·`~` 없음)이고 `package-lock.json`이 함께 바뀌었는지, 보안 XML에 `/app` 허용이 새로 생겼는지, 옮긴 화면의 옛 주소가 남아 이동시키는지 |
 | 14 | MCP (R-048) | `.mcp.json`에 키·토큰이 들어갔는지, `@playwright/mcp` 버전이 고정인지, `.playwright-mcp/`·`.claude/settings.local.json`이 커밋에 들어갔는지 |
 
 ### sdd 점검

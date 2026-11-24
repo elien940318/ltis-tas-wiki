@@ -79,9 +79,20 @@ public class MarkdownWikiApiController {
 		data.put("title", row.get("title"));
 		data.put("format", format);
 		data.put("revision", revision);
+		data.put("authorIdx", row.get("authorIdx"));
 		data.put("authorNick", row.get("authorNick"));
+		data.put("createdAt", row.get("createdAt"));
 		data.put("updatedAt", row.get("updatedAt"));
-		data.put("canEdit", spacePermissionService.canEdit(loginUser, space));
+		data.put("viewCount", row.get("viewCount"));
+		data.put("agreeCount", row.get("agreeCount"));
+		boolean canEdit = spacePermissionService.canEdit(loginUser, space);
+		boolean locked = MarkdownWikiService.isProtected(row.get("protect"));
+		data.put("locked", locked);
+		// 잠긴 문서는 등급 3 이상만 수정(31, 서버도 PUT에서 검사)
+		data.put("canEdit", canEdit && (!locked || MarkdownWikiService.canEditProtected(loginUser)));
+		// 삭제·잠금 버튼: 등급 3·8·9 + 공간 수정 권한(WikiApiController와 같은 기준)
+		Integer grade = loginUser.getWeGrade();
+		data.put("canManage", canEdit && grade != null && (grade == 3 || grade == 8 || grade == 9));
 		List<String> tags = new ArrayList<String>();
 		for (WeWikiTag tag : markdownWikiService.getTags(wikiIdx, revision)) {
 			tags.add(tag.getWe_tag());

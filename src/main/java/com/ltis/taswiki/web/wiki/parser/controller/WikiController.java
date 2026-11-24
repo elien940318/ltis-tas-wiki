@@ -280,6 +280,10 @@ public class WikiController {
 	public String view(HttpServletRequest request, @LoginUser MemberSessionVo loginUser, @PathVariable("weWikiIdx") Integer weWikiIdx,
 			ModelMap model, @RequestParam(value = "pdfView", required = false) String pdfView) throws Throwable {
 		spacePermissionService.requireViewWiki(loginUser, weWikiIdx);
+		if (isMarkdown(weWikiIdx) && !StringUtils.equals("ok", pdfView) && !request.getRequestURI().contains("/pdf/")) {
+			// R-016: 마크다운 문서의 보기는 React 화면(31). 메뉴·목록의 옛 주소가 그대로 쓰인다
+			return "redirect:/app/wikis/" + weWikiIdx;
+		}
 
 		logger.debug("###loginUser : " + loginUser.toString());
 
@@ -393,53 +397,13 @@ public class WikiController {
 	}
 
 	/**
-	 * 위키 신규 페이지를 생성한다.
-	 *
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
+	 * 새 위키 작성. 새 문서는 마크다운으로 쓴다(R-016, 31): React 작성 화면으로 보낸다.
+	 * 옛 편집기(wiki/form.jsp)는 옛 형식 문서의 수정과 하위 글 작성에만 남는다.
 	 */
-	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/new/{spaceIdx}", method = RequestMethod.GET)
-	public String newForm(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
-			@ModelAttribute("wikiForm") WeWiki wikiForm, Model model) throws Throwable {
+	public String newForm(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx) throws Throwable {
 		spacePermissionService.requireEdit(loginUser, spaceIdx);
-		logger.debug("#### spaceIdx : {}", spaceIdx);
-
-		// 템플릿 정보 조회
-		WeTemplate temp = new WeTemplate();
-		temp.setWe_use_yn("Y");
-
-		List<WeTemplate> template = wikiService.getWeTemplateIdx(temp);
-
-		WeSpace searchSpace = new WeSpace();
-		searchSpace.setWe_use_yn("Y");
-		searchSpace.setWe_space_idx(spaceIdx);
-
-		// 공간 정보 조회
-		WeSpace weSpace = (WeSpace) entityService.getRowEntity(searchSpace);
-
-		wikiForm.setWe_space_idx(spaceIdx);
-
-		JSONArray jsonTemplate = null;
-		if (template != null) {
-			jsonTemplate = JSONArray.fromObject(template); // 리스트형태
-			// jsonTemplate =
-			// JSONObject.fromObject(JSONSerializer.toJSON(template)); // 오브젝트
-			// 형태
-			logger.debug("### jsonTemplate : " + jsonTemplate.toString());
-		} else {
-			jsonTemplate = null;
-		}
-
-		model.addAttribute("menuAttr", "default"); // 기본 메뉴 출력
-		model.addAttribute("editMode", "new");
-		model.addAttribute("weSpace", weSpace);
-		model.addAttribute("template", jsonTemplate);
-
-		return "/wiki/form";
+		return "redirect:/app/spaces/" + spaceIdx + "/wikis/new";
 	}
 
 	/**
@@ -473,8 +437,8 @@ public class WikiController {
 		wikiForm.setWe_space_idx(spacePermissionService.spaceOfWiki(wikiIdx));
 		spacePermissionService.requireEdit(loginUser, wikiForm.getWe_space_idx());
 		if (isMarkdown(wikiIdx)) {
-			// R-016: 마크다운 문서는 옛 편집기로 열지 않는다(31에서 React 편집 화면으로)
-			return "redirect:/wiki/" + wikiIdx;
+			// R-016: 마크다운 문서는 옛 편집기로 열지 않는다. React 편집 화면으로(31)
+			return "redirect:/app/wikis/" + wikiIdx + "/edit";
 		}
 		WeSpace searchSpace = new WeSpace();
 		searchSpace.setWe_use_yn("Y");

@@ -27,3 +27,10 @@ class ResizeObserver {
 }
 
 window.ResizeObserver = ResizeObserver;
+
+// Mantine Textarea(autosize)가 글꼴 로딩 이벤트를 듣는다(document.fonts). jsdom에는 없다 (2026-11-25, 31)
+if (!('fonts' in document)) {
+  Object.defineProperty(document, 'fonts', {
+    value: { addEventListener: () => {}, removeEventListener: () => {}, ready: Promise.resolve() },
+  });
+}

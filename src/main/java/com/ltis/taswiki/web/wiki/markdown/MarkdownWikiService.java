@@ -101,6 +101,10 @@ public class MarkdownWikiService {
 		if (!FORMAT_MARKDOWN.equals(current.get("format"))) {
 			throw ApiException.badRequest("마크다운 문서가 아닙니다. 기존 편집기로 수정하세요.");
 		}
+		if (isProtected(current.get("protect")) && !canEditProtected(user)) {
+			// 31: 옛 화면은 잠긴 문서의 수정을 화면 JS로만 막았다. 서버에서 막는다
+			throw new ApiException(403, "FORBIDDEN", "잠긴 문서는 수정할 수 없습니다.");
+		}
 		int revision = ((Number) current.get("revision")).intValue();
 		if (revision != baseRevision) {
 			throw ApiException.conflict("다른 사용자가 먼저 저장했습니다(지금 리비전 " + revision + "). 최신 내용을 확인한 뒤 다시 저장하세요.");
@@ -140,6 +144,21 @@ public class MarkdownWikiService {
 		writeLog(wikiIdx, next, user.getWeUserIdx(), "U");
 		commonService.updateUserPoint(user.getWeUserIdx(), WePoint.UPDATE_WIKI.point);
 		return next;
+	}
+
+	/** 보호 상태 2(잠금). wiki/show.jsp와 같은 기준 */
+	public static boolean isProtected(Object protect) {
+		return protect != null && "2".equals(String.valueOf(protect).trim());
+	}
+
+	/** 잠긴 문서를 고칠 수 있는 등급(3 이상, wiki/show.jsp의 protectWiki와 같음) */
+	public static boolean canEditProtected(MemberSessionVo user) {
+		return user != null && user.getWeGrade() != null && user.getWeGrade() >= 3;
+	}
+
+	/** 조회수 +1 */
+	public void increaseViewCount(int wikiIdx) {
+		markdownWikiDao.increaseViewCount(wikiIdx);
 	}
 
 	@SuppressWarnings("unchecked")

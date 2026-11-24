@@ -9,6 +9,7 @@
 | 작성일 | 2026-11-25 |
 | 구현 기록 | `03_build/01_feature/30-markdown-engine.md` |
 | 검증 기록 | `04_verify/01_feature/30-markdown-engine.md` |
+| 이후 변경 | 31-markdown-wiki-screens(마크다운 문서의 옛 보기·편집 주소를 React 화면으로 보냄, 새 문서 주소도 React 작성 화면으로, 조회 API 응답에 조회수·잠금·관리 버튼 값 추가, 잠긴 문서 수정 403) |
 
 ## 8단계 나누기
 | 번호 | 작업 | 내용 |

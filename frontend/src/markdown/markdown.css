@@ -1,0 +1,78 @@
+/* 마크다운 본문 (R-016, 31). 기본 글자 스타일은 Mantine Typography, 여기는 GFM·알림 블록·Mermaid만 */
+
+.markdown-body table {
+  border-collapse: collapse;
+  margin: 0 0 1em;
+  display: block;
+  overflow-x: auto;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--mantine-color-gray-4);
+  padding: 6px 12px;
+}
+
+.markdown-body th {
+  background: var(--mantine-color-gray-0);
+}
+
+.markdown-body li.task-list-item {
+  list-style: none;
+}
+
+.markdown-body li.task-list-item input {
+  margin: 0 0.4em 0 -1.3em;
+  vertical-align: middle;
+}
+
+.markdown-body .markdown-alert {
+  border-left: 4px solid var(--alert-color);
+  padding: 8px 16px;
+  margin: 0 0 1em;
+  background: var(--mantine-color-gray-0);
+}
+
+.markdown-body .markdown-alert > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body .markdown-alert-title {
+  font-weight: 700;
+  color: var(--alert-color);
+  margin-bottom: 4px;
+}
+
+.markdown-body .markdown-alert-note { --alert-color: var(--mantine-color-blue-7); }
+.markdown-body .markdown-alert-tip { --alert-color: var(--mantine-color-teal-7); }
+.markdown-body .markdown-alert-important { --alert-color: var(--mantine-color-violet-7); }
+.markdown-body .markdown-alert-warning { --alert-color: var(--mantine-color-yellow-8); }
+.markdown-body .markdown-alert-caution { --alert-color: var(--mantine-color-red-7); }
+
+.markdown-body .mermaid-diagram {
+  margin: 0 0 1em;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.markdown-body .mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-body .mermaid-error {
+  color: var(--mantine-color-red-7);
+  font-size: var(--mantine-font-size-sm);
+  margin-bottom: 4px;
+}
+
+.markdown-body .footnotes {
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-gray-7);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
