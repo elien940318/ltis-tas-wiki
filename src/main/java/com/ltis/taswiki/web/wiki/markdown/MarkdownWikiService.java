@@ -52,6 +52,9 @@ public class MarkdownWikiService {
 	@Resource(name = "markdownWikiDao")
 	private MarkdownWikiDao markdownWikiDao;
 
+	@Resource(name = "markdownFileService")
+	private MarkdownFileService markdownFileService;
+
 	/** 위키 형식. 없는 위키는 null */
 	@Transactional(readOnly = true)
 	public String getFormat(int wikiIdx) {
@@ -71,6 +74,16 @@ public class MarkdownWikiService {
 
 	/** 새 마크다운 위키(공간의 맨 위 글). 돌려주는 값은 위키 번호 */
 	public int create(MemberSessionVo user, int spaceIdx, WikiDraft draft, String ip) throws Throwable {
+		return create(user, spaceIdx, null, draft, java.util.Collections.<String>emptyList(), ip);
+	}
+
+	/**
+	 * 새 마크다운 위키. parentIdx가 있으면 그 위키의 하위 글(32): 부모는 같은 공간의 사용 중인 위키여야 하고(아니면 400),
+	 * 자리는 옛 하위 글 저장과 같게 계산한다(부모 뒤의 첫 형제 자리에 끼우거나 글타래 끝, 깊이 = 부모 + 1).
+	 * uploads는 본문에 넣은 임시 첨부의 저장 이름(올린 사람 본인 것만).
+	 */
+	public int create(MemberSessionVo user, int spaceIdx, Integer parentIdx, WikiDraft draft, List<String> uploads, String ip)
+			throws Throwable {
 		RenderedMarkdown rendered = markdownRenderer.render(draft.getMarkdown());
 
 		WeWiki wiki = new WeWiki();
@@ -80,9 +93,15 @@ public class MarkdownWikiService {
 		wiki.setWe_wiki_markup(rendered.getHtml());
 		wiki.setWe_user_ip(ip);
 		wiki.setWe_ins_user(user.getWeUserIdx());
-		markdownWikiDao.insertWiki(wiki);
+		if (parentIdx == null) {
+			markdownWikiDao.insertWiki(wiki);
+		} else {
+			placeChild(wiki, spaceIdx, parentIdx);
+			markdownWikiDao.insertChildWiki(wiki);
+		}
 		int wikiIdx = wiki.getWe_wiki_idx();
 
+		markdownFileService.attach(user, wikiIdx, 1, uploads);
 		saveDerived(wikiIdx, 1, rendered, draft.getTags());
 		writeLog(wikiIdx, 1, user.getWeUserIdx(), "I");
 		commonService.updateUserPoint(user.getWeUserIdx(), WePoint.REGIST_WIKI.point);
@@ -94,6 +113,12 @@ public class MarkdownWikiService {
 	 * 돌려주는 값은 새 리비전.
 	 */
 	public int update(MemberSessionVo user, int wikiIdx, WikiDraft draft, int baseRevision, String ip) throws Throwable {
+		return update(user, wikiIdx, draft, java.util.Collections.<String>emptyList(), baseRevision, ip);
+	}
+
+	/** 수정. uploads는 이번에 본문에 넣은 임시 첨부(새 리비전에 붙는다) */
+	public int update(MemberSessionVo user, int wikiIdx, WikiDraft draft, List<String> uploads, int baseRevision, String ip)
+			throws Throwable {
 		Map<String, Object> current = markdownWikiDao.lockWiki(wikiIdx);
 		if (current == null) {
 			throw ApiException.notFound("위키를 찾을 수 없습니다.");
@@ -139,6 +164,7 @@ public class MarkdownWikiService {
 		wikiDao.delWeWikiTag(wikiIdx, revision, "N");
 		wikiDao.delWeWikiGraph(wikiIdx, revision, "N");
 		wikiDao.updateWikiFile(wikiIdx, next, "Y");
+		markdownFileService.attach(user, wikiIdx, next, uploads);
 
 		saveDerived(wikiIdx, next, rendered, draft.getTags());
 		writeLog(wikiIdx, next, user.getWeUserIdx(), "U");
@@ -159,6 +185,66 @@ public class MarkdownWikiService {
 	/** 조회수 +1 */
 	public void increaseViewCount(int wikiIdx) {
 		markdownWikiDao.increaseViewCount(wikiIdx);
+	}
+
+	/** 리비전 목록(새 것부터, 32) */
+	@Transactional(readOnly = true)
+	public List<Map<String, Object>> getRevisions(int wikiIdx) {
+		return markdownWikiDao.getRevisions(wikiIdx);
+	}
+
+	/** 리비전 하나(제목·형식·원문). 없으면 null */
+	@Transactional(readOnly = true)
+	public Map<String, Object> getRevision(int wikiIdx, int revision) {
+		return markdownWikiDao.getRevision(wikiIdx, revision);
+	}
+
+	/**
+	 * 리비전 되돌리기(32): 그 리비전의 제목·원문으로 새 리비전을 만든다. 태그는 지금 것을 둔다.
+	 * 마크다운 리비전만(옛 형식 리비전은 400). 잠금·리비전 충돌 검사는 update와 같다.
+	 */
+	public int restore(MemberSessionVo user, int wikiIdx, int revision, int baseRevision, String ip) throws Throwable {
+		Map<String, Object> target = markdownWikiDao.getRevision(wikiIdx, revision);
+		if (target == null) {
+			throw ApiException.notFound("리비전을 찾을 수 없습니다.");
+		}
+		if (!FORMAT_MARKDOWN.equals(target.get("format"))) {
+			throw ApiException.badRequest("마크다운 리비전만 되돌릴 수 있습니다.");
+		}
+		List<String> tags = new java.util.ArrayList<String>();
+		for (WeWikiTag tag : commonService.getWeWikiTagList(wikiIdx, baseRevision)) {
+			tags.add(tag.getWe_tag());
+		}
+		WikiDraft draft = WikiDraft.of((String) target.get("title"), (String) target.get("markdown"), tags,
+				"리비전 " + revision + "(으)로 되돌림");
+		return update(user, wikiIdx, draft, baseRevision, ip);
+	}
+
+	/** 하위 글 자리(옛 WikiRegistDao.getMinDepthIdx·getMaxDepthIdx·updateParentDepthIdx와 같은 계산) */
+	private void placeChild(WeWiki wiki, int spaceIdx, int parentIdx) {
+		Map<String, Object> parent = markdownWikiDao.getThreadPosition(parentIdx);
+		if (parent == null || ((Number) parent.get("spaceIdx")).intValue() != spaceIdx) {
+			throw ApiException.badRequest("이 공간의 위키에만 하위 글을 쓸 수 있습니다.");
+		}
+		int thread = ((Number) parent.get("threadIdx")).intValue();
+		markdownWikiDao.lockThread(thread);
+		// 잠근 뒤 다시 읽는다(그 사이 다른 하위 글이 순서를 밀었을 수 있다)
+		parent = markdownWikiDao.getThreadPosition(parentIdx);
+		int order = ((Number) parent.get("orderIdx")).intValue();
+		int depth = ((Number) parent.get("depthIdx")).intValue();
+		Integer sibling = markdownWikiDao.nextSiblingOrder(thread, order, depth);
+		int position = childPosition(sibling, markdownWikiDao.lastOrder(thread));
+		if (sibling != null) {
+			markdownWikiDao.shiftOrders(thread, position);
+		}
+		wiki.setWe_wiki_parent_idx(thread);
+		wiki.setWe_wiki_order_idx(position);
+		wiki.setWe_wiki_depth_idx(depth + 1);
+	}
+
+	/** 다음 형제 자리가 있으면 그 자리(뒤는 한 칸씩 민다), 없으면 글타래 끝 다음 */
+	static int childPosition(Integer nextSiblingOrder, int lastOrder) {
+		return nextSiblingOrder != null ? nextSiblingOrder : lastOrder + 1;
 	}
 
 	@SuppressWarnings("unchecked")

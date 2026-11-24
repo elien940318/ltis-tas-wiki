@@ -18,7 +18,7 @@ docker compose exec -T mysql mysql -uroot -ppass glider -N -e "select max(we_wik
 bash sdd/99_toolchain/browser/run.sh rest WIKI=<위키 번호> NEWUSER=<회원 번호>   # 첨부 삭제, 위키 수정, 댓글, 리비전 되돌리기(지금 리비전을 API로 읽어 리비전 1과 비교), 가입 승인, 첫 화면 로그아웃, 새 회원 로그인, 토큰이 바뀐 뒤 열려 있던 화면의 AJAX
 bash sdd/99_toolchain/browser/run.sh account NEWUSER=<회원 번호>   # (rest 다음) 관리자 회원 상세의 비밀번호 초기화, 임시 비밀번호 로그인 → 변경 화면으로만 이동, 비밀번호 변경, 새 비밀번호 로그인 (2026-11-24 R-034)
 bash sdd/99_toolchain/browser/run.sh react     # React 화면(R-019): 로그인 → /user/favorite → /app/favorites, JSP AJAX로 넣은 즐겨찾기를 React에서 삭제(fetch + X-XSRF-TOKEN), 화면 안 이동·404, 로그아웃, 비로그인 접근 → 로그인 뒤 복귀 (2026-11-24)
-bash sdd/99_toolchain/browser/run.sh markdown  # React 위키 화면(R-016, 2026-11-25): /wiki/new/1 → React 작성, CodeMirror 입력·툴바(알림·Mermaid), 미리보기 Mermaid SVG, 저장 → 보기(표·알림·Mermaid, 원문 스크립트 실행 안 됨), 댓글 쓰기·수정, 즐겨찾기, 옛 주소 이동, 수정 → 리비전 2, 다른 탭이 먼저 저장하면 409 안내
+bash sdd/99_toolchain/browser/run.sh markdown  # React 위키 화면(R-016, 2026-11-25): /wiki/new/1 → React 작성, CodeMirror 입력·툴바(알림·Mermaid), 미리보기 Mermaid SVG, 저장 → 보기(표·알림·Mermaid, 원문 스크립트 실행 안 됨), 댓글 쓰기·수정, 즐겨찾기, 옛 주소 이동, 수정 → 리비전 2, 다른 탭이 먼저 저장하면 409 안내. 32: 첨부 올리기 → 이미지 표시·첨부 목록, HTML 저장 파일(SVG·data URI), 템플릿 저장·넣기·지우기, 하위 글, 옛 리비전 주소 → 비교·되돌리기
 
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
 ```

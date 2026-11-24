@@ -110,3 +110,17 @@ export function alertBlock(state: EditorState, type: string): Edit {
 export const TABLE_TEMPLATE = '| 제목 | 제목 |\n| --- | --- |\n| 내용 | 내용 |';
 
 export const MERMAID_TEMPLATE = '```mermaid\nflowchart TD\n    시작 --> 처리\n    처리 --> 끝\n```';
+
+/** 첨부를 본문 문법으로(32). 이미지는 ![이름](주소), 그 밖은 [이름](주소). 이름의 [ ] \ 는 이스케이프한다 */
+export function attachmentMarkdown(name: string, url: string, image: boolean): string {
+  const label = name.replace(/[\\[\]]/g, (c) => '\\' + c).replace(/[\r\n]+/g, ' ');
+  // 주소는 서버가 만든 /api/files/{저장 이름}이지만, 괄호·공백이 섞여도 깨지지 않게 꺾쇠로 감싼다
+  const target = /[\s()<>]/.test(url) ? `<${url.replace(/[<>]/g, encodeURIComponent)}>` : url;
+  return `${image ? '!' : ''}[${label}](${target})`;
+}
+
+/** 커서 자리(선택이 있으면 그 자리)에 글자를 넣고 커서를 그 뒤로 */
+export function insertText(state: EditorState, text: string): Edit {
+  const end = state.from + text.length;
+  return { from: state.from, to: state.to, insert: text, selFrom: end, selTo: end };
+}

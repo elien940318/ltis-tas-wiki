@@ -7,7 +7,7 @@
 | 계획 | `02_plan/01_feature/30-markdown-engine.md` |
 | 검증 | `04_verify/01_feature/30-markdown-engine.md` |
 | 날짜 | 2026-11-25 |
-| 이후 변경 | 31-markdown-wiki-screens(마크다운 문서의 옛 보기·편집 주소를 React 화면으로 보냄, 새 문서 주소도 React 작성 화면으로, 조회 API 응답에 조회수·잠금·관리 버튼 값 추가, 잠긴 문서 수정 403) |
+| 이후 변경 | 31-markdown-wiki-screens(마크다운 문서의 옛 보기·편집 주소를 React 화면으로 보냄, 새 문서 주소도 React 작성 화면으로, 조회 API 응답에 조회수·잠금·관리 버튼 값 추가, 잠긴 문서 수정 403), 32-markdown-wiki-extras(작성이 하위 글도 만듦, 작성·수정이 첨부를 붙임) |
 
 ## 결과 요약
 서버에 마크다운 렌더링 엔진(flexmark + GFM·알림 블록·각주 + OWASP 새니타이저)과 마크다운 문서의 미리보기·조회·작성·수정 API를 넣었다. 문서 형식 컬럼(V3)으로 옛 태그 문서(`GLIDER`)와 마크다운 문서(`MARKDOWN`)를 함께 둔다. 원문은 고치지 않고 저장하고, 수정은 리비전 충돌을 409로 막는다. 옛 JSP 편집기는 마크다운 문서를 열거나 저장하지 않는다. 화면(React)은 31.

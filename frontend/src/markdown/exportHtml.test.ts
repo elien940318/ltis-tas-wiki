@@ -1,0 +1,40 @@
+import { describe, expect, it, vi } from 'vitest';
+import { buildHtmlDocument, exportFileName, inlineImages } from './exportHtml';
+
+describe('HTML 저장', () => {
+  it('제목·정보는 이스케이프하고 본문(이미 그린 html)은 그대로, 스크립트는 넣지 않는다', () => {
+    const doc = buildHtmlDocument('<b>제목</b>', 'a & b', '<p>본문</p><svg><g></g></svg>');
+    expect(doc).toContain('<title>&lt;b&gt;제목&lt;/b&gt;</title>');
+    expect(doc).toContain('<p class="export-meta">a &amp; b</p>');
+    expect(doc).toContain('<article class="markdown-body"><p>본문</p><svg><g></g></svg></article>');
+    expect(doc).not.toContain('<script');
+  });
+
+  it('파일 이름에 못 쓰는 글자는 뺀다', () => {
+    expect(exportFileName('a/b:c?')).toBe('a b c.html');
+    expect(exportFileName('   ')).toBe('wiki.html');
+  });
+
+  it('같은 출처 이미지만 data URI로 바꾸고, 받지 못하면 그대로 둔다', async () => {
+    const root = document.createElement('div');
+    root.innerHTML =
+      '<img src="/api/files/1.png"><img src="https://example.com/x.png"><img src="/api/files/2.png"><img src="/api/files/3.html">';
+    const fetcher = vi.fn(async (url: string) => {
+      if (url.endsWith('1.png')) {
+        return new Response(new Blob(['png'], { type: 'image/png' }), { headers: { 'Content-Type': 'image/png' } });
+      }
+      if (url.endsWith('3.html')) {
+        return new Response('<script>', { headers: { 'Content-Type': 'application/octet-stream' } });
+      }
+      return new Response('', { status: 404 });
+    });
+    const count = await inlineImages(root, fetcher as unknown as typeof fetch, 'http://localhost:8080');
+    const srcs = Array.from(root.querySelectorAll('img')).map((i) => i.getAttribute('src'));
+    expect(count).toBe(1);
+    expect(srcs[0]).toMatch(/^data:image\/png;base64,/);
+    expect(srcs[1]).toBe('https://example.com/x.png');
+    expect(srcs[2]).toBe('/api/files/2.png');
+    expect(srcs[3]).toBe('/api/files/3.html');
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+});

@@ -47,6 +47,59 @@ export interface WikiInput {
   tags: string[];
   editReason?: string;
   baseRevision?: number;
+  /** 하위 글이면 부모 위키(32) */
+  parentIdx?: number;
+  /** 본문에 넣은 임시 첨부의 저장 이름(32). 저장하면 이 위키에 붙는다 */
+  uploads?: string[];
+}
+
+/** 올린 파일(32). url은 /api/files/{saveName} 하나라 저장 전·뒤에 같다 */
+export interface Uploaded {
+  name: string;
+  saveName: string;
+  size: number;
+  image: boolean;
+  url: string;
+}
+
+export interface WikiFile {
+  fileIdx: number;
+  name: string;
+  saveName: string;
+  type: string | null;
+  size: number | null;
+  image: boolean;
+  url: string;
+}
+
+export interface TemplateSummary {
+  templateIdx: number;
+  name: string;
+  authorIdx: number | null;
+  authorNick: string | null;
+  canDelete: boolean;
+}
+
+export interface Revision {
+  revision: number;
+  title: string;
+  format: WikiFormat;
+  editorIdx: number | null;
+  editorNick: string | null;
+  savedAt: string | null;
+  reason: string | null;
+  current: boolean;
+}
+
+export interface RevisionDetail {
+  wikiIdx: number;
+  revision: number;
+  title: string;
+  format: WikiFormat;
+  /** 원문. 글자로만 다룬다 */
+  markdown?: string;
+  /** 서버가 새니타이즈한 HTML(MarkdownView에만) */
+  html?: string;
 }
 
 export interface Comment {
@@ -62,7 +115,66 @@ export const wikiKeys = {
   wiki: (idx: number) => ['wiki', idx] as const,
   comments: (idx: number) => ['wiki', idx, 'comments'] as const,
   render: (markdown: string) => ['markdown-render', markdown] as const,
+  files: (idx: number) => ['wiki', idx, 'files'] as const,
+  revisions: (idx: number) => ['wiki', idx, 'revisions'] as const,
+  revision: (idx: number, rev: number) => ['wiki', idx, 'revisions', rev] as const,
+  templates: ['markdown-templates'] as const,
 };
+
+/** 임시 첨부 올리기(32). 위키를 저장할 때 uploads에 saveName을 넣는다 */
+export function uploadFile(file: File) {
+  const form = new FormData();
+  form.append('file', file);
+  return api.upload<Uploaded>('/api/uploads', form);
+}
+
+export function useWikiFiles(wikiIdx: number) {
+  return useQuery({ queryKey: wikiKeys.files(wikiIdx), queryFn: () => api.get<WikiFile[]>(`/api/wikis/${wikiIdx}/files`) });
+}
+
+export function deleteWikiFile(wikiIdx: number, fileIdx: number) {
+  return api.del<{ fileIdx: number }>(`/api/wikis/${wikiIdx}/files/${fileIdx}`);
+}
+
+export function useTemplates(enabled = true) {
+  return useQuery({
+    queryKey: wikiKeys.templates,
+    queryFn: () => api.get<TemplateSummary[]>('/api/markdown/templates'),
+    enabled,
+  });
+}
+
+export function getTemplate(templateIdx: number) {
+  return api.get<{ templateIdx: number; name: string; markdown: string }>(`/api/markdown/templates/${templateIdx}`);
+}
+
+export function createTemplate(name: string, markdown: string) {
+  return api.post<{ templateIdx: number }>('/api/markdown/templates', { name, markdown });
+}
+
+export function deleteTemplate(templateIdx: number) {
+  return api.del<null>(`/api/markdown/templates/${templateIdx}`);
+}
+
+export function useRevisions(wikiIdx: number) {
+  return useQuery({ queryKey: wikiKeys.revisions(wikiIdx), queryFn: () => api.get<Revision[]>(`/api/wikis/${wikiIdx}/revisions`) });
+}
+
+export function useRevision(wikiIdx: number, revision: number | null) {
+  return useQuery({
+    queryKey: wikiKeys.revision(wikiIdx, revision ?? 0),
+    queryFn: () => api.get<RevisionDetail>(`/api/wikis/${wikiIdx}/revisions/${revision}`),
+    enabled: revision !== null,
+    staleTime: Infinity,
+  });
+}
+
+/** 그 리비전의 제목·원문으로 새 리비전. baseRevision이 지금과 다르면 409 */
+export function restoreRevision(wikiIdx: number, revision: number, baseRevision: number) {
+  return api.post<{ wikiIdx: number; revision: number }>(`/api/wikis/${wikiIdx}/revisions/${revision}/restore`, {
+    baseRevision,
+  });
+}
 
 export function useWiki(wikiIdx: number) {
   return useQuery({ queryKey: wikiKeys.wiki(wikiIdx), queryFn: () => api.get<Wiki>(`/api/wikis/${wikiIdx}`) });

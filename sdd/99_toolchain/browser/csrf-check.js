@@ -400,6 +400,71 @@ async function login(page, id) {
       console.log('     늦은 저장 ' + res.status() + ', 쓴 내용 남음 ' + kept);
       await other.close();
     });
+    // 32: 첨부(multipart fetch + CSRF 헤더), HTML 저장(Mermaid SVG·이미지 data URI), 템플릿, 하위 글, 리비전 비교·되돌리기
+    await step('첨부: 이미지를 올려 본문에 넣고 저장 → 보기에서 이미지·첨부 목록', async () => {
+      await page.goto(B + `/app/wikis/${wiki}/edit`);
+      await page.getByRole('heading', { name: '위키 수정' }).waitFor();
+      await editor(page).fill('# 첨부\n\n```mermaid\ngraph TD\n  A-->B\n```\n\n');
+      await page.keyboard.press('Control+End');
+      await Promise.all([waitRes(page, '/api/uploads'), page.locator('input[type=file]').setInputFiles(PNG)]);
+      await page.locator('.cm-content').getByText('/api/files/').waitFor();
+      const text = await page.locator('.cm-content').innerText();
+      if (!/!\[csrf-check\.png\]\(\/api\/files\/[0-9-]+\.png\)/.test(text)) throw new Error('본문에 이미지 문법 없음: ' + text.slice(-80));
+      await Promise.all([waitRes(page, `/api/wikis/${wiki}`), page.getByRole('button', { name: '저장' }).click()]);
+      await page.waitForURL('**/app/wikis/' + wiki);
+      const img = page.locator('.markdown-body img[src^="/api/files/"]');
+      await img.waitFor();
+      await page.waitForFunction(() => { const i = document.querySelector('.markdown-body img[src^="/api/files/"]'); return i && i.complete && i.naturalWidth > 0; });
+      await page.getByLabel('첨부', { exact: true }).getByRole('link', { name: 'csrf-check.png' }).waitFor();
+      console.log('     이미지 보임, 첨부 목록 있음');
+    });
+    await step('HTML 저장: Mermaid SVG와 이미지(data URI)가 든 파일', async () => {
+      await page.locator('.markdown-body .mermaid-diagram svg').waitFor();
+      const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'HTML 저장' }).click()]);
+      const html = fs.readFileSync(await download.path(), 'utf8');
+      const r = { name: download.suggestedFilename(), svg: html.includes('<svg'), dataImage: html.includes('data:image/png;base64,'), script: html.includes('<script') };
+      console.log('     ' + JSON.stringify(r));
+      if (!r.svg || !r.dataImage || r.script) throw new Error('HTML 파일 내용이 다름');
+    });
+    await step('템플릿: 지금 본문을 템플릿으로 저장 → 넣기 → 지우기', async () => {
+      await page.goto(B + '/app/spaces/1/wikis/new');
+      await editor(page).fill('## r032 템플릿 본문\n');
+      await page.getByRole('button', { name: '템플릿' }).click();
+      const dialog = page.getByRole('dialog', { name: '템플릿' });
+      await dialog.getByRole('textbox', { name: '지금 본문을 템플릿으로 저장' }).fill('r032 브라우저 템플릿');
+      await Promise.all([waitRes(page, '/api/markdown/templates'), dialog.getByRole('button', { name: '템플릿으로 저장' }).click()]);
+      const row = dialog.getByLabel('템플릿 r032 브라우저 템플릿');
+      await row.waitFor();
+      await editor(page).fill('');
+      await row.getByRole('button', { name: '넣기' }).click();
+      await page.locator('.cm-content').getByText('r032 템플릿 본문').waitFor();
+      await page.getByRole('button', { name: '템플릿' }).click();
+      await Promise.all([waitRes(page, '/api/markdown/templates/'), dialog.getByLabel('템플릿 r032 브라우저 템플릿').getByRole('button', { name: '지우기' }).click()]);
+      await dialog.getByLabel('템플릿 r032 브라우저 템플릿').waitFor({ state: 'detached' });
+    });
+    await step('하위 글 쓰기 → 부모 아래 저장', async () => {
+      await page.goto(B + '/app/wikis/' + wiki);
+      await page.getByRole('link', { name: '하위 글 쓰기' }).click();
+      await page.getByRole('heading', { name: '하위 글 쓰기' }).waitFor();
+      await page.getByRole('textbox', { name: '제목' }).fill('r032 하위 글');
+      await editor(page).fill('하위 글 본문');
+      const [res] = await Promise.all([waitRes(page, '/api/spaces/1/wikis'), page.getByRole('button', { name: '저장', exact: true }).click()]);
+      const child = (await res.json()).data.wikiIdx;
+      await page.waitForURL('**/app/wikis/' + child);
+      console.log('     하위 글 ' + child + ', 요청 parentIdx ' + JSON.parse(res.request().postData()).parentIdx);
+    });
+    await step('옛 리비전 주소 → React 리비전 기록: 비교·되돌리기', async () => {
+      await page.goto(B + '/wiki/engine/' + wiki);
+      await page.waitForURL('**/app/wikis/' + wiki + '/revisions');
+      await page.getByLabel('리비전 비교').waitFor();
+      const summary = await page.getByLabel('리비전 비교').locator('p').first().innerText();
+      const row = page.getByRole('table', { name: '리비전 목록' }).getByRole('row').filter({ has: page.getByRole('cell', { name: /^1( |$)/ }) });
+      await row.getByRole('button', { name: '되돌리기' }).click();
+      const [res] = await Promise.all([waitRes(page, '/revisions/1/restore'), page.getByRole('dialog', { name: '리비전 되돌리기' }).getByRole('button', { name: '되돌리기' }).click()]);
+      await page.waitForURL('**/app/wikis/' + wiki);
+      await page.getByRole('heading', { level: 1, name: 'r016 브라우저 문서' }).waitFor();
+      console.log('     ' + summary + ' / 되돌리기 ' + res.status() + ' → 리비전 ' + (await res.json()).data.revision);
+    });
   }
 
   if (phase === 'markdown') {

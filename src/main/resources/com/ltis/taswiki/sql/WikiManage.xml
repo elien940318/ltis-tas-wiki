@@ -310,6 +310,7 @@
 		     , b.we_template_name
 		FROM WE_TEMPLATE b
 	   WHERE we_use_yn = #{we_use_yn}
+	     AND WE_TEMPLATE_FORMAT = 'GLIDER' /* 32: 마크다운 템플릿은 React 작성 화면에서만 */
 	   ORDER BY we_template_idx DESC 
 	</select>
 
@@ -325,6 +326,7 @@
 		     ,(SELECT a.we_user_nick FROM we_user a WHERE a.we_user_idx = b.we_ins_user) AS we_user_nick
 		FROM WE_TEMPLATE b
 	   WHERE we_use_yn = #{we_use_yn}
+	     AND WE_TEMPLATE_FORMAT = 'GLIDER' /* 32: 마크다운 템플릿은 React 작성 화면에서만 */
 	   ORDER BY we_template_idx DESC 
 	</select>
 

@@ -76,3 +76,37 @@
     display: none !important;
   }
 }
+
+/* 보기 화면 "전체 화면"(32, Fullscreen API) */
+.wiki-fullscreen:fullscreen {
+  background: var(--mantine-color-body);
+  overflow: auto;
+  padding: 24px max(16px, calc((100vw - 960px) / 2));
+}
+
+/* 리비전 비교(32) */
+.line-diff {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-sm);
+  border-collapse: collapse;
+  width: 100%;
+}
+.line-diff td {
+  padding: 0 8px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  vertical-align: top;
+}
+.line-diff td.no {
+  color: var(--mantine-color-dimmed);
+  text-align: right;
+  user-select: none;
+  width: 1%;
+  white-space: nowrap;
+}
+.line-diff tr.add {
+  background: var(--mantine-color-green-light);
+}
+.line-diff tr.del {
+  background: var(--mantine-color-red-light);
+}

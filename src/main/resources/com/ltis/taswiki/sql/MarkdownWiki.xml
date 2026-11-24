@@ -48,7 +48,8 @@
 		   FOR UPDATE
 	</select>
 
-	<!-- 새 마크다운 위키. 맨 위 글이므로 부모는 자기 자신(옛 저장과 같음)으로 바로 뒤에 맞춘다 -->
+	<!-- 새 마크다운 위키. 맨 위 글은 부모·순서·깊이 0으로 넣고 바로 뒤에 부모를 자기 자신으로(옛 저장과 같음),
+	     하위 글(32)은 글타래 맨 위 글·순서·깊이를 서비스가 계산해 넣는다 -->
 	<insert id="MarkdownWiki.insertWiki" parameterType="com.ltis.taswiki.web.domain.WeWiki"
 			useGeneratedKeys="true" keyProperty="we_wiki_idx" keyColumn="WE_WIKI_IDX">
 		INSERT INTO WE_WIKI (
@@ -57,7 +58,7 @@
 		     , WE_WIKI_REVISION, WE_WIKI_STATUS, WE_WIKI_AGREE, WE_WIKI_VIEW_CNT
 		     , WE_USER_IP, WE_WIKI_PROTECT, WE_USE_YN, WE_INS_USER, WE_INS_DATE, WE_EDIT_YN
 		) VALUES (
-		       #{we_space_idx}, 0, 0, 0
+		       #{we_space_idx}, #{we_wiki_parent_idx}, #{we_wiki_order_idx}, #{we_wiki_depth_idx}
 		     , #{we_wiki_title}, #{we_wiki_text}, #{we_wiki_markup}, 'MARKDOWN'
 		     , 1, 'S', 0, 0
 		     , #{we_user_ip}, '0', 'Y', #{we_ins_user}, NOW(), 'Y'
@@ -100,5 +101,213 @@
 		 WHERE c.WE_WIKI_IDX = #{wikiIdx}
 		   AND c.WE_USE_YN = 'Y'
 		 ORDER BY c.WE_WIKI_COMMENT_IDX
+	</select>
+
+	<!-- ===== 하위 글 위치 (32, 옛 WikiManage.getMinDepthIdx·getMaxDepthIdx·updateParentDepthIdx와 같은 계산) ===== -->
+	<!-- 부모 위키의 글타래·순서·깊이(사용 중인 것) -->
+	<select id="MarkdownWiki.getThreadPosition" parameterType="int" resultType="java.util.HashMap">
+		SELECT WE_WIKI_IDX        AS wikiIdx
+		     , WE_SPACE_IDX       AS spaceIdx
+		     , WE_WIKI_PARENT_IDX AS threadIdx
+		     , WE_WIKI_ORDER_IDX  AS orderIdx
+		     , WE_WIKI_DEPTH_IDX  AS depthIdx
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_IDX = #{wikiIdx}
+		   AND WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 글타래 맨 위 글을 잠근다(같은 글타래에 동시에 하위 글을 만들 때 순서가 겹치지 않게) -->
+	<select id="MarkdownWiki.lockThread" parameterType="int" resultType="int">
+		SELECT WE_WIKI_IDX FROM WE_WIKI WHERE WE_WIKI_IDX = #{threadIdx} FOR UPDATE
+	</select>
+
+	<!-- 부모 뒤에서 부모와 같거나 얕은 첫 글의 순서(없으면 null: 글타래 끝에 붙인다) -->
+	<select id="MarkdownWiki.nextSiblingOrder" parameterType="java.util.HashMap" resultType="java.lang.Integer">
+		<![CDATA[
+		SELECT MIN(WE_WIKI_ORDER_IDX)
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_PARENT_IDX = #{threadIdx}
+		   AND WE_WIKI_ORDER_IDX > #{orderIdx}
+		   AND WE_WIKI_DEPTH_IDX <= #{depthIdx}
+		]]>
+	</select>
+
+	<select id="MarkdownWiki.lastOrder" parameterType="int" resultType="int">
+		SELECT IFNULL(MAX(WE_WIKI_ORDER_IDX), 0) FROM WE_WIKI WHERE WE_WIKI_PARENT_IDX = #{threadIdx}
+	</select>
+
+	<!-- 끼워 넣을 자리부터 뒤의 순서를 한 칸씩 민다 -->
+	<update id="MarkdownWiki.shiftOrders" parameterType="java.util.HashMap">
+		<![CDATA[
+		UPDATE WE_WIKI SET WE_WIKI_ORDER_IDX = WE_WIKI_ORDER_IDX + 1
+		 WHERE WE_WIKI_PARENT_IDX = #{threadIdx}
+		   AND WE_WIKI_ORDER_IDX >= #{orderIdx}
+		]]>
+	</update>
+
+	<!-- ===== 첨부 (32). 본문 주소는 저장 이름(/api/files/{saveName}) ===== -->
+	<!-- 저장 전 임시 첨부(WE_FILE, 올린 사람) -->
+	<select id="MarkdownWiki.getTempFile" parameterType="string" resultType="java.util.HashMap">
+		SELECT WE_FILE_IDX       AS fileIdx
+		     , WE_FILE_REAL_NAME AS name
+		     , WE_FILE_SAVE_NAME AS saveName
+		     , WE_FILE_SAVE_PATH AS savePath
+		     , WE_FILE_TYPE      AS type
+		     , WE_FILE_SIZE      AS size
+		     , WE_USER_IDX       AS userIdx
+		  FROM WE_FILE
+		 WHERE WE_FILE_SAVE_NAME = #{saveName}
+		 ORDER BY WE_FILE_IDX DESC
+		 LIMIT 1
+	</select>
+
+	<!-- 위키 첨부(사용 중인 것). 같은 저장 이름이 여러 줄이면 마지막 것 -->
+	<select id="MarkdownWiki.getWikiFileBySaveName" parameterType="string" resultType="java.util.HashMap">
+		SELECT WE_FILE_IDX       AS fileIdx
+		     , WE_WIKI_IDX       AS wikiIdx
+		     , WE_FILE_REAL_NAME AS name
+		     , WE_FILE_SAVE_NAME AS saveName
+		     , WE_FILE_SAVE_PATH AS savePath
+		     , WE_FILE_TYPE      AS type
+		     , WE_FILE_SIZE      AS size
+		  FROM WE_WIKI_FILE
+		 WHERE WE_FILE_SAVE_NAME = #{saveName}
+		   AND WE_USE_YN = 'Y'
+		 ORDER BY WE_FILE_IDX DESC
+		 LIMIT 1
+	</select>
+
+	<select id="MarkdownWiki.getWikiFile" parameterType="int" resultType="java.util.HashMap">
+		SELECT WE_FILE_IDX AS fileIdx, WE_WIKI_IDX AS wikiIdx, WE_FILE_SAVE_NAME AS saveName
+		  FROM WE_WIKI_FILE
+		 WHERE WE_FILE_IDX = #{fileIdx}
+		   AND WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 위키의 첨부 목록(사용 중인 것, 올린 순서) -->
+	<select id="MarkdownWiki.getWikiFiles" parameterType="int" resultType="java.util.HashMap">
+		SELECT WE_FILE_IDX       AS fileIdx
+		     , WE_FILE_REAL_NAME AS name
+		     , WE_FILE_SAVE_NAME AS saveName
+		     , WE_FILE_TYPE      AS type
+		     , WE_FILE_SIZE      AS size
+		  FROM WE_WIKI_FILE
+		 WHERE WE_WIKI_IDX = #{wikiIdx}
+		   AND WE_USE_YN = 'Y'
+		 ORDER BY WE_FILE_IDX
+	</select>
+
+	<insert id="MarkdownWiki.insertWikiFile" parameterType="java.util.HashMap">
+		INSERT INTO WE_WIKI_FILE (
+		       WE_WIKI_IDX, WE_FILE_REAL_NAME, WE_FILE_SAVE_NAME, WE_FILE_SAVE_PATH
+		     , WE_FILE_TYPE, WE_FILE_SIZE, WE_WIKI_REVISION, WE_FILE_DOWN, WE_USE_YN
+		) VALUES (
+		       #{wikiIdx}, #{name}, #{saveName}, #{savePath}
+		     , #{type}, #{size}, #{revision}, 0, 'Y'
+		)
+	</insert>
+
+	<delete id="MarkdownWiki.deleteTempFile" parameterType="int">
+		DELETE FROM WE_FILE WHERE WE_FILE_IDX = #{fileIdx}
+	</delete>
+
+	<update id="MarkdownWiki.disableWikiFile" parameterType="int">
+		UPDATE WE_WIKI_FILE SET WE_USE_YN = 'N' WHERE WE_FILE_IDX = #{fileIdx}
+	</update>
+
+	<!-- ===== 마크다운 템플릿 (32, WE_TEMPLATE_FORMAT = MARKDOWN) ===== -->
+	<select id="MarkdownWiki.getTemplates" resultType="java.util.HashMap">
+		SELECT t.WE_TEMPLATE_IDX  AS templateIdx
+		     , t.WE_TEMPLATE_NAME AS name
+		     , t.WE_INS_USER      AS authorIdx
+		     , u.WE_USER_NICK     AS authorNick
+		  FROM WE_TEMPLATE t
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = t.WE_INS_USER
+		 WHERE t.WE_USE_YN = 'Y'
+		   AND t.WE_TEMPLATE_FORMAT = 'MARKDOWN'
+		 ORDER BY t.WE_TEMPLATE_NAME, t.WE_TEMPLATE_IDX
+	</select>
+
+	<select id="MarkdownWiki.getTemplate" parameterType="int" resultType="java.util.HashMap">
+		SELECT WE_TEMPLATE_IDX  AS templateIdx
+		     , WE_TEMPLATE_NAME AS name
+		     , WE_TEMPLATE_TEXT AS markdown
+		     , WE_INS_USER      AS authorIdx
+		  FROM WE_TEMPLATE
+		 WHERE WE_TEMPLATE_IDX = #{templateIdx}
+		   AND WE_USE_YN = 'Y'
+		   AND WE_TEMPLATE_FORMAT = 'MARKDOWN'
+	</select>
+
+	<!-- WE_TEMPLATE_MARKUP은 옛 편집기용 컬럼이라 비워 둔다 -->
+	<insert id="MarkdownWiki.insertTemplate" parameterType="java.util.HashMap"
+			useGeneratedKeys="true" keyProperty="templateIdx" keyColumn="WE_TEMPLATE_IDX">
+		INSERT INTO WE_TEMPLATE (
+		       WE_TEMPLATE_TYPE, WE_TEMPLATE_TEXT, WE_TEMPLATE_MARKUP, WE_TEMPLATE_NAME, WE_TEMPLATE_FORMAT
+		     , WE_USE_YN, WE_INS_USER, WE_INS_DATE
+		) VALUES (
+		       'MARKDOWN', #{markdown}, '', #{name}, 'MARKDOWN'
+		     , 'Y', #{userIdx}, NOW()
+		)
+	</insert>
+
+	<update id="MarkdownWiki.disableTemplate" parameterType="java.util.HashMap">
+		UPDATE WE_TEMPLATE
+		   SET WE_USE_YN = 'N', WE_UPD_USER = #{userIdx}, WE_UPD_DATE = NOW()
+		 WHERE WE_TEMPLATE_IDX = #{templateIdx}
+		   AND WE_TEMPLATE_FORMAT = 'MARKDOWN'
+	</update>
+
+	<!-- ===== 리비전 (32). 지금 본(WE_WIKI) + 백업(WE_WIKI_BAK, 리비전마다 마지막 백업) ===== -->
+	<select id="MarkdownWiki.getRevisions" parameterType="int" resultType="java.util.HashMap">
+		SELECT r.revision  AS revision
+		     , r.title     AS title
+		     , r.format    AS format
+		     , r.editorIdx AS editorIdx
+		     , u.WE_USER_NICK AS editorNick
+		     , DATE_FORMAT(r.savedAt, '%Y-%m-%d %H:%i:%s') AS savedAt
+		     , r.reason    AS reason
+		     , r.current   AS current
+		  FROM (
+		        SELECT w.WE_WIKI_REVISION AS revision, w.WE_WIKI_TITLE AS title, w.WE_WIKI_FORMAT AS format
+		             , IFNULL(w.WE_UPD_USER, w.WE_INS_USER) AS editorIdx
+		             , IFNULL(w.WE_UPD_DATE, w.WE_INS_DATE) AS savedAt
+		             , w.WE_EDIT_TEXT AS reason, 1 AS current
+		          FROM WE_WIKI w
+		         WHERE w.WE_WIKI_IDX = #{wikiIdx}
+		           AND w.WE_USE_YN = 'Y'
+		        UNION ALL
+		        SELECT b.WE_WIKI_REVISION AS revision, b.WE_WIKI_TITLE AS title, b.WE_WIKI_FORMAT AS format
+		             , IFNULL(b.WE_UPD_USER, b.WE_INS_USER) AS editorIdx
+		             , IFNULL(b.WE_UPD_DATE, b.WE_INS_DATE) AS savedAt
+		             , b.WE_EDIT_TEXT AS reason, 0 AS current
+		          FROM WE_WIKI_BAK b
+		         WHERE b.WE_WIKI_IDX = #{wikiIdx}
+		           AND b.WE_WIKI_REVISION &lt; (SELECT w2.WE_WIKI_REVISION FROM WE_WIKI w2 WHERE w2.WE_WIKI_IDX = #{wikiIdx})
+		           AND b.WE_BAK_IDX = (SELECT MAX(b2.WE_BAK_IDX) FROM WE_WIKI_BAK b2
+		                                WHERE b2.WE_WIKI_IDX = b.WE_WIKI_IDX AND b2.WE_WIKI_REVISION = b.WE_WIKI_REVISION)
+		       ) r
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = r.editorIdx
+		 ORDER BY r.revision DESC
+	</select>
+
+	<!-- 리비전 하나(지금 본이면 WE_WIKI, 아니면 그 리비전의 마지막 백업) -->
+	<select id="MarkdownWiki.getRevision" parameterType="java.util.HashMap" resultType="java.util.HashMap">
+		SELECT r.revision AS revision, r.title AS title, r.format AS format, r.markdown AS markdown
+		  FROM (
+		        SELECT w.WE_WIKI_REVISION AS revision, w.WE_WIKI_TITLE AS title, w.WE_WIKI_FORMAT AS format, w.WE_WIKI_TEXT AS markdown
+		          FROM WE_WIKI w
+		         WHERE w.WE_WIKI_IDX = #{wikiIdx}
+		           AND w.WE_USE_YN = 'Y'
+		           AND w.WE_WIKI_REVISION = #{revision}
+		        UNION ALL
+		        SELECT b.WE_WIKI_REVISION AS revision, b.WE_WIKI_TITLE AS title, b.WE_WIKI_FORMAT AS format, b.WE_WIKI_TEXT AS markdown
+		          FROM WE_WIKI_BAK b
+		         WHERE b.WE_WIKI_IDX = #{wikiIdx}
+		           AND b.WE_WIKI_REVISION = #{revision}
+		           AND b.WE_BAK_IDX = (SELECT MAX(b2.WE_BAK_IDX) FROM WE_WIKI_BAK b2
+		                                WHERE b2.WE_WIKI_IDX = b.WE_WIKI_IDX AND b2.WE_WIKI_REVISION = b.WE_WIKI_REVISION)
+		       ) r
+		 LIMIT 1
 	</select>
 </mapper>

@@ -9,6 +9,7 @@
 | 작성일 | 2026-11-25 |
 | 구현 기록 | `03_build/02_screen/31-markdown-wiki-screens.md` |
 | 검증 기록 | `04_verify/02_screen/31-markdown-wiki-screens.md` |
+| 이후 변경 | 32-markdown-wiki-extras(보기의 리비전 기록·인쇄 버튼을 React 리비전 화면·인쇄·PDF로, 하위 글 주소도 React 작성 화면으로, 작성·수정 요청에 첨부·부모) |
 
 ## 사용자 결정 (2026-11-24~25)
 - 편집기 CodeMirror 6(원문 편집) + Mantine 툴바 + 서버 렌더링 미리보기. 화면 편집기(WYSIWYG)는 두지 않음

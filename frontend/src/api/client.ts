@@ -48,7 +48,9 @@ export async function apiRequest<T>(method: Method, path: string, body?: unknown
       headers['X-XSRF-TOKEN'] = token;
     }
   }
-  if (body !== undefined) {
+  // 파일 올리기(FormData)는 브라우저가 multipart 경계를 붙인다. 토큰은 본문이 아니라 헤더로(R-026)
+  const multipart = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body !== undefined && !multipart) {
     headers['Content-Type'] = 'application/json';
   }
 
@@ -57,7 +59,7 @@ export async function apiRequest<T>(method: Method, path: string, body?: unknown
     response = await fetch(path, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : multipart ? (body as FormData) : JSON.stringify(body),
       credentials: 'same-origin',
     });
   } catch {
@@ -90,6 +92,8 @@ export const api = {
   post: <T>(path: string, body?: unknown) => apiRequest<T>('POST', path, body),
   put: <T>(path: string, body?: unknown) => apiRequest<T>('PUT', path, body),
   del: <T>(path: string) => apiRequest<T>('DELETE', path),
+  /** multipart 업로드(POST) */
+  upload: <T>(path: string, form: FormData) => apiRequest<T>('POST', path, form),
 };
 
 /** 로그아웃(POST /logout, CSRF 토큰 필요). 끝나면 로그인 화면으로 */

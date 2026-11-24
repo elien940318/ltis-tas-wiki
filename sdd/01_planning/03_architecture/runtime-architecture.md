@@ -1,6 +1,6 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-25 (React 위키 화면 R-016 8단계 `02_plan/02_screen/31-markdown-wiki-screens.md`; 마크다운 위키 엔진 `02_plan/01_feature/30-markdown-engine.md`; React 화면 기반 R-019 7단계 `02_plan/03_architecture/29-react-foundation.md`; 비밀번호 BCrypt·계정 R-018·R-034 `02_plan/09_security/27-bcrypt-account.md`; Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
+최종 갱신: 2026-11-25 (마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 R-016 8단계 `02_plan/02_screen/32-markdown-wiki-extras.md`; React 위키 화면 R-016 8단계 `02_plan/02_screen/31-markdown-wiki-screens.md`; 마크다운 위키 엔진 `02_plan/01_feature/30-markdown-engine.md`; React 화면 기반 R-019 7단계 `02_plan/03_architecture/29-react-foundation.md`; 비밀번호 BCrypt·계정 R-018·R-034 `02_plan/09_security/27-bcrypt-account.md`; Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
@@ -134,9 +134,10 @@
 | React 화면 | 옛 주소(이동) | 데이터 |
 |---|---|---|
 | `/app/favorites` 내 즐겨찾기 | `/user/favorite` | `GET /api/me/favorites`, `DELETE /api/favorites/{SPACE\|WIKI}/{idx}` |
-| `/app/wikis/:idx` 위키 보기(마크다운 문서, 2026-11-25 R-016) | `/wiki/{idx}`(마크다운 문서만. 옛 형식은 JSP 그대로, PDF용 `/wiki/pdf/{idx}`는 JSP) | `GET /api/wikis/{idx}`, `POST …/views`·`…/favorite`·`…/agree`·`…/report`, `PUT …/protect`, `DELETE /api/wikis/{idx}`, 댓글 `…/comments`, `POST /api/friends` |
-| `/app/wikis/:idx/edit` 위키 수정 | `/wiki/edit/{idx}`(마크다운 문서만) | `GET /api/wikis/{idx}`, `PUT /api/wikis/{idx}`, `POST /api/markdown/render` |
-| `/app/spaces/:spaceIdx/wikis/new` 위키 작성 | `/wiki/new/{spaceIdx}`(새 문서는 모두 마크다운. 하위 글 `/wiki/new/{공간}/{부모}`는 옛 편집기) | `POST /api/spaces/{idx}/wikis`, `POST /api/markdown/render` |
+| `/app/wikis/:idx` 위키 보기(마크다운 문서, 2026-11-25 R-016) | `/wiki/{idx}`(마크다운 문서만. 옛 형식은 JSP 그대로, PDF용 `/wiki/pdf/{idx}`는 JSP) | `GET /api/wikis/{idx}`, `POST …/views`·`…/favorite`·`…/agree`·`…/report`, `PUT …/protect`, `DELETE /api/wikis/{idx}`, 댓글 `…/comments`, 첨부 `…/files`, `POST /api/friends` |
+| `/app/wikis/:idx/edit` 위키 수정 | `/wiki/edit/{idx}`(마크다운 문서만) | `GET /api/wikis/{idx}`, `PUT /api/wikis/{idx}`, `POST /api/markdown/render`, `POST /api/uploads`, 템플릿 `/api/markdown/templates` |
+| `/app/spaces/:spaceIdx/wikis/new` 위키 작성(`?parent=`이면 하위 글, 32) | `/wiki/new/{spaceIdx}`, `/wiki/new/{spaceIdx}/{parentIdx}`(새 문서는 모두 마크다운) | `POST /api/spaces/{idx}/wikis`, `POST /api/markdown/render`, `POST /api/uploads`, 템플릿 |
+| `/app/wikis/:idx/revisions` 리비전 기록(32) | `/wiki/engine/{idx}`·`/wiki/diff/…`(마크다운 문서만. 옛 형식은 JSP) | `GET /api/wikis/{idx}/revisions`·`…/revisions/{rev}`, `POST …/revisions/{rev}/restore` |
 | 공통 레이아웃(헤더: 메뉴·닉네임·관리자 링크·로그아웃) | — | `GET /api/me`, `POST /logout` |
 
 - 서버 호출은 `frontend/src/api/client.ts`(`api.get/post/put/del`)로만 한다: 같은 출처 쿠키, GET 외에는 쿠키 `XSRF-TOKEN` → 헤더 `X-XSRF-TOKEN`, 응답 `{data}`·`{error}` → `ApiError`(상태·코드·문장), 401이면 화면을 다시 열어 서버가 로그인 화면으로 보내게 한다(Vite 개발 서버에서는 `/`), `PASSWORD_CHANGE_REQUIRED`면 `/user/password`.
@@ -147,18 +148,22 @@
 - 개발: PC의 Vite 개발 서버(`frontend/`에서 `npm run dev`, `http://localhost:5173/app/`). `/app` 밖의 요청은 모두 앱(8080)으로 넘기고 Host를 바꾸지 않아 로그인 뒤 이동도 5173에 머문다. 사용법은 `01_planning/06_iac/local-dev-environment.md`.
 - 테스트: Vitest + jsdom + Testing Library(`frontend/src/**/*.test.ts(x)`). `mvn test`(B4)에 들어간다.
 
-## 마크다운 위키 (2026-11-25 R-016 8단계: 30 서버, 31 화면)
+## 마크다운 위키 (2026-11-25 R-016 8단계: 30 서버, 31 화면, 32 첨부·템플릿·내보내기·하위 글·리비전)
 - **문서 형식 두 가지**: `WE_WIKI.WE_WIKI_FORMAT`(V3) `GLIDER`(옛 자체 태그 문서, 기존 문서 전부)·`MARKDOWN`. 리비전 백업 `WE_WIKI_BAK`도 형식을 남긴다. 옛 문서는 변환 도구(8-1, R-017)를 돌리기 전까지 옛 JSP 편집기·태그 파서를 쓴다.
 - **형식 컬럼은 자체 ORM 엔티티(`WeWiki`)에 넣지 않는다.** 자체 ORM은 INSERT·UPDATE에 모든 컬럼을 넣으므로 엔티티에 있으면 형식을 모르는 옛 경로(조회수 증가 등)가 값을 덮어쓴다. `MarkdownWiki.xml`(`MarkdownWikiDao`)에서만 읽고 쓰고, 옛 경로의 INSERT는 기본값 `GLIDER`가 된다.
 - **원문 보존**: 마크다운 문서의 `WE_WIKI_TEXT`는 받은 그대로 저장한다(서버가 고치지 않음). `WE_WIKI_MARKUP`에는 새니타이즈한 HTML을 두고(옛 목록 요약·JSP 보기·내보내기용), API는 읽을 때마다 원문을 다시 렌더링한다.
 - **렌더링** `MarkdownRenderer`(`web/wiki/markdown`, 빈 `markdownRenderer`): flexmark 0.64.8, CommonMark + GFM(표·취소선·작업 목록·자동 링크) + 각주 + 제목 id + GitHub 알림 블록(`> [!NOTE]` 등, flexmark에 없어 직접 확장 → `div.markdown-alert`). ```` ```mermaid ```` 블록은 `<pre><code class="language-mermaid">`로 두고 화면이 그린다. 원문 최대 200,000자.
 - **새니타이저** `MarkdownHtmlPolicy`(OWASP Java HTML Sanitizer, 허용 목록): 렌더링 결과 전체를 거른다. 원문 HTML은 `sup`·`sub`·`u`·`details`·`summary` 등 허용 목록만 남고 스크립트·이벤트 속성·`javascript:`·`iframe`·임의 `style`(표 정렬 `text-align` 말고)·임의 `class`(렌더러가 만드는 것 말고)는 지운다. 링크는 `http`·`https`·`mailto`·상대 주소, 모든 링크에 `rel="nofollow noopener"`. **화면에 넣어도 되는 HTML은 이 결과뿐이다.**
 - **파생 데이터**: 구문 트리에서 제목 → `WE_WIKI_SUMMARY`(`h1`~`h6`), 링크 → `WE_WIKI_LINK`(새니타이저와 같은 스킴만, 같은 주소 한 번, `we_link_text`는 이스케이프해 만듦), 각주 → `WE_WIKI_NOTE`. 수정하면 이전 리비전 행은 `N`, 새 리비전으로 다시 넣는다. `WE_WIKI_GRAPH`는 쓰지 않는다.
-- **저장** `MarkdownWikiService`(`@Transactional`, R-040): 작성은 공간의 맨 위 글만(하위 글은 31 뒤). 수정은 `SELECT … FOR UPDATE`로 잠그고 편집을 시작한 리비전(`baseRevision`)이 지금과 다르면 409 `CONFLICT`(늦게 저장한 쪽이 앞 저장을 덮어쓰지 않음). 이전 본은 `insertSelectedWikiBak`, 작성·수정 기록(`WE_WIKI_LOG` I·U)과 포인트는 옛 저장과 같다.
-- **옛 경로와의 공존**(2026-11-25 31): 마크다운 문서의 `GET /wiki/{idx}`·`/wiki/edit/{idx}`는 React 보기·수정 화면으로 보낸다. 새 문서 `GET /wiki/new/{spaceIdx}`는 React 작성 화면으로(새 문서는 모두 마크다운). 옛 저장(`POST /wiki/edit`)은 마크다운 문서를 FAIL로 거부한다(태그 파서가 원문을 망가뜨림). 옛 형식 문서의 보기·수정과 하위 글 작성은 JSP 그대로, PDF용 보기(`/wiki/pdf/{idx}`)는 새니타이즈된 `WE_WIKI_MARKUP`을 JSP로 보여 준다. 조회 API는 옛 문서의 HTML(새니타이즈 안 됨)을 내보내지 않는다.
+- **저장** `MarkdownWikiService`(`@Transactional`, R-040): 작성은 공간의 맨 위 글 또는 하위 글(32, `parentIdx`. 부모는 같은 공간의 사용 중인 위키, 자리는 옛 하위 글 저장과 같은 계산: 글타래 = 부모의 `WE_WIKI_PARENT_IDX`, 부모 뒤의 첫 같은·얕은 깊이 글 자리에 끼우고 뒤를 한 칸씩 밀거나 글타래 끝, 깊이 = 부모 + 1. 글타래 맨 위 글을 `FOR UPDATE`로 잠근다). 수정은 `SELECT … FOR UPDATE`로 잠그고 편집을 시작한 리비전(`baseRevision`)이 지금과 다르면 409 `CONFLICT`(늦게 저장한 쪽이 앞 저장을 덮어쓰지 않음). 이전 본은 `insertSelectedWikiBak`, 작성·수정 기록(`WE_WIKI_LOG` I·U)과 포인트는 옛 저장과 같다.
+- **첨부**(32): 올리면 임시 폴더 + `WE_FILE`(올린 사람), 위키를 저장할 때(`uploads`) 실제 폴더로 복사하고 `WE_WIKI_FILE`(그 리비전)에 넣고 임시 행을 지운다(`MarkdownFileService`). **본문 주소는 저장 이름 하나 `/api/files/{saveName}`**라 저장 전·뒤에 같고, 서버는 원문의 주소를 고치지 않는다. 그 주소는 위키 첨부면 그 위키 조회 권한, 임시 파일이면 올린 사람만(남은 404). 허용 확장자에 HTML·SWF가 있어서 이미지(png·jpg·jpeg·gif·bmp)만 바로 보이고 나머지는 늘 `application/octet-stream` 내려받기, 모두 `nosniff`·`Content-Security-Policy: sandbox`. 옛 `/resource/real/**`(로그인만 확인)은 옛 문서용으로 남는다. 수정하면 지금 첨부는 새 리비전으로 옮긴다(옛 수정과 같음).
+- **템플릿**(32): `WE_TEMPLATE.WE_TEMPLATE_FORMAT`(V4) `GLIDER`/`MARKDOWN`. 형식 컬럼은 엔티티(`WeTemplate`)에 넣지 않는다(위와 같은 이유). 옛 편집기·템플릿 화면의 목록 쿼리는 `GLIDER`만, React 작성 화면은 `MARKDOWN`만(`MarkdownTemplateService`). 공간에 딸리지 않고, 지우기는 작성자·등급 9.
+- **리비전**(32): 목록은 지금 본(`WE_WIKI`) + 백업(`WE_WIKI_BAK`, 리비전마다 마지막 백업). 비교는 화면이 두 리비전의 원문을 줄 단위로 비교한다(`frontend/src/markdown/lineDiff.ts`, LCS, 새 패키지 없음). 되돌리기는 그 리비전의 제목·원문으로 새 리비전을 만든다(수정과 같은 잠금·리비전 충돌 검사, 태그는 지금 것).
+- **내보내기**(32, 사용자 결정: Mermaid는 그림으로): HTML 저장은 화면이 그린 본문(Mermaid SVG 포함)을 복제하고 같은 출처 이미지를 data URI로 바꿔 파일 하나로 내려받는다(`frontend/src/markdown/exportHtml.ts`, 스크립트 없음). PDF는 브라우저 인쇄("PDF로 저장", 인쇄용 CSS). 서버에 헤드리스 브라우저를 넣지 않는다. 옛 서버 PDF(`/wiki/export/pdf`, wkhtmltopdf·고정 경로)는 Docker에서 동작하지 않는다(옛 문서용, 고치지 않음).
+- **옛 경로와의 공존**(2026-11-25 31, 32): 마크다운 문서의 `GET /wiki/{idx}`·`/wiki/edit/{idx}`는 React 보기·수정 화면으로, `/wiki/engine/{idx}`·`/wiki/diff/…`는 React 리비전 기록으로 보낸다. 옛 되돌리기(`POST /wiki/replace/…`)는 마크다운 문서를 바꾸지 않고 React 리비전 기록으로 보낸다. 새 문서 `GET /wiki/new/{spaceIdx}`와 하위 글 `GET /wiki/new/{spaceIdx}/{parentIdx}`는 React 작성 화면으로(새 문서는 모두 마크다운). 옛 저장(`POST /wiki/edit`)은 마크다운 문서를 FAIL로 거부한다(태그 파서가 원문을 망가뜨림). 옛 하위 글 저장(`POST /wiki/sub/{parentIdx}`)·옛 새 문서 저장(`POST /wiki/new`)은 남아 있다(8-1 뒤 정리). 옛 형식 문서의 보기·수정은 JSP 그대로, PDF용 보기(`/wiki/pdf/{idx}`)는 새니타이즈된 `WE_WIKI_MARKUP`을 JSP로 보여 준다. 조회 API는 옛 문서의 HTML(새니타이즈 안 됨)을 내보내지 않는다.
 - **잠금**: 보호 상태 `2`인 문서는 등급 3 이상만 수정한다. 마크다운 수정 API는 서버가 막는다(403). 옛 편집기는 화면 JS로만 막는다. 잠금 API(`PUT /api/wikis/{idx}/protect`)는 잠그기만 한다.
-- **화면**(31): 편집기는 CodeMirror 6(`@uiw/react-codemirror` + `@codemirror/lang-markdown` GFM, 코드 블록 언어는 `@codemirror/language-data`가 필요할 때 불러옴) + Mantine 툴바(`markdown/markdownCommands.ts`의 순수 함수로 문법을 넣는다). 미리보기는 입력이 0.5초 멈춘 뒤 `POST /api/markdown/render`. 수정은 편집을 시작한 리비전으로 저장하고 409면 안내(쓴 내용은 화면에 남김). 보기는 목차(본문 안 id로 이동), 태그, 공감·즐겨찾기·관심인맥·신고·인쇄·리비전 기록(JSP)·잠금·삭제, 댓글.
-- API는 `api-conventions.md`(`/api/markdown/render`, `/api/wikis/{idx}`, `/api/spaces/{idx}/wikis`, `…/views`·`…/favorite`·`…/comments`).
+- **화면**(31): 편집기는 CodeMirror 6(`@uiw/react-codemirror` + `@codemirror/lang-markdown` GFM, 코드 블록 언어는 `@codemirror/language-data`가 필요할 때 불러옴) + Mantine 툴바(`markdown/markdownCommands.ts`의 순수 함수로 문법을 넣는다). 미리보기는 입력이 0.5초 멈춘 뒤 `POST /api/markdown/render`. 수정은 편집을 시작한 리비전으로 저장하고 409면 안내(쓴 내용은 화면에 남김). 보기는 목차(본문 안 id로 이동), 태그, 공감·즐겨찾기·관심인맥·신고·하위 글 쓰기·리비전 기록·인쇄·PDF·HTML 저장·전체 화면(Fullscreen API)·잠금·삭제, 첨부 목록, 댓글. 편집기는 툴바 "첨부"·끌어 놓기·붙여 넣기로 파일을 올려 커서 자리에 `![이름](/api/files/…)`·`[이름](/api/files/…)`를 넣고(32), 템플릿 고르기·저장, 전체 화면 편집.
+- API는 `api-conventions.md`(`/api/markdown/render`, `/api/wikis/{idx}`, `/api/spaces/{idx}/wikis`, `…/views`·`…/favorite`·`…/comments`, 32의 `/api/uploads`·`/api/files/{saveName}`·`…/files`·`…/revisions`·`/api/markdown/templates`).
 
 ## 화면과 서버의 통신 (2026-11-23, R-022)
 

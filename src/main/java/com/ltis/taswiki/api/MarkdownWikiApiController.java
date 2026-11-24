@@ -20,6 +20,7 @@ import com.ltis.taswiki.web.domain.WeWikiTag;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownFileService;
 import com.ltis.taswiki.web.wiki.markdown.MarkdownRenderer;
 import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiService;
 import com.ltis.taswiki.web.wiki.markdown.RenderedMarkdown;
@@ -117,7 +118,9 @@ public class MarkdownWikiApiController {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireEdit(loginUser, spaceIdx);
 		WikiDraft draft = WikiDraft.of(request.getTitle(), request.getMarkdown(), request.getTags(), null);
-		int wikiIdx = markdownWikiService.create(loginUser, spaceIdx, draft, http.getRemoteAddr());
+		List<String> uploads = MarkdownFileService.cleanSaveNames(request.getUploads());
+		// parentIdx가 있으면 그 위키의 하위 글(같은 공간이어야 함, 32)
+		int wikiIdx = markdownWikiService.create(loginUser, spaceIdx, request.getParentIdx(), draft, uploads, http.getRemoteAddr());
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("wikiIdx", wikiIdx);
 		data.put("revision", 1);
@@ -135,10 +138,67 @@ public class MarkdownWikiApiController {
 			throw ApiException.badRequest("편집을 시작한 리비전(baseRevision)이 없습니다.");
 		}
 		WikiDraft draft = WikiDraft.of(request.getTitle(), request.getMarkdown(), request.getTags(), request.getEditReason());
-		int revision = markdownWikiService.update(loginUser, wikiIdx, draft, request.getBaseRevision(), http.getRemoteAddr());
+		List<String> uploads = MarkdownFileService.cleanSaveNames(request.getUploads());
+		int revision = markdownWikiService.update(loginUser, wikiIdx, draft, uploads, request.getBaseRevision(), http.getRemoteAddr());
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("wikiIdx", wikiIdx);
 		data.put("revision", revision);
+		return ApiResponses.ok(data);
+	}
+
+	/** 리비전 목록(새 것부터, 조회 권한, 32) */
+	@RequestMapping(value = "/api/wikis/{wikiIdx}/revisions", method = RequestMethod.GET)
+	@ResponseBody
+	public Map<String, Object> revisions(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx) throws Throwable {
+		ApiResponses.requireLogin(loginUser);
+		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
+		List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
+		for (Map<String, Object> row : markdownWikiService.getRevisions(wikiIdx)) {
+			Map<String, Object> item = new LinkedHashMap<String, Object>(row);
+			item.put("current", row.get("current") != null && ((Number) row.get("current")).intValue() == 1);
+			items.add(item);
+		}
+		return ApiResponses.ok(items);
+	}
+
+	/** 리비전 하나(조회 권한). 마크다운 리비전이면 원문과 서버가 새니타이즈한 html, 옛 형식이면 제목·형식만 */
+	@RequestMapping(value = "/api/wikis/{wikiIdx}/revisions/{revision}", method = RequestMethod.GET)
+	@ResponseBody
+	public Map<String, Object> revision(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx,
+			@PathVariable("revision") Integer revision) throws Throwable {
+		ApiResponses.requireLogin(loginUser);
+		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
+		Map<String, Object> row = markdownWikiService.getRevision(wikiIdx, revision);
+		if (row == null) {
+			throw ApiException.notFound("리비전을 찾을 수 없습니다.");
+		}
+		Map<String, Object> data = new LinkedHashMap<String, Object>();
+		data.put("wikiIdx", wikiIdx);
+		data.put("revision", row.get("revision"));
+		data.put("title", row.get("title"));
+		data.put("format", row.get("format"));
+		if (MarkdownWikiService.FORMAT_MARKDOWN.equals(row.get("format"))) {
+			String markdown = (String) row.get("markdown");
+			data.put("markdown", markdown);
+			data.put("html", markdownRenderer.render(markdown).getHtml());
+		}
+		return ApiResponses.ok(data);
+	}
+
+	/** 리비전 되돌리기(수정 권한·잠금 검사). 그 리비전의 제목·원문으로 새 리비전. baseRevision이 지금과 다르면 409 */
+	@RequestMapping(value = "/api/wikis/{wikiIdx}/revisions/{revision}/restore", method = RequestMethod.POST)
+	@ResponseBody
+	public Map<String, Object> restore(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx,
+			@PathVariable("revision") Integer revision, @RequestBody WikiRequest request, HttpServletRequest http) throws Throwable {
+		ApiResponses.requireLogin(loginUser);
+		spacePermissionService.requireEditWiki(loginUser, wikiIdx);
+		if (request.getBaseRevision() == null) {
+			throw ApiException.badRequest("지금 리비전(baseRevision)이 없습니다.");
+		}
+		int next = markdownWikiService.restore(loginUser, wikiIdx, revision, request.getBaseRevision(), http.getRemoteAddr());
+		Map<String, Object> data = new LinkedHashMap<String, Object>();
+		data.put("wikiIdx", wikiIdx);
+		data.put("revision", next);
 		return ApiResponses.ok(data);
 	}
 
@@ -172,6 +232,24 @@ public class MarkdownWikiApiController {
 		private List<String> tags;
 		private String editReason;
 		private Integer baseRevision;
+		private Integer parentIdx;
+		private List<String> uploads;
+
+		public Integer getParentIdx() {
+			return parentIdx;
+		}
+
+		public void setParentIdx(Integer parentIdx) {
+			this.parentIdx = parentIdx;
+		}
+
+		public List<String> getUploads() {
+			return uploads;
+		}
+
+		public void setUploads(List<String> uploads) {
+			this.uploads = uploads;
+		}
 
 		public String getTitle() {
 			return title;

@@ -12,10 +12,38 @@ import type { Wiki } from '../api/wiki';
 // CodeMirror는 jsdom에서 입력을 흉내 내기 어렵다. 화면 흐름(저장 요청·충돌 안내)은 글상자로 바꿔 시험하고,
 // 실제 편집기 입력은 브라우저 도구(99_toolchain/browser markdown 단계)로 본다.
 vi.mock('../markdown/MarkdownEditor', () => ({
-  MarkdownEditor: ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
-    <textarea aria-label="본문(마크다운)" value={value} onChange={(e) => onChange(e.currentTarget.value)} />
+  MarkdownEditor: ({
+    value,
+    onChange,
+    onFiles,
+  }: {
+    value: string;
+    onChange: (v: string) => void;
+    onFiles?: (files: File[]) => Promise<string>;
+  }) => (
+    <div>
+      <textarea aria-label="본문(마크다운)" value={value} onChange={(e) => onChange(e.currentTarget.value)} />
+      {onFiles && (
+        <button
+          type="button"
+          onClick={() =>
+            void onFiles([new File(['png'], '그림.png', { type: 'image/png' })]).then((text) => onChange(value + text))
+          }
+        >
+          첨부(시험)
+        </button>
+      )}
+    </div>
   ),
 }));
+
+const SAVE = '20261125123456789.png';
+
+const revisions = [
+  { revision: 3, title: '설계', format: 'MARKDOWN', editorIdx: 1, editorNick: '관리자', savedAt: '2026-11-25 10:00:00', reason: null, current: true },
+  { revision: 2, title: '설계', format: 'MARKDOWN', editorIdx: 2, editorNick: '사용자', savedAt: '2026-11-25 09:30:00', reason: '오타', current: false },
+  { revision: 1, title: '설계', format: 'GLIDER', editorIdx: 1, editorNick: '관리자', savedAt: '2026-11-25 09:00:00', reason: null, current: false },
+];
 
 const me = { userIdx: 2, userId: 'user@taswiki.local', nick: '사용자', grade: 1, admin: false, passwordChangeRequired: false };
 
@@ -70,15 +98,17 @@ describe('위키 화면', () => {
   let current: Wiki;
   let calls: { url: string; method: string; body: unknown }[];
   let putStatus: number;
+  let files: unknown[];
 
   beforeEach(() => {
     document.cookie = 'XSRF-TOKEN=abc';
     current = wiki();
     calls = [];
     putStatus = 200;
+    files = [];
     fetchMock = vi.fn((url: string, init: RequestInit) => {
       const method = init?.method ?? 'GET';
-      const body = init?.body ? JSON.parse(init.body as string) : undefined;
+      const body = init?.body instanceof FormData ? 'FORM' : init?.body ? JSON.parse(init.body as string) : undefined;
       calls.push({ url, method, body });
       if (url === '/api/me') return respond({ data: me });
       if (url === '/api/wikis/7' && method === 'GET') return respond({ data: current });
@@ -93,6 +123,18 @@ describe('위키 화면', () => {
         return respond({ data: { wikiIdx: 7, revision: 4 } });
       }
       if (url === '/api/spaces/1/wikis' && method === 'POST') return respond({ data: { wikiIdx: 8, revision: 1 } });
+      if (url === '/api/wikis/7/files') return respond({ data: files });
+      if (url === '/api/uploads' && method === 'POST')
+        return respond({ data: { name: '그림.png', saveName: SAVE, size: 3, image: true, url: `/api/files/${SAVE}` } });
+      if (url === '/api/markdown/templates' && method === 'GET')
+        return respond({ data: [{ templateIdx: 5, name: '회의록', authorIdx: 2, authorNick: '사용자', canDelete: true }] });
+      if (url === '/api/markdown/templates/5') return respond({ data: { templateIdx: 5, name: '회의록', markdown: '## 참석자\n' } });
+      if (url === '/api/wikis/7/revisions') return respond({ data: revisions });
+      if (url === '/api/wikis/7/revisions/3')
+        return respond({ data: { wikiIdx: 7, revision: 3, title: '설계', format: 'MARKDOWN', markdown: '가\n나\n다', html: '<p>r3</p>' } });
+      if (url === '/api/wikis/7/revisions/2')
+        return respond({ data: { wikiIdx: 7, revision: 2, title: '설계', format: 'MARKDOWN', markdown: '가\n다', html: '<p>r2</p>' } });
+      if (url === '/api/wikis/7/revisions/2/restore') return respond({ data: { wikiIdx: 7, revision: 4 } });
       return respond({ error: { code: 'NOT_FOUND', message: '없음' } }, 404);
     });
     vi.stubGlobal('fetch', fetchMock);
@@ -138,7 +180,7 @@ describe('위키 화면', () => {
     await user.click(screen.getByRole('button', { name: '저장' }));
     await waitFor(() => expect(calls.some((c) => c.url === '/api/wikis/7' && c.method === 'PUT')).toBe(true));
     const put = calls.find((c) => c.method === 'PUT')!;
-    expect(put.body).toEqual({ title: '<b>설계</b> 문서', markdown: '새 본문', tags: ['설계'], editReason: '오타', baseRevision: 3 });
+    expect(put.body).toEqual({ title: '<b>설계</b> 문서', markdown: '새 본문', tags: ['설계'], editReason: '오타', baseRevision: 3, uploads: [] });
     expect(await screen.findByRole('heading', { level: 1, name: '<b>설계</b> 문서' })).toBeTruthy();
   });
 
@@ -163,6 +205,65 @@ describe('위키 화면', () => {
     await user.type(screen.getByRole('textbox', { name: '본문(마크다운)' }), '내용');
     await user.click(screen.getByRole('button', { name: '저장' }));
     await waitFor(() => expect(calls.some((c) => c.url === '/api/spaces/1/wikis')).toBe(true));
-    expect(calls.find((c) => c.url === '/api/spaces/1/wikis')!.body).toEqual({ title: '새 문서', markdown: '내용', tags: [] });
+    expect(calls.find((c) => c.url === '/api/spaces/1/wikis')!.body).toEqual({ title: '새 문서', markdown: '내용', tags: [], uploads: [] });
+  });
+
+  it('첨부: 올린 파일을 본문에 넣고, 저장할 때 본문에 남은 첨부만 보낸다', async () => {
+    const user = userEvent.setup();
+    renderAt('/wikis/7/edit');
+    const box = await screen.findByRole('textbox', { name: '본문(마크다운)' });
+    await user.click(screen.getByRole('button', { name: '첨부(시험)' }));
+    await waitFor(() => expect((box as HTMLTextAreaElement).value).toContain(`![그림.png](/api/files/${SAVE})`));
+    expect(calls.find((c) => c.url === '/api/uploads')!.body).toBe('FORM');
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
+    expect((calls.find((c) => c.method === 'PUT')!.body as { uploads: string[] }).uploads).toEqual([SAVE]);
+  });
+
+  it('하위 글: 부모 제목을 보여 주고 parentIdx로 저장한다', async () => {
+    const user = userEvent.setup();
+    renderAt('/spaces/1/wikis/new?parent=7');
+    expect(await screen.findByRole('heading', { name: '하위 글 쓰기' })).toBeTruthy();
+    expect(within(screen.getByLabelText('부모 위키')).getByRole('link', { name: '<b>설계</b> 문서' })).toBeTruthy();
+    await user.type(screen.getByRole('textbox', { name: '제목' }), '하위');
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/spaces/1/wikis')).toBe(true));
+    expect((calls.find((c) => c.url === '/api/spaces/1/wikis')!.body as { parentIdx: number }).parentIdx).toBe(7);
+  });
+
+  it('템플릿: 빈 본문에는 고른 템플릿을 바로 넣는다', async () => {
+    const user = userEvent.setup();
+    renderAt('/spaces/1/wikis/new');
+    await user.click(await screen.findByRole('button', { name: '템플릿' }));
+    const dialog = await screen.findByRole('dialog', { name: '템플릿' });
+    await user.click(within(within(dialog).getByLabelText('템플릿 회의록')).getByRole('button', { name: '넣기' }));
+    await waitFor(() =>
+      expect((screen.getByRole('textbox', { name: '본문(마크다운)' }) as HTMLTextAreaElement).value).toBe('## 참석자\n'),
+    );
+  });
+
+  it('보기: 하위 글·리비전 링크와 첨부 목록', async () => {
+    files = [{ fileIdx: 9, name: '자료.zip', saveName: '20261125000000001.zip', type: 'zip', size: 2048, image: false, url: '/api/files/20261125000000001.zip' }];
+    renderAt('/wikis/7');
+    const actions = await screen.findByLabelText('문서 동작');
+    expect(within(actions).getByRole('link', { name: '하위 글 쓰기' }).getAttribute('href')).toBe('/spaces/1/wikis/new?parent=7');
+    expect(within(actions).getByRole('link', { name: '리비전 기록' }).getAttribute('href')).toBe('/wikis/7/revisions');
+    const attach = await screen.findByLabelText('첨부');
+    expect(within(attach).getByRole('link', { name: '자료.zip' }).getAttribute('download')).toBe('자료.zip');
+  });
+
+  it('리비전: 앞·뒤 리비전 원문을 줄 단위로 비교하고 되돌린다', async () => {
+    const user = userEvent.setup();
+    renderAt('/wikis/7/revisions');
+    const compare = await screen.findByLabelText('리비전 비교');
+    expect(within(compare).getByText(/추가 1줄, 삭제 0줄/)).toBeTruthy();
+    expect(within(compare).getByLabelText('추가한 줄').textContent).toContain('나');
+    // 옛 형식 리비전은 보기·되돌리기가 없다
+    const rows = within(screen.getByRole('table', { name: '리비전 목록' })).getAllByRole('row');
+    expect(within(rows[3]).queryByRole('button', { name: '되돌리기' })).toBeNull();
+    await user.click(within(rows[2]).getByRole('button', { name: '되돌리기' }));
+    await user.click(within(await screen.findByRole('dialog', { name: '리비전 되돌리기' })).getByRole('button', { name: '되돌리기' }));
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/wikis/7/revisions/2/restore')).toBe(true));
+    expect(calls.find((c) => c.url === '/api/wikis/7/revisions/2/restore')!.body).toEqual({ baseRevision: 3 });
   });
 });

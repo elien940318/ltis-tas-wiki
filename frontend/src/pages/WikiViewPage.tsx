@@ -24,6 +24,7 @@ import {
   addFriend,
   agreeWiki,
   deleteWiki,
+  deleteWikiFile,
   favoriteWiki,
   recordView,
   reportWiki,
@@ -31,12 +32,17 @@ import {
   useCommentMutations,
   useComments,
   useWiki,
+  useWikiFiles,
+  wikiKeys,
 } from '../api/wiki';
 import { QueryError } from '../components/QueryError';
+import { useQueryClient } from '@tanstack/react-query';
 import { MarkdownView, scrollToHeading } from '../markdown/MarkdownView';
+import { downloadWikiHtml } from '../markdown/exportHtml';
 
 // 위키 보기 (R-016 8단계, 31. 전에는 JSP /wiki/{번호}). 옛 형식(GLIDER) 문서는 JSP 보기로 보낸다.
 // 본문은 서버가 새니타이즈한 html만 MarkdownView로 넣는다. 그 밖의 값(제목·태그·댓글)은 React가 글자로 출력한다.
+// 32: 하위 글 쓰기, 리비전 기록(React), 인쇄·PDF(브라우저 인쇄), HTML 저장(화면에 그린 본문), 전체 화면, 첨부 목록.
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : '다시 시도하세요.';
@@ -66,8 +72,23 @@ export function WikiViewPage() {
 function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void }) {
   const me = useMe();
   const bodyRef = useRef<HTMLDivElement>(null);
+  const articleRef = useRef<HTMLDivElement>(null);
   const [confirm, setConfirm] = useState<'delete' | 'report' | null>(null);
+  const [exporting, setExporting] = useState(false);
   const headings = wiki.headings ?? [];
+
+  /** 화면에 그린 본문(Mermaid SVG 포함)으로 HTML 파일을 만든다(32, 사용자 결정: 그림으로) */
+  const exportHtml = async () => {
+    if (!bodyRef.current) return;
+    setExporting(true);
+    try {
+      await downloadWikiHtml(bodyRef.current, wiki.title, `${wiki.spaceName ?? ''} · 리비전 ${wiki.revision} · ${wiki.updatedAt ?? ''}`);
+    } catch (error) {
+      notifications.show({ color: 'red', title: 'HTML로 저장하지 못했습니다', message: errorMessage(error) });
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const act = async (run: () => Promise<string>, refresh = false) => {
     try {
@@ -158,11 +179,22 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
         <Button size="xs" variant="default" onClick={() => setConfirm('report')}>
           신고
         </Button>
-        <Button size="xs" variant="default" onClick={() => window.print()}>
-          인쇄
-        </Button>
-        <Button size="xs" variant="default" component="a" href={`/wiki/engine/${wiki.wikiIdx}`}>
+        {wiki.canEdit && (
+          <Button component={Link} to={`/spaces/${wiki.spaceIdx}/wikis/new?parent=${wiki.wikiIdx}`} size="xs" variant="default">
+            하위 글 쓰기
+          </Button>
+        )}
+        <Button size="xs" variant="default" component={Link} to={`/wikis/${wiki.wikiIdx}/revisions`}>
           리비전 기록
+        </Button>
+        <Button size="xs" variant="default" title="브라우저 인쇄에서 'PDF로 저장'을 고르면 PDF가 됩니다" onClick={() => window.print()}>
+          인쇄·PDF
+        </Button>
+        <Button size="xs" variant="default" loading={exporting} onClick={() => void exportHtml()}>
+          HTML 저장
+        </Button>
+        <Button size="xs" variant="default" onClick={() => void articleRef.current?.requestFullscreen?.()}>
+          전체 화면
         </Button>
         {wiki.canManage && (
           <>
@@ -181,8 +213,10 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
 
       <Grid gap="lg">
         <Grid.Col span={{ base: 12, md: headings.length > 1 ? 9 : 12 }}>
-          <div ref={bodyRef}>
-            <MarkdownView html={wiki.html ?? ''} />
+          <div ref={articleRef} className="wiki-fullscreen">
+            <div ref={bodyRef}>
+              <MarkdownView html={wiki.html ?? ''} />
+            </div>
           </div>
         </Grid.Col>
         {headings.length > 1 && (
@@ -212,6 +246,7 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
         )}
       </Grid>
 
+      <Attachments wikiIdx={wiki.wikiIdx} canEdit={wiki.canEdit} />
       <Divider className="no-print" />
       <Comments wikiIdx={wiki.wikiIdx} />
 
@@ -228,6 +263,69 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
             </Button>
             <Button color={confirm === 'delete' ? 'red' : undefined} onClick={() => void runConfirmed()}>
               {confirm === 'delete' ? '지우기' : '신고'}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+    </Stack>
+  );
+}
+
+function formatSize(size: number | null) {
+  if (size === null) return '';
+  if (size < 1024) return `${size}B`;
+  if (size < 1024 * 1024) return `${Math.round(size / 1024)}KB`;
+  return `${(size / 1024 / 1024).toFixed(1)}MB`;
+}
+
+/** 첨부 목록(32). 내려받기는 /api/files/{저장 이름}(서버가 조회 권한 검사), 수정 권한이면 지우기 */
+function Attachments({ wikiIdx, canEdit }: { wikiIdx: number; canEdit: boolean }) {
+  const queryClient = useQueryClient();
+  const files = useWikiFiles(wikiIdx);
+  const [deleting, setDeleting] = useState<{ fileIdx: number; name: string } | null>(null);
+  if (files.isError) return <QueryError error={files.error} onRetry={() => void files.refetch()} />;
+  if (!files.data || files.data.length === 0) return null;
+  return (
+    <Stack gap={4} className="no-print" component="section" aria-label="첨부">
+      <Text fw={700} size="sm">
+        첨부 {files.data.length}
+      </Text>
+      {files.data.map((f) => (
+        <Group key={f.fileIdx} gap="xs">
+          <Anchor size="sm" href={f.url} {...(f.image ? { target: '_blank', rel: 'noopener' } : { download: f.name })}>
+            {f.name}
+          </Anchor>
+          <Text span size="xs" c="dimmed">
+            {formatSize(f.size)}
+          </Text>
+          {canEdit && (
+            <Button size="compact-xs" variant="subtle" color="red" onClick={() => setDeleting({ fileIdx: f.fileIdx, name: f.name })}>
+              지우기
+            </Button>
+          )}
+        </Group>
+      ))}
+      <Modal opened={deleting !== null} onClose={() => setDeleting(null)} title="첨부 지우기">
+        <Stack>
+          <Text size="sm">"{deleting?.name}"을(를) 지울까요? 본문에 넣은 주소는 열리지 않게 됩니다.</Text>
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => setDeleting(null)}>
+              취소
+            </Button>
+            <Button
+              color="red"
+              onClick={() => {
+                const target = deleting;
+                setDeleting(null);
+                if (!target) return;
+                deleteWikiFile(wikiIdx, target.fileIdx)
+                  .then(() => queryClient.invalidateQueries({ queryKey: wikiKeys.files(wikiIdx) }))
+                  .catch((error: unknown) =>
+                    notifications.show({ color: 'red', title: '지우지 못했습니다', message: errorMessage(error) }),
+                  );
+              }}
+            >
+              지우기
             </Button>
           </Group>
         </Stack>

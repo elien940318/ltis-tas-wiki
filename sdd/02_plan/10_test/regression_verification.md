@@ -23,7 +23,7 @@
 | ID | 항목 | 진입점 |
 |---|---|---|
 | F1 | 로그인·로그아웃 | `/login`. 로그아웃은 POST `/logout`(2026-11-23 R-026, 화면은 `GliderWiki.logout()`), 로그아웃 뒤 remember-me 쿠키도 없음 |
-| F2 | 위키 작성·수정·조회 | `WikiController`. 2026-11-25(R-016 31)부터 새 문서 작성과 마크다운 문서의 보기·수정은 React(F19), JSP는 옛 형식 문서의 보기·수정과 하위 글 |
+| F2 | 위키 작성·수정·조회 | `WikiController`. 2026-11-25(R-016 31)부터 새 문서 작성과 마크다운 문서의 보기·수정은 React(F19), JSP는 옛 형식 문서의 보기·수정. 32부터 하위 글 작성과 마크다운 문서의 리비전 기록도 React |
 | F3 | 공감·즐겨찾기·인맥 추가 | `POST /api/wikis/{idx}/agree`(2026-11-23 R-022에서 DWR 대체), `/space/addFavorite`, `POST /user/addfriend`(2026-11-23 R-026에서 GET → POST) |
 | F4 | 공간 가입·초대 | `/space/joinRequest`, `/space/inviteRequest` |
 | F5 | 내 정보 화면 | `/user/profile`, `/user/action`, `/user/favorite`, `/user/connection`, `/user/myspace` (2026-11-22까지는 알림 목록이었으나 알림 제거로 항목을 바꿈. 2026-11-24 R-019: `/user/favorite`은 React `/app/favorites`로 이동, F18) |
@@ -40,7 +40,7 @@
 | F16 | 공간 권한 (2026-11-23 R-043) | 비공개 공간에서 권한 없는 회원은 보기·쓰기 403, 조회만 있는 회원은 위키 작성·수정 403, 남의 글·댓글·템플릿·공간 설정 변경 403, 목록(대시보드·검색·더 보기·태그)에 비공개 제목 없음. `sdd/99_toolchain/permission/all.sh <백업>`(변경 행렬 `OK` 38·`!!` 0) |
 | F17 | 계정·비밀번호 (2026-11-24 R-018·R-034) | 비밀번호 저장 값이 BCrypt(`{bcrypt}`), `WE_USER_KEY` 없음, 이메일이 아닌 아이디 가입·로그인, 허용하지 않는 아이디 거부, 관리자 비밀번호 초기화(일반 회원 403) → 임시 비밀번호 로그인 뒤 `/user/password` 외 막힘 → 변경, 위조한 자동 로그인 쿠키 거부, 로그에 비밀번호 값 없음. `04_verify/10_test/README.md` "계정·비밀번호 확인", 화면은 `99_toolchain/browser` account |
 | F18 | React 화면 (2026-11-24 R-019) | 빌드에 화면 포함(WAR `app/`), 비로그인 `/app/**` → 로그인 → 원래 주소, `/user/favorite` → `/app/favorites`, 시작 파일 no-cache·자산 1년 캐시·SiteMesh 없음, `/api/me`·`/api/me/favorites`(camelCase, 권한 잃은 공간 제외), React 삭제의 CSRF, 비밀번호 변경 필요 회원 차단, Vite 개발 서버. `04_verify/10_test/README.md` "React 화면 확인", 화면은 `99_toolchain/browser` react |
-| F19 | 마크다운 위키 (2026-11-25 R-016) | (31) React 보기·작성·수정 화면: CodeMirror 입력·툴바, 미리보기, Mermaid SVG, 댓글·즐겨찾기·조회수, 옛 주소 이동, 잠금 문서 403, 다른 탭 저장 뒤 409 안내. (30) 렌더링(GFM·알림 블록·각주·Mermaid 코드 블록)과 새니타이저(XSS 입력 제거), 원문 그대로 저장(md5), 파생 데이터(제목·링크·각주·태그), 수정 리비전·백업 형식·409 충돌, 401·CSRF·400·404, 옛 형식 문서는 옛 편집기 그대로·마크다운 API 거부, 권한 행렬의 마크다운 API. `sdd/99_toolchain/markdown/api.sh`, `permission/all.sh`, `browser/run.sh markdown` |
+| F19 | 마크다운 위키 (2026-11-25 R-016) | (32) 첨부(저장 전 올린 사람만·저장 뒤 조회 권한, 남의 임시 첨부 400, HTML 첨부는 내려받기), 템플릿(옛 편집기 목록과 분리), 하위 글(글타래·순서·깊이), 리비전 목록·비교·되돌리기와 옛 리비전 주소 이동, HTML 저장(Mermaid SVG·이미지 data URI). (31) React 보기·작성·수정 화면: CodeMirror 입력·툴바, 미리보기, Mermaid SVG, 댓글·즐겨찾기·조회수, 옛 주소 이동, 잠금 문서 403, 다른 탭 저장 뒤 409 안내. (30) 렌더링(GFM·알림 블록·각주·Mermaid 코드 블록)과 새니타이저(XSS 입력 제거), 원문 그대로 저장(md5), 파생 데이터(제목·링크·각주·태그), 수정 리비전·백업 형식·409 충돌, 401·CSRF·400·404, 옛 형식 문서는 옛 편집기 그대로·마크다운 API 거부, 권한 행렬의 마크다운 API. `sdd/99_toolchain/markdown/api.sh`, `permission/all.sh`, `browser/run.sh markdown` |
 
 ## 4. 데이터
 | ID | 항목 |

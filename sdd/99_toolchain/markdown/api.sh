@@ -1,4 +1,4 @@
-# 마크다운 위키 API 확인 (F19, 2026-11-25 R-016 30-markdown-engine, 31에서 옛 주소 이동·잠금·댓글 추가)
+# 마크다운 위키 API 확인 (F19, 2026-11-25 R-016 30-markdown-engine, 31에서 옛 주소 이동·잠금·댓글, 32에서 첨부·템플릿·하위 글·리비전 추가)
 # 사용(저장소 루트, Git Bash, 앱이 떠 있어야 함): bash sdd/99_toolchain/markdown/api.sh
 # 개발 DB에 위키를 만들고 고친다. 먼저 백업하고 끝나면 되돌린다(README).
 # 각 줄: OK|!! 확인 내용. MSYS_NO_PATHCONV=1을 켜지 않는다(쿠키 파일 경로가 curl과 awk에서 달라짐).
@@ -101,6 +101,70 @@ pc $U -o $J/e -w '%{http_code}' -X DELETE $B/api/wikis/$W/comments/$CM > $J/code
 ok "$(q "select concat(we_bbs_text,' ',we_use_yn) from we_wiki_comment where we_wiki_comment_idx=$CM")" "r016 edited N" "댓글 삭제는 사용 N"
 pc $U -o $J/e -X POST $B/api/wikis/$W/favorite; has $J/e '"added":true' "즐겨찾기 추가"
 pc $U -o $J/e -X POST $B/api/wikis/$W/favorite; has $J/e '"added":false' "이미 즐겨찾기"
+
+echo "== 첨부 (32: 저장 전 올린 사람만, 저장 뒤 조회 권한, 이미지만 바로 보임)"
+A=$J/admin; rm -f $A
+pc $A -o /dev/null -d 'j_username=admin@taswiki.local&j_password=taswiki1234' $B/user/login
+# 1x1 PNG, HTML 첨부(허용 확장자지만 실행되면 안 됨)
+echo 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' | base64 -d > $J/r032.png
+printf '<script>alert(1)</script>' > $J/r032.html
+pc $U -o $J/up -w '%{http_code}' -F "file=@$(cygpath -m $J/r032.png);type=image/png" $B/api/uploads > $J/code; ok "$(cat $J/code)" 200 "POST /api/uploads(이미지)"
+S=$(sed -n 's/.*"saveName":"\([^"]*\)".*/\1/p' $J/up); has $J/up "\"url\":\"/api/files/$S\"" "주소는 저장 이름 하나"; has $J/up '"image":true' "이미지"
+printf 'not a png' > $J/r032bad.png
+pc $U -o $J/e -w '%{http_code}' -F "file=@$(cygpath -m $J/r032bad.png);type=image/png" $B/api/uploads > $J/code; ok "$(cat $J/code)" 400 "읽을 수 없는 이미지는 400(500 아님)"
+pc $U -o $J/up2 -F "file=@$(cygpath -m $J/r032.html);type=text/html" $B/api/uploads; S2=$(sed -n 's/.*"saveName":"\([^"]*\)".*/\1/p' $J/up2)
+curl -s -b $U -o /dev/null -D $J/h -w '%{http_code}' $B/api/files/$S > $J/code; ok "$(cat $J/code)" 200 "저장 전: 올린 사람은 열림"
+has $J/h 'Content-Type: image/png' "이미지는 image/png"; has $J/h 'X-Content-Type-Options: nosniff' "nosniff"; has $J/h 'Content-Security-Policy: sandbox' "sandbox"
+curl -s -b $A -o /dev/null -w '%{http_code}' $B/api/files/$S > $J/code; ok "$(cat $J/code)" 404 "저장 전: 다른 사람은 404"
+curl -s -b $U -o /dev/null -w '%{http_code}' "$B/api/files/..%2F..%2Fetc%2Fpasswd" > $J/code; ok "$(cat $J/code)" 400 "경로 조작(인코딩한 /는 앞단에서 400)"
+curl -s -b $U -o /dev/null -w '%{http_code}' "$B/api/files/passwd.png" > $J/code; ok "$(cat $J/code)" 404 "저장 이름 형식이 아닌 이름"
+pc $A -o $J/upa -F "file=@$(cygpath -m $J/r032.png);type=image/png" $B/api/uploads; SA=$(sed -n 's/.*"saveName":"\([^"]*\)".*/\1/p' $J/upa)
+printf '{"title":"r016 첨부","markdown":"![x](/api/files/%s)","tags":[],"baseRevision":2,"uploads":["%s"]}' "$SA" "$SA" > $J/ua.json
+pc $U -o $J/e -w '%{http_code}' -X PUT -H "$JH" --data-binary @$J/ua.json $B/api/wikis/$W > $J/code; ok "$(cat $J/code)" 400 "남이 올린 임시 첨부는 붙일 수 없음"
+printf '{"title":"r016 첨부","markdown":"![그림](/api/files/%s)\\n\\n[페이지](/api/files/%s)\\n","tags":["r016"],"baseRevision":2,"uploads":["%s","%s"]}' "$S" "$S2" "$S" "$S2" > $J/uf.json
+pc $U -o $J/p -w '%{http_code}' -X PUT -H "$JH" --data-binary @$J/uf.json $B/api/wikis/$W > $J/code; ok "$(cat $J/code)" 200 "첨부를 넣어 수정(리비전 3)"
+ok "$(q "select count(*) from we_wiki where we_wiki_idx=$W and we_wiki_text like '%/api/files/$S)%'")" 1 "원문의 주소는 그대로"
+ok "$(q "select group_concat(concat(we_wiki_revision,':',we_use_yn) order by we_file_idx) from we_wiki_file where we_wiki_idx=$W")" "3:Y,3:Y" "WE_WIKI_FILE(리비전 3)"
+ok "$(q "select count(*) from we_file where we_file_save_name in ('$S','$S2')")" 0 "임시 행은 지움"
+curl -s -b $A -o /dev/null -w '%{http_code}' $B/api/files/$S > $J/code; ok "$(cat $J/code)" 200 "저장 뒤: 조회 권한이 있는 다른 사람도 열림"
+curl -s -b $U -o $J/hf -D $J/h -w '%{http_code}' $B/api/files/$S2 > $J/code; ok "$(cat $J/code)" 200 "HTML 첨부"
+has $J/h 'Content-Type: application/octet-stream' "HTML 첨부는 octet-stream"; has $J/h 'Content-Disposition: attachment' "HTML 첨부는 내려받기"
+curl -s -b $U $B/api/wikis/$W/files > $J/fl; has $J/fl "\"saveName\":\"$S\"" "첨부 목록"; hasnt $J/fl 'savePath' "목록에 저장 경로 없음"
+F2=$(q "select we_file_idx from we_wiki_file where we_file_save_name='$S2'")
+pc $U -o /dev/null -w '%{http_code}' -X DELETE $B/api/wikis/$W/files/$F2 > $J/code; ok "$(cat $J/code)" 200 "첨부 지우기"
+curl -s -b $U -o /dev/null -w '%{http_code}' $B/api/files/$S2 > $J/code; ok "$(cat $J/code)" 404 "지운 첨부는 열리지 않음"
+
+echo "== 템플릿 (32: 마크다운 템플릿은 옛 편집기에 섞이지 않음)"
+printf '{"name":"r016 회의록","markdown":"## 참석자\\n\\n- "}' > $J/t.json
+pc $U -o $J/t -w '%{http_code}' -H "$JH" --data-binary @$J/t.json $B/api/markdown/templates > $J/code; ok "$(cat $J/code)" 200 "템플릿 저장"
+T=$(sed -n 's/.*"templateIdx":\([0-9]*\).*/\1/p' $J/t)
+ok "$(q "select concat(we_template_format,' ',we_use_yn) from we_template where we_template_idx=$T")" "MARKDOWN Y" "형식 MARKDOWN"
+curl -s -b $U $B/api/markdown/templates > $J/tl; has $J/tl '"name":"r016 회의록"' "목록"; has $J/tl '"canDelete":true' "자기 템플릿은 지울 수 있음"
+curl -s -b $U $B/api/markdown/templates/$T > $J/tg; has $J/tg '"markdown":"## 참석자' "원문"
+curl -s -b $U -o $J/legacy $B/template/list; has $J/legacy "template" "옛 템플릿 목록 화면"; hasnt $J/legacy 'r016 회의록' "옛 편집기 템플릿 목록에 없음"
+pc $A -o /dev/null -w '%{http_code}' -X DELETE $B/api/markdown/templates/$T > $J/code; ok "$(cat $J/code)" 200 "관리자는 지울 수 있음"
+curl -s -b $U -o /dev/null -w '%{http_code}' $B/api/markdown/templates/$T > $J/code; ok "$(cat $J/code)" 404 "지운 템플릿"
+
+echo "== 하위 글 (32)"
+curl -s -b $U -o /dev/null -w '%{http_code} %{redirect_url}' $B/wiki/new/1/$W > $J/code; ok "$(cat $J/code)" "302 $B/app/spaces/1/wikis/new?parent=$W" "옛 하위 글 주소 → React 작성"
+mk(){ printf '{"title":"%s","markdown":"x","tags":[],"parentIdx":%s}' "$1" "$2" > $J/ch.json; pc $U -o $J/ch -w '%{http_code}' -H "$JH" --data-binary @$J/ch.json $B/api/spaces/1/wikis > $J/code; sed -n 's/.*"wikiIdx":\([0-9]*\).*/\1/p' $J/ch; }
+C1=$(mk r016c1 $W); ok "$(cat $J/code)" 200 "하위 글 1"
+C2=$(mk r016c2 $W); C11=$(mk r016c11 $C1)
+pos(){ q "select concat(we_wiki_parent_idx=$W,' ',we_wiki_order_idx,' ',we_wiki_depth_idx) from we_wiki where we_wiki_idx=$1"; }
+ok "$(pos $C1)" "1 1 1" "하위 글 1: 글타래·순서·깊이"
+ok "$(pos $C11)" "1 2 2" "하위 글 1의 하위 글: 하위 글 1 바로 뒤"
+ok "$(pos $C2)" "1 3 1" "하위 글 2: 한 칸 밀림"
+ok "$(mk r016bad 999999 >/dev/null; cat $J/code)" 400 "없는 부모"
+
+echo "== 리비전 (32)"
+curl -s -b $U $B/api/wikis/$W/revisions > $J/rv; ok "$(grep -o '"revision":[0-9]*' $J/rv | tr '\n' ' ')" '"revision":3 "revision":2 "revision":1 ' "목록(새 것부터 3·2·1)"; has $J/rv '"current":true' "지금 표시"; has $J/rv '"title":"r016 첨부"' "지금 제목"
+curl -s -b $U $B/api/wikis/$W/revisions/1 > $J/r1; has $J/r1 '"markdown":"# 개요' "리비전 1 원문"; sed -n 's/.*"html":"\(.*\)"}.*/\1/p' $J/r1 > $J/r1h; hasnt $J/r1h '<script' "리비전 html에 script 없음"
+pc $U -o $J/e -w '%{http_code}' -H "$JH" -d '{"baseRevision":2}' $B/api/wikis/$W/revisions/1/restore > $J/code; ok "$(cat $J/code)" 409 "옛 리비전 기준 되돌리기"
+pc $U -o $J/e -w '%{http_code}' -H "$JH" -d '{"baseRevision":3}' $B/api/wikis/$W/revisions/1/restore > $J/code; ok "$(cat $J/code)" 200 "리비전 1로 되돌리기"
+ok "$(q "select concat(we_wiki_revision,' ',md5(we_wiki_text)) from we_wiki where we_wiki_idx=$W")" "4 $(MD5)" "리비전 4 = 리비전 1 원문"
+curl -s -b $U -o /dev/null -w '%{http_code} %{redirect_url}' $B/wiki/engine/$W > $J/code; ok "$(cat $J/code)" "302 $B/app/wikis/$W/revisions" "옛 리비전 주소 → React"
+pc $U -o /dev/null -w '%{http_code}' -X POST $B/wiki/replace/$W/4/2 > $J/code; ok "$(cat $J/code)" 302 "옛 되돌리기는 이동만"
+ok "$(q "select we_wiki_revision from we_wiki where we_wiki_idx=$W")" 4 "옛 되돌리기로 바뀌지 않음"
 
 echo "== 오류·보안"
 curl -s -c $G -b $G -o $J/e -w '%{http_code}' $B/api/wikis/$W > $J/code; ok "$(cat $J/code)" 401 "비로그인 조회"

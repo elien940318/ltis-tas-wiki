@@ -1,6 +1,6 @@
 # REST API 규칙 (현재 기준)
 
-최종 갱신: 2026-11-25 (R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
+최종 갱신: 2026-11-25 (R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
 
 화면(JSP + jQuery, 2026-11-24 7단계부터 옮긴 화면은 React)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 
@@ -66,8 +66,19 @@
 | GET | `/api/me/favorites` → `{spaces:[{spaceIdx, name, addedAt}], wikis:[{wikiIdx, spaceIdx, title, addedAt}]}` (지금 볼 수 있는 공간의 것만, R-043) | 로그인 | — (2026-11-24 새, JSP `/user/favorite` 대체) |
 | POST | `/api/markdown/render` `{markdown}` → `{html, headings:[{level, text, id}], mermaidCount}` (미리보기, 저장 안 함, 200,000자까지) | 로그인 | — (2026-11-25 새, R-016) |
 | GET | `/api/wikis/{wikiIdx}` → `{wikiIdx, spaceIdx, spaceName, title, format, revision, authorIdx, authorNick, createdAt, updatedAt, viewCount, agreeCount, locked, canEdit(잠긴 문서는 등급 3 이상), canManage(삭제·잠금 버튼: 등급 3·8·9 + 공간 수정), tags, markdown?, html?, headings?, mermaidCount?}` (`MARKDOWN` 문서만 원문·HTML. 조회수는 올리지 않음) | 위키 공간 조회 | — (2026-11-25 새) |
-| POST | `/api/spaces/{spaceIdx}/wikis` `{title, markdown, tags[]}` → `{wikiIdx, revision}` (공간의 맨 위 마크다운 문서) | 공간 수정 | — (2026-11-25 새) |
-| PUT | `/api/wikis/{wikiIdx}` `{title, markdown, tags[], editReason?, baseRevision}` → `{wikiIdx, revision}` (리비전이 다르면 409 `CONFLICT`, 옛 형식 문서는 400, 잠긴 문서는 등급 3 미만 403) | 위키 공간 수정 | — (2026-11-25 새) |
+| POST | `/api/spaces/{spaceIdx}/wikis` `{title, markdown, tags[], parentIdx?, uploads?[]}` → `{wikiIdx, revision}` (마크다운 문서. `parentIdx`가 있으면 그 위키의 하위 글, 부모가 이 공간의 위키가 아니면 400. `uploads`는 본문에 넣은 임시 첨부의 저장 이름, 본인이 올린 것만) | 공간 수정 | — (2026-11-25 새, 32에서 하위 글·첨부) |
+| PUT | `/api/wikis/{wikiIdx}` `{title, markdown, tags[], editReason?, baseRevision, uploads?[]}` → `{wikiIdx, revision}` (리비전이 다르면 409 `CONFLICT`, 옛 형식 문서는 400, 잠긴 문서는 등급 3 미만 403, 남의 임시 첨부는 400) | 위키 공간 수정 | — (2026-11-25 새) |
+| POST | `/api/uploads` multipart `file` → `{name, saveName, size, image, url}` (임시 첨부, 옛 첨부와 같은 확장자·크기 검사. 토큰은 헤더로) | 로그인 | — (2026-11-25 새, 32) |
+| GET | `/api/files/{saveName}` (파일 자체. 위키 첨부는 그 위키 조회 권한, 저장 전 임시 파일은 올린 사람만·남은 404. png·jpg·jpeg·gif·bmp만 바로 보이고 나머지는 `application/octet-stream` 내려받기. 모두 `nosniff`·`Content-Security-Policy: sandbox`) | 위키 공간 조회 | — (2026-11-25 새, 32) |
+| GET | `/api/wikis/{wikiIdx}/files` → `[{fileIdx, name, saveName, type, size, image, url}]` | 위키 공간 조회 | — (2026-11-25 새, 32) |
+| DELETE | `/api/wikis/{wikiIdx}/files/{fileIdx}` (사용 N. 다른 위키의 첨부는 404) | 위키 공간 수정 | — (2026-11-25 새, 32. JSP `/wiki/removeFile` 대응) |
+| GET | `/api/wikis/{wikiIdx}/revisions` → `[{revision, title, format, editorIdx, editorNick, savedAt, reason, current}]` (새 것부터) | 위키 공간 조회 | — (2026-11-25 새, 32. JSP `/wiki/engine/{idx}` 대체) |
+| GET | `/api/wikis/{wikiIdx}/revisions/{revision}` → `{wikiIdx, revision, title, format, markdown?, html?}` (마크다운 리비전만 원문·HTML) | 위키 공간 조회 | — (2026-11-25 새, 32) |
+| POST | `/api/wikis/{wikiIdx}/revisions/{revision}/restore` `{baseRevision}` → `{wikiIdx, revision}` (그 리비전의 제목·원문으로 새 리비전, 태그는 지금 것. 409·403은 수정과 같음, 옛 형식 리비전은 400) | 위키 공간 수정 | — (2026-11-25 새, 32. JSP `/wiki/replace` 대체) |
+| GET | `/api/markdown/templates` → `[{templateIdx, name, authorIdx, authorNick, canDelete}]` (형식 `MARKDOWN`만) | 로그인 | — (2026-11-25 새, 32) |
+| GET | `/api/markdown/templates/{templateIdx}` → `{templateIdx, name, markdown, authorIdx}` | 로그인 | — (2026-11-25 새, 32) |
+| POST | `/api/markdown/templates` `{name(100자), markdown}` → `{templateIdx}` | 로그인 | — (2026-11-25 새, 32) |
+| DELETE | `/api/markdown/templates/{templateIdx}` (사용 N) | 작성자·등급 9 | — (2026-11-25 새, 32. JSP `/template/delete`와 같은 기준) |
 | POST | `/api/wikis/{wikiIdx}/views` (조회수 +1, 보기 화면이 처음 열릴 때 한 번) | 위키 공간 조회 | — (2026-11-25 새, 31) |
 | POST | `/api/wikis/{wikiIdx}/favorite` → `{added}`(이미 있으면 false) | 위키 공간 조회 | — (2026-11-25 새, JSP `POST /wiki/addFavorite`와 같은 저장) |
 | GET | `/api/wikis/{wikiIdx}/comments` → `[{commentIdx, text, authorIdx, authorNick, createdAt, canEdit}]` | 위키 공간 조회 | — (2026-11-25 새) |

@@ -16,6 +16,7 @@ import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.SpaceInfoVo;
 import com.ltis.taswiki.web.wiki.engine.service.WikiEngineService;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiService;
 import com.ltis.taswiki.web.wiki.parser.service.WikiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,6 +52,13 @@ public class EngineController {
 	@Resource(name = "spacePermissionService")
 	private SpacePermissionService spacePermissionService;
 
+	@Resource(name = "markdownWikiService")
+	private MarkdownWikiService markdownWikiService;
+
+	private boolean isMarkdown(int wikiIdx) {
+		return MarkdownWikiService.FORMAT_MARKDOWN.equals(markdownWikiService.getFormat(wikiIdx));
+	}
+
 
 	/**
 	 * 리비전 리스트
@@ -66,6 +74,10 @@ public class EngineController {
 				@LoginUser MemberSessionVo loginUser,
 				@PathVariable(value = "wikiIdx" ) int wikiIdx) throws Throwable {
 		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
+		if (isMarkdown(wikiIdx)) {
+			// R-016(32): 마크다운 문서의 리비전 기록은 React 화면(원문 비교·되돌리기)
+			return "redirect:/app/wikis/" + wikiIdx + "/revisions";
+		}
 		// 위키 리스트
 		List<WeWiki> wikiList = new LinkedList<WeWiki>();
 
@@ -136,6 +148,9 @@ public class EngineController {
 						@PathVariable(value = "wikiRev" ) int wikiRev,
 						@PathVariable(value = "wikiBakRev") int wikiBakRev) throws Throwable {
 		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
+		if (isMarkdown(wikiIdx)) {
+			return "redirect:/app/wikis/" + wikiIdx + "/revisions?from=" + wikiBakRev + "&to=" + wikiRev;
+		}
 		int wikiBaseRev = 0;
 		WeWiki weWiki = null;
 		WeWikiBak wikiBak = null;
@@ -218,6 +233,10 @@ public class EngineController {
 						@PathVariable(value = "wikiBakRev") int wikiBakRev) throws Throwable {
 		// R-043: 리비전 되돌리기는 위키의 공간 수정 권한(전에는 로그인만 하면 누구나)
 		spacePermissionService.requireEditWiki(loginUser, wikiIdx);
+		if (isMarkdown(wikiIdx)) {
+			// R-016(32): 옛 엔진은 원문을 옛 방식으로 다룬다. 마크다운 문서는 React 리비전 화면(POST /api/wikis/{idx}/revisions/{rev}/restore)
+			return "redirect:/app/wikis/" + wikiIdx + "/revisions";
+		}
 /*
 		=================================================
 		 |                    | WE_BAK_IDX       |     |

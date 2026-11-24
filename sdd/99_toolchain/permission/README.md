@@ -7,7 +7,7 @@
 | `setup.sql` | 시험 데이터: 회원 3(조회만)·4(수정 가능)·5(권한 없음)는 회원 2(user@)를 복제(같은 비밀번호), 공간 2는 회원 2가 개설한 비공개 공간(조회·수정 `USER`), 회원 5의 가입 신청 |
 | `lib.sh` | `pc`(CSRF 토큰을 붙이는 curl), `login`, `q`(DB 조회) |
 | `read.sh` | 조회 경로 28개를 역할 5개(stranger·viewer·editor·owner·admin)로 부른 표 |
-| `write.sh` | 변경 요청 62개(2026-11-25 R-016: 마크다운 위키 API 11개, 31에서 댓글·즐겨찾기·조회수·잠금 13개 추가). 권한 없는 역할로 먼저 보내 403·404를 확인하고, 권한 있는 역할로 성공을 확인한다. 끝에 DB 상태 |
+| `write.sh` | 변경 요청 84개(2026-11-25 R-016: 마크다운 위키 API 11개, 31에서 댓글·즐겨찾기·조회수·잠금 13개, 32에서 첨부·하위 글·리비전·템플릿 22개 추가). 권한 없는 역할로 먼저 보내 403·404를 확인하고, 권한 있는 역할로 성공을 확인한다. 끝에 DB 상태 |
 | `lists.sh` | 목록 화면·API 24개에 권한 없는 회원(stranger)에게 비공개 공간의 이름·제목이 나오는지(2026-11-24 R-019: `/api/me/favorites` 추가) |
 | `all.sh` | 백업으로 되돌리기 → `setup.sql` → 개설자로 위키·게시글·댓글·템플릿·즐겨찾기 만들기, 권한 없는 회원(stranger)의 비공개 공간·위키 즐겨찾기를 SQL로 넣기(즐겨찾기 뒤 권한을 잃은 경우) → 위 셋 → 백업으로 되돌리기 |
 
@@ -16,7 +16,7 @@
 ```bash
 docker compose exec -T mysql mysqldump -uroot -ppass --single-transaction --default-character-set=utf8 glider > backup.sql
 bash sdd/99_toolchain/permission/all.sh backup.sql | tee result.txt
-grep -c '^OK ' result.txt; grep '^!!' result.txt     # 62, 없음 (2026-11-24까지 38, 30 뒤 49)
+grep -c '^OK ' result.txt; grep '^!!' result.txt     # 84, 없음 (2026-11-24까지 38, 30 뒤 49, 31 뒤 62)
 ```
 판정(2026-11-23 기준): 조회 표는 stranger 403(다른 공간 경로는 모두 404), viewer는 보기만, editor는 보기·수정, owner·admin은 모두(공간 설정 화면은 보안 설정의 등급 3 규칙 때문에 등급 1인 owner도 403). 변경 행렬 `OK` 38·`!!` 0. 목록은 stranger 칸이 비어 있음(`/user/myspace`는 본인이 가입 신청한 공간이라 나오는 것이 정상).
 

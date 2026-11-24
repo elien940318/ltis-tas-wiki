@@ -61,6 +61,33 @@ t owner    200 "남의 댓글 수정 API(공간 개설자)" -X PUT -H "$JH" -d '
 t stranger 403 "즐겨찾기 API" -X POST $B/api/wikis/$MW/favorite
 t viewer   200 "즐겨찾기 API" -X POST $B/api/wikis/$MW/favorite
 t stranger 403 "조회수 API" -X POST $B/api/wikis/$MW/views
+echo "== 첨부·하위 글·리비전·템플릿 API (2026-11-25 32)"
+echo 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' | base64 -d > $J/r032.png
+t editor   200 "첨부 올리기 API" -F "file=@$(cygpath -m $J/r032.png);type=image/png" $B/api/uploads
+UP=$(sed -n 's/.*"saveName":"\([^"]*\)".*/\1/p' $J/body)
+t viewer   404 "남의 임시 첨부 열기" $B/api/files/$UP
+t owner    400 "남의 임시 첨부를 붙여 수정" -X PUT -H "$JH" -d "{\"title\":\"r032\",\"markdown\":\"![x](/api/files/$UP)\",\"baseRevision\":2,\"uploads\":[\"$UP\"]}" $B/api/wikis/$MW
+t editor   200 "첨부를 붙여 수정" -X PUT -H "$JH" -d "{\"title\":\"r016md2\",\"markdown\":\"![x](/api/files/$UP)\",\"baseRevision\":2,\"uploads\":[\"$UP\"]}" $B/api/wikis/$MW
+t viewer   200 "첨부 열기(조회 권한)" $B/api/files/$UP
+t stranger 403 "첨부 열기(볼 수 없는 공간)" $B/api/files/$UP
+t stranger 403 "첨부 목록 API" $B/api/wikis/$MW/files
+t viewer   200 "첨부 목록 API" $B/api/wikis/$MW/files
+MF=$(q "select we_file_idx from we_wiki_file where we_file_save_name='$UP'")
+t viewer   403 "첨부 지우기 API" -X DELETE $B/api/wikis/$MW/files/$MF
+t editor   404 "첨부 지우기 API(다른 위키 경로)" -X DELETE $B/api/wikis/$W/files/$MF
+t stranger 403 "하위 글 API(볼 수 없는 공간)" -H "$JH" -d "{\"title\":\"x\",\"markdown\":\"x\",\"parentIdx\":$MW}" $B/api/spaces/2/wikis
+t editor   400 "하위 글 API(다른 공간 경로로 위장)" -H "$JH" -d "{\"title\":\"x\",\"markdown\":\"x\",\"parentIdx\":$MW}" $B/api/spaces/1/wikis
+t editor   200 "하위 글 API" -H "$JH" -d "{\"title\":\"r032child\",\"markdown\":\"x\",\"parentIdx\":$MW}" $B/api/spaces/2/wikis
+t stranger 403 "리비전 목록 API" $B/api/wikis/$MW/revisions
+t viewer   200 "리비전 목록 API" $B/api/wikis/$MW/revisions
+t viewer   200 "리비전 보기 API" $B/api/wikis/$MW/revisions/1
+t viewer   403 "리비전 되돌리기 API" -H "$JH" -d '{"baseRevision":3}' $B/api/wikis/$MW/revisions/1/restore
+t editor   200 "리비전 되돌리기 API" -H "$JH" -d '{"baseRevision":3}' $B/api/wikis/$MW/revisions/1/restore
+t stranger 200 "마크다운 템플릿 목록 API(공간에 딸리지 않음)" $B/api/markdown/templates
+t editor   200 "템플릿 저장 API" -H "$JH" -d '{"name":"r032tpl","markdown":"## x"}' $B/api/markdown/templates
+MT=$(sed -n 's/.*"templateIdx":\([0-9]*\).*/\1/p' $J/body)
+t viewer   403 "남의 템플릿 지우기 API" -X DELETE $B/api/markdown/templates/$MT
+t editor   200 "자기 템플릿 지우기 API" -X DELETE $B/api/markdown/templates/$MT
 t admin    200 "잠금 API(등급 9)" -X PUT $B/api/wikis/$MW/protect
 t editor   403 "잠긴 문서 수정 API(등급 1)" -X PUT -H "$JH" -d '{"title":"locked","markdown":"locked","baseRevision":2}' $B/api/wikis/$MW
 echo "== 관리 권한 (공간)"
@@ -87,3 +114,6 @@ q "select concat('stranger 쓴 위키·글·댓글 수=', (select count(*) from 
 q "select concat('가입 신청', we_space_join_idx, ' 상태=', we_join_status) from we_space_join where we_space_join_idx=$SJ"
 q "select concat('템플릿', we_template_idx, ' 사용=', we_use_yn) from we_template where we_template_idx=$TPL"
 q "select concat('첨부', we_file_idx, ' 사용=', we_use_yn) from we_wiki_file where we_file_idx=$WF"
+q "select concat('32 첨부 ', we_file_save_name, ' 위키=', we_wiki_idx, ' 리비전=', we_wiki_revision, ' 사용=', we_use_yn) from we_wiki_file where we_file_save_name='${UP:-none}'"
+q "select concat('32 하위 글 ', we_wiki_idx, ' 공간=', we_space_idx, ' 글타래=', we_wiki_parent_idx, ' 깊이=', we_wiki_depth_idx, ' 형식=', we_wiki_format) from we_wiki where we_wiki_title='r032child'"
+q "select concat('32 템플릿 ', we_template_idx, ' 형식=', we_template_format, ' 사용=', we_use_yn) from we_template where we_template_idx=${MT:-0}"

@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { alertBlock, codeBlock, type Edit, heading, insertBlock, link, prefixLines, wrap } from './markdownCommands';
+import {
+  alertBlock,
+  attachmentMarkdown,
+  codeBlock,
+  type Edit,
+  heading,
+  insertBlock,
+  insertText,
+  link,
+  prefixLines,
+  wrap,
+} from './markdownCommands';
 
 /** 편집 결과 원문과 선택한 글자 */
 function apply(doc: string, from: number, to: number, edit: (s: { doc: string; from: number; to: number }) => Edit) {
@@ -40,5 +51,12 @@ describe('편집기 툴바 명령', () => {
   it('알림 블록은 내용 자리를, 코드 블록은 선택한 글자를 감싼다', () => {
     expect(apply('', 0, 0, (s) => alertBlock(s, 'WARNING'))).toEqual({ out: '> [!WARNING]\n> 내용\n', selected: '내용' });
     expect(apply('x = 1', 0, 5, codeBlock).out).toBe('```\nx = 1\n```\n');
+  });
+
+  it('첨부는 이미지면 ![이름](주소), 아니면 [이름](주소)로 커서 자리에 넣는다', () => {
+    expect(attachmentMarkdown('그림.png', '/api/files/1.png', true)).toBe('![그림.png](/api/files/1.png)');
+    expect(attachmentMarkdown('a[1].zip', '/api/files/2.zip', false)).toBe('[a\\[1\\].zip](/api/files/2.zip)');
+    expect(attachmentMarkdown('x', '/a b(1)', false)).toBe('[x](</a b(1)>)');
+    expect(apply('가나', 1, 1, (s) => insertText(s, '[x](y)'))).toEqual({ out: '가[x](y)나', selected: '' });
   });
 });

@@ -714,66 +714,18 @@ public class WikiController {
 	}
 
 	/**
-	 * 위키의 부모글이 있는 새 글을 작성한다.
-	 *
-	 * @param spaceIdx
-	 * @param parentIdx
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
+	 * 하위 글 작성. 새 문서는 마크다운으로 쓴다(R-016, 32): 부모를 확인한 뒤 React 작성 화면으로 보낸다.
+	 * 옛 하위 글 편집기 화면(wiki/form.jsp의 reply 모드)은 쓰지 않는다. 옛 저장(POST /wiki/sub/{parentIdx})은 남김.
 	 */
-	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/new/{spaceIdx}/{parentIdx}", method = RequestMethod.GET)
 	public String replyForm(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
-			@PathVariable("parentIdx") Integer parentIdx, Model model) throws Throwable {
+			@PathVariable("parentIdx") Integer parentIdx) throws Throwable {
 		// R-043: 부모 위키가 이 공간의 것이고 수정 권한이 있어야 한다
 		if (spacePermissionService.spaceOfWiki(parentIdx) != spaceIdx.intValue()) {
 			throw new ResourceNotFoundException(WeWiki.class, parentIdx);
 		}
 		spacePermissionService.requireEdit(loginUser, spaceIdx);
-
-		// 템플릿 정보 조회
-		WeTemplate temp = new WeTemplate();
-		temp.setWe_use_yn("Y");
-
-		List<WeTemplate> template = wikiService.getWeTemplateIdx(temp);
-
-		WeSpace searchSpace = new WeSpace();
-		searchSpace.setWe_use_yn("Y");
-		searchSpace.setWe_space_idx(spaceIdx);
-
-		// 공간 정보 조회
-		WeSpace weSpace = (WeSpace) entityService.getRowEntity(searchSpace);
-
-		JSONArray jsonTemplate = null;
-		if (template != null) {
-			jsonTemplate = JSONArray.fromObject(template); // 리스트형태
-			// jsonTemplate =
-			// JSONObject.fromObject(JSONSerializer.toJSON(template)); // 오브젝트
-			// 형태
-			logger.debug("### jsonTemplate : " + jsonTemplate.toString());
-		} else {
-			jsonTemplate = null;
-		}
-
-		// wikiForm 을 세팅 한다.
-		WeWiki wikiForm = new WeWiki();
-		wikiForm = commonService.getWikiInfo(parentIdx);
-		wikiForm.setWe_wiki_text(null);
-		wikiForm.setWe_wiki_title(null);
-		wikiForm.setWe_wiki_markup(null);
- 
-		logger.debug("#### wikiForm " + wikiForm.toString());
-
-		model.addAttribute("weWiki", wikiForm);
-		model.addAttribute("editMode", "reply");
-		model.addAttribute("weSpace", weSpace);
-		model.addAttribute("template", jsonTemplate);
-		model.addAttribute("wikiForm", wikiForm);
-
-		return "/wiki/form";
+		return "redirect:/app/spaces/" + spaceIdx + "/wikis/new?parent=" + parentIdx;
 	}
 
 	/**
