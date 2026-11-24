@@ -207,6 +207,51 @@ async function login(page, id) {
     });
   }
 
+  if (phase === 'account') {
+    // R-034 (2026-11-24): 관리자 비밀번호 초기화(회원 상세 버튼) → 임시 비밀번호로 로그인 → 변경 화면으로만 이동 → 변경 → 새 비밀번호로 로그인.
+    // rest 다음에 실행한다(NEWUSER = join에서 가입하고 rest에서 승인한 회원)
+    const newUser = process.env.NEWUSER;
+    let temp = '';
+    track(page, 'admin');
+    await step('로그인', () => login(page, 'admin@taswiki.local'));
+    await step('관리자: 회원 상세의 비밀번호 초기화 버튼 (AJAX, confirm·prompt)', async () => {
+      await page.goto(B + '/admin/user');
+      await page.evaluate(idx => userDetailData('userId_' + idx, idx), newUser);
+      await page.locator('#we_user_pwd_reset').waitFor();
+      const [res] = await Promise.all([waitRes(page, '/admin/user/resetPassword'), page.click('#we_user_pwd_reset')]);
+      const body = await res.json();
+      temp = body.tempPassword || '';
+      console.log('     resetPassword: ' + res.status() + ' ' + body.result + ', 임시 비밀번호 ' + temp.length + '자');
+    });
+    const ctx2 = await browser.newContext();
+    const user = await ctx2.newPage();
+    user.setDefaultTimeout(15000);
+    track(user, 'reset');
+    await step('임시 비밀번호로 로그인 → 변경 화면으로 이동', async () => {
+      await user.goto(B + '/');
+      await user.fill('#j_username', 'r026@taswiki.test');
+      await user.fill('#j_password', temp);
+      await Promise.all([user.waitForURL('**/user/password', { timeout: 15000 }), user.click('#loginBtn')]);
+      await user.goto(B + '/dashboard');
+      console.log('     /dashboard → ' + user.url().replace(B, '') + ', 안내 ' + (await user.locator('#resetNotice').count()));
+    });
+    await step('비밀번호 변경 (AJAX)', async () => {
+      await user.fill('#currentPassword', temp);
+      await user.fill('#newPassword', 'r034newpass');
+      await user.fill('#newPasswordCheck', 'r034newpass');
+      const [res] = await Promise.all([waitRes(user, '/user/password'), user.click('#changePasswordBtn')]);
+      console.log('     password: ' + (await res.text()).slice(0, 60));
+      await Promise.all([user.waitForURL('**/dashboard', { timeout: 15000 }), okBtn(user)]);
+    });
+    await step('새 비밀번호로 다시 로그인', async () => {
+      await user.evaluate(() => GliderWiki.logout());
+      await user.waitForURL(u => String(u).replace(B, '') === '/');
+      await user.fill('#j_username', 'r026@taswiki.test');
+      await user.fill('#j_password', 'r034newpass');
+      await Promise.all([user.waitForURL('**/dashboard', { timeout: 15000 }), user.click('#loginBtn')]);
+    });
+  }
+
   console.log('\n== GET 외 요청');
   for (const r of results) console.log(`${r.status} ${r.m} ${r.url}  header=${r.header} field=${r.field} (${r.who}, ${r.xhr})`);
   const bad = results.filter(r => r.status === 403 || (!r.header && !r.field));

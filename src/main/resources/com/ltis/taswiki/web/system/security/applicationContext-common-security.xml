@@ -53,6 +53,15 @@
 		<property name="loginService" ref="loginService" />
 	</bean>
 
+	<!-- R-018 (2026-11-24): 비밀번호 저장 방식. DelegatingPasswordEncoder(기본 BCrypt, 저장 값 {bcrypt}…).
+	     비밀번호를 만들고 비교하는 코드는 PasswordService를 거쳐 이 빈만 쓴다 -->
+	<bean id="passwordEncoder" class="org.springframework.security.crypto.factory.PasswordEncoderFactories"
+		factory-method="createDelegatingPasswordEncoder" />
+
+	<!-- R-018: 자동 로그인(remember-me) 쿠키 서명 키. 환경 변수 TASWIKI_REMEMBER_ME_KEY, 없으면 기동마다 무작위(WARN).
+	     전에는 키 "gliderWikiUser"를 하드코딩해 쿠키를 위조할 수 있었다 -->
+	<bean id="rememberMeKey" class="com.ltis.taswiki.web.system.security.RememberMeKey" />
+
 	<!-- 권한부여 결정사항 -->
 	<bean id="expressionHandler" class="com.ltis.taswiki.web.system.security.GliderwikiWebSecurityExpressionHandler">
 		<property name="sessionService" ref="sessionService" />

@@ -45,6 +45,9 @@ server:
 taswiki:
   # 업로드·임시 파일·방문 기록을 두는 데이터 폴더(R-030). Docker는 볼륨을 붙인다
   data-dir: ${TASWIKI_DATA_DIR:./data}
+  security:
+    # 자동 로그인(remember-me) 쿠키 서명 키(R-018). 32자 이상. 없으면 기동마다 무작위(재시작하면 자동 로그인이 풀림)
+    remember-me-key: ${TASWIKI_REMEMBER_ME_KEY:}
 
 management:
   endpoints:

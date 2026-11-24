@@ -16,8 +16,6 @@ import javax.inject.Inject;
 
 import com.ltis.taswiki.framework.exception.DBHandleException;
 import com.ltis.taswiki.framework.exception.GliderwikiException;
-import com.ltis.taswiki.framework.util.Base64Coder;
-import com.ltis.taswiki.framework.util.SecretKeyPBECipher;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeGroupUser;
 import com.ltis.taswiki.web.domain.WeProfile;
@@ -61,6 +59,9 @@ public class LoginServiceImpl implements LoginService {
 	@Autowired
 	private CommonService commonService;
 
+	@Autowired
+	private PasswordService passwordService;
+
 	@Override
 	public MemberSessionVo getRowWeUserById(String id) throws Throwable{
 		WeUser weUser = new WeUser();
@@ -70,27 +71,14 @@ public class LoginServiceImpl implements LoginService {
 
 
 
-	/**
-	 * 시스템 키로 특정 문자열을 암호화 한다.  -- 추후 메소드 이동시킴
-	 * @param passKey
-	 * @param passVal
-	 * @return
-	 * @throws Exception
-	 */
-	public String getEncryptPassword(String passKey, String passVal) {
-		String password = "";
-		try {
-			SecretKeyPBECipher.initiate(passKey);
-			byte[] data;
-			data = SecretKeyPBECipher.encrypt(passVal);
-			password = Base64Coder.encodeString(data);
-		} catch (Exception e) {
-			logger.error("문자열 암호화 에러 ", e.getCause());
-			e.printStackTrace();
-		}
+	@Override
+	public String getLoginPassword(String userId) throws Throwable {
+		return loginDao.getLoginPassword(userId);
+	}
 
-		// 넘어온 비밀번호를 Key로 암호화
-		return password;
+	@Override
+	public int updatePassword(int userIdx, String encodedPassword, String resetYn) throws Throwable {
+		return loginDao.updatePassword(userIdx, encodedPassword, resetYn);
 	}
 
 	/**
@@ -118,7 +106,10 @@ public class LoginServiceImpl implements LoginService {
 
 			WeProfile weProfile = new WeProfile();
 			weProfile.setWe_user_idx(currentUser.getWe_user_idx());
-			weProfile.setWe_user_email(currentUser.getWe_user_id());		// 사용자 아이디가 이메일임
+			// R-034: 아이디가 이메일 모양일 때만 프로필 이메일로 쓴다(아이디 형식을 강제하지 않음)
+			if (currentUser.getWe_user_id().indexOf('@') > 0) {
+				weProfile.setWe_user_email(currentUser.getWe_user_id());
+			}
 			weProfile.setWe_ins_date(new Date());
 			weProfile.setWe_grade(SystemConst.NEW_USER_GRADE);				// 기본 등급 세팅
 			weProfile.setWe_noti_checked("Y");
@@ -162,19 +153,9 @@ public class LoginServiceImpl implements LoginService {
 			searchUser = (WeUser) entityService.getRowEntity(domain);
 
 			if(searchUser != null ) {
-				// 키 정보로 비밀번호가 같은지를 비교한다.
-				String PassValue = getEncryptPassword(searchUser.getWe_user_key(), userPassword);
-
-				// 시스템 키로 현재 문자열을 암호화 하여 디비에 입력된 값과 같은지 비교한다.
-				if(PassValue.equals(searchUser.getWe_user_pwd())) {
-					String[] startId = searchUser.getWe_user_id().split("@");
-					int idLen = startId[0].length();
-					String userId = "";
-					if(idLen < 8) {
-						userId = startId[0].substring(0, idLen-3) + "***@" + startId[1];
-					} else {
-						userId = startId[0].substring(0, idLen-4) + "****@" + startId[1];
-					}
+				// R-018: 저장 값(BCrypt)과 비교한다
+				if(passwordService.matches(userPassword, searchUser.getWe_user_pwd())) {
+					String userId = maskUserId(searchUser.getWe_user_id());
 
 					resultBean.setRtnMsg("* 가입한 ID는 <span class=\"keyword\">" + HtmlUtils.htmlEscape(userId) + "</span> 입니다."); // R-025: 메시지는 화면에서 HTML로 넣는다
 					resultBean.setRtnResult(1);
@@ -193,6 +174,23 @@ public class LoginServiceImpl implements LoginService {
 		}
 
 		return resultBean;
+	}
+
+	/**
+	 * 아이디 찾기 결과에 보일 가린 아이디. '@' 앞(없으면 전체)의 끝 3자(8자 이상이면 4자)를 '*'로 (R-034: 이메일이 아닌 아이디도).
+	 * 예: meta_kcg_01 → meta_kc****, user@taswiki.local → u***@taswiki.local
+	 */
+	static String maskUserId(String userId) {
+		int at = userId.indexOf('@');
+		String local = at < 0 ? userId : userId.substring(0, at);
+		String domain = at < 0 ? "" : userId.substring(at);
+		int hide = local.length() < 8 ? 3 : 4;
+		int keep = Math.max(1, local.length() - hide);
+		StringBuilder sb = new StringBuilder(local.substring(0, Math.min(keep, local.length())));
+		for (int i = keep; i < local.length(); i++) {
+			sb.append('*');
+		}
+		return sb.append(domain).toString();
 	}
 
 	@Override

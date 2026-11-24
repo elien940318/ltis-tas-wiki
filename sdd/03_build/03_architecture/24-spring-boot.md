@@ -5,6 +5,7 @@
 | 요구사항 | R-015(5단계 몫), R-030, R-039, R-020(5단계 몫), R-044 |
 | 계획 | `02_plan/03_architecture/24-spring-boot.md` |
 | 검증 | `04_verify/03_architecture/24-spring-boot.md` |
+| 이후 변경 | `27-bcrypt-account`(Flyway V2 자바 마이그레이션 추가, 개발 시드 `R__dev_seed.sql`을 BCrypt 값으로, 보안 XML의 remember-me 키, `application.yml`에 `taswiki.security.remember-me-key`) |
 | 구현일 | 2026-11-24 (5-1~5-4) |
 
 ## 5-1 Boot 기동 (R-015)

@@ -133,6 +133,8 @@
 			<beans:property name="sessionService" ref="sessionService" />
 			<beans:property name="commonService" ref="commonService" />
 		</beans:bean>
+		<!-- R-034 (2026-11-24): 관리자가 비밀번호를 초기화한 회원은 바꾸기 전까지 /user/password 외에는 쓸 수 없다 -->
+		<beans:bean id="passwordChangeRequiredInterceptor" class="com.ltis.taswiki.web.system.interceptor.PasswordChangeRequiredInterceptor" />
 	</mvc:interceptors>
 		
 	

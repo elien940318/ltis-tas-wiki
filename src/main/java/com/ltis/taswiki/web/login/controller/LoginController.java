@@ -22,6 +22,7 @@ import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.login.service.LoginService;
+import com.ltis.taswiki.web.login.service.PasswordService;
 import com.ltis.taswiki.web.system.SessionService;
 import com.ltis.taswiki.web.system.SystemConst;
 import com.ltis.taswiki.web.vo.JsonResponse;
@@ -50,6 +51,9 @@ public class LoginController {
 
 	@Autowired
 	private LoginService loginService;
+
+	@Autowired
+	private PasswordService passwordService;
 
 	@Resource(name = "sessionService")
 	private SessionService sessionService;
@@ -81,10 +85,18 @@ public class LoginController {
 		JsonResponse response = new JsonResponse();
 		logger.debug("### 중복체크 ");
 		logger.debug("### userId :  " + userId);
-		
+
+		// R-034: 허용 문자·길이가 아니면 중복 확인 없이 FAIL(result -1). 아이디는 소문자로 저장·조회한다
+		String normalizedId = PasswordService.normalizeUserId(userId);
+		if (!PasswordService.isValidUserId(normalizedId)) {
+			response.setStatus(ResponseStatus.FAIL);
+			response.setResult(-1);
+			return response;
+		}
+
 		WeUser domain = new WeUser();
-		domain.setWe_user_id(userId);
-		
+		domain.setWe_user_id(normalizedId);
+
 		int checkDupId = 0;
 		try {
 			checkDupId = entityService.getCountEntity(domain);
@@ -146,26 +158,27 @@ public class LoginController {
 		logger.debug("### 회원가입 넘어온값 we_user_id: " + we_user_id);
 		logger.debug("### 회원가입 넘어온값 we_user_name: " + we_user_name);
 		logger.debug("### 회원가입 넘어온값 we_user_nick: " + we_user_nick);
-		//TODOList 아이디가 존재하는지 체크
-
-		//Key 생성
-		String passKey = StringUtil.stringBuffersChars(128);		// 128
-
-		String password = loginService.getEncryptPassword(passKey, we_user_pwd);
-
-		WeUser weUser = new WeUser();
-		// 회원 가입 저장
-		weUser.setWe_user_key(passKey);					// 패스워드 키 세팅
-		weUser.setWe_user_pwd(password);				// 비밀번호 
-		weUser.setWe_user_join_date(new Date());		// 기본값 세팅
-		weUser.setWe_user_auth_yn("N");				// 관리자 승인 전 (R-033)
-		weUser.setWe_user_id(we_user_id);
-		weUser.setWe_user_name(we_user_name);
-		weUser.setWe_user_pwd(password);
-		weUser.setWe_user_nick(we_user_nick);
-		
 		int rtnResult = 0;
 		Map<String, Object> param = new HashMap<String, Object>();
+
+		// R-034: 아이디는 허용 문자(영문·숫자·. _ - @)·4~50자만 검사하고 소문자로 저장한다(형식은 강제하지 않음)
+		String userId = PasswordService.normalizeUserId(we_user_id);
+		if (!PasswordService.isValidUserId(userId) || !PasswordService.isValidNewPassword(we_user_pwd)) {
+			param.put("result", "FAIL");
+			param.put("status", SystemConst.CALL_FAIL);
+			param.put("rtnResult", -1);
+			return new ModelAndView("json_").addObject("param", param);
+		}
+
+		WeUser weUser = new WeUser();
+		// 회원 가입 저장. R-018: 비밀번호는 BCrypt 저장 값(전에는 회원별 키 we_user_key로 암호화)
+		weUser.setWe_user_pwd(passwordService.encode(we_user_pwd));
+		weUser.setWe_user_join_date(new Date());		// 기본값 세팅
+		weUser.setWe_user_auth_yn("N");				// 관리자 승인 전 (R-033)
+		weUser.setWe_user_id(userId);
+		weUser.setWe_user_name(we_user_name);
+		weUser.setWe_user_nick(we_user_nick);
+
 		try {
 			rtnResult = loginService.registUser(weUser);
 			

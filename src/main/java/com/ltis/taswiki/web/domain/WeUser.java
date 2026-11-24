@@ -55,13 +55,7 @@ public class WeUser extends BaseObjectBean {
 	private String we_user_nick;
 	
 	/**
-	 * 비밀번호 생성 키 
-	 */
-	@Column(name="we_user_key")
-	private String we_user_key;
-	
-	/**
-	 * 회원 비밀번호 
+	 * 회원 비밀번호. PasswordEncoder 저장 값({bcrypt}…, R-018). 전에는 회원별 키(we_user_key, V2에서 삭제)로 암호화한 값
 	 */
 	@Column(name="we_user_pwd")
 	private String we_user_pwd;
@@ -146,20 +140,6 @@ public class WeUser extends BaseObjectBean {
 	 */
 	public void setWe_user_nick(String we_user_nick) {
 		this.we_user_nick = we_user_nick;
-	}
-
-	/**
-	 * @return the we_user_key
-	 */
-	public String getWe_user_key() {
-		return we_user_key;
-	}
-
-	/**
-	 * @param we_user_key the we_user_key to set
-	 */
-	public void setWe_user_key(String we_user_key) {
-		this.we_user_key = we_user_key;
 	}
 
 	/**

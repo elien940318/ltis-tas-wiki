@@ -35,6 +35,7 @@ import com.ltis.taswiki.web.domain.WeProfile;
 import com.ltis.taswiki.web.domain.WeSpaceJoin;
 import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.login.service.LoginService;
+import com.ltis.taswiki.web.login.service.PasswordService;
 import com.ltis.taswiki.web.system.SystemConst;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.user.service.UserActionService;
@@ -57,6 +58,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 
@@ -74,6 +76,9 @@ public class MyInfoController {
 
 	@Autowired
 	private LoginService loginService;
+
+	@Autowired
+	private PasswordService passwordService;
 
 	@Autowired
 	private UserProfileService userProfileService;
@@ -115,6 +120,44 @@ public class MyInfoController {
 
 		modelAndView.setViewName("user/profile/profile");
 		return modelAndView;
+	}
+
+	/**
+	 * 비밀번호 변경 화면 (R-034). 관리자가 초기화한 회원은 바꾸기 전까지 이 화면으로 이동한다(PasswordChangeRequiredInterceptor).
+	 */
+	@RequestMapping(value = "/user/password", method = RequestMethod.GET)
+	public ModelAndView passwordForm(@LoginUser MemberSessionVo loginUser, ModelAndView modelAndView) {
+		modelAndView.addObject("passwordChangeRequired", loginUser.isPasswordChangeRequired());
+		modelAndView.setViewName("user/profile/password");
+		return modelAndView;
+	}
+
+	/**
+	 * 비밀번호 변경 저장 (R-018, R-034). 현재 비밀번호를 확인하고 새 비밀번호(6자 이상, 현재와 다름)를 BCrypt로 저장한 뒤
+	 * "다음 로그인 때 변경" 플래그를 지운다. 비밀번호 값은 로그에 남기지 않는다.
+	 * @return json_ (result: SUCCESS | FAIL, msg)
+	 */
+	@RequestMapping(value = "/user/password", method = RequestMethod.POST)
+	public ModelAndView changePassword(@LoginUser MemberSessionVo loginUser,
+			@RequestParam("currentPassword") String currentPassword, @RequestParam("newPassword") String newPassword) throws Throwable {
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("result", "FAIL");
+
+		if (!passwordService.matches(currentPassword, loginService.getLoginPassword(loginUser.getWeUserId()))) {
+			param.put("msg", "현재 비밀번호가 올바르지 않습니다.");
+		} else if (!PasswordService.isValidNewPassword(newPassword)) {
+			param.put("msg", "새 비밀번호를 " + PasswordService.MIN_PASSWORD_LENGTH + "자 이상 입력하세요.");
+		} else if (newPassword.equals(currentPassword)) {
+			param.put("msg", "새 비밀번호는 현재 비밀번호와 달라야 합니다.");
+		} else if (loginService.updatePassword(loginUser.getWeUserIdx(), passwordService.encode(newPassword), "N") == 1) {
+			// 세션 객체도 바꿔야 인터셉터가 더 막지 않는다
+			loginUser.setWeUserPwdResetYn("N");
+			logger.info("비밀번호 변경: weUserIdx=" + loginUser.getWeUserIdx());
+			param.put("result", "SUCCESS");
+		} else {
+			param.put("msg", "비밀번호를 바꾸지 못했습니다. 다시 시도하세요.");
+		}
+		return new ModelAndView("json_").addObject("param", param);
 	}
 
 	/**
@@ -451,12 +494,8 @@ public class MyInfoController {
 			try {
 				WeUser weUser = commonService.getUserInfo(Integer.parseInt(weUserIdx));
 
-				String passKey = weUser.getWe_user_key();		// 현재 로그인 사용자의 패스워드 키
-				String password = loginService.getEncryptPassword(passKey, awayPassword);
-
-
-				// 사용자가 입력한 현재 비밀번호와 DB에서 가져온 값과 같은가 판단한다.
-				if(password.equals(weUser.getWe_user_pwd())) {
+				// 사용자가 입력한 현재 비밀번호를 저장 값(BCrypt)과 비교한다 (R-018)
+				if(passwordService.matches(awayPassword, weUser.getWe_user_pwd())) {
 					//비밀번호 일치
 					//회원 정보 초기화 업데이트
 					result = userProfileService.updateAwayUser(loginUser.getWeUserIdx());

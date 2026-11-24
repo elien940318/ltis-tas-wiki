@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **27**
+- 다음 작업 번호: **28**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -21,7 +21,7 @@
 | 10 | 09_security | 보안 정리 (로그의 비밀번호, 매퍼 `${}`, 메일 설정 쓰기) | R-024 | 완료 | 11 | [계획](09_security/10-security-cleanup.md) · [구현](../03_build/09_security/10-security-cleanup.md) · [검증](../04_verify/09_security/10-security-cleanup.md) |
 | 11 | 01_feature | 메일 기능 전체 제거, 가입 계정 관리자 승인 | R-033 | 완료 | 14 | [계획](01_feature/11-remove-mail.md) · [구현](../03_build/01_feature/11-remove-mail.md) · [검증](../04_verify/01_feature/11-remove-mail.md) |
 | 12 | 06_iac | 진행 현황 대시보드와 데이터 생성 도구 | R-037 | 완료 | — | [계획](06_iac/12-progress-dashboard.md) · [구현](../03_build/06_iac/12-progress-dashboard.md) · [검증](../04_verify/06_iac/12-progress-dashboard.md) |
-| 13 | 06_iac | 웹 인스톨러 제거, 초기 관리자 자동 생성 | R-023 | 완료 | 24 | [계획](06_iac/13-remove-web-installer.md) · [구현](../03_build/06_iac/13-remove-web-installer.md) · [검증](../04_verify/06_iac/13-remove-web-installer.md) |
+| 13 | 06_iac | 웹 인스톨러 제거, 초기 관리자 자동 생성 | R-023 | 완료 | 24, 27 | [계획](06_iac/13-remove-web-installer.md) · [구현](../03_build/06_iac/13-remove-web-installer.md) · [검증](../04_verify/06_iac/13-remove-web-installer.md) |
 | 14 | 01_feature | 승인한 회원을 기본 그룹에 넣기 | R-038 | 완료 | 24 | [계획](01_feature/14-approve-default-group.md) · [구현](../03_build/01_feature/14-approve-default-group.md) · [검증](../04_verify/01_feature/14-approve-default-group.md) |
 | 15 | 05_api | DWR 제거, REST API 규칙 | R-022 | 완료 | 16, 22, 23 | [계획](05_api/15-remove-dwr.md) · [구현](../03_build/05_api/15-remove-dwr.md) · [검증](../04_verify/05_api/15-remove-dwr.md) |
 | 16 | 09_security | 보안 설정 기본 거부, 거부 시 403 | R-036 | 완료 | 18, 20 | [계획](09_security/16-default-deny.md) · [구현](../03_build/09_security/16-default-deny.md) · [검증](../04_verify/09_security/16-default-deny.md) |
@@ -31,7 +31,8 @@
 | 20 | 01_feature | 원격 패치·확장 기능, 업체 서버용 REST, REST 예제 제거 | R-042 | 완료 | — | [계획](01_feature/20-remove-remote-patch.md) · [구현](../03_build/01_feature/20-remove-remote-patch.md) · [검증](../04_verify/01_feature/20-remove-remote-patch.md) |
 | 21 | 03_architecture | Java 11 + Spring 5.3 / Security 5.7 (XML 설정 유지, Tomcat 9) | R-015 | 완료 | 22, 24 | [계획](03_architecture/21-spring5-java11.md) · [구현](../03_build/03_architecture/21-spring5-java11.md) · [검증](../04_verify/03_architecture/21-spring5-java11.md) |
 | 22 | 09_security | CSRF 보호 | R-026 | 완료 | 24 | [계획](09_security/22-csrf.md) · [구현](../03_build/09_security/22-csrf.md) · [검증](../04_verify/09_security/22-csrf.md) |
-| 23 | 09_security | 공간 권한의 서버 검사 | R-043 | 완료 | 24 | [계획](09_security/23-space-permission.md) · [구현](../03_build/09_security/23-space-permission.md) · [검증](../04_verify/09_security/23-space-permission.md) |
-| 24 | 03_architecture | Spring Boot 2.7.18 전환 (5단계) | R-015, R-030, R-039, R-020, R-044 | 완료 | — | [계획](03_architecture/24-spring-boot.md) · [구현](../03_build/03_architecture/24-spring-boot.md) · [검증](../04_verify/03_architecture/24-spring-boot.md) |
+| 23 | 09_security | 공간 권한의 서버 검사 | R-043 | 완료 | 24, 27 | [계획](09_security/23-space-permission.md) · [구현](../03_build/09_security/23-space-permission.md) · [검증](../04_verify/09_security/23-space-permission.md) |
+| 24 | 03_architecture | Spring Boot 2.7.18 전환 (5단계) | R-015, R-030, R-039, R-020, R-044 | 완료 | 27 | [계획](03_architecture/24-spring-boot.md) · [구현](../03_build/03_architecture/24-spring-boot.md) · [검증](../04_verify/03_architecture/24-spring-boot.md) |
 | 25 | 06_iac | 서브에이전트 도입 (조사·리뷰·검증 위임) | R-046 | 완료 | — | [계획](06_iac/25-subagents.md) · [구현](../03_build/06_iac/25-subagents.md) · [검증](../04_verify/06_iac/25-subagents.md) |
 | 26 | 03_architecture | sdd 문서 체계 정리 (문서 성격, 번호·섹션 규칙, 이후 변경, 작업 목록) | R-047 | 완료 | — | [계획](03_architecture/26-sdd-doc-rules.md) · [구현](../03_build/03_architecture/26-sdd-doc-rules.md) · [검증](../04_verify/03_architecture/26-sdd-doc-rules.md) |
+| 27 | 09_security | 비밀번호 BCrypt 전환과 자체 계정 정리 (6단계) | R-018, R-034 | 완료 | — | [계획](09_security/27-bcrypt-account.md) · [구현](../03_build/09_security/27-bcrypt-account.md) · [검증](../04_verify/09_security/27-bcrypt-account.md) |

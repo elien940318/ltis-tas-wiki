@@ -30,13 +30,18 @@ public interface LoginService {
 	MemberSessionVo getRowWeUserById(String id) throws Throwable;
 
 	/**
-	 * 특정 키로 넘어온 값을 암호화한다.
-	 * @param passKey
-	 * @param passVal
-	 * @return
-	 * @throws Throwable
+	 * 로그인 비교용 비밀번호 저장 값({bcrypt}…). 탈퇴하지 않은 회원만. 없으면 null (R-018).
+	 * 세션 객체(MemberSessionVo)에는 담지 않는다. 전에는 getEncryptPassword(회원별 키, 평문)로 암호화해 비교했다.
 	 */
-	String getEncryptPassword(String passKey, String passVal) throws Throwable;
+	String getLoginPassword(String userId) throws Throwable;
+
+	/**
+	 * 비밀번호 저장 값과 "다음 로그인 때 변경" 플래그를 바꾼다 (R-018, R-034).
+	 * @param encodedPassword PasswordService.encode 결과
+	 * @param resetYn Y면 다음 로그인 때 바꿔야 함(관리자 초기화)
+	 * @return 바뀐 행 수
+	 */
+	int updatePassword(int userIdx, String encodedPassword, String resetYn) throws Throwable;
 
 	/**
 	 * 회원 기본·프로필 정보를 저장한다. 계정은 관리자 승인 전(WE_USER_AUTH_YN = 'N') 상태로 저장한다. (R-033)

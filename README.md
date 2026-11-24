@@ -11,7 +11,7 @@
 - **위키**: 위키 문법 작성·수정, 리비전 관리, 태그, 첨부 파일, HTML·PDF 내보내기
 - **사용자 간 기능**: 공감, 즐겨찾기(공간·위키), 관심 인맥
 - **내 정보**: 프로필, 활동 내역, 즐겨찾기 목록, 공간 가입·초대 목록, 인맥
-- **관리자**: 메뉴, 사용자·그룹(가입 승인), 공간·위키, 접근 제어
+- **관리자**: 메뉴, 사용자·그룹(가입 승인, 비밀번호 초기화), 공간·위키, 접근 제어
 - **초기 관리자**: 사용자가 없는 새 DB에서 앱을 시작하면 환경 변수(`TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD`)로 관리자 계정 생성. 웹 인스톨러는 없음 (새 DB 준비: `sdd/01_planning/04_data/schema-management.md`)
 
 ## 기술 스택
@@ -137,15 +137,16 @@ DEBUG_PORT=8001
 | CSRF 보호 | 모든 GET 외 요청에 토큰(쿠키 `XSRF-TOKEN`), GET으로 상태를 바꾸던 5곳과 로그아웃을 POST로 | `sdd/*/09_security/22-csrf.md` |
 | 공간 권한 서버 검사 | 공간 조회·수정·관리 권한을 서버가 판정, 목록에서 볼 수 없는 공간 거르기, 글·댓글 작성자 확인 | `sdd/*/09_security/23-space-permission.md` |
 | Spring Boot 2.7.18 | 실행형 WAR·내장 Tomcat, `application.yml`·환경 변수, HikariCP·커넥터 8, logback, 헬스 체크, 업로드 파일을 데이터 폴더(볼륨)로, Flyway 스키마 관리, 화면 오류 응답 정리(Docker에서 404로 보이던 문제) | `sdd/*/03_architecture/24-spring-boot.md` |
+| 비밀번호 BCrypt·자체 계정 | 비밀번호를 복호화할 수 없는 BCrypt로(기존 값 일괄 변환), 자동 로그인 쿠키 위조 차단, 이메일이 아닌 아이디 허용, 관리자 비밀번호 초기화와 첫 로그인 변경 | `sdd/*/09_security/27-bcrypt-account.md` |
 
-**예정**: 비밀번호 단방향 암호화(BCrypt)·관리자 비밀번호 초기화 → (미정) 외부 계정 연동 → React 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 React 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
+**예정**: (미정) 외부 계정 연동 → React 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 React 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
 
 ## 알려진 제약
 
 - DB 스키마는 앱이 기동할 때 Flyway가 만들고 바꿉니다(2026-11-24). Flyway 이전에 만든 DB는 변경 SQL 2개(알람 메뉴 숨김, 승인 회원 기본 그룹)를 적용한 상태여야 기준선(V1)으로 인식됩니다. 지운 SQL은 git 이력에 있습니다(`sdd/01_planning/04_data/schema-management.md`).
 - 2026-11-24 이전에 올린 첨부·프로필 이미지는 웹앱 폴더에 있어서 재배포 때 지워졌습니다(DB 행만 남아 이미지가 보이지 않을 수 있음).
 - 암호화 키 같은 시크릿이 저장소의 설정 파일(`config.properties`)에 들어 있습니다(메일 계정은 파일에서는 지웠지만 git 이력에 남아 있음). 분리 작업 전까지 외부에 공개하지 마세요.
-- 비밀번호 찾기 기능이 없습니다. 관리자 비밀번호 초기화는 6단계(R-034)에서 만듭니다.
+- 비밀번호 찾기(메일) 기능은 없습니다. 비밀번호를 잊으면 관리자가 회원 관리에서 초기화하고, 회원은 임시 비밀번호로 로그인해 바로 새 비밀번호로 바꿉니다.
 - 그 밖의 기술 부채는 `sdd/01_planning/03_architecture/runtime-architecture.md`의 "알려진 기술 부채"를 참고하세요.
 
 ## 라이선스

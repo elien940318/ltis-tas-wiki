@@ -32,6 +32,7 @@
 | 401 | `UNAUTHORIZED` | 로그인하지 않음. `/api/**`는 로그인 화면으로 보내지 않는다 |
 | 403 | `FORBIDDEN` | 권한 없음(등급) |
 | 403 | `CSRF_INVALID` | CSRF 토큰이 없거나 틀림(R-026). 화면은 새로고침(토큰 다시 받기) 뒤 다시 시도한다 |
+| 403 | `PASSWORD_CHANGE_REQUIRED` | 관리자가 비밀번호를 초기화해 바꾸기 전까지 쓸 수 없음(R-034). 화면은 `/user/password`로 이동한다
 | 404 | `NOT_FOUND` | 대상 없음. 경로 자체가 없으면 Tomcat 404 화면(JSON 아님) |
 | 405 | `METHOD_NOT_ALLOWED` | 요청 방식이 틀림 |
 | 500 | `INTERNAL_ERROR` | 그 밖의 서버 오류(메시지는 일반 문장, 자세한 내용은 서버 로그) |

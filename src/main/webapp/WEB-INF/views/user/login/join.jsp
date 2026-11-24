@@ -11,7 +11,7 @@
 			<div class="body-cont my">
 				<div class="join">
 					<p class="lab">
-						<span class="tit-sub">이메일</span> 주소를 아이디로 입력하세요. 가입 후 관리자가 승인하면 로그인할 수 있습니다.
+						<span class="tit-sub">아이디</span>를 입력하세요(영문·숫자·<code>. _ - @</code>, 4~50자, 예: meta_kcg_01). 가입 후 관리자가 승인하면 로그인할 수 있습니다.
 					</p>
 					<div class="row">
 						<input type="text" id="we_user_id" name="we_user_id" title="아이디입력" />
@@ -67,8 +67,9 @@
 			var userId = $("#we_user_id").val();
 			
 			$("#errorEmailCheck").remove("");
-			if(!emailCheck(userId)) { 
-				$("#we_user_id").after(" <label class=\"error\" id=\"errorEmailCheck\">올바른 메일 주소가 아닙니다.메일주소를 확인하세요.</label>");
+			if(!userIdCheck(userId)) {
+				checkId = 0;
+				$("#we_user_id").after(" <label class=\"error\" id=\"errorEmailCheck\">아이디는 영문·숫자·. _ - @ 4~50자로 입력하세요.</label>");
 				return;
 			} 
 	
@@ -82,7 +83,7 @@
 						checkId = 1;
 					}else{
 						$("#errorEmailCheck").remove("");
-						$("#we_user_id").after(" <label class=\"error\" id=\"errorEmailCheck\">중복된 메일 주소 입니다. 메일주소를 확인하세요.</label>");
+						$("#we_user_id").after(" <label class=\"error\" id=\"errorEmailCheck\">이미 쓰고 있는 아이디입니다. 다른 아이디를 입력하세요.</label>");
 						checkId = 0;
 						return;
 					}
@@ -148,7 +149,7 @@
 				joinCheckSubmit();			
 			} else {
 				if(checkId == 0) {
-					GliderWiki.alert('이메일 확인 에러', '이메일이 중복되었거나 올바르지 않습니다. 이메일 주소를 정확하게 입력해주세요. ');
+					GliderWiki.alert('아이디 확인 에러', '아이디가 중복되었거나 올바르지 않습니다. 영문·숫자·. _ - @ 4~50자로 입력하세요.');
 					return;	
 				} else if (checkNickName == 0) {
 					GliderWiki.alert('닉네임 확인 에러', '닉네임이 중복되었거나 재확인이 필요합니다. 다시 입력해주세요. ');
@@ -164,7 +165,7 @@
 					joinCheckSubmit();
 				} else {
 					if(checkId == 0) {
-						GliderWiki.alert('이메일 확인 에러', '이메일이 중복되었거나 올바르지 않습니다. 이메일 주소를 정확하게 입력해주세요. ');
+						GliderWiki.alert('아이디 확인 에러', '아이디가 중복되었거나 올바르지 않습니다. 영문·숫자·. _ - @ 4~50자로 입력하세요.');
 						return;	
 					} else if (checkNickName == 0) {
 						GliderWiki.alert('닉네임 확인 에러', '닉네임이 중복되었거나 재확인이 필요합니다. 다시 입력해주세요. ');
@@ -177,7 +178,7 @@
 
 	function joinCheckSubmit() {
 		if ($("#we_user_id").val() == "") {
-			GliderWiki.alert('이메일 확인 에러', '이메일이  올바르지 않습니다. 이메일 주소를 정확하게 입력해주세요.');
+			GliderWiki.alert('아이디 확인 에러', '아이디를 입력하세요.');
 			return;
 		} else if ($("#we_user_name").val() == "") {
 			GliderWiki.alert('회원가입 에러', '이름은 필수입력입니다. 비밀번호 혹은 아이디 분실시 이름을 통해 찾을 수 있습니다.');
@@ -234,14 +235,10 @@
 	}
 
 	
-	function emailCheck(values) {
-		var regExp = /([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
-	    if (!regExp.test(values)) {
-	        return false;
-	    }
-	    else {
-	        return true;
-	    }
+	// R-034 (2026-11-24): 아이디는 허용 문자·길이만 검사한다(형식은 강제하지 않음, 서버 PasswordService.USER_ID_PATTERN과 같음).
+	// 서버는 소문자로 저장하므로 대문자도 받는다. 전에는 이메일 형식만 허용했다
+	function userIdCheck(values) {
+		return /^[a-z0-9._@-]{4,50}$/.test($.trim(values).toLowerCase());
 	}
 	
  

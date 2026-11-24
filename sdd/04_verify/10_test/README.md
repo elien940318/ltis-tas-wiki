@@ -22,13 +22,13 @@ mvnc -q -DskipTests package; echo "mvn exit=$?"
 ```bash
 mvnc test | grep -E "Tests run:|FAIL|BUILD"
 ```
-판정 (2026-11-24, `24-spring-boot` 기준선): `Tests run: 38, Failures: 0, Errors: 0, Skipped: 0`과 `BUILD SUCCESS`.
-- 테스트 클래스 12개: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(4), `SecretKeyPBECipherTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3), `SpacePermissionServiceTest`(9), `GliderwikiHandlerExceptionResolverTest`(5). 모두 테스트 대상 클래스와 같은 패키지에 있다.
+판정 (2026-11-24, `27-bcrypt-account` 기준선): `Tests run: 51, Failures: 0, Errors: 0, Skipped: 0`과 `BUILD SUCCESS`.
+- 테스트 클래스 15개: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3), `SpacePermissionServiceTest`(9), `GliderwikiHandlerExceptionResolverTest`(5), `V2__bcrypt_passwordsTest`(4), `PasswordServiceTest`(5), `PasswordChangeRequiredInterceptorTest`(6), `RememberMeKeyTest`(2). 모두 테스트 대상 클래스와 같은 패키지에 있다.
 - **테스트가 하나라도 실패하면 빌드가 실패한다**(`BUILD FAILURE`, exit 1). 실패를 무시하는 설정은 없다.
 - 테스트는 DB·네트워크 없이 돈다(Mockito, 순수 단위 테스트). `src/test`에 `main` 프로그램이나 `@Ignore`를 두지 않는다.
 
 실패·오류가 하나라도 있거나 실행 수가 줄면 회귀다. 테스트를 추가하면 이 판정 숫자를 함께 갱신한다.
-- 이력: 2026-11-22 `09-test-cleanup` 기준선은 16건(클래스 8개). 2026-11-23 R-040에서 6건, R-025에서 2건(`gf:js`) 추가, R-043에서 9건(공간 권한 판정), 2026-11-24 R-044에서 5건(화면 오류 응답) 추가.
+- 이력: 2026-11-22 `09-test-cleanup` 기준선은 16건(클래스 8개). 2026-11-23 R-040에서 6건, R-025에서 2건(`gf:js`) 추가, R-043에서 9건(공간 권한 판정), 2026-11-24 R-044에서 5건(화면 오류 응답) 추가, R-018·R-034에서 `SecretKeyPBECipherTest`(4)를 지우고 17건(V2 변환·비밀번호·변경 강제·자동 로그인 키) 추가.
 - 이력: Maven 도입 직후(`07-maven`)는 `Tests run: 30, Failures: 2, Skipped: 4`였다. 실패 2건(예제 `CalculatorTest`)과 Skipped 4건(동작하지 않는 Spring 컨텍스트 테스트)은 `09-test-cleanup`에서 테스트가 아닌 파일과 함께 지웠다.
 
 ## B2. 기동 (DB 연결)
@@ -170,6 +170,27 @@ docker compose logs app 2>&1 | tail -n +$((L0+1)) | grep -cE '\[###SQL|ResultSet
 - 화면 자동화는 위 브라우저 확인 스크립트뿐이다(CI·회귀 자동 실행 없음, 개발 DB를 바꾸므로 백업 후 실행). 그 밖의 화면은 HTML 응답 내용으로 확인한다.
 - 초기 관리자 자동 생성(F8)은 사용자가 없는 DB가 있어야 해서 위 시나리오에 넣지 않았다. 확인할 때는 아래 "초기 관리자 확인"을 따른다.
 - curl에 쿠키·본문 파일 경로를 줄 때 `MSYS_NO_PATHCONV=1`을 켠 Git Bash에서는 `/tmp/...` 같은 경로를 curl(Windows 프로그램)이 읽지 못한다. 그때는 `cygpath -m`으로 바꾼 경로를 쓴다.
+
+## 계정·비밀번호 확인 (F17, 2026-11-24 R-018·R-034)
+위 시나리오의 `B`·`tok`·`pc`·`q`와 관리자 쿠키 `$A`를 쓴다. 개발 DB를 바꾸므로 먼저 백업하고 끝나면 되돌린다.
+```bash
+q "select count(*), sum(we_user_pwd like '{bcrypt}%') from we_user where we_user_auth_yn='Y'"                    # 같은 두 수 (모두 BCrypt)
+q "select count(*) from information_schema.columns where table_schema='glider' and column_name='we_user_key'"     # 0
+pc $G --data-urlencode 'userId=a b c' $B/checkUesrId                                                              # "status":"FAIL","response":null,"result":-1
+pc $G -d 'we_user_id=meta_kcg_01&we_user_name=k&we_user_nick=kcg01&we_user_pwd=kcgpass01' $B/registUser          # "rtnResult":1 (이메일이 아닌 아이디)
+K=$(q "select we_user_idx from we_user where we_user_id='meta_kcg_01'"); pc $A -o /dev/null -d "weUserIdx=$K" $B/admin/user/approve
+TMP=$(pc $A -d "weUserIdx=$K" $B/admin/user/resetPassword | grep -o '"tempPassword":"[^"]*"' | cut -d'"' -f4); echo ${#TMP}   # 12
+M=/tmp/m.jar; rm -f $M; pc $M -o /dev/null -d "j_username=meta_kcg_01&j_password=$TMP" $B/user/login
+curl -s -b $M -o /dev/null -w '%{http_code} %{redirect_url}\n' $B/dashboard                                     # 302 …/user/password
+pc $M -X POST $B/api/wikis/1/agree                                                                               # PASSWORD_CHANGE_REQUIRED (403)
+pc $M --data-urlencode "currentPassword=$TMP" -d 'newPassword=newpass99' $B/user/password                         # "result":"SUCCESS"
+curl -s -b $M -o /dev/null -w '%{http_code}\n' $B/dashboard                                                     # 200
+# 자동 로그인: 옛 키·상수 비밀번호로 위조한 쿠키는 거부
+EXP=$(( ($(date +%s) + 86400) * 1000 )); SIG=$(printf '%s' "admin@taswiki.local:$EXP:PASSWORD:gliderWikiUser" | md5sum | cut -d' ' -f1)
+curl -s -o /dev/null -w '%{http_code}\n' -b "SPRING_SECURITY_REMEMBER_ME_COOKIE=$(printf '%s' "admin@taswiki.local:$EXP:$SIG" | base64 -w0 | tr -d '=')" $B/admin/index   # 302
+```
+판정: 위 기대값. 로그에 평문·임시 비밀번호·저장 값(`$2a$10`)이 없고 초기화 로그는 `비밀번호 초기화 : weUserIdx=…, 결과=true`만. 화면 JS는 `99_toolchain/browser/run.sh account`.
+- 로그인 실패를 Referer 없이 curl로 보내면 `/user/null`로 이동한다(기존 실패 처리 동작).
 
 ## 초기 관리자 확인 (F8)
 개발 DB의 사용자를 잠시 지우고 확인한 뒤 되돌린다. 되돌리기가 번거로우면 끝난 뒤 `docker compose --profile app down -v`로 DB를 새로 만들어도 된다(시드 계정으로 돌아감).

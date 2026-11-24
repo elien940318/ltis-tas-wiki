@@ -115,8 +115,8 @@ $(document).ready(function() {
 		if(passVal != '' && passVal != null) {	// 이전 비밀번호 값이 존재 할 경우 
 			var pwd = $("#weUserPwd").val();
 			var checkPwd = $("#userPassCheck").val();
-			if(pwd.length < 4) {
-				GliderWiki.alert("알림",'비밀번호는 4글자 이상으로 입력하세요.');
+			if(pwd.length < 6) { // R-018: 서버(PasswordService.MIN_PASSWORD_LENGTH)와 같게
+				GliderWiki.alert("알림",'비밀번호는 6글자 이상으로 입력하세요.');
 				return;
 			} else if (pwd != checkPwd) {
 				GliderWiki.alert("알림",'새 비밀번호가 일치하지 않습니다. 다시 확인하세요.');

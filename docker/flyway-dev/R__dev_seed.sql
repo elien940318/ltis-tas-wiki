@@ -3,16 +3,17 @@
 -- 이 파일을 고치면 Flyway가 다시 실행하므로 두 번 실행해도 결과가 같게 쓴다(이미 있으면 넣지 않음).
 --
 -- 비밀번호는 모두 taswiki1234
--- WE_USER_PWD = SecretKeyPBECipher.setUserPassword('taswiki1234', WE_USER_KEY)
+-- WE_USER_PWD = PasswordEncoder(DelegatingPasswordEncoder, BCrypt) 저장 값 (R-018, 2026-11-24. 전에는 회원별 키 WE_USER_KEY로 암호화한 값)
+-- 이미 있는 행은 건드리지 않는다. Flyway 이전부터 있던 개발 DB의 계정은 V2__bcrypt_passwords가 변환한다
 -- 관리자는 1번 사용자여야 한다(기본 데이터 V1이 1번 사용자를 참조). 운영 DB에서는 InitialAdminCreator가 같은 모양으로 만든다(R-023).
 -- 이전 위치: docker/mysql/initdb/02-dev-users.sql, 04-dev-extras.sql (MySQL initdb, 2026-11-24까지)
 
-INSERT INTO we_user (WE_USER_IDX, WE_USER_ID, WE_USER_NAME, WE_USER_NICK, WE_USER_KEY, WE_USER_PWD, WE_USER_AUTH_YN, WE_USER_JOIN_DATE, WE_USER_AUTH_DATE)
-SELECT 1, 'admin@taswiki.local', '어드민', 'ADMIN', 'taswiki-local-dev-key', 'gHvnq6nKvvqDuATPEASpdQ==', 'Y', NOW(), NOW()
+INSERT INTO we_user (WE_USER_IDX, WE_USER_ID, WE_USER_NAME, WE_USER_NICK, WE_USER_PWD, WE_USER_AUTH_YN, WE_USER_JOIN_DATE, WE_USER_AUTH_DATE)
+SELECT 1, 'admin@taswiki.local', '어드민', 'ADMIN', '{bcrypt}$2a$10$gQt5jS1QJRfQ7QsZ3.nIAuTqN7ZmnRE6vWYkGv1N.j5AB.O0tIv4m', 'Y', NOW(), NOW()
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM we_user WHERE WE_USER_IDX = 1);
 
-INSERT INTO we_user (WE_USER_IDX, WE_USER_ID, WE_USER_NAME, WE_USER_NICK, WE_USER_KEY, WE_USER_PWD, WE_USER_AUTH_YN, WE_USER_JOIN_DATE, WE_USER_AUTH_DATE)
-SELECT 2, 'user@taswiki.local', '테스트사용자', 'tester', 'taswiki-local-dev-key', 'gHvnq6nKvvqDuATPEASpdQ==', 'Y', NOW(), NOW()
+INSERT INTO we_user (WE_USER_IDX, WE_USER_ID, WE_USER_NAME, WE_USER_NICK, WE_USER_PWD, WE_USER_AUTH_YN, WE_USER_JOIN_DATE, WE_USER_AUTH_DATE)
+SELECT 2, 'user@taswiki.local', '테스트사용자', 'tester', '{bcrypt}$2a$10$gQt5jS1QJRfQ7QsZ3.nIAuTqN7ZmnRE6vWYkGv1N.j5AB.O0tIv4m', 'Y', NOW(), NOW()
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM we_user WHERE WE_USER_IDX = 2);
 
 INSERT INTO we_profile (WE_USER_IDX, WE_USER_EMAIL, WE_USER_SITE, WE_AWAY_YN, WE_GRADE, WE_TECH_YN, WE_POINT, WE_VISIT_DATE, WE_INS_DATE, WE_NOTI_CHECKED)

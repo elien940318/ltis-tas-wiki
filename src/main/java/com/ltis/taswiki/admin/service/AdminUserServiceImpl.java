@@ -20,6 +20,8 @@ import com.ltis.taswiki.framework.exception.DBHandleException;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeProfile;
 import com.ltis.taswiki.web.domain.WeUser;
+import com.ltis.taswiki.web.login.service.LoginService;
+import com.ltis.taswiki.web.login.service.PasswordService;
 import com.ltis.taswiki.web.vo.GroupUserVo;
 import com.ltis.taswiki.web.vo.MailSendUserVo;
 import org.slf4j.Logger;
@@ -48,6 +50,15 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 	
 	@Autowired
 	private AdminUserDao adminUserDao;
+
+	@Autowired
+	private PasswordService passwordService;
+
+	@Autowired
+	private LoginService loginService;
+
+	/** 엑셀 일괄 등록 회원의 초기 비밀번호(원본과 같음). 첫 로그인 때 바꾸게 한다(R-034) */
+	static final String INITIAL_BULK_PASSWORD = "1111";
 
 	
 	@Override
@@ -105,7 +116,9 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 				logger.debug("###### map : "+ map.get(0)+ " : " +   map.get(1) + " : " + map.get(2) + " : " +   map.get(3));
 
 				WeUser weUser = new WeUser();
-				weUser.setWe_user_id(map.get(1));
+				// R-034: 아이디는 소문자로 저장(로그인이 소문자로 조회). R-018: 초기 비밀번호 1111을 BCrypt로, 첫 로그인 때 변경(매퍼가 Y)
+				weUser.setWe_user_id(PasswordService.normalizeUserId(map.get(1)));
+				weUser.setWe_user_pwd(passwordService.encode(INITIAL_BULK_PASSWORD));
 				weUser.setWe_user_name(map.get(2));
 				weUser.setWe_user_nick(map.get(3));
 				
@@ -158,5 +171,22 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 			}
 			throw e;
 		}
+	}
+
+	@Override
+	public String resetPassword(Integer weUserIdx) throws Throwable {
+		if (weUserIdx == null) {
+			return null;
+		}
+		WeUser condition = new WeUser();
+		condition.setWe_user_idx(weUserIdx);
+		WeUser user = (WeUser) entityService.getRowEntity(condition);
+		// 승인된 회원만(승인 대기는 승인부터, 탈퇴 회원은 WE_USER_AUTH_YN이 빈 값)
+		if (user == null || !"Y".equals(user.getWe_user_auth_yn())) {
+			return null;
+		}
+		String temporary = passwordService.generateTemporaryPassword();
+		int result = loginService.updatePassword(weUserIdx, passwordService.encode(temporary), "Y");
+		return result == 1 ? temporary : null;
 	}
 }

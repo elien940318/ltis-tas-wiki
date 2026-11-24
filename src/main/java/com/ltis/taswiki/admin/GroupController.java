@@ -205,6 +205,40 @@ public class GroupController {
 	}
 
 	/**
+	 * 회원 비밀번호 초기화 (R-034: 비밀번호 찾기(메일) 대신 관리자 초기화). 임시 비밀번호를 응답으로 한 번만 돌려주고
+	 * 저장·로그하지 않는다. 회원은 다음 로그인 때 비밀번호를 바꿔야 한다(PasswordChangeRequiredInterceptor).
+	 * 보안 설정(/admin/** 등급 9)과 별도로 여기서도 관리자 등급을 확인한다.
+	 * @return json_ (result: SUCCESS | FAIL | FORBIDDEN, tempPassword)
+	 */
+	@RequestMapping(value="/admin/user/resetPassword", method = RequestMethod.POST)
+	public ModelAndView resetUserPassword(@LoginUser MemberSessionVo loginUser, @RequestParam("weUserIdx") Integer weUserIdx,
+			HttpServletResponse response) throws Throwable {
+		Map<String, Object> param = new HashMap<String, Object>();
+
+		if(loginUser == null || loginUser.getWeGrade() == null || loginUser.getWeGrade() < 9) {
+			response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+			param.put("result", "FORBIDDEN");
+			param.put("rtnMsg", "권한이 없습니다.");
+			return new ModelAndView("json_").addObject("param", param);
+		}
+
+		String temporary = adminUserService.resetPassword(weUserIdx);
+		// 비밀번호 값은 남기지 않는다(R-024)
+		logger.info("비밀번호 초기화 : weUserIdx=" + weUserIdx + ", 결과=" + (temporary != null) + ", 처리자=" + loginUser.getWeUserIdx());
+
+		if(temporary != null) {
+			param.put("result", "SUCCESS");
+			param.put("tempPassword", temporary);
+			param.put("rtnMsg", "비밀번호를 초기화했습니다. 회원은 다음 로그인 때 비밀번호를 바꿔야 합니다.");
+		} else {
+			param.put("result", "FAIL");
+			param.put("rtnMsg", "승인된 회원이 아닙니다.");
+		}
+
+		return new ModelAndView("json_").addObject("param", param);
+	}
+
+	/**
 	 * @param weUser
 	 * @return
 	 */

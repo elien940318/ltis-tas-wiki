@@ -16,7 +16,6 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.ltis.taswiki.framework.exception.GliderwikiException;
 import com.ltis.taswiki.framework.util.Base64Coder;
-import com.ltis.taswiki.framework.util.SecretKeyPBECipher;
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.web.system.SessionService;
 import com.ltis.taswiki.web.vo.MemberSessionVo;

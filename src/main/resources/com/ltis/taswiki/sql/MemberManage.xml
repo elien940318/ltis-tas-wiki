@@ -21,8 +21,7 @@
 		       a.we_user_id as weUserId,
 		       a.we_user_name as weUserName,
 		       a.we_user_nick as weUserNick,
-		       a.we_user_key as weUserKey,
-		       a.we_user_pwd as weUserPwd,
+		       a.we_user_pwd_reset_yn as weUserPwdResetYn,
 		       a.we_user_auth_yn as weUserAuthYn,
 		       b.we_user_email as weUserEmail,
 		       b.we_user_site as weUserSite,
@@ -36,6 +35,24 @@
 		AND    b.we_away_yn = 'N'
 		AND    a.we_user_id = #{we_user_id}
 	</select>
+
+	<!-- R-018: 로그인 비교용 비밀번호 저장 값. 세션 객체(getRowWeUserById)에는 담지 않는다 -->
+	<select id="MemberManage.getLoginPassword" parameterType="String" resultType="String">
+		SELECT /* MemberManage.getLoginPassword */
+		       a.we_user_pwd
+		FROM   we_user a, we_profile b
+		WHERE  a.we_user_idx = b.we_user_idx
+		AND    b.we_away_yn = 'N'
+		AND    a.we_user_id = #{userId}
+	</select>
+
+	<!-- R-018, R-034: 비밀번호 저장 값과 변경 필요 플래그(Y: 관리자 초기화, 다음 로그인 때 변경) -->
+	<update id="MemberManage.updatePassword" parameterType="map">
+		UPDATE we_user /* MemberManage.updatePassword */
+		SET    WE_USER_PWD = #{pwd},
+		       WE_USER_PWD_RESET_YN = #{resetYn}
+		WHERE  WE_USER_IDX = #{userIdx}
+	</update>
 
 
 
@@ -175,7 +192,6 @@
 		UPDATE  we_user  /* MemberManage.updateAwayUser - 회원탈퇴 */
 		SET     WE_USER_NAME = '' ,
 				WE_USER_NICK = '' ,
-				WE_USER_KEY = '' ,
 				WE_USER_PWD = '' ,
 				WE_USER_AUTH_YN = '' ,
 				WE_USER_AUTH = ''
@@ -202,14 +218,15 @@
 	</update>
 
     <!-- 회원 정보를 일괄처리한다. (입력) -->
-	<update id="MemberManage.insertUser" parameterType="Integer">
+	<!-- parameterType은 weUser(전에는 Integer라 MyBatis 3.5에서 문자열 아이디를 Integer로 바꾸다 ClassCastException, R-018 검증 중 발견) -->
+	<update id="MemberManage.insertUser" parameterType="weUser">
 		INSERT INTO WE_USER 
 		(
 		WE_USER_ID, 
 		WE_USER_NAME, 
 		WE_USER_NICK, 
-		WE_USER_KEY, 
 		WE_USER_PWD, 
+		WE_USER_PWD_RESET_YN, 
 		WE_USER_JOIN_DATE, 
 		WE_USER_AUTH_YN, 
 		WE_USER_AUTH_DATE
@@ -219,8 +236,8 @@
 		#{we_user_id}, 
 		#{we_user_name}, 
 		#{we_user_nick}, 
-		'lcXEywSaKQqRsmxBwUqBasqiBLGRzqZFNLAzNaxwDMGkEtMhoGUwnSVQlaVJwwWgLdRMoEdOmrtGGwRpMdTsnNovVbhrYdPpLCzvFFXateXklcTRpFfQBxhabVilcJAg', -- 암호화키
-		'URV48pFKmWw=', -- 1111
+		#{we_user_pwd}, -- R-018: 초기 비밀번호(1111)의 BCrypt 값. 전에는 고정 키·암호문
+		'Y', -- R-034: 첫 로그인 때 변경
 		NOW(),
 		'Y', 
 		NOW()

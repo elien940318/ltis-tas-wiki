@@ -1,6 +1,6 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-24 (Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
+최종 갱신: 2026-11-24 (비밀번호 BCrypt·계정 R-018·R-034 `02_plan/09_security/27-bcrypt-account.md`; Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
@@ -48,9 +48,18 @@
 - **메일 기능이 없다.** 가입 인증 메일, 비밀번호 찾기, 관리자 메일 설정, Active Key 다운로드를 모두 제거했다(사내 내부망 전용). `javax.mail` 의존성도 없다.
 - 가입(`POST /registUser`)하면 `WE_USER_AUTH_YN = 'N'`(승인 대기)으로 저장된다. 관리자가 회원 관리 화면의 회원 상세에서 "승인"을 누르면 `POST /admin/user/approve`가 `'Y'`로 바꾸고, 같은 트랜잭션에서 기본 그룹(1번)에 넣는다(보안 설정 `leastLevel(9)`과 컨트롤러의 등급 확인. 그룹 가입은 2026-11-23 R-038에서 추가).
 - 승인 대기 계정이 로그인하면 `GliderwikiAuthenticationProvider`가 `DisabledException`으로 알리고, 첫 화면이 "관리자 승인을 기다리는 계정입니다"를 보여 준다.
-- 비밀번호를 잊은 사용자는 관리자가 초기화한다(R-034, 6단계 예정. 그 전에는 방법이 없다). 아이디 찾기(`POST /api/account/find-id`)는 남아 있다.
+- 비밀번호를 잊은 사용자는 관리자가 초기화한다(아래 "비밀번호와 계정"). 아이디 찾기(`POST /api/account/find-id`, 닉네임 + 비밀번호)는 남아 있다.
 - `CommonService.getUserInfo`는 승인된 회원만 조회한다. 승인 대기 회원을 다뤄야 하는 곳(관리자 회원 상세)은 `entityService`로 직접 조회한다.
 - 로그인 계정은 나중에 다른 프로젝트의 계정과 연동한다(R-035, 방식 미정).
+
+## 비밀번호와 계정 (2026-11-24, R-018·R-034)
+- **저장 방식**: Spring Security `DelegatingPasswordEncoder`(빈 `passwordEncoder`, 기본 BCrypt). 저장 값은 `{bcrypt}$2a$10$…`(68자, `WE_USER_PWD VARCHAR(100)`). 비밀번호를 만들고 비교하는 코드는 모두 **`PasswordService`**(`encode`·`matches`)를 쓴다. 저장 값이 비어 있으면(탈퇴 회원 등) 비교하지 않고 불일치. 전에는 회원별 키(`WE_USER_KEY`)로 `PBEWithMD5AndDES` 암호화해 복호화할 수 있었다. 기존 값은 Flyway `V2__bcrypt_passwords`가 변환했고 키 컬럼은 없다.
+- **세션에는 비밀번호가 없다**: 세션 객체 `MemberSessionVo`에는 저장 값·키를 담지 않는다. 비교할 때는 `LoginService.getLoginPassword(아이디)`(`MemberManage.getLoginPassword`, 탈퇴하지 않은 회원)로 따로 읽는다.
+- **자동 로그인(remember-me)**: `TokenBasedRememberMeServices`. 쿠키 서명 = 아이디·만료·**회원의 비밀번호 저장 값**·키. 키는 `rememberMeKey` 빈(환경 변수 `TASWIKI_REMEMBER_ME_KEY`, 32자 이상, 없으면 기동마다 무작위 + WARN → 재시작하면 자동 로그인이 풀림). 비밀번호를 바꾸면 기존 쿠키가 무효. 전에는 키 `gliderWikiUser` 하드코딩 + 모든 회원 같은 상수(`PASSWORD`)라 아이디만 알면 쿠키를 위조할 수 있었다.
+- **아이디**: 형식을 강제하지 않고 허용 문자·길이만 검사한다(`PasswordService.USER_ID_PATTERN`: 영문 소문자·숫자·`.`·`_`·`-`·`@`, 4~50자. 2026-11-24 사용자 결정, 예상 형식 `meta_kcg_01`). 가입·중복 확인·엑셀 일괄 등록·초기 관리자는 **소문자로 저장**한다(로그인이 소문자로 조회). 프로필 이메일(`WE_USER_EMAIL`)은 아이디에 `@`가 있을 때만 채운다. 기존 이메일 아이디는 그대로 로그인한다.
+- **관리자 비밀번호 초기화**: 회원 관리의 회원 상세(승인된 회원) "비밀번호 초기화" → `POST /admin/user/resetPassword`(등급 9, 보안 설정과 컨트롤러 양쪽). 12자 무작위 임시 비밀번호를 BCrypt로 저장하고 `WE_USER_PWD_RESET_YN='Y'`. 임시 비밀번호는 응답으로 한 번만 관리자 화면(prompt)에 보이고 저장·로그하지 않는다. 로그는 대상·처리자 번호만.
+- **첫 로그인 때 변경 강제**: `WE_USER_PWD_RESET_YN='Y'`(세션 객체 `weUserPwdResetYn`)인 회원은 `PasswordChangeRequiredInterceptor`(MVC 인터셉터)가 막는다. 허용은 `/user/password`(변경 화면·저장)와 `/menu/**`(레이아웃 조각)뿐. 그 밖의 GET 화면은 `/user/password`로 이동, `/api/**`는 403 `PASSWORD_CHANGE_REQUIRED`, 그 밖의 요청은 403. 저장(`POST /user/password`: 현재 비밀번호 확인, 새 비밀번호 6자 이상·현재와 다름)하면 DB와 세션 객체의 플래그가 `N`이 된다. 엑셀 일괄 등록 회원도 초기 비밀번호 `1111`에 플래그 `Y`로 만든다.
+- 비밀번호 규칙은 6자 이상(가입·프로필·변경 화면과 서버)만 있다. 다른 환경의 계정은 옮기지 않았다(사용자가 나중에 처리).
 
 ## 트랜잭션 (2026-11-23, R-040)
 - 트랜잭션 관리자는 `DataSourceTransactionManager` 하나다. 공간·게시판·메인 서비스는 선언 방식(`@Transactional`), 위키 저장·수정, 내 정보 수정·탈퇴, 관리자 일괄 등록·위키 삭제, 가입·승인은 프로그램 방식(`tx.getTransaction()`)이다.
@@ -134,7 +143,7 @@
 - 2026-11-24 이전에 웹앱 폴더에 올라간 파일은 재배포 때 지워졌다(DB 행만 남아 이미지가 404일 수 있음).
 
 ## 로그 규칙 (2026-11-23, R-024)
-- 비밀번호(평문·암호문), 비밀번호 키(`WE_USER_KEY`), 메일 키, `activeKey`, 회원 인증 코드, 메일 본문을 로그에 남기지 않는다. debug 레벨도 마찬가지다. 지금 비밀번호는 키로 복호화할 수 있어서 암호문과 키도 평문과 같게 취급한다.
+- 비밀번호(평문·저장 값), 임시 비밀번호, 자동 로그인 키, 메일 키, `activeKey`, 회원 인증 코드, 메일 본문을 로그에 남기지 않는다. debug 레벨도 마찬가지다. 지금 비밀번호는 키로 복호화할 수 있어서 암호문과 키도 평문과 같게 취급한다.
 - SQL·파라미터 값을 로그에 남기지 않는다. 5단계에서 log4jdbc를 지웠다(그 전에는 `jdbc.*` 로거를 off로 두었다. 2026-11-23 R-033, 가입 실패 시 비밀번호 키가 남았음). SQL 오류는 MyBatis·Spring 예외로 앱 로그에 남는다. MyBatis 매퍼 로거(`com.ltis.taswiki` 아래 debug)를 켜면 파라미터가 찍히므로 로컬에서만 켜고 커밋하지 않는다.
 
 ## 로컬 개발 환경

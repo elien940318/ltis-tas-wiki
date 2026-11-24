@@ -34,6 +34,20 @@ public class LoginDaoImpl extends AutowiredSqlSessionDaoSupport implements Login
 		return sessionVo;
 	}
 
+	@Override
+	public String getLoginPassword(String userId) throws Throwable {
+		return getSqlSession().selectOne("MemberManage.getLoginPassword", userId);
+	}
+
+	@Override
+	public int updatePassword(int userIdx, String encodedPassword, String resetYn) throws Throwable {
+		java.util.Map<String, Object> param = new java.util.HashMap<String, Object>();
+		param.put("userIdx", userIdx);
+		param.put("pwd", encodedPassword);
+		param.put("resetYn", resetYn);
+		return getSqlSession().update("MemberManage.updatePassword", param);
+	}
+
 
 	
 }

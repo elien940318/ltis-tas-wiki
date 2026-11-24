@@ -4,7 +4,7 @@
 |---|---|
 | 요구사항 | R-023 (3단계 범위. Flyway는 5단계) |
 | 계획 | `02_plan/06_iac/13-remove-web-installer.md` |
-| 이후 변경 | `24-spring-boot`(Flyway 도입: 스키마 원본 SQL과 인스톨러 SQL을 `V1__baseline.sql`로 합치고 지움, 초기 관리자를 Flyway 다음에 실행, `schema-management.md` 새로 씀) |
+| 이후 변경 | `24-spring-boot`(Flyway 도입: 스키마 원본 SQL과 인스톨러 SQL을 `V1__baseline.sql`로 합치고 지움, 초기 관리자를 Flyway 다음에 실행, `schema-management.md` 새로 씀), `27-bcrypt-account`(초기 관리자 비밀번호를 BCrypt로, 아이디 소문자 저장) |
 | 검증 | `04_verify/06_iac/13-remove-web-installer.md` |
 | 구현일 | 2026-11-23 |
 

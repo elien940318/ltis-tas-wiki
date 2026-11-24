@@ -1,6 +1,6 @@
 # 스키마 관리와 새 DB 준비 (현재 기준)
 
-최종 갱신: 2026-11-24 (R-039: Flyway 도입, `02_plan/03_architecture/24-spring-boot.md` 5-3. 이전: R-023 웹 인스톨러 제거)
+최종 갱신: 2026-11-24 (R-018: V2 비밀번호 BCrypt 변환, `02_plan/09_security/27-bcrypt-account.md`. 이전: R-039 Flyway 도입 `24-spring-boot` 5-3, R-023 웹 인스톨러 제거)
 
 DB 스키마와 기본 데이터는 **Flyway**가 관리한다. 앱이 기동할 때 Spring Boot가 Flyway를 실행해 아직 적용하지 않은 스크립트를 적용한다. 따로 SQL을 실행하는 단계는 없다.
 
@@ -18,6 +18,7 @@ DB 스키마와 기본 데이터는 **Flyway**가 관리한다. 앱이 기동할
 | 파일 | 내용 |
 |---|---|
 | `db/migration/V1__baseline.sql` | **기준선**. 전체 테이블 DDL(utf8, 외래 키 없음) + 기본 데이터(메뉴, 기본 공간·그룹, 코드 값). 웹 인스톨러 시절의 `table_definition_utf-8.sql`과 `data_insert.sql`을 이어 붙였고, 그 뒤의 변경 SQL 2개(`migration/20261122_hide_alarm_menu.sql`, `20261123_approved_users_default_group.sql`)가 반영돼 있다. 원본 SQL 파일들은 지웠다(git 이력에 있음) |
+| `com.ltis.taswiki.install.migration.V2__bcrypt_passwords` (자바) | **비밀번호 BCrypt 변환**(R-018, 2026-11-24). `WE_USER_PWD`를 `VARCHAR(100)`으로, `WE_USER_PWD_RESET_YN CHAR(1) NOT NULL DEFAULT 'N'`(관리자 초기화 뒤 변경 필요, R-034) 추가, 회원마다 키로 옛 암호문을 복호화해 BCrypt로 다시 저장, `WE_USER_KEY` 삭제. 비밀번호가 비었거나 복호화하지 못한 회원은 비밀번호를 비운다(로그인 불가, 관리자 초기화로 복구, 로그에 회원 번호). 스프링 빈(`@Component`)이라 Spring Boot가 Flyway에 넘긴다. MySQL DDL이라 트랜잭션 밖에서 실행된다(중간에 실패하면 `flyway_schema_history`의 실패 행을 정리하고 백업으로 되돌린 뒤 다시 기동) |
 | `docker/flyway-dev/R__dev_seed.sql` | **로컬 개발 계정**(반복 마이그레이션). WAR에 들어가지 않고, 로컬 compose의 앱 서비스만 `SPRING_FLYWAY_LOCATIONS`로 이 폴더를 더한다. 내용은 `01_planning/06_iac/local-dev-environment.md` "개발 계정" |
 
 기본 데이터는 1번 사용자를 공간·그룹을 만든 사람과 기본 그룹 회원으로 참조한다. 그래서 **관리자는 1번 사용자**여야 한다. 외래 키가 없어서 기본 데이터를 먼저 넣고 관리자를 나중에 만든다.
@@ -42,11 +43,11 @@ DB 스키마와 기본 데이터는 **Flyway**가 관리한다. 앱이 기동할
 | `we_user`를 조회하지 못함 | 경고 로그만 남긴다 |
 
 - 값은 환경 변수 `TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD`, 없으면 JVM 시스템 속성 `taswiki.admin.id`·`taswiki.admin.password`에서 읽는다.
-- 비밀번호는 회원 가입과 같은 방식으로 저장한다(128자 키 + `SecretKeyPBECipher`). R-018(6단계)에서 BCrypt로 바꿀 때 함께 고친다.
-- 비밀번호와 키는 로그에 남기지 않는다. 아이디는 남긴다.
+- 비밀번호는 회원 가입과 같은 방식(`PasswordService`, BCrypt)으로 저장한다(2026-11-24 R-018. 전에는 128자 키 + PBE). 아이디는 소문자로 저장한다(로그인이 소문자로 조회, R-034).
+- 비밀번호는 로그에 남기지 않는다. 아이디는 남긴다.
 
 ## 스키마를 바꿀 때
-1. `src/main/resources/db/migration/V<다음 번호>__<내용>.sql`을 새로 만든다(예: `V2__add_wiki_markdown.sql`). 맨 위 주석에 요구사항 ID와 이유를 적는다. 번호는 정수로 이어서 붙인다.
+1. `src/main/resources/db/migration/V<다음 번호>__<내용>.sql`을 새로 만든다(예: `V3__add_wiki_markdown.sql`). SQL로 할 수 없는 변환(예: V2의 비밀번호 복호화)은 `com.ltis.taswiki.install.migration`에 `BaseJavaMigration`을 상속한 `@Component` 클래스 `V<번호>__<내용>`으로 만든다. 맨 위 주석에 요구사항 ID와 이유를 적는다. 번호는 정수로 이어서 붙인다.
 2. 새 DB와 기존 DB가 같은 파일을 실행하므로 다른 SQL 파일을 같이 고칠 필요가 없다.
 3. **이미 커밋한 V 파일은 고치지 않는다.** 체크섬이 바뀌면 그 파일을 적용한 DB에서 앱이 뜨지 않는다(Flyway 검증 실패). 고칠 것이 있으면 새 V 파일을 만든다.
 4. 로컬 DB에 적용(앱 재시작)하고, 작업 문서(02_plan·04_verify)의 회귀 범위에 D2를 넣는다. 빈 DB에서도 기동해 본다.

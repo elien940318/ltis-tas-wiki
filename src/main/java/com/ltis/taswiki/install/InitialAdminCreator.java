@@ -15,8 +15,7 @@ import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.ltis.taswiki.framework.util.SecretKeyPBECipher;
-import com.ltis.taswiki.framework.util.StringUtil;
+import com.ltis.taswiki.web.login.service.PasswordService;
 
 /**
  * 초기 관리자 계정을 만든다 (웹 인스톨러를 대체, R-023).
@@ -54,6 +53,9 @@ public class InitialAdminCreator {
 	@Autowired
 	private PlatformTransactionManager transactionManager;
 
+	@Autowired
+	private PasswordService passwordService;
+
 	@PostConstruct
 	public void createIfNoUser() {
 		JdbcTemplate jdbc = new JdbcTemplate(dataSource);
@@ -73,7 +75,7 @@ public class InitialAdminCreator {
 		}
 
 		String id = setting(ENV_ADMIN_ID, PROP_ADMIN_ID);
-		final String adminId = (id == null) ? null : id.trim();
+		final String adminId = PasswordService.normalizeUserId(id); // R-034: 로그인이 소문자로 조회한다
 		final String adminPassword = setting(ENV_ADMIN_PASSWORD, PROP_ADMIN_PASSWORD);
 
 		if (adminId == null || adminPassword == null) {
@@ -82,20 +84,16 @@ public class InitialAdminCreator {
 			return;
 		}
 
-		final String passKey = StringUtil.stringBuffersChars(128);
-		final String encrypted = SecretKeyPBECipher.setUserPassword(adminPassword, passKey);
-		if (encrypted == null || encrypted.length() == 0) {
-			logger.error("초기 관리자: 비밀번호를 암호화하지 못해 계정을 만들지 않았습니다");
-			return;
-		}
+		// R-018: 비밀번호는 BCrypt 저장 값(전에는 회원별 키 WE_USER_KEY로 암호화)
+		final String encrypted = passwordService.encode(adminPassword);
 
 		final JdbcTemplate tx = jdbc;
 		new TransactionTemplate(transactionManager).execute(new TransactionCallbackWithoutResult() {
 			@Override
 			protected void doInTransactionWithoutResult(TransactionStatus status) {
-				tx.update("INSERT INTO we_user (WE_USER_IDX, WE_USER_ID, WE_USER_NAME, WE_USER_NICK, WE_USER_KEY, WE_USER_PWD,"
-						+ " WE_USER_AUTH_YN, WE_USER_JOIN_DATE, WE_USER_AUTH_DATE) VALUES (?, ?, ?, ?, ?, ?, 'Y', NOW(), NOW())",
-						new Object[] { ADMIN_USER_IDX, adminId, "어드민", "ADMIN", passKey, encrypted });
+				tx.update("INSERT INTO we_user (WE_USER_IDX, WE_USER_ID, WE_USER_NAME, WE_USER_NICK, WE_USER_PWD,"
+						+ " WE_USER_AUTH_YN, WE_USER_JOIN_DATE, WE_USER_AUTH_DATE) VALUES (?, ?, ?, ?, ?, 'Y', NOW(), NOW())",
+						new Object[] { ADMIN_USER_IDX, adminId, "어드민", "ADMIN", encrypted });
 				tx.update("INSERT INTO we_profile (WE_USER_IDX, WE_USER_EMAIL, WE_AWAY_YN, WE_GRADE, WE_TECH_YN, WE_POINT,"
 						+ " WE_VISIT_DATE, WE_INS_DATE, WE_NOTI_CHECKED) VALUES (?, ?, 'N', ?, 'Y', 1, NOW(), NOW(), 'Y')",
 						new Object[] { ADMIN_USER_IDX, adminId, ADMIN_GRADE });

@@ -78,4 +78,10 @@ public interface AdminUserService {
 	 */
 	int approveUser(Integer weUserIdx, Integer approverIdx) throws Throwable;
 
+	/**
+	 * 승인된 회원의 비밀번호를 임시 비밀번호로 초기화하고 다음 로그인 때 바꾸게 한다 (R-034). 비밀번호 찾기(메일, R-033에서 삭제)의 대체.
+	 * @return 임시 비밀번호(관리자 화면에 한 번 보이고 저장·로그하지 않음). 승인된 회원이 아니면(승인 대기·탈퇴·없음) null
+	 */
+	String resetPassword(Integer weUserIdx) throws Throwable;
+
 }

@@ -29,8 +29,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
  *
  */
 public class GliderwikiUserDetailService implements UserDetailsService {
-	public static final String BLANK_PASSWORD = "PASSWORD";
-
 	private LoginService loginService;
 
 	public void setLoginService(LoginService loginService) {
@@ -40,9 +38,13 @@ public class GliderwikiUserDetailService implements UserDetailsService {
 	@Override
 	public UserDetails loadUserByUsername(String userId) throws UsernameNotFoundException, DataAccessException {
 		MemberSessionVo result;
+		String storedPassword;
 
 		try {
 			result = loginService.getRowWeUserById(userId);
+			// R-018: 비밀번호 칸에 저장 값({bcrypt}…)을 넣는다. 자동 로그인 쿠키 서명에 들어가서 비밀번호를 바꾸면 쿠키가 무효가 된다.
+			// 전에는 모든 회원이 상수 "PASSWORD"라 키만 알면 쿠키를 위조할 수 있었다. 로그인 뒤 세션의 인증 객체에서는 Spring Security가 지운다
+			storedPassword = (result == null) ? null : loginService.getLoginPassword(result.getWeUserId());
 		} catch (Throwable e) {
 			throw new GliderwikiException("로그인한 회원정보 가져오는 도중 오류발생!", e);
 		}
@@ -51,10 +53,12 @@ public class GliderwikiUserDetailService implements UserDetailsService {
 			//최종방문일 업데이트 추가
 			loginService.updateLastVisitDate(result.getWeUserIdx());
 
-			return new GliderwikiUserDetails(result.getWeUserId(), BLANK_PASSWORD, true, true, true, true, createAuthorities(result), result);
+			return new GliderwikiUserDetails(result.getWeUserId(), storedPassword == null ? "" : storedPassword,
+					true, true, true, true, createAuthorities(result), result);
 		}
 
-		return null;
+		// 자동 로그인 쿠키의 회원이 없어진 경우 등. null을 돌려주면 remember-me 처리에서 NPE가 난다
+		throw new UsernameNotFoundException("회원 정보가 없습니다");
 	}
 
 	/**

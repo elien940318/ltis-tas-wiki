@@ -246,6 +246,34 @@ $(document).ready(function() {
 	
 	
 	/**
+	 * 09. 비밀번호 초기화 (R-034: 비밀번호 찾기 대신 관리자 초기화). 임시 비밀번호는 응답으로 한 번만 받는다.
+	 * 회원은 다음 로그인 때 비밀번호를 바꿔야 한다.
+	 */
+	$("#we_user_pwd_reset").live("click", function() {
+		var userIdx = $("#we_user_idx").val();
+		if(!confirm('이 회원의 비밀번호를 임시 비밀번호로 초기화하시겠습니까?\n회원은 다음 로그인 때 비밀번호를 바꿔야 합니다.')) {
+			return;
+		}
+		$.ajax({
+			type:"POST"
+			,url:"/admin/user/resetPassword"
+			,data:{"weUserIdx":userIdx}
+			,dataType:"json"
+			,success:function(rtnObj){
+				if(rtnObj.result == 'SUCCESS') {
+					// 복사할 수 있게 prompt로 보인다. 저장하지 않으므로 창을 닫으면 다시 볼 수 없다
+					prompt(rtnObj.rtnMsg + '\n임시 비밀번호(이 창을 닫으면 다시 볼 수 없습니다):', rtnObj.tempPassword);
+				} else {
+					alert(rtnObj.rtnMsg);
+				}
+			}
+			,error:function(){
+				alert('비밀번호 초기화 중 에러가 발생했습니다. 다시 시도하세요.');
+			}
+		});
+	});
+
+	/**
 	 * 탈퇴 회원 보기 
 	 */
 	$("#awayUser").click(function() {
@@ -360,7 +388,7 @@ function callBackUserDetail(obj) {
 		if(weUser.we_user_auth_yn == 'N') {
 			inHtml += "   승인 대기 <button type=\"button\" class=\"btn-down\" id=\"we_user_auth_ok\">승인</button>";
 		} else if(weUser.we_user_auth_yn == 'Y') {
-			inHtml += "   승인 완료";
+			inHtml += "   승인 완료 <button type=\"button\" class=\"btn-down\" id=\"we_user_pwd_reset\">비밀번호 초기화</button>"; // R-034
 		}
 		inHtml += "        </td>";
 		inHtml += "    </tr>";

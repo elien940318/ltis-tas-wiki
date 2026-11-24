@@ -36,14 +36,10 @@ public class MemberSessionVo extends BaseObjectBean {
 	private String weUserName;
 
 	/**
-	 * 회원 비밀번호 키
+	 * 관리자가 비밀번호를 초기화해 다음 로그인 때 바꿔야 하면 Y (R-034).
+	 * 비밀번호 저장 값과 키는 세션 객체에 담지 않는다(R-018, 전에는 weUserKey·weUserPwd가 있었다)
 	 */
-	private String weUserKey;
-
-	/**
-	 * 회원 비밀번호
-	 */
-	private String weUserPwd;
+	private String weUserPwdResetYn;
 
 	/**
 	 * 회원 닉네임
@@ -147,32 +143,17 @@ public class MemberSessionVo extends BaseObjectBean {
 		this.weUserName = weUserName;
 	}
 
-	/**
-	 * @return the weUserKey
-	 */
-	public String getWeUserKey() {
-		return weUserKey;
+	public String getWeUserPwdResetYn() {
+		return weUserPwdResetYn;
 	}
 
-	/**
-	 * @param weUserKey the weUserKey to set
-	 */
-	public void setWeUserKey(String weUserKey) {
-		this.weUserKey = weUserKey;
+	public void setWeUserPwdResetYn(String weUserPwdResetYn) {
+		this.weUserPwdResetYn = weUserPwdResetYn;
 	}
 
-	/**
-	 * @return the weUserPwd
-	 */
-	public String getWeUserPwd() {
-		return weUserPwd;
-	}
-
-	/**
-	 * @param weUserPwd the weUserPwd to set
-	 */
-	public void setWeUserPwd(String weUserPwd) {
-		this.weUserPwd = weUserPwd;
+	/** 비밀번호를 바꿔야 하는 상태인지 (R-034) */
+	public boolean isPasswordChangeRequired() {
+		return "Y".equals(weUserPwdResetYn);
 	}
 
 	/**

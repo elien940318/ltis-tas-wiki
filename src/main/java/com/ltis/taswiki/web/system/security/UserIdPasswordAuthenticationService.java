@@ -16,8 +16,8 @@ import com.ltis.taswiki.framework.exception.AuthenticationNotException;
 import com.ltis.taswiki.framework.exception.PasswordMismatchException;
 import com.ltis.taswiki.framework.exception.UserNotFoundException;
 import com.ltis.taswiki.framework.util.StringUtil;
-import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.login.service.LoginService;
+import com.ltis.taswiki.web.login.service.PasswordService;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,6 +39,9 @@ public class UserIdPasswordAuthenticationService implements AuthenticationServic
 	LoginService loginService;
 
 	@Autowired
+	PasswordService passwordService;
+
+	@Autowired
 	MessageSourceAccessor messages;
 
 	@Override
@@ -49,18 +52,15 @@ public class UserIdPasswordAuthenticationService implements AuthenticationServic
 
 		userId = userId.toLowerCase();
 
-		WeUser weUser = new WeUser(userId, password);
 		MemberSessionVo result = loginService.getRowWeUserById(userId);
 
 		if (result == null) {
 			throw new UserNotFoundException(messages.getMessage("account.authenticationFailure"));
 		}
 
-		String passKey = result.getWeUserKey();
-		String pwd = loginService.getEncryptPassword(passKey, weUser.getWe_user_pwd());
-
 		if (StringUtil.strNull(result.getWeUserAuthYn()).equals("Y")) {
-			if (!result.getWeUserPwd().equals(pwd)) {
+			// R-018: 저장 값(BCrypt)과 비교한다. 저장 값은 세션 객체에 담지 않으므로 따로 조회한다
+			if (!passwordService.matches(password, loginService.getLoginPassword(userId))) {
 				throw new PasswordMismatchException(messages.getMessage("account.passwordmismatch"));
 			}
 		} else {

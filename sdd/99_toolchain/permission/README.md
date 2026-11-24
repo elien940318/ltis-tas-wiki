@@ -20,7 +20,7 @@ grep -c '^OK ' result.txt; grep '^!!' result.txt     # 38, 없음
 ```
 판정(2026-11-23 기준): 조회 표는 stranger 403(다른 공간 경로는 모두 404), viewer는 보기만, editor는 보기·수정, owner·admin은 모두(공간 설정 화면은 보안 설정의 등급 3 규칙 때문에 등급 1인 owner도 403). 변경 행렬 `OK` 38·`!!` 0. 목록은 stranger 칸이 비어 있음(`/user/myspace`는 본인이 가입 신청한 공간이라 나오는 것이 정상).
 
-- **DB 전제**: `setup.sql`이 회원 3·4·5번과 공간 2번을 번호를 지정해 넣으므로, 백업은 회원 1·2번과 공간 1번만 있는 DB(시드 상태)여야 한다. 개발 DB에 시험하며 남은 회원·공간이 있으면 `setup.sql`이 중복 키로 실패하고 시험 회원 로그인이 `/user/null`로 이동한다. 그때는 시드 SQL(`src/main/resources/db/migration/V1__baseline.sql` + `docker/flyway-dev/R__dev_seed.sql`, 앞에 기존 테이블 `DROP`. `flyway_schema_history`는 지우지 않는다)을 이어 붙인 파일을 백업 인자로 주고, 끝난 뒤 원래 백업을 따로 되돌린다(2026-11-24. 5-3 Flyway 전에는 initdb SQL 4개).
+- **DB 전제**: `setup.sql`이 회원 3·4·5번과 공간 2번을 번호를 지정해 넣으므로, 백업은 회원 1·2번과 공간 1번만 있는 DB(시드 상태)여야 한다. 개발 DB에 시험하며 남은 회원·공간이 있으면 `setup.sql`이 중복 키로 실패하고 시험 회원 로그인이 `/user/null`로 이동한다. 그때는 시드 SQL(`src/main/resources/db/migration/V1__baseline.sql` + V2의 스키마 변경 3줄(`WE_USER_PWD` VARCHAR(100), `WE_USER_PWD_RESET_YN` 추가, `WE_USER_KEY` 삭제. `V2__bcrypt_passwords`는 자바라 SQL 파일이 없다, 2026-11-24 R-018) + `docker/flyway-dev/R__dev_seed.sql`, 앞에 기존 테이블 `DROP`. `flyway_schema_history`는 지우지 않는다)을 이어 붙인 파일을 백업 인자로 주고, 끝난 뒤 원래 백업을 따로 되돌린다(2026-11-24. 5-3 Flyway 전에는 initdb SQL 4개).
 - 위키·글·댓글·첨부·가입 신청·템플릿 번호는 `all.sh`가 만든 뒤 조회해서 `read.sh`·`write.sh`에 넘긴다(전에는 3·1번으로 고정이라 DB에 위키가 2개일 때만 맞았다, 2026-11-24).
 - **`MSYS_NO_PATHCONV=1`을 켜고 실행하지 않는다.** 쿠키 파일 경로 `/tmp/space-permission`을 curl(Windows 프로그램)과 awk(Git Bash)가 서로 다른 폴더로 읽어 CSRF 토큰이 빠지고 쓰기 요청이 403이 된다.
 - 첨부 내려받기는 가짜 첨부(`/x/r043.txt`)라 권한 통과 뒤 파일이 없다는 로그가 남는다(정상).

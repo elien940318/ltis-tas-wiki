@@ -55,6 +55,8 @@ services:
       # 사용자가 한 명도 없는 DB에서만 관리자(1번 사용자)를 만든다(InitialAdminCreator, R-023). 로컬은 개발 계정 시드가 만들어서 보통 비워 둔다
       TASWIKI_ADMIN_ID: "${TASWIKI_ADMIN_ID:-}"
       TASWIKI_ADMIN_PASSWORD: "${TASWIKI_ADMIN_PASSWORD:-}"
+      # 자동 로그인(remember-me) 쿠키 서명 키(R-018). 비우면 앱을 시작할 때마다 무작위 키(재시작하면 자동 로그인이 풀림). 32자 이상
+      TASWIKI_REMEMBER_ME_KEY: "${TASWIKI_REMEMBER_ME_KEY:-}"
     ports:
       - "${APP_PORT:-8080}:8080"
       - "127.0.0.1:${DEBUG_PORT:-8000}:8000"   # 디버거 포트는 이 PC에서만 접근 가능

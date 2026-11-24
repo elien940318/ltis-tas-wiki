@@ -43,6 +43,10 @@ docker-compose.yml
 | `admin@taswiki.local` | `taswiki1234` | 9 (관리자) | 관리자 기능 |
 | `user@taswiki.local` | `taswiki1234` | 1 | 다른 사용자 역할 (공감, 인맥 추가, 공간 가입 등 사용자 간 기능 확인) |
 
+- 비밀번호는 BCrypt 저장 값으로 시드에 들어 있다(R-018, 2026-11-24). Flyway 이전부터 있던 개발 DB의 계정은 `V2__bcrypt_passwords`가 같은 비밀번호로 변환했다.
+- 아이디는 이메일이 아니어도 된다(영문·숫자·`. _ - @` 4~50자, 예: `meta_kcg_01`, R-034).
+- 자동 로그인 쿠키 키는 `.env`의 `TASWIKI_REMEMBER_ME_KEY`(32자 이상)로 줄 수 있다. 비우면 앱을 다시 시작할 때 자동 로그인이 풀린다.
+
 ## IDE (VS Code)
 - Eclipse 없이 VS Code로 실행·디버깅한다(`04-vscode-run`). 로컬 JDK는 필요 없다.
 - `.vscode/tasks.json`의 작업이 docker compose를 실행한다. `launch.json`은 앱 컨테이너 JVM의 JDWP 포트(`127.0.0.1:8000`)에 디버거를 붙인다.

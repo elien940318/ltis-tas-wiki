@@ -26,7 +26,7 @@ import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeFile;
 import com.ltis.taswiki.web.domain.WeProfile;
 import com.ltis.taswiki.web.domain.WeUser;
-import com.ltis.taswiki.web.login.service.LoginService;
+import com.ltis.taswiki.web.login.service.PasswordService;
 import com.ltis.taswiki.web.user.dao.UserProfileDao;
 import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.ProfileVo;
@@ -62,7 +62,7 @@ public class UserProfileServiceImpl implements UserProfileService {
 	private CommonService commonService;
 	
 	@Autowired
-	private LoginService loginService;
+	private PasswordService passwordService;
 
 	@Autowired
 	private UserProfileDao userProfileDao;
@@ -90,17 +90,15 @@ public class UserProfileServiceImpl implements UserProfileService {
 		
 		// 비밀번호가 새로 입력 된 경우 비밀번호까지 암호화 해야 한다. 
 		if(!profileVo.getUserPassword().equals("") && !profileVo.getWeUserPwd().equals("")){
-			// 현재 넘어온 키로 현재 비밀번호를 암호화 한다. 
-			String passKey = weUser.getWe_user_key();
-			String password = loginService.getEncryptPassword(passKey, profileVo.getUserPassword());
-			
-			
-			// 사용자가 입력한 현재 비밀번호와 DB에서 가져온 값과 같은가 판단한다.
-			if(password.equals(weUser.getWe_user_pwd())) {
-				// 넘어온 새 비밀번호로 암호화 한다. 
+			// R-018: 사용자가 입력한 현재 비밀번호를 저장 값(BCrypt)과 비교하고, 새 비밀번호를 BCrypt로 저장한다
+			if(passwordService.matches(profileVo.getUserPassword(), weUser.getWe_user_pwd())) {
+				if (!PasswordService.isValidNewPassword(profileVo.getWeUserPwd())) {
+					rtnObject.setRtnResult(-4);
+					rtnObject.setRtnMsg("새 비밀번호를 " + PasswordService.MIN_PASSWORD_LENGTH + "자 이상 입력하세요.");
+					return rtnObject;
+				}
 				logger.debug("비밀번호 새로 세팅");
-				String newPassword = loginService.getEncryptPassword(passKey, profileVo.getWeUserPwd());			
-				weUser.setWe_user_pwd(newPassword);
+				weUser.setWe_user_pwd(passwordService.encode(profileVo.getWeUserPwd()));
 			} else {
 				logger.error("***회원 프로필 비밀번호 입력 에러");
 				rtnObject.setRtnResult(-3);

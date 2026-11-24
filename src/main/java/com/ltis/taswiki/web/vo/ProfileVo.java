@@ -34,12 +34,7 @@ public class ProfileVo extends BaseObjectBean {
 	private String weUserName;
 	
 	/**
-	 * WE_USER.we_user_key
-	 */
-	private String weUserKey;
-	
-	/**
-	 * WE_USER.we_user_pwd
+	 * 새 비밀번호(프로필 변경 화면 입력값, 평문. 저장할 때 PasswordService.encode)
 	 */
 	private String weUserPwd;
 	
@@ -139,20 +134,6 @@ public class ProfileVo extends BaseObjectBean {
 	 */
 	public void setWeUserName(String weUserName) {
 		this.weUserName = weUserName;
-	}
-
-	/**
-	 * @return the weUserKey
-	 */
-	public String getWeUserKey() {
-		return weUserKey;
-	}
-
-	/**
-	 * @param weUserKey the weUserKey to set
-	 */
-	public void setWeUserKey(String weUserKey) {
-		this.weUserKey = weUserKey;
 	}
 
 	/**

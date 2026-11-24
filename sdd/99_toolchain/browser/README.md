@@ -16,12 +16,13 @@ bash sdd/99_toolchain/browser/run.sh main      # 관리자: 로그인, 위키 �
 # rest에는 main에서 만든 위키 번호와 join에서 가입한 회원 번호가 필요하다
 docker compose exec -T mysql mysql -uroot -ppass glider -N -e "select max(we_wiki_idx) from we_wiki where we_wiki_title like 'r026%'; select we_user_idx from we_user where we_user_id='r026@taswiki.test'"
 bash sdd/99_toolchain/browser/run.sh rest WIKI=<위키 번호> NEWUSER=<회원 번호>   # 첨부 삭제, 위키 수정, 댓글, 리비전 되돌리기, 가입 승인, 첫 화면 로그아웃, 새 회원 로그인, 토큰이 바뀐 뒤 열려 있던 화면의 AJAX
+bash sdd/99_toolchain/browser/run.sh account NEWUSER=<회원 번호>   # (rest 다음) 관리자 회원 상세의 비밀번호 초기화, 임시 비밀번호 로그인 → 변경 화면으로만 이동, 비밀번호 변경, 새 비밀번호 로그인 (2026-11-24 R-034)
 
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
 ```
 - 업로드한 파일은 데이터 폴더(앱 컨테이너 `/data/real`, 볼륨 `app-data`)에 남는다. 앱을 다시 빌드해도 남으므로 필요하면 지운다(5단계, R-030).
 - compose 프로젝트 이름이 달라 네트워크 이름이 `ltis-tas-wiki_default`가 아니면 `NET=<네트워크> bash .../run.sh ...`.
-- 판정 예(2026-11-23): join 3건, main 14건, rest 10건 모두 "403 또는 토큰 없음 0".
+- 판정 예(2026-11-24): join 3건, main 14건, rest 10건, account 6건 모두 "403 또는 토큰 없음 0", 콘솔·페이지 오류 0.
 
 ## 고칠 때
 화면의 선택자(`#saveWiki`, `#okBtn` 등)에 의존한다. 화면을 React로 옮기면(7단계) 시나리오를 새로 쓴다.

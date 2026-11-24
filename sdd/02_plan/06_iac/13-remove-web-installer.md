@@ -5,7 +5,7 @@
 | 요구사항 | R-023 (`01_planning/01_feature/requirements.md`) |
 | 로드맵 | 3단계 "Boot 이전 사전 정리"의 세 번째 작업. Flyway는 5단계(2026-11-23 사용자 결정) |
 | 상태 | 완료 (2026-11-23) |
-| 이후 변경 | `24-spring-boot`(Flyway 도입: 스키마 원본 SQL과 인스톨러 SQL을 `V1__baseline.sql`로 합치고 지움, 초기 관리자를 Flyway 다음에 실행, `schema-management.md` 새로 씀) |
+| 이후 변경 | `24-spring-boot`(Flyway 도입: 스키마 원본 SQL과 인스톨러 SQL을 `V1__baseline.sql`로 합치고 지움, 초기 관리자를 Flyway 다음에 실행, `schema-management.md` 새로 씀), `27-bcrypt-account`(초기 관리자 비밀번호를 BCrypt로, 아이디 소문자 저장) |
 | 작성일 | 2026-11-23 |
 | 구현 기록 | `03_build/06_iac/13-remove-web-installer.md` |
 | 검증 기록 | `04_verify/06_iac/13-remove-web-installer.md` |
