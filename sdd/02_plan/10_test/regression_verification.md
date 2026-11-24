@@ -43,7 +43,7 @@
 | ID | 항목 |
 |---|---|
 | D1 | MyBatis 매퍼 XML의 쿼리 ID와 DAO 호출이 서로 맞는지 |
-| D2 | 스키마 변경 여부 (변경했다면 `migration/YYYYMMDD_*.sql`을 추가하고 `table_definition_utf-8.sql`·`data_insert.sql`도 함께 수정. `01_planning/04_data/schema-management.md`) |
+| D2 | 스키마 변경 여부 (변경했다면 Flyway `db/migration/V<N>__*.sql`을 추가하고 이미 적용한 V 파일은 고치지 않음. 기존 DB 재기동과 빈 DB 기동을 모두 확인. `01_planning/04_data/schema-management.md`, 2026-11-24 R-039) |
 
 ## 현재 자동화 수준
 - B1, B2, B4는 앱 컨테이너 이미지(Maven 포함)로 재현할 수 있다. B2는 `docker compose --profile app`으로 DB가 연결된 상태에서 확인한다.

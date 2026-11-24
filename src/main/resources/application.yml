@@ -14,6 +14,15 @@ spring:
     hikari:
       maximum-pool-size: 20
       connection-test-query: select 1
+  # 스키마 관리(R-039, 5-3). 기동할 때 db/migration의 V 파일을 적용한다. 규칙은 sdd/01_planning/04_data/schema-management.md
+  flyway:
+    locations: classpath:db/migration
+    # 테이블은 있고 이력 테이블이 없는 DB(Flyway 이전에 만든 DB)는 V1(기준선)을 적용한 것으로 표시한다
+    baseline-on-migrate: true
+    baseline-version: 1
+    baseline-description: baseline
+    # Flyway 8은 clean(모든 테이블 삭제)이 기본으로 켜져 있다
+    clean-disabled: true
   security:
     filter:
       # web.xml과 같이 화면 요청에만 보안 필터를 건다(오류 페이지 포워드는 다시 검사하지 않음)

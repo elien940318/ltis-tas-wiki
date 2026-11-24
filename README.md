@@ -34,15 +34,14 @@
 ├─ src/
 │   ├─ main/
 │   │   ├─ java/            Java 소스 (패키지 com.ltis.taswiki, 시작 클래스 TasWikiApplication)
-│   │   ├─ resources/       application.yml, Spring 설정 XML(spring/), MyBatis 매퍼 XML, 메시지
+│   │   ├─ resources/       application.yml, Spring 설정 XML(spring/), MyBatis 매퍼 XML, 메시지, Flyway 스크립트(db/migration/)
 │   │   └─ webapp/
 │   │       ├─ WEB-INF/
-│   │       │   ├─ views/           JSP 화면
-│   │       │   └─ databases/mysql/ DDL, 기본 데이터, 마이그레이션 SQL (migration/)
+│   │       │   └─ views/           JSP 화면
 │   │       └─ resource/    JS, CSS, 이미지 (업로드 파일은 웹앱 밖 데이터 폴더)
 │   └─ test/                단위 테스트 (java/, resources/)
 ├─ lib/repo/                Maven Central에 없는 jar 1개 (lib/repo/README.md)
-├─ docker/                  로컬 Docker 환경 (앱 이미지·실행 스크립트, DB 개발 시드)
+├─ docker/                  로컬 Docker 환경 (앱 이미지·실행 스크립트, 개발 계정 시드 flyway-dev/)
 ├─ docker-compose.yml       로컬 MySQL·앱 컨테이너 정의
 ├─ .vscode/                 VS Code 실행·디버깅 설정
 └─ sdd/                     설계·계획·구현·검증·운영 문서
@@ -137,13 +136,13 @@ DEBUG_PORT=8001
 | Java 11 + Spring 5.3 | Tomcat 9, Spring Security 5.7, MyBatis 3.5, Jackson 2 (XML 설정 유지) | `sdd/*/03_architecture/21-spring5-java11.md` |
 | CSRF 보호 | 모든 GET 외 요청에 토큰(쿠키 `XSRF-TOKEN`), GET으로 상태를 바꾸던 5곳과 로그아웃을 POST로 | `sdd/*/09_security/22-csrf.md` |
 | 공간 권한 서버 검사 | 공간 조회·수정·관리 권한을 서버가 판정, 목록에서 볼 수 없는 공간 거르기, 글·댓글 작성자 확인 | `sdd/*/09_security/23-space-permission.md` |
-| Spring Boot 2.7.18 (진행 중) | 실행형 WAR·내장 Tomcat, `application.yml`·환경 변수, HikariCP·커넥터 8, logback, 헬스 체크, 업로드 파일을 데이터 폴더(볼륨)로. 남은 것: Flyway, 문서·전체 회귀 | `sdd/*/03_architecture/24-spring-boot.md` |
+| Spring Boot 2.7.18 (진행 중) | 실행형 WAR·내장 Tomcat, `application.yml`·환경 변수, HikariCP·커넥터 8, logback, 헬스 체크, 업로드 파일을 데이터 폴더(볼륨)로. Flyway 스키마 관리. 남은 것: 문서·전체 회귀 | `sdd/*/03_architecture/24-spring-boot.md` |
 
-**예정**: Flyway(5단계 마무리) → 비밀번호 단방향 암호화(BCrypt)·관리자 비밀번호 초기화 → (미정) 외부 계정 연동 → React 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 React 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
+**예정**: 5단계 마무리(문서·전체 회귀) → 비밀번호 단방향 암호화(BCrypt)·관리자 비밀번호 초기화 → (미정) 외부 계정 연동 → React 프런트엔드 → 마크다운 위키·기존 문서 변환기 → 나머지 화면 React 전환·JSP 제거 → 시크릿 분리·운영용 Docker 이미지 → MySQL 8 (상세와 이유: `sdd/02_plan/03_architecture/06-refactoring-roadmap.md`)
 
 ## 알려진 제약
 
-- 기존 DB에는 알림 기능 제거에 따른 메뉴 정리 SQL을 한 번 실행해야 합니다: `src/main/webapp/WEB-INF/databases/mysql/migration/20261122_hide_alarm_menu.sql`, `20261123_approved_users_default_group.sql`(승인한 회원의 기본 그룹 가입) (변경 SQL 규칙: `sdd/01_planning/04_data/schema-management.md`)
+- DB 스키마는 앱이 기동할 때 Flyway가 만들고 바꿉니다(2026-11-24). Flyway 이전에 만든 DB는 변경 SQL 2개(알람 메뉴 숨김, 승인 회원 기본 그룹)를 적용한 상태여야 기준선(V1)으로 인식됩니다. 지운 SQL은 git 이력에 있습니다(`sdd/01_planning/04_data/schema-management.md`).
 - 2026-11-24 이전에 올린 첨부·프로필 이미지는 웹앱 폴더에 있어서 재배포 때 지워졌습니다(DB 행만 남아 이미지가 보이지 않을 수 있음).
 - 암호화 키 같은 시크릿이 저장소의 설정 파일(`config.properties`)에 들어 있습니다(메일 계정은 파일에서는 지웠지만 git 이력에 남아 있음). 분리 작업 전까지 외부에 공개하지 마세요.
 - 비밀번호 찾기 기능이 없습니다. 관리자 비밀번호 초기화는 6단계(R-034)에서 만듭니다.

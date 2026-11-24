@@ -5,7 +5,7 @@
 | 요구사항 | R-015(5단계 몫), R-030, R-039, R-020(5단계 몫) |
 | 계획 | `02_plan/03_architecture/24-spring-boot.md` |
 | 검증 | `04_verify/03_architecture/24-spring-boot.md` |
-| 구현일 | 2026-11-24 (진행 중: 5-1·5-2 구현, 5-3·5-4 남음) |
+| 구현일 | 2026-11-24 (진행 중: 5-1·5-2·5-3 구현, 5-4 남음) |
 
 ## 5-1 Boot 기동 (R-015)
 ### 의존성 (`pom.xml`)
@@ -38,6 +38,20 @@
 | `CommonInfoController /common/download` | 양식 파일(WAR 안 `/resource/data`)을 `ServletContext.getResourceAsStream`으로 스트림 전송 |
 | `config.properties` | classpath(`spring/properties/config/`)로 옮기기만 함. 제거·환경 변수 분리는 R-028(10단계) |
 
+## 5-3 Flyway (R-039)
+| 파일 | 내용 |
+|---|---|
+| `pom.xml` | `org.flywaydb:flyway-core` **7.15.0**(버전 고정). Boot BOM의 8.5.13은 MySQL 지원이 `flyway-mysql` 모듈로 나뉘어 있고(없으면 `Unsupported Database: MySQL 5.7`), 모듈을 더해도 Community Edition이 거부한다(`FlywayEditionUpgradeRequiredException: ... MySQL 5.7 is no longer supported by Flyway Community Edition`). 7.15.0은 Boot 2.7.18 자동 설정(`FlywayAutoConfiguration`)으로 그대로 기동된다 |
+| `src/main/resources/db/migration/V1__baseline.sql`(새) | 기준선. 머리 주석 4줄 + `table_definition_utf-8.sql`(DDL) + `data_insert.sql`(기본 데이터)을 그대로 이어 붙임. 테이블 43개 |
+| `src/main/webapp/WEB-INF/databases/mysql/`(삭제) | 스키마·기본 데이터 원본, `migration/` 2개(V1에 반영됨), 인스톨러가 쓰던 SQL(`0.drop_table`~`4.index_create`, euc-kr·unicode_ci DDL, `table_list`). WAR에 SQL이 들어가지 않게 됨. `databases/reference/`(참고용 쿼리)는 남김 |
+| `application.yml` | `spring.flyway`: `locations: classpath:db/migration`, `baseline-on-migrate: true`, `baseline-version: 1`, `baseline-description: baseline`, `clean-disabled: true` |
+| `InitialAdminCreator` | `@DependsOnDatabaseInitialization` 추가. 빈 DB에서 Flyway가 V1을 적용한 뒤 `@PostConstruct`가 실행되어 관리자를 만든다(붙이지 않으면 DataSource만 주입받는 빈이라 Flyway보다 먼저 실행될 수 있음) |
+| `docker/flyway-dev/R__dev_seed.sql`(새) | 개발 계정(회원 1 admin·2 user, 프로필, 회원 2의 기본 그룹 가입). 이전 `docker/mysql/initdb/02-dev-users.sql`·`04-dev-extras.sql`과 같은 값. 모든 INSERT를 `WHERE NOT EXISTS`로 바꿔 두 번 실행해도 같게 |
+| `docker/mysql/`(삭제) | initdb 시드 2개 |
+| `docker-compose.yml` | mysql: initdb 마운트 4개 제거(빈 `glider` DB만). app: `SPRING_FLYWAY_LOCATIONS` 기본값 `classpath:db/migration,filesystem:/src/docker/flyway-dev`(덮어쓸 수 있음) |
+| `SecretKeyPBECipherTest` | 개발 계정 값 출처 주석만 새 경로로 |
+| 문서 | `01_planning/04_data/schema-management.md`(새로 씀), `local-dev-environment.md`, 대장 R-039·R-029, 회귀 D2, `99_toolchain/permission/README.md`(시드 파일 구성), `README.md`, CLAUDE.md 스택 줄. 이전 작업 02·03·13·14의 헤더에 `이후 변경` |
+
 ## Docker (5-4 일부)
 | 파일 | 내용 |
 |---|---|
@@ -45,4 +59,4 @@
 | `docker-compose.yml` | app: `TASWIKI_DATA_DIR: /data`, 볼륨 `app-data:/data`, healthcheck `curl -fs http://localhost:8080/actuator/health`(start_period 180s) |
 
 ## 남은 일
-- 5-3 Flyway(R-039), 5-4 문서(`runtime-architecture.md`, CLAUDE.md 실행 문구, README B2 판정 문구 `Started TasWikiApplication`, 회귀 문서) — 계획 "다른 PC에서 이어서" 참고
+- 5-4 문서(`runtime-architecture.md`, CLAUDE.md 실행 문구, README B2 판정 문구 `Started TasWikiApplication`, 회귀 문서) — 계획 "다른 PC에서 이어서" 참고

@@ -139,6 +139,8 @@
 
 **R-039 Flyway 도입** (파생: R-023, 2026-11-23)
 - R-023에서 분리했다. 5단계(Spring Boot)에서 Flyway를 넣고, 지금의 스키마·기본 데이터로 기준선(V1)을 만든 뒤 `WEB-INF/databases/mysql/migration/`의 변경 SQL을 V2부터 옮긴다. 인스톨러만 쓰던 SQL 파일도 그때 정리한다. 할 일은 `01_planning/04_data/schema-management.md` "5단계(Flyway)에서 할 일".
+- 2026-11-24 (5-3 구현): V1 = `table_definition_utf-8.sql` + `data_insert.sql`. `migration/`의 2개는 V1에 이미 반영돼 있고 배포한 환경이 없어 V2로 옮기지 않았다. 원본 SQL(`databases/mysql/` 전체)은 지웠다. 로컬 initdb도 Flyway로 바꾸고, 개발 계정은 compose에서만 더하는 반복 마이그레이션(`docker/flyway-dev/R__dev_seed.sql`)으로 옮겼다.
+- **Flyway 버전 7.15.0**: Boot 2.7 BOM의 8.5.13은 Community Edition에서 MySQL 5.7을 거부한다("MySQL 5.7 is no longer supported by Flyway Community Edition"). 7.15.0은 MySQL 5.7을 지원하는 마지막 Community 버전이고 Boot 2.7.18 자동 설정과 함께 동작함을 확인했다. **MySQL 8 전환(R-029, 11단계) 때 BOM 버전(8.5 + `flyway-mysql`)으로 올린다.**
 
 **R-041 비로그인 조회 차단** (사용자, 2026-11-23)
 - 사용자 요청: "로그인하지 않은 사용자에게는 공개 공간 및 위키 조회가 불가하도록 막아야 한다." R-036에서 기존 동작으로 남겨 둔 비로그인 읽기를 없앤다.
@@ -179,6 +181,7 @@
 **R-029 MySQL 8 전환** (파생)
 - 5.7은 2023-10에 지원이 끝났다. utf8mb4, 쓰지 않는 알림 테이블 3개와 `WE_NOTI_CHECKED` 제거.
 - 2026-11-23: R-033 뒤에 쓰지 않게 되는 `we_send_mail` 테이블도 지운다. `WE_USER_AUTH`(인증 코드) 컬럼은 R-034에서 계정 승인 방식을 정한 뒤 판단한다.
+- 2026-11-24 (R-039): Flyway를 MySQL 5.7을 지원하는 7.15.0으로 고정했다. 8.0으로 올릴 때 Flyway도 Boot BOM 버전(8.5 + `flyway-mysql`)으로 올린다. 스키마 변경은 Flyway V 파일로 한다.
 
 **R-030 설정·업로드 경로 외부화** (파생: Docker 운영)
 - `getRealPath`로 webapp 안의 properties를 고치고 업로드도 webapp 안에 저장한다. 컨테이너를 다시 만들면 사라진다.
@@ -275,3 +278,4 @@
 | 2026-11-24 | R-047, R-037 | 보완: 대시보드를 갱신할 때마다 작업 기록(`04_verify/06_iac/12-progress-dashboard.md`)에 이력 행을 덧붙이던 방식이 R-047 규칙(작업 기록은 끝난 뒤 고치지 않음)과 맞지 않아, 갱신 이력을 `99_toolchain/dashboard/README.md`로 옮김(기존 6행 포함). 대시보드를 커밋 `10ab118` 기준으로 갱신 | `99_toolchain/dashboard/README.md` "갱신 이력" |
 | 2026-11-24 | R-046 | 완료. 시험: researcher가 `rollbackIfActive` 참조 35곳·테스트 3곳을 직접 grep과 같게 보고, reviewer가 커밋 `9902d12`에서 실제 문제 2건(쓰지 않는 `counter.jsp`의 `getRealPath`, CLAUDE.md 비로그인 허용 문구에 `/actuator/health` 예외 없음)을 찾음(거짓 위반 0), verifier의 B4 판정 줄이 메인 실행과 같음(33건·실패 0). 찾은 2건은 범위 밖이라 처리하지 않음 | `04_verify/06_iac/25-subagents.md` |
 | 2026-11-24 | R-015, R-020 | 범위 추가(5-4): R-046 시험 리뷰에서 찾은 쓰지 않는 `counter.jsp`의 `getRealPath` 정리, CLAUDE.md 비로그인 허용 문구에 `/actuator/health` 예외 명시 | 사용자 결정 "둘 다 5-4에서 정리", `02_plan/03_architecture/24-spring-boot.md` 6항 |
+| 2026-11-24 | R-039, R-029 | 5-3(Flyway) 구현·중간 검증. Flyway 버전을 계획의 8.5(Boot BOM)에서 7.15.0으로 바꿈(8.5 Community는 MySQL 5.7 거부). 로컬 initdb를 Flyway로 바꾸고 개발 계정은 compose에서만 더하는 반복 마이그레이션으로. R-029에 Flyway 버전 올리기 추가 | `02_plan/03_architecture/24-spring-boot.md` "5-3 Flyway 상세", 기동 로그 |

@@ -4,6 +4,7 @@
 |---|---|
 | 요구사항 | R-038 |
 | 계획 | `02_plan/01_feature/14-approve-default-group.md` |
+| 이후 변경 | `24-spring-boot`(변경 SQL `migration/20261123_approved_users_default_group.sql`을 Flyway 기준선 V1에 포함하고 파일은 지움) |
 | 검증 | `04_verify/01_feature/14-approve-default-group.md` |
 | 구현일 | 2026-11-23 |
 

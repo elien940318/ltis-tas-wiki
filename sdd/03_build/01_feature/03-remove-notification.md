@@ -4,6 +4,7 @@
 |---|---|
 | 요구사항 | R-004 (`01_planning/01_feature/requirements.md`) |
 | 계획 | `02_plan/01_feature/03-remove-notification.md` |
+| 이후 변경 | `24-spring-boot`(변경 SQL `migration/20261122_hide_alarm_menu.sql`을 Flyway 기준선 V1에 포함하고 파일은 지움) |
 | 커밋 | `5b29ab4` |
 | 일자 | 2026-11-22 |
 

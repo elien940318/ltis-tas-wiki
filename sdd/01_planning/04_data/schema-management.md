@@ -1,30 +1,37 @@
 # 스키마 관리와 새 DB 준비 (현재 기준)
 
-최종 갱신: 2026-11-23 (R-023: 웹 인스톨러 제거)
+최종 갱신: 2026-11-24 (R-039: Flyway 도입, `02_plan/03_architecture/24-spring-boot.md` 5-3. 이전: R-023 웹 인스톨러 제거)
 
-웹 인스톨러를 지운 뒤(R-023) DB 스키마를 만들고 바꾸는 방법이다. **Flyway는 5단계(Spring Boot 전환)에서 넣는다**(2026-11-23 사용자 결정). 그때까지는 이 문서의 SQL 파일과 순서를 따른다.
+DB 스키마와 기본 데이터는 **Flyway**가 관리한다. 앱이 기동할 때 Spring Boot가 Flyway를 실행해 아직 적용하지 않은 스크립트를 적용한다. 따로 SQL을 실행하는 단계는 없다.
 
-## SQL 파일
-모두 `src/main/webapp/WEB-INF/databases/mysql/` 아래에 있다.
-
-| 파일 | 쓰임 |
+## 구성
+| 항목 | 값 |
 |---|---|
-| `table_definition_utf-8.sql` | **스키마 원본**. 전체 테이블 DDL(utf8). 외래 키는 없다 |
-| `data_insert.sql` | **기본 데이터 원본**. 메뉴, 기본 공간·그룹, 코드 값. 1번 사용자를 만든 사람·기본 그룹 회원으로 참조한다 |
-| `migration/YYYYMMDD_<내용>.sql` | 이미 있는 DB에 적용할 변경 SQL. 날짜 순서대로 적용한다 |
-| `table_definition_euc-kr.sql`, `table_definition_utf8_unicode_ci.sql`, `0.drop_table.sql`~`4.index_create.sql`, `table_list.sql` | 인스톨러가 쓰던 파일. **지금은 쓰지 않는다.** 5단계에서 Flyway 기준선을 만들 때 정리한다 |
+| 라이브러리 | `flyway-core` **7.15.0** (`pom.xml`에서 버전 고정). Boot 2.7 BOM의 8.5는 Community Edition에서 MySQL 5.7을 지원하지 않는다("Flyway Teams Edition or MySQL upgrade required"). 7.15는 MySQL 5.7을 지원하는 마지막 Community 버전이다. MySQL 8 전환(로드맵 11단계) 때 BOM 버전(8.5 + `flyway-mysql`)으로 올린다 |
+| 스크립트 위치 | `src/main/resources/db/migration` (`spring.flyway.locations`) |
+| 이력 테이블 | `flyway_schema_history` |
+| 기준선 | `baseline-on-migrate: true`, `baseline-version: 1`. 테이블은 있고 이력 테이블이 없는 DB(Flyway 이전에 만든 DB)는 V1을 적용한 것으로 표시하고 V1을 실행하지 않는다 |
+| clean | `clean-disabled: true` (모든 테이블을 지우는 명령을 막는다) |
+| 설정 | `application.yml`의 `spring.flyway`. 환경 변수로 덮어쓴다(예: `SPRING_FLYWAY_LOCATIONS`) |
+
+## 스크립트
+| 파일 | 내용 |
+|---|---|
+| `db/migration/V1__baseline.sql` | **기준선**. 전체 테이블 DDL(utf8, 외래 키 없음) + 기본 데이터(메뉴, 기본 공간·그룹, 코드 값). 웹 인스톨러 시절의 `table_definition_utf-8.sql`과 `data_insert.sql`을 이어 붙였고, 그 뒤의 변경 SQL 2개(`migration/20261122_hide_alarm_menu.sql`, `20261123_approved_users_default_group.sql`)가 반영돼 있다. 원본 SQL 파일들은 지웠다(git 이력에 있음) |
+| `docker/flyway-dev/R__dev_seed.sql` | **로컬 개발 계정**(반복 마이그레이션). WAR에 들어가지 않고, 로컬 compose의 앱 서비스만 `SPRING_FLYWAY_LOCATIONS`로 이 폴더를 더한다. 내용은 `01_planning/06_iac/local-dev-environment.md` "개발 계정" |
+
+기본 데이터는 1번 사용자를 공간·그룹을 만든 사람과 기본 그룹 회원으로 참조한다. 그래서 **관리자는 1번 사용자**여야 한다. 외래 키가 없어서 기본 데이터를 먼저 넣고 관리자를 나중에 만든다.
 
 ## 새 DB 준비 순서
-1. DB를 만든다. 문자셋 utf8, `lower_case_table_names=1`(DDL은 대문자, 매퍼는 소문자 테이블 이름), `sql_mode`에 strict·`ONLY_FULL_GROUP_BY`를 넣지 않는다. 로컬 설정은 `01_planning/06_iac/local-dev-environment.md`와 같다.
-2. `table_definition_utf-8.sql`을 실행한다.
-3. `data_insert.sql`을 실행한다.
-4. `migration/`의 파일을 이름(날짜) 순서대로 실행한다. 새 DB에 이미 반영된 변경이면 실행해도 결과가 같게 쓴다(아래 규칙).
-5. 앱의 `jdbc.properties`를 그 DB에 맞춘다(R-030에서 외부 설정으로 옮길 예정).
-6. 환경 변수 `TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD`를 주고 앱을 시작한다. 사용자가 한 명도 없으면 앱이 그 값으로 관리자(1번 사용자, 등급 9)를 만든다(`InitialAdminCreator`). 로그인해서 비밀번호를 바꾸고 환경 변수를 지운다.
+1. 빈 DB를 만든다. 문자셋 utf8, `lower_case_table_names=1`(DDL은 대문자, 매퍼는 소문자 테이블 이름), `sql_mode`에 strict·`ONLY_FULL_GROUP_BY`를 넣지 않는다. 로컬 설정은 `01_planning/06_iac/local-dev-environment.md`와 같다.
+2. 앱의 DB 접속 값(`DB_HOST`·`DB_PORT`·`DB_NAME`·`DB_USERNAME`·`DB_PASSWORD`)을 그 DB에 맞춘다.
+3. 환경 변수 `TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD`를 주고 앱을 시작한다. Flyway가 V1을 적용한 뒤, 사용자가 한 명도 없으므로 앱이 그 값으로 관리자(1번 사용자, 등급 9)를 만든다(`InitialAdminCreator`, `@DependsOnDatabaseInitialization`으로 Flyway 다음에 실행). 로그인해서 비밀번호를 바꾸고 환경 변수를 지운다.
 
-로컬 Docker는 1~3을 MySQL initdb로 하고, 관리자는 시드(`docker/mysql/initdb/02-dev-users.sql`)로 만든다. 그래서 로컬에서는 6이 필요 없다.
+로컬 Docker는 MySQL 컨테이너가 빈 `glider` DB만 만들고, 앱이 기동할 때 V1과 개발 계정(R)을 적용한다. 개발 계정이 있으므로 3의 환경 변수는 필요 없다.
 
-> 관리자는 반드시 1번 사용자여야 한다. 기본 데이터가 1번 사용자를 참조하기 때문이다. 외래 키가 없어서 2·3을 먼저 하고 관리자를 나중에 만들어도 된다.
+## 이미 있는 DB
+- Flyway 이전에 만든 DB(이력 테이블이 없음)는 처음 기동할 때 기준선 V1로 표시된다. 이 DB는 **V1과 같은 상태여야 한다**: 웹 인스톨러·initdb로 만들고 `migration/`의 변경 SQL 2개를 적용한 DB. 배포한 환경은 없고 개발 DB만 해당한다(2026-11-24 확인: 개발 DB와 빈 DB에서 만든 스키마의 `mysqldump --no-data`가 같음).
+- 그 뒤로는 새 V 파일만 적용된다.
 
 ## 초기 관리자 자동 생성 (`com.ltis.taswiki.install.InitialAdminCreator`)
 | 상황 | 동작 |
@@ -32,20 +39,15 @@
 | `we_user`에 사용자가 있음 | 아무것도 하지 않는다 |
 | 사용자가 없고 값도 없음 | 경고 로그만 남기고 앱은 그대로 뜬다 |
 | 사용자가 없고 값이 있음 | `WE_USER_IDX=1`, 승인됨, 이름 "어드민", 닉네임 `ADMIN`, 등급 9인 관리자를 만든다(사용자·프로필을 한 트랜잭션으로) |
-| `we_user`를 조회하지 못함(스키마 없음 등) | 경고 로그만 남긴다 |
+| `we_user`를 조회하지 못함 | 경고 로그만 남긴다 |
 
 - 값은 환경 변수 `TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD`, 없으면 JVM 시스템 속성 `taswiki.admin.id`·`taswiki.admin.password`에서 읽는다.
 - 비밀번호는 회원 가입과 같은 방식으로 저장한다(128자 키 + `SecretKeyPBECipher`). R-018(6단계)에서 BCrypt로 바꿀 때 함께 고친다.
 - 비밀번호와 키는 로그에 남기지 않는다. 아이디는 남긴다.
 
-## 스키마를 바꿀 때 (Flyway 전까지)
-1. `migration/YYYYMMDD_<내용>.sql`을 새로 만든다. 맨 위 주석에 요구사항 ID와 이유를 적는다.
-2. 새로 설치하는 DB에도 반영되도록 `table_definition_utf-8.sql`·`data_insert.sql`도 같이 고친다. 그래서 변경 SQL은 **두 번 실행해도 결과가 같게** 쓴다(`UPDATE`의 조건, `CREATE TABLE IF NOT EXISTS`, 컬럼 추가 전 확인 등). MySQL 5.7에는 `ADD COLUMN IF NOT EXISTS`가 없으니 필요하면 주석으로 "새 DB에는 실행하지 않는다"고 적는다.
-3. 로컬 DB에 적용하고, 작업 문서(02_plan·04_verify)의 회귀 범위에 D2를 넣는다.
-4. 이미 커밋한 변경 SQL은 고치지 않는다. 고칠 것이 있으면 새 파일을 만든다(5단계에서 Flyway 파일로 그대로 옮기기 위해).
-
-## 5단계(Flyway)에서 할 일
-- 그 시점의 스키마와 기본 데이터로 기준선 `V1__baseline.sql`을 만들고, 이미 있는 DB는 `baselineOnMigrate`로 V1을 적용한 것으로 표시한다.
-- `migration/`의 파일 중 V1 이후의 것을 `V2__...`부터 옮긴다.
-- 인스톨러가 쓰던 SQL 파일과 `table_definition_utf-8.sql`·`data_insert.sql`의 역할을 Flyway 파일로 넘기고 정리한다.
-- 로컬 initdb(`docker-compose.yml`)도 Flyway로 바꿀지 정한다.
+## 스키마를 바꿀 때
+1. `src/main/resources/db/migration/V<다음 번호>__<내용>.sql`을 새로 만든다(예: `V2__add_wiki_markdown.sql`). 맨 위 주석에 요구사항 ID와 이유를 적는다. 번호는 정수로 이어서 붙인다.
+2. 새 DB와 기존 DB가 같은 파일을 실행하므로 다른 SQL 파일을 같이 고칠 필요가 없다.
+3. **이미 커밋한 V 파일은 고치지 않는다.** 체크섬이 바뀌면 그 파일을 적용한 DB에서 앱이 뜨지 않는다(Flyway 검증 실패). 고칠 것이 있으면 새 V 파일을 만든다.
+4. 로컬 DB에 적용(앱 재시작)하고, 작업 문서(02_plan·04_verify)의 회귀 범위에 D2를 넣는다. 빈 DB에서도 기동해 본다.
+5. 개발 계정 시드(`R__dev_seed.sql`)는 고치면 다시 실행되므로 두 번 실행해도 결과가 같게 쓴다.

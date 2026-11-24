@@ -4,6 +4,7 @@
 |---|---|
 | 요구사항 | R-004 (`01_planning/01_feature/requirements.md`) |
 | 상태 | 완료 |
+| 이후 변경 | `24-spring-boot`(변경 SQL `migration/20261122_hide_alarm_menu.sql`을 Flyway 기준선 V1에 포함하고 파일은 지움) |
 | 작성일 | 2026-11-22 |
 | 선행 작업 | `02_plan/03_architecture/01-remove-redis.md` (실시간 팝업만 제거, DB 알림은 유지했음) |
 | 기획 문서 | `01_planning/03_architecture/runtime-architecture.md` (알림 항목 갱신) |

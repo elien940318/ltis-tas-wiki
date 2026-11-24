@@ -11,7 +11,7 @@ import org.junit.Test;
  */
 public class SecretKeyPBECipherTest {
 
-	/** docker/mysql/initdb/02-dev-users.sql의 개발 계정 값 (로컬 전용) */
+	/** docker/flyway-dev/R__dev_seed.sql의 개발 계정 값 (로컬 전용) */
 	private static final String DEV_KEY = "taswiki-local-dev-key";
 	private static final String DEV_ENCRYPTED = "gHvnq6nKvvqDuATPEASpdQ==";
 	private static final String DEV_PASSWORD = "taswiki1234";

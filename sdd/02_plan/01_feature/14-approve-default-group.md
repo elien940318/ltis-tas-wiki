@@ -5,6 +5,7 @@
 | 요구사항 | R-038 (`01_planning/01_feature/requirements.md`) |
 | 로드맵 | 3단계. R-033(메일 기능 제거, 관리자 승인)의 회귀 수정 |
 | 상태 | 완료 (2026-11-23) |
+| 이후 변경 | `24-spring-boot`(변경 SQL `migration/20261123_approved_users_default_group.sql`을 Flyway 기준선 V1에 포함하고 파일은 지움) |
 | 작성일 | 2026-11-23 |
 | 구현 기록 | `03_build/01_feature/14-approve-default-group.md` |
 | 검증 기록 | `04_verify/01_feature/14-approve-default-group.md` |

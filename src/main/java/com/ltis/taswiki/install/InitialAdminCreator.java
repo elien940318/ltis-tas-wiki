@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -22,8 +23,10 @@ import com.ltis.taswiki.framework.util.StringUtil;
  *
  * 앱이 시작될 때 WE_USER에 사용자가 한 명도 없으면, 환경 변수 TASWIKI_ADMIN_ID / TASWIKI_ADMIN_PASSWORD
  * (없으면 JVM 시스템 속성 taswiki.admin.id / taswiki.admin.password)로 관리자를 1번 사용자로 만든다.
- * 기본 데이터(data_insert.sql)가 1번 사용자를 공간·그룹을 만든 사람과 기본 그룹 회원으로 쓰기 때문에 1번이어야 한다.
+ * 기본 데이터(Flyway V1__baseline.sql)가 1번 사용자를 공간·그룹을 만든 사람과 기본 그룹 회원으로 쓰기 때문에 1번이어야 한다.
  * 사용자가 한 명이라도 있으면 아무것도 하지 않는다.
+ *
+ * Flyway가 스키마를 만든 뒤에 실행되도록 @DependsOnDatabaseInitialization을 붙인다(R-039).
  *
  * 비밀번호·키는 로그에 남기지 않는다. 처음 로그인한 뒤 비밀번호를 바꾸고 환경 변수를 지운다.
  * 비밀번호 암호화는 회원 가입(LoginController.registUser)과 같다. R-018(BCrypt)에서 함께 바꾼다.
@@ -31,6 +34,7 @@ import com.ltis.taswiki.framework.util.StringUtil;
  * 서블릿 컨텍스트의 컴포넌트 스캔은 @Service를 제외하므로 루트 컨텍스트에서 한 번만 실행된다.
  */
 @Service
+@DependsOnDatabaseInitialization
 public class InitialAdminCreator {
 
 	static final String ENV_ADMIN_ID = "TASWIKI_ADMIN_ID";

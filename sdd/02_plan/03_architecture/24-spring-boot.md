@@ -44,6 +44,27 @@
 
 **제외**: Java 설정으로 옮기기, JSP 제거(9단계), 운영용 이미지·시크릿 분리(10단계), MySQL 8(11단계), Jackson 날짜 형식 변경
 
+## 5-3 Flyway 상세 (2026-11-24)
+조사 결과:
+- 스키마 원본 `table_definition_utf-8.sql`(DDL, 외래 키 없음), 기본 데이터 `data_insert.sql`이 `src/main/webapp/WEB-INF/databases/mysql/`에 있고 WAR에 함께 들어간다. 로컬 DB는 MySQL initdb가 이 둘과 개발 계정(`docker/mysql/initdb/02-dev-users.sql`, `04-dev-extras.sql`)을 첫 기동 때 실행한다.
+- `migration/`의 2개(20261122 알람 메뉴 숨김, 20261123 승인 회원 기본 그룹)는 이미 `data_insert.sql`에 반영돼 있거나 새 DB에서 바뀌는 것이 없다. 배포한 환경이 없으므로 이 둘은 V2로 옮기지 않고 V1에 포함된 것으로 본다.
+- `InitialAdminCreator`는 `@PostConstruct`에서 `we_user`를 조회한다. Flyway보다 먼저 실행되면 빈 DB에서 "테이블 없음"으로 건너뛴다.
+- 시드 SQL 경로를 쓰는 곳: `docker-compose.yml`, `99_toolchain/permission/README.md`, `SecretKeyPBECipherTest` 주석, `InitialAdminCreator` 주석, `README.md`, 01_planning(`schema-management.md`, `local-dev-environment.md`), 회귀 기준 D2.
+
+결정:
+- `flyway-core` **7.15.0**(구현 중 변경: Boot BOM의 8.5.13은 `flyway-mysql`을 더해도 Community Edition이 MySQL 5.7을 거부함. 7.15.0은 MySQL 5.7을 지원하는 마지막 Community 버전이며 Boot 2.7.18 자동 설정과 동작 확인. MySQL 8 전환(R-029) 때 BOM 버전으로). 스크립트는 `src/main/resources/db/migration`. **V1 = `V1__baseline.sql`**: `table_definition_utf-8.sql` + `data_insert.sql`을 그대로 이어 붙인다. 원본 두 파일과 `migration/`, 인스톨러가 쓰던 SQL(`databases/mysql/` 전체)은 지운다(이력은 git). `databases/reference/`(참고용 쿼리)는 그대로 둔다.
+- `baseline-on-migrate: true`, `baseline-version: 1`: 테이블이 있고 이력 테이블이 없는 DB(지금 개발 DB)는 V1을 적용한 것으로 표시한다. `clean-disabled: true`(Flyway 8의 기본값은 false라 명시).
+- `InitialAdminCreator`에 `@DependsOnDatabaseInitialization`을 붙여 Flyway 다음에 실행한다.
+- **로컬 initdb는 Flyway로 바꾼다**(Docker 운영과 같은 경로로 스키마를 만든다). MySQL 컨테이너는 빈 `glider` DB만 만든다. 개발 계정은 WAR에 넣지 않고 `docker/flyway-dev/R__dev_seed.sql`(반복 마이그레이션, 두 번 실행해도 같게)로 두고, compose의 앱 서비스만 `SPRING_FLYWAY_LOCATIONS`로 이 폴더를 더한다. 기본 프로필(`local`)만으로는 개발 계정이 생기지 않는다(프로필을 빠뜨린 운영 DB에 알려진 비밀번호 계정이 생기지 않게).
+- 스키마 변경 규칙: 앞으로는 `V<N>__<내용>.sql`을 추가하고, 이미 적용한 V 파일은 고치지 않는다. 새 DB와 기존 DB가 같은 파일을 실행하므로 "원본 SQL도 같이 고치기"와 "두 번 실행해도 같게"는 없어진다(R 파일만 예외).
+
+5-3 확인 항목:
+- 빈 DB + 개발 시드(`docker compose down -v` 뒤 기동과 같음): V1·R 적용, 개발 계정 로그인
+- 빈 DB + 시드 없음 + `TASWIKI_ADMIN_*`: V1 적용, 관리자 1번 생성(로그 순서 Flyway → 초기 관리자), 로그인
+- 기존 DB(지금 개발 DB): 기준선 V1 표시, R 재실행해도 데이터 변화 없음
+- 빈 DB에서 만든 스키마와 기존 DB의 스키마가 같음(`mysqldump --no-data` 비교)
+- B1·B4·B2·B3, 권한 행렬(OK 38)
+
 ## 완료 기준
 - [ ] `java -jar`로 기동, `/actuator/health` UP(DB 포함), 기존 화면·API 동작
 - [ ] 필터 순서·한 번만 실행(트랜잭션 안전망, 인코딩, `_method`, 보안, SiteMesh), 오류 페이지, 쿠키 세션
@@ -65,8 +86,8 @@
 - [x] 1. 조사, 계획, 대장(R-015 5단계 진행)
 - [x] 2. 5-1 Boot 기동 (구현·검증. 브라우저 rest는 두 번째 PC에서 확인)
 - [x] 3. 5-2 설정·데이터 폴더 외부화 (구현·중간 검증)
-- [ ] 4. 5-3 Flyway ← 다음
-- [ ] 5. 5-4 Docker·문서·회귀, sdd 기록, 커밋·푸시
+- [x] 4. 5-3 Flyway (구현·중간 검증)
+- [ ] 5. 5-4 Docker·문서·회귀, sdd 기록, 커밋·푸시 ← 다음
 
 ## 현재 메모
 - 2026-11-24: XML을 그대로 가져오는 방식으로 정했다(결정 참고).
@@ -74,6 +95,7 @@
 - 2026-11-24: 기동하며 고친 것 — 커넥터 좌표(`com.mysql:mysql-connector-j`), 트랜잭션·Gson 자동 설정 제외, 보안 필터 빈 자동 등록 끄기(정적 파일 500), `getRealPath` null(`/` 404) → `TasWikiPaths`, XML `mvc:resources` 404 → Java 핸들러 매핑, 커넥터 8의 `LocalDateTime`(JSP 500) → `LegacyDateTimeTypeHandler`. 자세한 내용은 구현 기록.
 - 2026-11-24: 5-1·5-2를 중간 커밋했다(다른 PC에서 이어 하려고). 브라우저 rest 확인이 끝나지 않았다(검증 기록 "미확정").
 - 2026-11-24 (두 번째 PC): 이어서 1~4를 확인했다. 기동·health UP, 테스트 33건, 브라우저 join·main·rest를 깨끗한 데이터에서 한 번에 실행해 모두 통과(미확정 해소), 권한 행렬 OK 38. 권한 행렬 도구가 시험 데이터 번호를 고정해 DB 상태에 따라 실패하던 것을 고쳤다. 다음은 5-3 Flyway.
+- 2026-11-24: 5-3 Flyway 구현·중간 검증. 계획의 8.5(BOM)는 Community가 MySQL 5.7을 거부해서 7.15.0으로 고정(위 "5-3 Flyway 상세"). 기존 DB 기준선·빈 DB(시드 있음/없음+초기 관리자)·스키마 일치·권한 행렬 OK 38 확인. 다음은 5-4. 아래 "다른 PC에서 이어서" 5번은 끝났다.
 
 ## 다른 PC에서 이어서
 1. `git pull origin community` → Docker Desktop 실행 → `docker compose --profile app up -d` → `docker compose logs -f app`에서 `Started TasWikiApplication`, `curl -s localhost:8080/actuator/health`가 UP인지 본다. 앱 이미지가 JDK 8이면 `docker compose --profile app build app`.
