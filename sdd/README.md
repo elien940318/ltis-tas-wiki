@@ -96,3 +96,5 @@
 - **리팩토링 기준선**: `02_plan/03_architecture/00-refactoring-baseline.md`. 현재 상태와 남은 기술 부채가 정리되어 있다.
 - **리팩토링 로드맵 (개정)**: `02_plan/03_architecture/06-refactoring-roadmap.md`. 단계 순서와 이유, Spring Boot 버전·프런트엔드(React, 2026-11-23 결정) 판단 근거, 추가 개선 항목, 단계별 미결 사항.
 - 앱 컨테이너는 다시 시작할 때마다 `mvn clean package`로 새로 빌드한다(지운 클래스가 남지 않도록, 2026-11-23).
+- **sdd 문서 체계**(R-047, 2026-11-24): 위 "문서 체계" 절. 작업 기록은 끝난 뒤 고치지 않고 `이후 변경` 행으로 잇는다. 작업 목록 `02_plan/README.md`와 규칙 검사 `99_toolchain/tasks/`(커밋 전 `--check`). 대시보드 갱신 이력도 같은 이유로 작업 기록(`04_verify/06_iac/12-…`)이 아니라 `99_toolchain/dashboard/README.md`에 적는다.
+- **다음 작업**: R-046 서브에이전트 도입(`02_plan/06_iac/25-subagents.md`), 그다음 5단계 5-3 Flyway(R-039).

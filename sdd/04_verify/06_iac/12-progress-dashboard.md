@@ -6,6 +6,7 @@
 | 계획 | `02_plan/06_iac/12-progress-dashboard.md` |
 | 검증일 | 2026-11-23 |
 | 환경 | 로컬 Docker(`python:3-alpine`). 앱 코드 변경 없음, **배포하지 않음** |
+| 갱신 이력 | 2026-11-24부터 `99_toolchain/dashboard/README.md` "갱신 이력"에 적는다(아래 표의 행도 그곳에 옮겨 모았다. R-047) |
 
 ## 결과
 | 항목 | 방법 | 결과 |
