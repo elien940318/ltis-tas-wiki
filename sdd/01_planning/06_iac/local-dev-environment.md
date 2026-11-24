@@ -1,6 +1,6 @@
 # 로컬 개발 환경 (Docker)
 
-최종 갱신: 2026-11-24 (Flyway로 스키마·개발 계정 생성, initdb 제거: `02_plan/03_architecture/24-spring-boot.md` 5-3. Spring Boot 실행형 WAR·데이터 볼륨: `02_plan/03_architecture/24-spring-boot.md`. 웹 인스톨러 제거: `02_plan/06_iac/13-remove-web-installer.md`. 처음: `02_plan/06_iac/02-local-mysql-container.md`, 앱 컨테이너 Maven 빌드: `02_plan/03_architecture/07-maven.md`)
+최종 갱신: 2026-11-24 (UI 개발 도구 Context7·Playwright MCP와 PC의 Node: `02_plan/06_iac/28-ui-dev-mcp.md`. Flyway로 스키마·개발 계정 생성, initdb 제거: `02_plan/03_architecture/24-spring-boot.md` 5-3. Spring Boot 실행형 WAR·데이터 볼륨: `02_plan/03_architecture/24-spring-boot.md`. 웹 인스톨러 제거: `02_plan/06_iac/13-remove-web-installer.md`. 처음: `02_plan/06_iac/02-local-mysql-container.md`, 앱 컨테이너 Maven 빌드: `02_plan/03_architecture/07-maven.md`)
 
 ## 목표
 - 누구나 같은 DB 상태에서 개발하고 검증할 수 있게 한다. 명령 하나로 DB를 초기화하고 다시 만들 수 있어야 한다.
@@ -52,6 +52,19 @@ docker-compose.yml
 - `.vscode/tasks.json`의 작업이 docker compose를 실행한다. `launch.json`은 앱 컨테이너 JVM의 JDWP 포트(`127.0.0.1:8000`)에 디버거를 붙인다.
 - 앱 컨테이너는 기본으로 디버그 모드(`TASWIKI_DEBUG=true`)로 뜬다. 빌드에 실패하면 앱을 시작하지 않는다.
 - VS Code Java 확장과 Eclipse·IntelliJ 모두 `pom.xml`로 프로젝트를 불러온다. IDE에서 직접 실행하려면 `docker compose up -d mysql`로 DB만 띄우고 `TasWikiApplication`을 실행한다(DB 기본값 `127.0.0.1:3306`, 데이터 폴더 기본 `./data`). 빈 DB에 개발 계정까지 만들려면 환경 변수 `SPRING_FLYWAY_LOCATIONS=classpath:db/migration,filesystem:docker/flyway-dev`를 준다.
+
+## UI 개발 도구 (R-048, 2026-11-24)
+빌드·단위 테스트·검증은 지금처럼 Docker로만 한다. PC의 Node는 **개발 서버(7단계 Vite)와 MCP 전용**이다. Node가 없는 PC에서도 빌드·검증은 그대로 된다.
+
+| 항목 | 설정 | 이유 |
+|---|---|---|
+| Node | PC에 LTS 설치(`winget install OpenJS.NodeJS.LTS`, 2026-11-24 v26.13.1) | Playwright MCP와 Vite 개발 서버를 PC에서 띄운다(창이 보이는 브라우저, Windows에서 Docker 마운트의 파일 변경 감지 문제 없음, `localhost` 그대로). 7단계에서 `frontend-maven-plugin`의 Node를 같은 메이저로 고정한다 |
+| Context7 | `.mcp.json` `context7`: 원격 HTTP `https://mcp.context7.com/mcp`, 키 없음 | React·Vite·UI 라이브러리의 최신 문서. 로컬 프로세스가 필요 없다. 키 없이 동작한다(한도가 낮음. 필요하면 사용자 범위에 키, 저장소에는 넣지 않음) |
+| Playwright MCP | `.mcp.json` `playwright`: `cmd /c npx -y @playwright/mcp@0.0.84 --browser msedge --isolated --allowed-origins http://localhost:8080;http://localhost:5173 --output-dir .playwright-mcp` | Windows 11 기본 Edge(브라우저 내려받기 없음), 프로필을 디스크에 남기지 않음(평소 브라우저와 분리), 앱(8080)·Vite(5173)만 허용, 결과물은 git에서 제외한 `.playwright-mcp/`. 버전 고정 |
+
+- 프로젝트 범위 MCP라서 PC마다 Claude Code를 처음 열 때 한 번 승인한다(`claude mcp list`에 `Pending approval`이면 승인 전).
+- `.mcp.json`은 Windows용(`cmd /c`)이다. macOS·Linux에서는 같은 인자로 `command`를 `npx`로 바꿔 사용자 범위(`claude mcp add --scope user`)에 추가한다.
+- 규칙(CLAUDE.md "꼭 지킬 것"): Context7에는 라이브러리 이름·주제만 보낸다. Playwright MCP는 로컬 주소·개발 계정에만 쓰고, 결과는 진단용이다. 검증 증거는 `99_toolchain/browser` 같은 다시 실행할 수 있는 스크립트로 남긴다.
 
 ## 제약
 - 앱 컨테이너는 개발과 검증 용도로만 쓴다(운영용 이미지는 10단계). 실행 중에 설정 파일을 쓰는 곳은 없다. 업로드 파일은 볼륨 `app-data`에 남는다(2026-11-24 전에는 웹앱 폴더에 저장되어 재시작마다 사라졌다).

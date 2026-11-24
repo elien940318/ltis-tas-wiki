@@ -21,3 +21,6 @@ build/
 
 # 진행 현황 대시보드 생성 결과 (sdd/99_toolchain/dashboard/build_data.py가 만듦)
 sdd/99_toolchain/dashboard/out/
+
+# Playwright MCP 결과물(스크린샷 등, R-048). 진단용이라 저장소에 남기지 않는다
+.playwright-mcp/

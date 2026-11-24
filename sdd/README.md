@@ -92,7 +92,7 @@
 - 앱은 Spring Boot 2.7.18 실행형 WAR다(5단계 완료, 2026-11-24). 앱 컨테이너가 빌드한 WAR를 `java -jar`로 실행하고, 설정은 `application.yml`과 환경 변수, 업로드 파일은 볼륨 `app-data`에 둔다. 기동 확인은 로그 `Started TasWikiApplication`과 `/actuator/health`.
 - 로컬 DB와 앱은 `docker compose --profile app up -d`로 띄운다. 개발 계정은 `admin@taswiki.local` / `user@taswiki.local`, 비밀번호 `taswiki1234`이다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
 - 웹 인스톨러는 없다(R-023). 새 DB는 SQL 파일로 만들고, 관리자는 앱이 시작될 때 환경 변수로 만든다(`01_planning/04_data/schema-management.md`). Flyway는 5단계에서 넣는다.
-- 단위 테스트는 `mvn test`로 돌린다(`04_verify/10_test/README.md` B4, 기준선 51건·실패 0). `99_toolchain`에 화면 JS 확인(`browser/`, Docker의 Playwright 스크립트: join·main·rest·account), 공간 권한 행렬(`permission/`, curl), 대시보드 갱신 절차(`dashboard/`)가 있다. 정해진 화면 정합 묶음(exactness suite)은 아직 없다.
+- 단위 테스트는 `mvn test`로 돌린다(`04_verify/10_test/README.md` B4, 기준선 51건·실패 0). `99_toolchain`에 화면 JS 확인(`browser/`, Docker의 Playwright 스크립트: join·main·rest·account), 공간 권한 행렬(`permission/`, curl), 대시보드 갱신 절차(`dashboard/`)가 있다. 정해진 화면 정합 묶음(exactness suite)은 아직 없다. 개발 중 화면 확인·라이브러리 문서 조회용 MCP(Playwright·Context7, `.mcp.json`, R-048)는 진단용이고 검증 증거가 아니다.
 - **리팩토링 기준선**: `02_plan/03_architecture/00-refactoring-baseline.md`. 현재 상태와 남은 기술 부채가 정리되어 있다.
 - **리팩토링 로드맵 (개정)**: `02_plan/03_architecture/06-refactoring-roadmap.md`. 단계 순서와 이유, Spring Boot 버전·프런트엔드(React, 2026-11-23 결정) 판단 근거, 추가 개선 항목, 단계별 미결 사항.
 - 앱 컨테이너는 다시 시작할 때마다 `mvn clean package`로 새로 빌드한다(지운 클래스가 남지 않도록, 2026-11-23).

@@ -32,6 +32,7 @@
 - 코드 변경 반영: `docker compose restart app` (컨테이너 안에서 Maven으로 다시 빌드한 뒤 `java -jar`). 빌드에 실패하면 앱이 뜨지 않으니 `docker compose logs app`을 확인한다. `docker/app/Dockerfile`을 바꿨으면 `docker compose --profile app build app`.
 - 로컬에 JDK·Maven이 없어도 된다. 빌드와 테스트는 앱 컨테이너 이미지(Tomcat 9 + JDK 11 + Maven)로 한다: `docker compose --profile app run --rm --no-deps -T app mvn -B -f /src/pom.xml -Dbuild.dir=/tmp/target test` (검증 문서의 B1, B2, B4).
 - 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-24: 51건 실행, 실패 0). 테스트가 실패하면 `mvn test`·`mvn package`가 실패한다. 실패를 무시하는 설정을 넣지 않는다.
+- UI 개발 도구(R-048): 저장소 `.mcp.json`의 Context7(라이브러리 최신 문서, 원격)과 Playwright MCP(PC의 Edge로 화면 조작). PC에 Node LTS가 필요하고 처음 한 번 승인한다. 설정과 이유는 `sdd/01_planning/06_iac/local-dev-environment.md` "UI 개발 도구". 빌드·테스트·검증은 Node 없이 Docker로만 한다.
 
 ## 꼭 지킬 것 (겪은 문제에서 나온 규칙)
 - **코드를 지우거나 시그니처를 바꾸면** 참조 검색 범위에 `src/main`과 함께 **`src/test`도 넣고**, 단위 테스트(B4, `mvn test`)를 실행한다. 앱 컨테이너는 테스트를 생략하고 빌드해서(`-DskipTests`) 테스트가 깨져도 드러나지 않는다.
@@ -48,3 +49,4 @@
 - curl로 한글을 보낼 때는 UTF-8로 퍼센트 인코딩한 본문을 `--data-binary @file`로 보낸다. Windows 명령줄 인자는 CP949로 넘어간다.
 - 검증 명령은 `docker compose`로 실행해서 OS와 셸에 관계없이 같다. 시나리오의 curl 명령만 Git Bash 기준이다.
 - 시크릿(`we.active.key`, `activekey.txt`, git 이력의 메일 비밀번호)이 저장소에 있다. 새로 추가하지 말고, 외부 서비스로 보내지 않는다. 메일 기능은 없다(R-033). 다시 넣지 않는다.
+- **MCP 사용 규칙(R-048).** Context7에는 라이브러리 이름과 주제만 보낸다(소스 코드·시크릿·사내 주소·개인 정보를 질의에 넣지 않는다. 외부 서비스다). API 키는 저장소에 넣지 않는다. Playwright MCP는 로컬 주소(`--allowed-origins`)와 개발 계정에만 쓰고, 결과(스크린샷 등, `.playwright-mcp/`)는 개발 중 진단용이다. **검증 기록(04_verify)의 증거는 다시 실행할 수 있는 `99_toolchain` 스크립트로 남긴다.** MCP 패키지 버전은 고정하고 올릴 때도 공개 후 2주 넘은 버전을 쓴다.

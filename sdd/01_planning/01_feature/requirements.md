@@ -94,6 +94,7 @@
 | R-015 | Java 11 + Spring Boot 전환 (4단계 Spring 5.3·Security 5.7, 5단계 Boot 2.7.18 실행형 WAR) | 아키텍처 | 사용자 | 2026-11-24 | `c15b4ac`·`0ad379e`(4단계), `9902d12`, `689e709`, `76e8219` | `*/03_architecture/21-spring5-java11.md`, `*/03_architecture/24-spring-boot.md` |
 | R-018 | 계정 비밀번호 단방향 암호화 (BCrypt, 기존 비밀번호 일괄 변환 Flyway V2, 자동 로그인 쿠키 위조 차단) | 보안 | 사용자 | 2026-11-24 | `ec8cf67` | `*/09_security/27-bcrypt-account.md` |
 | R-034 | 자체 ID/PW 계정: 아이디 형식 강제 해제(허용 문자·길이), 관리자 비밀번호 초기화, 첫 로그인 때 변경 강제 | 기능·보안 | 사용자 | 2026-11-24 | `ec8cf67` | `*/09_security/27-bcrypt-account.md` |
+| R-048 | UI 개발용 MCP(Context7 원격, Playwright MCP)와 화면 개발용 로컬 Node | 개발환경 | 사용자 | 2026-11-24 | (이 기록을 추가한 커밋) | `*/06_iac/28-ui-dev-mcp.md` |
 
 ## 3. 보류·폐기·대체
 | ID | 요구사항 | 상태 | 날짜 | 이유·다시 꺼낼 조건 |
@@ -204,6 +205,7 @@
 - **R-015**: 4단계에서 Java 11·Spring 5.3·Security 5.7·MyBatis 3.5(XML 설정 유지), 5단계에서 Spring Boot 2.7.18 실행형 WAR(내장 Tomcat 9, XML은 `@ImportResource`, HikariCP·커넥터 8, logback, actuator health)로 바꿨다. Java 설정으로 옮기는 것은 React 전환 때. Java 17 + Boot 3 검토는 R-031.
 - **R-018**: 비밀번호를 Spring Security `DelegatingPasswordEncoder`(BCrypt)로 저장한다(`PasswordService`). 기존 비밀번호는 Flyway 자바 마이그레이션 `V2__bcrypt_passwords`가 회원별 키로 복호화해 BCrypt로 바꾸고 키 컬럼을 지웠다(사용자 재설정 없음). 세션 객체에서 비밀번호·키를 뺐다. 조사 중 발견한 자동 로그인 쿠키 위조(하드코딩 키 + 상수 비밀번호)를 막았다(키는 `TASWIKI_REMEMBER_ME_KEY`, 서명에 저장 값). 다른 환경의 계정은 옮기지 않았다(사용자가 나중에 처리).
 - **R-034**: 아이디 형식은 정하지 않아(예상 `meta_kcg_01`) 허용 문자·길이만 검사하고 소문자로 저장한다(기존 이메일 아이디 유지). 관리자가 회원 상세에서 비밀번호를 임시 비밀번호로 초기화하고, 회원은 첫 로그인 때 바꿔야 한다(`PasswordChangeRequiredInterceptor`). 엑셀 일괄 등록도 초기 비밀번호 1111 + 변경 강제. 검증 중 깨져 있던 일괄 등록 매퍼를 고쳤다.
+- **R-048**: 7단계(React) 준비. 저장소 `.mcp.json`에 Context7(원격 HTTP, 키 없음)과 Playwright MCP(`@playwright/mcp` 버전 고정, PC의 Edge, 프로필 저장 안 함, localhost만 허용)를 등록하고 PC에 Node LTS를 설치했다. Node는 개발 서버·MCP 전용이고 빌드·검증은 Docker 그대로. Context7에 보내는 내용과 MCP 결과를 진단용으로만 쓰는 규칙을 CLAUDE.md에 적었다.
 
 ---
 
@@ -273,3 +275,5 @@
 | 2026-11-24 | R-017, R-028, R-029, R-035 | 상세에 6단계 결과 반영: R-017 계정 이전은 결정됨(옮기지 않음), R-028 자동 로그인 키를 환경 변수로 옮긴 것, R-029 `WE_USER_AUTH`(인증 코드)는 쓰지 않아 지울 대상, R-035 연동 공급자를 붙일 위치. 같은 날 CLAUDE.md·`api-conventions.md`·`runtime-architecture.md`(로그 규칙)의 "암호문과 키" 설명을 BCrypt 기준으로 고침 | 문서 점검 (사용자 요청 "md 파일 최신화") |
 | 2026-11-24 | R-019 | 배포 방식 결정: React를 별도 서버로 띄우지 않고 Spring Boot 앱에 묶음(같은 출처, CORS 없음, 기존 세션·CSRF·보안 규칙 유지, 컨테이너 1개). 개발 서버 프록시와 빌드 연동 방식은 7단계 계획에서 | 사용자 결정 "React는 별도의 서버로 띄우지 않고 Spring Boot 프로젝트 내에 같이 묶어 처리" |
 | 2026-11-24 | R-019 | 7단계 방식 결정: 빌드는 Maven 플러그인(`frontend-maven-plugin`, `mvn package`에 포함, Docker 멀티스테이지는 쓰지 않음), 개발 중에는 Vite 개발 서버(앱으로 프록시), 전환 순서는 일반 사용자 화면 먼저·관리자 화면은 그 뒤 | 사용자 결정 "Maven 플러그인 방식으로, 개발용 vite 서버를 사용, 일반 사용자용 페이지를 우선 작업하고 이후에 관리자용 페이지" |
+| 2026-11-24 | R-048 | 등록과 동시에 진행. Context7은 원격 HTTP, Playwright MCP와 7단계 Vite 개발 서버는 PC의 Node로(Node 설치 가능), Context7 API 키는 쓰지 않음 | 사용자 결정 "두개 모두 그 방식대로 가자", `02_plan/06_iac/28-ui-dev-mcp.md` |
+| 2026-11-24 | R-048 | 완료. Node 26.13.1, `.mcp.json`(Playwright MCP 0.0.84), 로컬 앱 접속·외부 주소 차단·Context7 응답 확인 | `04_verify/06_iac/28-ui-dev-mcp.md` |
