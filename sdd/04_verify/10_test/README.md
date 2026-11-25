@@ -220,13 +220,25 @@ pc $U -X DELETE -w ' %{http_code}\n' $B/api/favorites/SPACE/1                   
 ```bash
 docker compose exec -T mysql mysqldump -uroot -ppass --single-transaction --default-character-set=utf8 glider > backup.sql
 bash sdd/99_toolchain/markdown/api.sh | tee f19.txt
-grep -c "^OK" f19.txt; grep "^!!" f19.txt          # 118, 없음 (30 기준 53, 31 기준 68)
+grep -c "^OK" f19.txt; grep "^!!" f19.txt          # 120, 없음 (30 기준 53, 31 기준 68, 32 기준 118)
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
 ```
 판정(2026-11-25): `!!` 없음. 미리보기(표·알림 블록·Mermaid 코드 블록, script·onerror·javascript: 없음), 작성(형식 `MARKDOWN`, 원문 md5가 보낸 값과 같음, 제목·링크·각주·태그 파생 행), 조회(원문·html·태그, html에 위험 값 없음), 수정(리비전 2, `WE_WIKI_BAK`에 형식 `MARKDOWN`과 이전 원문, 이전 리비전 파생 행 `N`), 옛 리비전 409 `CONFLICT`, 비로그인 401, CSRF 없음 403, 빈 제목·`baseRevision` 없음·200,000자 초과 400, 없는 위키 404, 옛 편집기로 만든 문서 `GLIDER`(조회 API는 HTML을 내보내지 않음, 마크다운 API 수정 400, 옛 편집기 수정은 그대로). 31: 옛 보기·편집·새 문서 주소가 React 화면으로 302, PDF용 JSP 보기 200, 조회 API는 조회수 그대로·조회수 API +1, 댓글 쓰기(원문 그대로, 이름은 닉네임)·목록·수정·빈 댓글 400·삭제(사용 N), 즐겨찾기 추가·이미 있음. 32: 첨부(올린 사람만 열림 → 저장 뒤 조회 권한, 읽을 수 없는 이미지 400, 남의 임시 첨부 400, 원문 주소 그대로, `WE_WIKI_FILE`·임시 행, 이미지 `image/png`·`nosniff`·`sandbox`, HTML 첨부 `octet-stream`+`attachment`, 지운 첨부 404), 템플릿(형식 `MARKDOWN`, 옛 템플릿 화면에 없음), 하위 글(옛 주소 302, 글타래·순서·깊이), 리비전(목록·원문, 409, 되돌리기 md5, 옛 주소 302, 옛 되돌리기 무시).
 - 권한: `99_toolchain/permission/all.sh`의 "마크다운 위키 API" 11줄(stranger·viewer 작성·수정 403, stranger 조회 403, editor 작성·수정 200·옛 리비전 409, 옛 편집기 열기 302·저장 FAIL)과 "위키 보기 화면 API" 13줄(31: 댓글 목록·쓰기 stranger 403, 남의 댓글 수정·삭제 viewer 403, 다른 위키 경로 404, 공간 개설자 수정 200, 즐겨찾기·조회수 stranger 403, 잠금 뒤 등급 1 수정 403), "첨부·하위 글·리비전·템플릿 API" 22줄(32: 남의 임시 첨부 열기 404·붙이기 400, 볼 수 없는 공간의 첨부·목록·리비전 403, 첨부 지우기 viewer 403·다른 위키 경로 404, 다른 공간 경로의 하위 글 400, 리비전 되돌리기 viewer 403, 남의 템플릿 지우기 403).
 - 화면: `bash sdd/99_toolchain/browser/run.sh markdown`(31: 새 문서 주소 → React 작성, CodeMirror 입력·툴바, 미리보기 Mermaid SVG, 저장 뒤 보기에서 Mermaid SVG·원문 스크립트 실행 안 됨, 댓글, 즐겨찾기, 옛 주소 이동, 수정, 다른 탭 저장 뒤 409 안내. 32: 첨부 → 이미지 표시·첨부 목록, HTML 저장 파일의 SVG·data URI, 템플릿, 하위 글, 옛 리비전 주소 → 비교·되돌리기). 판정: 모든 줄 `OK`, "403 또는 토큰 없음 0", 콘솔 오류 0(일부러 낸 409는 도구가 뺀다).
 - 렌더링 결과의 모양과 XSS 사례는 단위 테스트 `MarkdownRendererTest`(B4)가 고정한다.
+
+## 옛 위키 변환기 확인 (F20, 2026-11-25 R-017)
+변환기(`converter/`)는 앱과 따로 빌드하는 jar라 앱의 `mvn test`(B4)에 들어 있지 않다. 렌더러·새니타이저나 옛 저장 경로를 바꾸면 함께 돌린다. 앱이 V5까지 마이그레이션된 상태로 떠 있어야 하고, 개발 DB를 바꾸므로 백업 뒤 실행한다.
+```bash
+docker compose exec -T mysql mysqldump -uroot -ppass --single-transaction --default-character-set=utf8 glider > backup.sql
+bash sdd/99_toolchain/converter/run.sh build          # 단위 테스트 포함, build exit=0
+bash sdd/99_toolchain/converter/check.sh | tee f20.txt
+grep -c "^OK" f20.txt; grep "^!!" f20.txt
+docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
+```
+판정(2026-11-25): 단위 테스트 실패 0(`GliderToMarkdownTest` 13), `check.sh`의 `!!` 없음.
+- **V5보다 앞의 백업을 V5 뒤에 되돌리지 않는다.** `mysqldump` 백업은 자기 안의 테이블만 지우고 다시 만들어서 `WE_GLIDER_BACKUP`이 남고, 다음 기동 때 V5가 "이미 있음"으로 실패한다(2026-11-25 겪음). 그렇게 됐으면 `DROP TABLE WE_GLIDER_BACKUP`과 `DELETE FROM flyway_schema_history WHERE version='5' AND success=0` 뒤 다시 띄운다.
 
 ## 초기 관리자 확인 (F8)
 

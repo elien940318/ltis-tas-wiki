@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **33**
+- 다음 작업 번호: **34**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -41,3 +41,4 @@
 | 30 | 01_feature | 마크다운 엔진과 문서 API (8단계 1/3) | R-016 | 완료 | 31, 32 | [계획](01_feature/30-markdown-engine.md) · [구현](../03_build/01_feature/30-markdown-engine.md) · [검증](../04_verify/01_feature/30-markdown-engine.md) |
 | 31 | 02_screen | React 위키 화면 (8단계 2/3) | R-016, R-019 | 완료 | 32 | [계획](02_screen/31-markdown-wiki-screens.md) · [구현](../03_build/02_screen/31-markdown-wiki-screens.md) · [검증](../04_verify/02_screen/31-markdown-wiki-screens.md) |
 | 32 | 02_screen | 마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 (8단계 3/3) | R-016, R-019 | 완료 | — | [계획](02_screen/32-markdown-wiki-extras.md) · [구현](../03_build/02_screen/32-markdown-wiki-extras.md) · [검증](../04_verify/02_screen/32-markdown-wiki-extras.md) |
+| 33 | 01_feature | 옛 위키 문서 변환기 (8단계 8-1) | R-017, R-016 | 완료 | — | [계획](01_feature/33-glider-converter.md) · [구현](../03_build/01_feature/33-glider-converter.md) · [검증](../04_verify/01_feature/33-glider-converter.md) |

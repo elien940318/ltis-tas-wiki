@@ -13,7 +13,7 @@
 ```bash
 docker compose exec -T mysql mysqldump -uroot -ppass --single-transaction --default-character-set=utf8 glider > backup.sql
 bash sdd/99_toolchain/markdown/api.sh | tee f19.txt
-grep -c '^OK' f19.txt; grep '^!!' f19.txt     # 118, 없음 (2026-11-25 32. 30 기준 53, 31 기준 68)
+grep -c '^OK' f19.txt; grep '^!!' f19.txt     # 120, 없음 (2026-11-25 33. 30 기준 53, 31 기준 68, 32 기준 118)
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
 ```
 - 시험 문서(`api.sh` 안의 heredoc)는 한글·GFM·알림 블록·각주·Mermaid·원문 HTML·XSS 입력을 담고 있다. 파일로 만들어 `--data-binary @파일`로 보내므로 Windows 명령줄의 CP949 문제가 없다.

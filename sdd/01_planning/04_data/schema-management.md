@@ -1,6 +1,6 @@
 # 스키마 관리와 새 DB 준비 (현재 기준)
 
-최종 갱신: 2026-11-25 (R-016: V4 템플릿 형식, `02_plan/02_screen/32-markdown-wiki-extras.md`. 이전: R-016: V3 위키 문서 형식, `02_plan/01_feature/30-markdown-engine.md`. 이전: R-018: V2 비밀번호 BCrypt 변환, `02_plan/09_security/27-bcrypt-account.md`. 이전: R-039 Flyway 도입 `24-spring-boot` 5-3, R-023 웹 인스톨러 제거)
+최종 갱신: 2026-11-25 (R-017: V5 변환기 백업 테이블·본문 컬럼 MEDIUMTEXT, `02_plan/01_feature/33-glider-converter.md`. 이전: R-016: V4 템플릿 형식, `02_plan/02_screen/32-markdown-wiki-extras.md`. 이전: R-016: V3 위키 문서 형식, `02_plan/01_feature/30-markdown-engine.md`. 이전: R-018: V2 비밀번호 BCrypt 변환, `02_plan/09_security/27-bcrypt-account.md`. 이전: R-039 Flyway 도입 `24-spring-boot` 5-3, R-023 웹 인스톨러 제거)
 
 DB 스키마와 기본 데이터는 **Flyway**가 관리한다. 앱이 기동할 때 Spring Boot가 Flyway를 실행해 아직 적용하지 않은 스크립트를 적용한다. 따로 SQL을 실행하는 단계는 없다.
 
@@ -21,6 +21,7 @@ DB 스키마와 기본 데이터는 **Flyway**가 관리한다. 앱이 기동할
 | `com.ltis.taswiki.install.migration.V2__bcrypt_passwords` (자바) | **비밀번호 BCrypt 변환**(R-018, 2026-11-24). `WE_USER_PWD`를 `VARCHAR(100)`으로, `WE_USER_PWD_RESET_YN CHAR(1) NOT NULL DEFAULT 'N'`(관리자 초기화 뒤 변경 필요, R-034) 추가, 회원마다 키로 옛 암호문을 복호화해 BCrypt로 다시 저장, `WE_USER_KEY` 삭제. 비밀번호가 비었거나 복호화하지 못한 회원은 비밀번호를 비운다(로그인 불가, 관리자 초기화로 복구, 로그에 회원 번호). 스프링 빈(`@Component`)이라 Spring Boot가 Flyway에 넘긴다. MySQL DDL이라 트랜잭션 밖에서 실행된다(중간에 실패하면 `flyway_schema_history`의 실패 행을 정리하고 백업으로 되돌린 뒤 다시 기동) |
 | `db/migration/V3__wiki_format.sql` | **위키 문서 형식**(R-016, 2026-11-25). `WE_WIKI`·`WE_WIKI_BAK`에 `WE_WIKI_FORMAT VARCHAR(10) NOT NULL DEFAULT 'GLIDER'`(옛 태그 문서 `GLIDER`, 마크다운 `MARKDOWN`). 기존 행은 모두 `GLIDER`. 자체 ORM 엔티티에는 넣지 않고 `MarkdownWiki.xml`에서만 다룬다(`runtime-architecture.md` "마크다운 위키") |
 | `db/migration/V4__template_format.sql` | **템플릿 형식**(R-016, 2026-11-25, 32). `WE_TEMPLATE`에 `WE_TEMPLATE_FORMAT VARCHAR(10) NOT NULL DEFAULT 'GLIDER'`. 기존 템플릿은 모두 `GLIDER`(옛 편집기 목록에만), React 작성 화면이 만드는 것은 `MARKDOWN`. `WE_WIKI_FORMAT`과 같은 이유로 엔티티(`WeTemplate`)에 넣지 않고 `MarkdownWiki.xml`에서만 다룬다 |
+| `db/migration/V5__glider_backup.sql` | **옛 위키 변환기**(R-017, 2026-11-25, 33). 원문 백업 테이블 `WE_GLIDER_BACKUP`(대상 `WIKI`·`BAK`·`TEMPLATE`, 대상 키 유일, 변환 전 원문·HTML, 변환한 마크다운의 MD5). 앱은 읽지 않고 변환기(`converter/`)만 쓴다. 그리고 `WE_WIKI`·`WE_WIKI_BAK`의 `WE_WIKI_TEXT`·`WE_WIKI_MARKUP`, `WE_TEMPLATE`의 `WE_TEMPLATE_TEXT`·`WE_TEMPLATE_MARKUP`을 `TEXT` → `MEDIUMTEXT`(NULL 허용·주석은 V1 그대로). `TEXT`(65,535바이트)는 SQL 모드가 strict가 아니어서 긴 본문이 오류 없이 잘렸다(마크다운 API는 200,000자까지 받음) |
 | `docker/flyway-dev/R__dev_seed.sql` | **로컬 개발 계정**(반복 마이그레이션). WAR에 들어가지 않고, 로컬 compose의 앱 서비스만 `SPRING_FLYWAY_LOCATIONS`로 이 폴더를 더한다. 내용은 `01_planning/06_iac/local-dev-environment.md` "개발 계정" |
 
 기본 데이터는 1번 사용자를 공간·그룹을 만든 사람과 기본 그룹 회원으로 참조한다. 그래서 **관리자는 1번 사용자**여야 한다. 외래 키가 없어서 기본 데이터를 먼저 넣고 관리자를 나중에 만든다.

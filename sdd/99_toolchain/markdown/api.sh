@@ -174,6 +174,10 @@ pc $U -o $J/e -w '%{http_code}' -H "$JH" --data-binary @$J/bad.json $B/api/space
 pc $U -o $J/e -w '%{http_code}' -X PUT -H "$JH" -d '{"title":"x","markdown":"x"}' $B/api/wikis/$W > $J/code; ok "$(cat $J/code)" 400 "baseRevision 없음"
 head -c 200001 /dev/zero | tr '\0' 'a' > $J/long.txt; printf '{"markdown":"%s"}' "$(cat $J/long.txt)" > $J/long.json
 pc $U -o $J/e -w '%{http_code}' -H "$JH" --data-binary @$J/long.json $B/api/markdown/render > $J/code; ok "$(cat $J/code)" 400 "200,000자 넘는 원문"
+# 33(V5): 본문 컬럼 MEDIUMTEXT. 전에는 TEXT(65,535바이트)라 긴 한글 문서가 오류 없이 잘렸다
+printf '가%.0s' $(seq 1 30000) > $J/ko.txt; printf '{"title":"r017 긴 문서","markdown":"%s","tags":[]}' "$(cat $J/ko.txt)" > $J/ko.json
+pc $U -o $J/e -w '%{http_code}' -H "$JH" --data-binary @$J/ko.json $B/api/spaces/1/wikis > $J/code; ok "$(cat $J/code)" 200 "한글 30,000자(약 90KB) 문서 저장"
+ok "$(q "select concat(char_length(we_wiki_text),' ',length(we_wiki_text)) from we_wiki where we_wiki_title='r017 긴 문서'")" "30000 90000" "긴 본문이 잘리지 않음(V5 MEDIUMTEXT)"
 curl -s -b $U -o $J/e -w '%{http_code}' $B/api/wikis/999999 > $J/code; ok "$(cat $J/code)" 404 "없는 위키"
 
 echo "== 옛 형식(GLIDER) 문서"
