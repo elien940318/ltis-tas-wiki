@@ -140,15 +140,16 @@ public class AdminContentApiController {
 	}
 
 	// ---- 위키 ----
-	/** 위키 목록: author(작성자 닉네임)·title·text·space(공간 이름)·protect(보호 코드). 조건이 없으면 최근 30일 */
+	/** 위키 목록: author(작성자 닉네임)·title·text·space(공간 이름)·protect(보호 코드). 조건이 없으면 최근 30일. deleted=true면 삭제 이력(지운 회원·시각) */
 	@RequestMapping(value = "/api/admin/wikis", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> wikis(@LoginUser MemberSessionVo loginUser,
 			@RequestParam(value = "author", required = false) String author, @RequestParam(value = "title", required = false) String title,
 			@RequestParam(value = "text", required = false) String text, @RequestParam(value = "space", required = false) String space,
-			@RequestParam(value = "protect", required = false) String protect) {
+			@RequestParam(value = "protect", required = false) String protect,
+			@RequestParam(value = "deleted", required = false, defaultValue = "false") boolean deleted) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminContentService.wikis(author, title, text, space, protect));
+		return ApiResponses.ok(adminContentService.wikis(author, title, text, space, protect, deleted));
 	}
 
 	/** 위키 여러 개 관리자 삭제. idxs: 쉼표로 구분한 위키 번호 */

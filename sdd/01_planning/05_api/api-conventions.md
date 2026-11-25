@@ -67,7 +67,7 @@
 | GET | `/api/me` → `{userIdx, userId, nick, grade, admin, passwordChangeRequired}` | 로그인 | — (2026-11-24 새, React 공통 레이아웃) |
 | GET | `/api/me/favorites` → `{spaces:[{spaceIdx, name, addedAt}], wikis:[{wikiIdx, spaceIdx, title, addedAt}]}` (지금 볼 수 있는 공간의 것만, R-043) | 로그인 | — (2026-11-24 새, JSP `/user/favorite` 대체) |
 | POST | `/api/markdown/render` `{markdown}` → `{html, headings:[{level, text, id}], mermaidCount}` (미리보기, 저장 안 함, 200,000자까지) | 로그인 | — (2026-11-25 새, R-016) |
-| GET | `/api/wikis/{wikiIdx}` → `{wikiIdx, spaceIdx, spaceName, title, format, revision, authorIdx, authorNick, createdAt, updatedAt, viewCount, agreeCount, locked, canEdit(잠긴 문서는 등급 3 이상), canManage(삭제·잠금 버튼: 등급 3·8·9 + 공간 수정), tags, markdown?, html?, headings?, mermaidCount?}` (`MARKDOWN` 문서만 원문·HTML. 조회수는 올리지 않음) | 위키 공간 조회 | — (2026-11-25 새) |
+| GET | `/api/wikis/{wikiIdx}` → `{wikiIdx, spaceIdx, spaceName, title, format, revision, authorIdx, authorNick, createdAt, updatedAt, viewCount, agreeCount, locked, canEdit(잠긴 문서는 등급 3 이상), canManage(잠금 버튼: 등급 3·8·9 + 공간 수정), canDelete(삭제 버튼: 공간 수정 + (등급 3·8·9 또는 처음 쓴 사람), 2026-11-26 R-051), childCount(하위 글 수, 삭제 확인 창), tags, markdown?, html?, headings?, mermaidCount?}` (`MARKDOWN` 문서만 원문·HTML. 조회수는 올리지 않음) | 위키 공간 조회 | — (2026-11-25 새) |
 | POST | `/api/spaces/{spaceIdx}/wikis` `{title, markdown, tags[], parentIdx?, uploads?[]}` → `{wikiIdx, revision}` (마크다운 문서. `parentIdx`가 있으면 그 위키의 하위 글, 부모가 이 공간의 위키가 아니면 400. `uploads`는 본문에 넣은 임시 첨부의 저장 이름, 본인이 올린 것만) | 공간 수정 | — (2026-11-25 새, 32에서 하위 글·첨부) |
 | PUT | `/api/wikis/{wikiIdx}` `{title, markdown, tags[], editReason?, baseRevision, uploads?[]}` → `{wikiIdx, revision}` (리비전이 다르면 409 `CONFLICT`, 옛 형식 문서는 400, 잠긴 문서는 등급 3 미만 403, 남의 임시 첨부는 400) | 위키 공간 수정 | — (2026-11-25 새) |
 | POST | `/api/uploads` multipart `file` → `{name, saveName, size, image, url}` (임시 첨부, 옛 첨부와 같은 확장자·크기 검사. 토큰은 헤더로) | 로그인 | — (2026-11-25 새, 32) |
@@ -127,7 +127,7 @@
 | POST | `/api/wikis/{wikiIdx}/agree` | 로그인 | `WikiFunctionService.updateAgreeUserInsert` |
 | POST | `/api/wikis/{wikiIdx}/report` | 로그인 | `WikiFunctionService.addWikiQuota` |
 | PUT | `/api/wikis/{wikiIdx}/protect` | 등급 3·8·9 | `WikiFunctionService.updateWikiProdectStatus` |
-| DELETE | `/api/wikis/{wikiIdx}?revision=` | 등급 3·8·9 | `AdminWikiService.entityDeleteWiki` |
+| DELETE | `/api/wikis/{wikiIdx}?revision=` → `{flag, msg}`(행은 남기고 삭제 플래그 V7, 하위 글은 그대로. 이미 지운 문서 404) | 공간 수정 + (등급 3·8·9 또는 처음 쓴 사람, 2026-11-26 R-051 43) | `AdminWikiService.entityDeleteWiki`(`WikiDeleteService`가 권한 확인) |
 
 ### 관리자 (모두 등급 9, `/api/admin/**`)
 | 방식 | 경로 | 대체한 DWR |
@@ -150,7 +150,7 @@
 | GET | `/api/admin/spaces/{spaceIdx}` → 공간 + `description` + `wikis[]` | — (2026-11-26 42에서 다시 만듦. 전에는 도메인 객체 배열 `[공간, 위키 목록, attrId, …]`) |
 | PUT | `/api/admin/spaces/{spaceIdx}` `{name(1~100자), description(800자), adminIdx(있는 회원), exposed(Y·N)}` → `{message}` | `AdminSpaceService.updateSpaceByAdmin`(42에서 입력 검사, 요청 이름 `desc` → `description`) |
 | DELETE | `/api/admin/spaces/{spaceIdx}` → `{message}`(공간의 위키도 사용 안 함, 42부터 한 트랜잭션) | `AdminSpaceService.deleteSpaceInfo` |
-| GET | `/api/admin/wikis?author=&title=&text=&space=&protect=` → `[{wikiIdx, spaceIdx, spaceName, title, authorNick, protect, viewCount, agree, revision, createdAt, updatedAt}]`(조건이 없으면 최근 30일, 200건까지, 본문·IP 없음) | — (2026-11-26 새, 42. JSP `/admin/wiki` 대체, 옛 상세 `GET /api/admin/wikis/{wikiIdx}` 삭제) |
+| GET | `/api/admin/wikis?author=&title=&text=&space=&protect=&deleted=` (`deleted=true`면 삭제 이력: `deletedByNick`·`deletedAt`, 최근에 지운 것부터, 2026-11-26 43) → `[{wikiIdx, spaceIdx, spaceName, title, authorNick, protect, viewCount, agree, revision, createdAt, updatedAt}]`(조건이 없으면 최근 30일, 200건까지, 본문·IP 없음) | — (2026-11-26 새, 42. JSP `/admin/wiki` 대체, 옛 상세 `GET /api/admin/wikis/{wikiIdx}` 삭제) |
 | DELETE | `/api/admin/wikis?idxs=1,2` → `{message}`(관리자 삭제, 보호 코드 9) | `AdminWikiService.arrayDeleteWiki` |
 | PUT | `/api/admin/wikis/{wikiIdx}/status` `{status}`(보호 코드 0·1·2·3·4·6·7·8·9만, 없는 위키 404) → `{message}` | `AdminWikiService.updateWikiStatus` |
 | GET | `/api/admin/keywords?page=` → `{items:[{tagIdx, tag, wikiIdx, wikiTitle, revision, createdAt}], hasMore}`(20개씩) | — (2026-11-26 42에서 다시 만듦. 전에는 `?startRow=&endRow=`) |

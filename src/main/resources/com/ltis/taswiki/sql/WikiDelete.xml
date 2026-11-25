@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+  위키 삭제 권한·하위 글 (43-author-wiki-delete, R-051). 삭제 처리 자체는 AdminManage.updateWeWikiByAdmin(삭제 플래그, V7).
+-->
+<mapper namespace="WikiDelete">
+
+	<!-- 처음 쓴 사람(WE_INS_USER)과 글타래 위치. 사용 중인 문서만 -->
+	<select id="WikiDelete.info" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT WE_WIKI_IDX        AS wikiIdx
+		     , WE_INS_USER        AS authorIdx
+		     , WE_WIKI_PARENT_IDX AS threadIdx
+		     , WE_WIKI_ORDER_IDX  AS orderIdx
+		     , WE_WIKI_DEPTH_IDX  AS depthIdx
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_IDX = #{wikiIdx} AND WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 같은 글타래의 사용 중인 문서(순서대로, WikiTree와 같은 정렬) -->
+	<select id="WikiDelete.threadRows" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT WE_WIKI_IDX       AS wikiIdx
+		     , WE_WIKI_ORDER_IDX AS orderIdx
+		     , WE_WIKI_DEPTH_IDX AS depthIdx
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_PARENT_IDX = #{threadIdx} AND WE_USE_YN = 'Y'
+		 ORDER BY WE_WIKI_ORDER_IDX, WE_WIKI_IDX
+	</select>
+</mapper>

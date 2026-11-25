@@ -71,6 +71,7 @@ describe('관리자 화면', () => {
         return respond({ data: { spaceIdx: 2, name: '공간2', description: '설명', adminIdx: 1, adminNick: '관리자', viewPrivacy: 'ALLGROUP', editPrivacy: 'USER', exposed: 'Y', createdAt: null, updatedAt: null, wikis: [wiki(4, '공간 위키')] } });
       }
       if (url === '/api/admin/spaces/2' && (method === 'PUT' || method === 'DELETE')) return respond({ data: { message: 'ok' } });
+      if (url === '/api/admin/wikis?deleted=true') return respond({ data: [{ ...wiki(6, '지운 위키', '9'), deletedByNick: '글쓴이', deletedAt: '2026-11-26 09:00:00' }] });
       if (url.startsWith('/api/admin/wikis') && method === 'GET') return respond({ data: [wiki(4, '위키넷'), wiki(5, '위키다섯')] });
       if (url.startsWith('/api/admin/wikis') && (method === 'PUT' || method === 'DELETE')) return respond({ data: { message: 'ok' } });
       if (url.startsWith('/api/admin/keywords?page=')) {
@@ -145,6 +146,14 @@ describe('관리자 화면', () => {
     await user.click(del);
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: '지우기' }));
     await waitFor(() => expect(calls((u, m) => u === '/api/admin/wikis?idxs=4,5' && m === 'DELETE').length).toBe(1));
+    // 43: 삭제된 위키(삭제 이력)
+    await user.selectOptions(screen.getByLabelText('상태'), '');
+    await user.click(screen.getByLabelText('삭제된 위키'));
+    await user.click(screen.getByRole('button', { name: '찾기' }));
+    const table = await screen.findByRole('table', { name: '삭제된 위키' });
+    expect(within(table).getByText('글쓴이')).toBeTruthy();
+    expect(within(table).getByText('2026-11-26 09:00:00')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '선택 위키 삭제' })).toBeNull();
   });
 
   it('키워드: 더 보기, 삭제', async () => {

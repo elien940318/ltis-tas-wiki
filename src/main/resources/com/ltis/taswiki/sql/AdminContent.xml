@@ -66,13 +66,17 @@
 		     , DATE_FORMAT(w.WE_UPD_DATE, '%Y-%m-%d %H:%i:%s') AS updatedAt
 	</sql>
 
-	<!-- recent: 최근 30일. author: 작성자 닉네임, title·text: 제목·본문, space: 공간 이름, spaceIdx, protect: 보호 코드 -->
+	<!-- recent: 최근 30일. author: 작성자 닉네임, title·text: 제목·본문, space: 공간 이름, spaceIdx, protect: 보호 코드.
+	     deleted: 삭제된 위키(삭제 플래그 V7, R-051 43). 지운 회원·시각을 내고 최근에 지운 것부터 -->
 	<select id="AdminContent.wikis" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
 		SELECT <include refid="wikiColumns" />
+		     , d.WE_USER_NICK AS deletedByNick
+		     , DATE_FORMAT(w.WE_DEL_DATE, '%Y-%m-%d %H:%i:%s') AS deletedAt
 		  FROM WE_WIKI w
 		  LEFT JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
 		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = w.WE_INS_USER
-		 WHERE w.WE_USE_YN = 'Y'
+		  LEFT JOIN WE_USER d ON d.WE_USER_IDX = w.WE_DEL_USER
+		 WHERE <choose><when test="deleted">w.WE_DEL_YN = 'Y'</when><otherwise>w.WE_USE_YN = 'Y' AND w.WE_DEL_YN = 'N'</otherwise></choose>
 		<if test="recent">  AND w.WE_INS_DATE &gt;= DATE_SUB(NOW(), INTERVAL 30 DAY)</if>
 		<if test="author != null">  AND u.WE_USER_NICK LIKE CONCAT('%', #{author}, '%')</if>
 		<if test="title != null">  AND w.WE_WIKI_TITLE LIKE CONCAT('%', #{title}, '%')</if>
@@ -80,7 +84,7 @@
 		<if test="space != null">  AND s.WE_SPACE_NAME LIKE CONCAT('%', #{space}, '%')</if>
 		<if test="spaceIdx != null">  AND w.WE_SPACE_IDX = #{spaceIdx}</if>
 		<if test="protect != null">  AND w.WE_WIKI_PROTECT = #{protect}</if>
-		 ORDER BY w.WE_WIKI_IDX DESC
+		 ORDER BY <if test="deleted">w.WE_DEL_DATE DESC, </if>w.WE_WIKI_IDX DESC
 		 LIMIT 200
 	</select>
 

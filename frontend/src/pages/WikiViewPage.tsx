@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import {
+  Alert,
   Anchor,
   Badge,
   Button,
@@ -195,18 +196,17 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
         <Button size="xs" variant="default" onClick={() => void articleRef.current?.requestFullscreen?.()}>
           전체 화면
         </Button>
-        {wiki.canManage && (
-          <>
-            {!wiki.locked && (
-              // 잠금 API는 잠그기만 한다(푸는 기능은 옛 화면에도 없음)
-              <Button size="xs" variant="default" onClick={() => void act(async () => (await lockWiki(wiki.wikiIdx)).message, true)}>
-                잠금
-              </Button>
-            )}
-            <Button size="xs" color="red" variant="light" onClick={() => setConfirm('delete')}>
-              삭제
-            </Button>
-          </>
+        {wiki.canManage && !wiki.locked && (
+          // 잠금 API는 잠그기만 한다(푸는 기능은 옛 화면에도 없음)
+          <Button size="xs" variant="default" onClick={() => void act(async () => (await lockWiki(wiki.wikiIdx)).message, true)}>
+            잠금
+          </Button>
+        )}
+        {/* 43(R-051): 처음 쓴 사람도 지울 수 있다(공간 수정 권한 필요) */}
+        {wiki.canDelete && (
+          <Button size="xs" color="red" variant="light" onClick={() => setConfirm('delete')}>
+            삭제
+          </Button>
         )}
       </Group>
 
@@ -255,7 +255,13 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
         title={confirm === 'delete' ? '위키 삭제' : '위키 신고'}
       >
         <Stack>
-          <Text size="sm">{confirm === 'delete' ? `"${wiki.title}"을(를) 지울까요?` : '이 문서를 신고할까요?'}</Text>
+          {confirm === 'delete' && wiki.childCount > 0 && (
+            // 43(R-051 사용자 결정): 하위 글이 있으면 알리고 확인한 뒤 지운다. 하위 글은 지우지 않는다
+            <Alert color="yellow" title={`하위 글이 ${wiki.childCount}개 있습니다`} role="alert">
+              이 문서를 지워도 하위 글은 지워지지 않고 한 단계 위로 올라갑니다.
+            </Alert>
+          )}
+          <Text size="sm">{confirm === 'delete' ? `"${wiki.title}" 문서를 지울까요?` : '이 문서를 신고할까요?'}</Text>
           <Group justify="flex-end">
             <Button variant="default" onClick={() => setConfirm(null)}>
               취소

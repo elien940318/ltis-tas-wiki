@@ -26,6 +26,9 @@ export interface AdminWiki {
   revision: number | null;
   createdAt: string | null;
   updatedAt: string | null;
+  /** 삭제된 위키 목록(deleted)에서만: 지운 회원·시각(R-051 43) */
+  deletedByNick?: string | null;
+  deletedAt?: string | null;
 }
 
 export interface AdminSpaceDetail extends AdminSpace {
@@ -153,6 +156,8 @@ export interface WikiFilter {
   text?: string;
   space?: string;
   protect?: string;
+  /** 'true'면 삭제 이력(삭제 플래그, 43) */
+  deleted?: string;
 }
 
 export function useAdminWikis(filter: WikiFilter) {

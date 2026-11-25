@@ -27,6 +27,10 @@ export interface Wiki {
   locked: boolean;
   canEdit: boolean;
   canManage: boolean;
+  /** 삭제 버튼: 공간 수정 권한 + (등급 3·8·9 또는 처음 쓴 사람), R-051 */
+  canDelete: boolean;
+  /** 하위 글 수(삭제 확인 창 안내) */
+  childCount: number;
   tags: string[];
   /** 원문. HTML로 넣지 않는다(글자로만 다룬다) */
   markdown?: string;

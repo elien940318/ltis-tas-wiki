@@ -81,6 +81,8 @@ function wiki(over: Partial<Wiki> = {}): Wiki {
     locked: false,
     canEdit: true,
     canManage: false,
+    canDelete: false,
+    childCount: 0,
     tags: ['설계'],
     markdown: '# 개요\n\n<script>alert(1)</script>',
     html: '<h1 id="개요">개요</h1><p>본문 문단</p><h2 id="다음">다음</h2>',
@@ -123,6 +125,7 @@ describe('위키 화면', () => {
         return respond({ data: { wikiIdx: 7, revision: 4 } });
       }
       if (url === '/api/spaces/1/wikis' && method === 'POST') return respond({ data: { wikiIdx: 8, revision: 1 } });
+      if (url === '/api/wikis/7?revision=3' && method === 'DELETE') return respond({ data: { flag: 'success', msg: '처리 되었습니다.' } });
       if (url === '/api/wikis/7/files') return respond({ data: files });
       if (url === '/api/uploads' && method === 'POST')
         return respond({ data: { name: '그림.png', saveName: SAVE, size: 3, image: true, url: `/api/files/${SAVE}` } });
@@ -158,6 +161,25 @@ describe('위키 화면', () => {
     expect(within(screen.getByLabelText('문서 동작')).queryByRole('button', { name: '삭제' })).toBeNull();
     expect(document.querySelector('script')).toBeNull();
     await waitFor(() => expect(calls.some((c) => c.url === '/api/wikis/7/views' && c.method === 'POST')).toBe(true));
+  });
+
+  it('삭제(43, R-051): 지울 수 있으면 버튼, 하위 글이 있으면 확인 창에 알리고 확인해야 지운다', async () => {
+    const user = userEvent.setup();
+    const assign = vi.spyOn(navigation, 'assign').mockImplementation(() => undefined);
+    renderAt('/wikis/7');
+    await screen.findByRole('heading', { name: '<b>설계</b> 문서' });
+    expect(screen.queryByRole('button', { name: '삭제' })).toBeNull(); // canDelete false
+    expect(screen.queryByRole('button', { name: '잠금' })).toBeNull();
+    cleanup();
+    current = wiki({ canDelete: true, childCount: 2 });
+    renderAt('/wikis/7');
+    await user.click(await screen.findByRole('button', { name: '삭제' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('하위 글이 2개 있습니다')).toBeTruthy();
+    expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: '지우기' }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/app/spaces/1'));
+    expect(calls.filter((c) => c.method === 'DELETE').map((c) => c.url)).toEqual(['/api/wikis/7?revision=3']);
   });
 
   it('보기: 옛 형식 문서는 기존 화면으로 보낸다', async () => {

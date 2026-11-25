@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -7,6 +7,7 @@ const B = process.env.BASE || 'http://app:8080';
 const phase = process.argv[2];
 const results = [];
 const errors = [];
+const notFound = [];
 const PNG = '/tmp/csrf-check.png';
 fs.writeFileSync(PNG, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
 function track(page, who) {
@@ -16,6 +17,8 @@ function track(page, who) {
   page.on('response', r => {
     const q = r.request();
     const m = q.method();
+    // 43: 콘솔의 자원 404는 주소를 알려 주지 않아 따로 적는다
+    if (r.status() === 404 && r.url().startsWith(B)) notFound.push(`${who} ${m} ${r.url().replace(B, '')}`);
     if (m === 'GET' || !r.url().startsWith(B)) return;
     let body = '';
     try { body = q.postData() || ''; } catch (e) { body = '(binary)'; }
@@ -1102,6 +1105,66 @@ async function legacyJs(page) {
     });
   }
 
+  if (phase === 'wikidelete') {
+    // 43 (2026-11-26, R-051): 일반 회원이 처음 쓴 문서를 지운다. 하위 글이 있으면 확인 창이 알린다. 삭제는 플래그(행은 남음). 시드 DB에서 실행한다
+    track(page, 'user');
+    const api = (p, method, body) => page.evaluate(async ([p, method, body]) => {
+      const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+      const r = await fetch(p, { method, headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+      return { status: r.status, text: await r.text() };
+    }, [p, method, body]);
+    let mine = 0;
+    await step('회원: 공간 1에 내 글과 그 하위 글, 관리자 글 하나 (API)', async () => {
+      await login(page, 'user@taswiki.local');
+      const a = await api('/api/spaces/1/wikis', 'POST', { title: 'r051 내 글', markdown: 'r051 본문', tags: [] });
+      mine = Number((a.text.match(/"wikiIdx":(\d+)/) || [])[1]);
+      const c = await api('/api/spaces/1/wikis', 'POST', { title: 'r051 하위 글', markdown: 'x', tags: [], parentIdx: mine });
+      console.log('     내 글 ' + mine + ', 하위 글 ' + c.status);
+    });
+    const ctx2 = await browser.newContext();
+    const admin = await ctx2.newPage();
+    admin.setDefaultTimeout(15000);
+    track(admin, 'admin');
+    let other = 0;
+    await step('관리자 글은 회원 화면에 삭제 버튼 없음', async () => {
+      await login(admin, 'admin@taswiki.local');
+      const r = await admin.evaluate(async () => {
+        const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+        const x = await fetch('/api/spaces/1/wikis', { method: 'POST', headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'r051 관리자 글', markdown: 'x', tags: [] }) });
+        return x.text();
+      });
+      other = Number((r.match(/"wikiIdx":(\d+)/) || [])[1]);
+      await page.goto(B + '/app/wikis/' + other);
+      await page.getByRole('heading', { name: 'r051 관리자 글' }).waitFor();
+      if (await page.getByRole('button', { name: '삭제', exact: true }).count()) throw new Error('남의 글에 삭제 버튼');
+    });
+    await step('내 글: 삭제 → 확인 창에 하위 글 안내 → 지우기 (fetch DELETE) → 공간 메인', async () => {
+      await page.goto(B + '/app/wikis/' + mine);
+      await page.getByRole('heading', { name: 'r051 내 글' }).waitFor();
+      await page.getByRole('button', { name: '삭제', exact: true }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByText('하위 글이 1개 있습니다').waitFor();
+      const [res] = await Promise.all([waitRes(page, '/api/wikis/' + mine + '?revision='), dialog.getByRole('button', { name: '지우기' }).click()]);
+      console.log('     DELETE ' + res.status()); // 바로 화면을 옮겨 본문은 읽지 않는다
+      await page.waitForURL('**/app/spaces/1');
+    });
+    await step('공간 트리: 지운 글은 없고 하위 글은 남음, 지운 글 주소는 없음 안내', async () => {
+      await page.getByRole('link', { name: 'r051 하위 글' }).waitFor();
+      const gone = await page.getByRole('link', { name: 'r051 내 글' }).count();
+      const view = await page.evaluate(async (idx) => (await fetch('/api/wikis/' + idx)).status, mine);
+      console.log('     트리에 지운 글 ' + gone + ', 보기 API ' + view);
+      if (gone !== 0 || view !== 404) throw new Error('지운 글이 보임');
+      for (let i = errors.length - 1; i >= 0; i--) if (errors[i].startsWith('user ') && errors[i].includes('status of 404')) errors.splice(i, 1);
+    });
+    await step('관리자: 위키 관리의 삭제된 위키에 지운 사람·시각', async () => {
+      await admin.goto(B + '/app/admin/wikis');
+      await admin.getByLabel('삭제된 위키').check();
+      await admin.getByRole('button', { name: '찾기' }).click();
+      const row = admin.getByRole('table', { name: '삭제된 위키' }).getByRole('row', { name: /r051 내 글/ });
+      console.log('     ' + JSON.stringify((await row.innerText()).replace(/\s+/g, ' ')));
+    });
+  }
+
   if (phase === 'markdown') {
     // 충돌 시험의 409는 일부러 낸 것이라 오류에서 뺀다(브라우저가 실패한 자원으로 기록한다)
     for (let i = errors.length - 1; i >= 0; i--) if (errors[i].includes('status of 409')) errors.splice(i, 1);
@@ -1112,6 +1175,7 @@ async function legacyJs(page) {
   const bad = results.filter(r => r.status === 403 || (!r.header && !r.field));
   console.log(`\n합계 ${results.length}, 403 또는 토큰 없음 ${bad.length}`);
   console.log('== 콘솔·페이지 오류 ' + errors.length);
+  if (notFound.length) console.log('== 404 응답 ' + notFound.join(', '));
   for (const e of errors) console.log(e);
   await browser.close();
 })();

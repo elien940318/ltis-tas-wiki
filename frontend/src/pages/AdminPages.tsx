@@ -417,7 +417,8 @@ export function AdminWikisPage() {
     value: form[key] ?? '',
     onChange: (e: { currentTarget: { value: string } }) => setForm({ ...form, [key]: e.currentTarget.value }),
   });
-  const searching = Object.values(filter).some((v) => v && v.trim() !== '');
+  const deletedView = filter.deleted === 'true';
+  const searching = Object.entries(filter).some(([k, v]) => k !== 'deleted' && v && v.trim() !== '');
 
   return (
     <Section title="위키 관리">
@@ -435,16 +436,24 @@ export function AdminWikisPage() {
           <TextInput label="내용" {...field('text')} />
           <TextInput label="공간 이름" {...field('space')} />
           <NativeSelect label="상태" data={protectOptions} {...field('protect')} />
+          {/* 43(R-051): 지운 문서는 행이 남고 삭제 플래그·지운 사람·시각이 적힌다 */}
+          <Checkbox
+            label="삭제된 위키"
+            checked={form.deleted === 'true'}
+            onChange={(e) => setForm({ ...form, deleted: e.currentTarget.checked ? 'true' : undefined })}
+          />
           <Button type="submit">찾기</Button>
         </Group>
       </form>
       <Group justify="space-between">
         <Text size="sm" c="dimmed">
-          {searching ? '검색 결과(200건까지)' : '최근 30일 개설된 위키'}
+          {deletedView ? '삭제된 위키(최근에 지운 것부터, 200건까지)' : searching ? '검색 결과(200건까지)' : '최근 30일 개설된 위키'}
         </Text>
-        <Button color="red" variant="light" disabled={checked.length === 0} onClick={() => setConfirm(true)}>
-          선택 위키 삭제
-        </Button>
+        {!deletedView && (
+          <Button color="red" variant="light" disabled={checked.length === 0} onClick={() => setConfirm(true)}>
+            선택 위키 삭제
+          </Button>
+        )}
       </Group>
       {wikis.isError ? (
         <QueryError error={wikis.error} onRetry={() => void wikis.refetch()} />
@@ -452,6 +461,31 @@ export function AdminWikisPage() {
         <Loader aria-label="불러오는 중" />
       ) : wikis.data.length === 0 ? (
         <Text c="dimmed">위키가 없습니다.</Text>
+      ) : deletedView ? (
+        <Table aria-label="삭제된 위키">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>번호</Table.Th>
+              <Table.Th>제목</Table.Th>
+              <Table.Th>공간</Table.Th>
+              <Table.Th>작성자</Table.Th>
+              <Table.Th>지운 사람</Table.Th>
+              <Table.Th>지운 시각</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {wikis.data.map((w) => (
+              <Table.Tr key={w.wikiIdx}>
+                <Table.Td>{w.wikiIdx}</Table.Td>
+                <Table.Td>{w.title}</Table.Td>
+                <Table.Td>{w.spaceName}</Table.Td>
+                <Table.Td>{w.authorNick}</Table.Td>
+                <Table.Td>{w.deletedByNick}</Table.Td>
+                <Table.Td>{w.deletedAt}</Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
       ) : (
         <Table>
           <Table.Thead>

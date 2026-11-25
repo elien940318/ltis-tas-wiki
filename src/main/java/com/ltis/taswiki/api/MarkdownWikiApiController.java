@@ -25,6 +25,7 @@ import com.ltis.taswiki.web.wiki.markdown.MarkdownRenderer;
 import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiService;
 import com.ltis.taswiki.web.wiki.markdown.RenderedMarkdown;
 import com.ltis.taswiki.web.wiki.markdown.WikiDraft;
+import com.ltis.taswiki.web.wiki.delete.WikiDeleteService;
 
 /**
  * 마크다운 위키 문서 API (R-016 8단계, 30-markdown-engine). React 위키 화면(31)이 쓴다.
@@ -39,6 +40,9 @@ public class MarkdownWikiApiController {
 
 	@Resource(name = "markdownWikiService")
 	private MarkdownWikiService markdownWikiService;
+
+	@Resource(name = "wikiDeleteService")
+	private WikiDeleteService wikiDeleteService;
 
 	@Resource(name = "spacePermissionService")
 	private SpacePermissionService spacePermissionService;
@@ -91,9 +95,12 @@ public class MarkdownWikiApiController {
 		data.put("locked", locked);
 		// 잠긴 문서는 등급 3 이상만 수정(31, 서버도 PUT에서 검사)
 		data.put("canEdit", canEdit && (!locked || MarkdownWikiService.canEditProtected(loginUser)));
-		// 삭제·잠금 버튼: 등급 3·8·9 + 공간 수정 권한(WikiApiController와 같은 기준)
+		// 잠금 버튼: 등급 3·8·9 + 공간 수정 권한(WikiApiController와 같은 기준)
 		Integer grade = loginUser.getWeGrade();
 		data.put("canManage", canEdit && grade != null && (grade == 3 || grade == 8 || grade == 9));
+		// 삭제 버튼: 공간 수정 권한 + (등급 3·8·9 또는 처음 쓴 사람), 하위 글 수는 확인 창 안내용(R-051 43)
+		data.put("canDelete", WikiDeleteService.canDelete(loginUser, row.get("authorIdx"), canEdit));
+		data.put("childCount", wikiDeleteService.childCount(wikiIdx));
 		List<String> tags = new ArrayList<String>();
 		for (WeWikiTag tag : markdownWikiService.getTags(wikiIdx, revision)) {
 			tags.add(tag.getWe_tag());

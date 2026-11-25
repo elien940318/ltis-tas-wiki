@@ -222,6 +222,27 @@ t admin    302 "옛 관리자 첫 화면 /admin/index (→ /app/admin)" $B/admin
 t guest    302 "옛 관리자 로그인 /admin/wikiadminlogin (비로그인 허용 지움)" $B/admin/wikiadminlogin
 pc $J/admin -o $J/body $B/api/admin/wikis?title=r043; echo "     위키 목록 칸: $(head -c 400 $J/body | grep -o '"[a-zA-Z]*":' | sort -u | tr -d '":\n' | tr ':' ' ')"
 pc $J/admin -o $J/body $B/api/admin/spaces/2; echo "     본문·IP 칸 없음: $(grep -c 'we_wiki_text\|weWikiText\|we_user_ip\|"text"' $J/body)"
+echo "== 43 본인 위키 삭제 (R-051: 처음 쓴 사람 + 공간 수정 권한, 삭제 플래그로 행은 남김)"
+t viewer   403 "위키 삭제 API(볼 권한만, 남의 글)" -X DELETE "$B/api/wikis/$W?revision=1"
+t editor   403 "위키 삭제 API(수정 권한 있지만 남의 글, 등급 1)" -X DELETE "$B/api/wikis/$W?revision=1"
+pc $J/editor -o $J/body -H "$JH" -d '{"title":"r051mine","markdown":"r051","tags":["r051tag"]}' $B/api/spaces/2/wikis
+E=$(grep -o '"wikiIdx":[0-9]*' $J/body | head -1 | cut -d: -f2)
+pc $J/editor -o $J/body -H "$JH" -d "{\"title\":\"r051child\",\"markdown\":\"x\",\"parentIdx\":$E}" $B/api/spaces/2/wikis
+C=$(grep -o '"wikiIdx":[0-9]*' $J/body | head -1 | cut -d: -f2)
+echo "     편집자 글 $E, 하위 글 $C"
+pc $J/editor -o $J/body $B/api/wikis/$E; echo "     편집자가 본 자기 글: $(grep -o '"canDelete":[a-z]*\|"childCount":[0-9]*\|"canManage":[a-z]*' $J/body | tr '\n' ' ')"
+pc $J/editor -o $J/body $B/api/wikis/$W; echo "     편집자가 본 남의 글: $(grep -o '"canDelete":[a-z]*' $J/body)"
+pc $J/admin -o $J/body $B/api/wikis/$W; echo "     관리자가 본 남의 글: $(grep -o '"canDelete":[a-z]*' $J/body)"
+t owner    403 "위키 삭제 API(남의 글, 등급 1)" -X DELETE "$B/api/wikis/$E?revision=1"
+t editor   200 "위키 삭제 API(처음 쓴 사람)" -X DELETE "$B/api/wikis/$E?revision=1"
+t editor   404 "위키 삭제 API(이미 지움)" -X DELETE "$B/api/wikis/$E?revision=1"
+t editor   404 "지운 위키 보기 API" $B/api/wikis/$E
+t editor   200 "하위 글은 남음" $B/api/wikis/$C
+echo "     내 위키 목록에 지운 글: $(pc $J/editor $B/api/me/wikis | grep -c 'r051mine'), 공간 트리에 지운 글: $(pc $J/editor $B/api/spaces/2/wiki-tree | grep -c 'r051mine'), 트리에 하위 글: $(pc $J/editor $B/api/spaces/2/wiki-tree | grep -c 'r051child'), 검색: $(pc $J/editor "$B/api/search/wikis?q=r051" | grep -c 'r051mine')"
+t admin    200 "관리자 삭제 이력 API" "$B/api/admin/wikis?deleted=true"
+echo "     삭제 이력: $(grep -o '"title":"r051mine"[^}]*' $J/body | grep -o '"deletedByNick":"[^"]*"\|"deletedAt":"[^"]*"' | tr '\n' ' ')"
+q "select concat('43 지운 글 ', we_wiki_idx, ' 삭제=', we_del_yn, ' 지운 회원=', we_del_user, ' 사용=', we_use_yn, ' 보호=', we_wiki_protect, ' 지운 시각 있음=', we_del_date is not null, ' / 하위 글 사용=', (select we_use_yn from we_wiki where we_wiki_idx=$C), ' 삭제=', (select we_del_yn from we_wiki where we_wiki_idx=$C), ' / 편집자 번호=', (select we_user_idx from we_user where we_user_id='r043u4@taswiki.test')) from we_wiki where we_wiki_idx=$E"
+q "select concat('43 태그 사용=', group_concat(we_use_yn)) from we_wiki_tag where we_wiki_idx=$E"
 echo "== DB 확인"
 q "select concat('위키', we_wiki_idx, ' 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision) from we_wiki where we_wiki_idx=$W"
 q "select concat('댓글', we_wiki_comment_idx, '=', we_bbs_text, ' 사용=', we_use_yn) from we_wiki_comment where we_wiki_comment_idx=${MC:-0}"

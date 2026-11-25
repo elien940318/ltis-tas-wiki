@@ -131,9 +131,9 @@ public class AdminContentService {
 		}
 	}
 
-	/** 위키 목록. 조건이 없으면 최근 30일. protect는 보호 코드 하나 */
+	/** 위키 목록. 조건이 없으면 최근 30일. protect는 보호 코드 하나. deleted면 삭제된 위키(삭제 이력, 기간 제한 없음, R-051) */
 	@Transactional(readOnly = true)
-	public List<Map<String, Object>> wikis(String author, String title, String text, String space, String protect) {
+	public List<Map<String, Object>> wikis(String author, String title, String text, String space, String protect, boolean deleted) {
 		Map<String, Object> f = new HashMap<String, Object>();
 		f.put("author", blankToNull(author));
 		f.put("title", blankToNull(title));
@@ -148,7 +148,8 @@ public class AdminContentService {
 		for (Object value : f.values()) {
 			none &= value == null;
 		}
-		f.put("recent", none);
+		f.put("recent", none && !deleted);
+		f.put("deleted", deleted);
 		return dao.wikis(f);
 	}
 

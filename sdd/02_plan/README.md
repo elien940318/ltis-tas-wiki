@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **43**
+- 다음 작업 번호: **44**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -23,7 +23,7 @@
 | 12 | 06_iac | 진행 현황 대시보드와 데이터 생성 도구 | R-037 | 완료 | — | [계획](06_iac/12-progress-dashboard.md) · [구현](../03_build/06_iac/12-progress-dashboard.md) · [검증](../04_verify/06_iac/12-progress-dashboard.md) |
 | 13 | 06_iac | 웹 인스톨러 제거, 초기 관리자 자동 생성 | R-023 | 완료 | 24, 27 | [계획](06_iac/13-remove-web-installer.md) · [구현](../03_build/06_iac/13-remove-web-installer.md) · [검증](../04_verify/06_iac/13-remove-web-installer.md) |
 | 14 | 01_feature | 승인한 회원을 기본 그룹에 넣기 | R-038 | 완료 | 24 | [계획](01_feature/14-approve-default-group.md) · [구현](../03_build/01_feature/14-approve-default-group.md) · [검증](../04_verify/01_feature/14-approve-default-group.md) |
-| 15 | 05_api | DWR 제거, REST API 규칙 | R-022 | 완료 | 16, 22, 23, 40, 41, 42 | [계획](05_api/15-remove-dwr.md) · [구현](../03_build/05_api/15-remove-dwr.md) · [검증](../04_verify/05_api/15-remove-dwr.md) |
+| 15 | 05_api | DWR 제거, REST API 규칙 | R-022 | 완료 | 16, 22, 23, 40, 41, 42, 43 | [계획](05_api/15-remove-dwr.md) · [구현](../03_build/05_api/15-remove-dwr.md) · [검증](../04_verify/05_api/15-remove-dwr.md) |
 | 16 | 09_security | 보안 설정 기본 거부, 거부 시 403 | R-036 | 완료 | 18, 20, 34 | [계획](09_security/16-default-deny.md) · [구현](../03_build/09_security/16-default-deny.md) · [검증](../04_verify/09_security/16-default-deny.md) |
 | 17 | 03_architecture | 끝나지 않은 트랜잭션 정리 (위키 저장·회원 정보 수정 등) | R-040 | 완료 | 24 | [계획](03_architecture/17-transaction-leak.md) · [구현](../03_build/03_architecture/17-transaction-leak.md) · [검증](../04_verify/03_architecture/17-transaction-leak.md) |
 | 18 | 09_security | 비로그인 조회 차단 (로그인·가입·아이디 찾기만 허용) | R-041 | 완료 | 20, 41 | [계획](09_security/18-guest-read-block.md) · [구현](../03_build/09_security/18-guest-read-block.md) · [검증](../04_verify/09_security/18-guest-read-block.md) |
@@ -39,7 +39,7 @@
 | 28 | 06_iac | UI 개발용 MCP(Context7·Playwright)와 로컬 Node | R-048 | 완료 | — | [계획](06_iac/28-ui-dev-mcp.md) · [구현](../03_build/06_iac/28-ui-dev-mcp.md) · [검증](../04_verify/06_iac/28-ui-dev-mcp.md) |
 | 29 | 03_architecture | React 프런트엔드 기반 (7단계) | R-019 | 완료 | 34, 35, 39, 40, 41 | [계획](03_architecture/29-react-foundation.md) · [구현](../03_build/03_architecture/29-react-foundation.md) · [검증](../04_verify/03_architecture/29-react-foundation.md) |
 | 30 | 01_feature | 마크다운 엔진과 문서 API (8단계 1/3) | R-016 | 완료 | 31, 32 | [계획](01_feature/30-markdown-engine.md) · [구현](../03_build/01_feature/30-markdown-engine.md) · [검증](../04_verify/01_feature/30-markdown-engine.md) |
-| 31 | 02_screen | React 위키 화면 (8단계 2/3) | R-016, R-019 | 완료 | 32, 35, 38 | [계획](02_screen/31-markdown-wiki-screens.md) · [구현](../03_build/02_screen/31-markdown-wiki-screens.md) · [검증](../04_verify/02_screen/31-markdown-wiki-screens.md) |
+| 31 | 02_screen | React 위키 화면 (8단계 2/3) | R-016, R-019 | 완료 | 32, 35, 38, 43 | [계획](02_screen/31-markdown-wiki-screens.md) · [구현](../03_build/02_screen/31-markdown-wiki-screens.md) · [검증](../04_verify/02_screen/31-markdown-wiki-screens.md) |
 | 32 | 02_screen | 마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 (8단계 3/3) | R-016, R-019 | 완료 | 34 | [계획](02_screen/32-markdown-wiki-extras.md) · [구현](../03_build/02_screen/32-markdown-wiki-extras.md) · [검증](../04_verify/02_screen/32-markdown-wiki-extras.md) |
 | 33 | 01_feature | 옛 위키 문서 변환기 (8단계 8-1) | R-017, R-016 | 완료 | 34 | [계획](01_feature/33-glider-converter.md) · [구현](../03_build/01_feature/33-glider-converter.md) · [검증](../04_verify/01_feature/33-glider-converter.md) |
 | 34 | 02_screen | 위키 목록 화면 React 전환과 원본 홍보 자료 제거 (9단계 9-1) | R-019, R-049, R-045, R-043 | 완료 | 35, 40 | [계획](02_screen/34-wiki-list-screens.md) · [구현](../03_build/02_screen/34-wiki-list-screens.md) · [검증](../04_verify/02_screen/34-wiki-list-screens.md) |
@@ -50,4 +50,5 @@
 | 39 | 02_screen | 대시보드 React 전환 (9단계 9-3, 1/3) | R-019, R-043 | 완료 | — | [계획](02_screen/39-dashboard-screen.md) · [구현](../03_build/02_screen/39-dashboard-screen.md) · [검증](../04_verify/02_screen/39-dashboard-screen.md) |
 | 40 | 02_screen | 내 정보 화면 React 전환 (9단계 9-3, 2/3) | R-019, R-043, R-034 | 완료 | — | [계획](02_screen/40-my-info-screens.md) · [구현](../03_build/02_screen/40-my-info-screens.md) · [검증](../04_verify/02_screen/40-my-info-screens.md) |
 | 41 | 02_screen | 로그인·가입 화면 React 전환 (9단계 9-3, 3/3) | R-019, R-041, R-034, R-036 | 완료 | 42 | [계획](02_screen/41-login-join-screens.md) · [구현](../03_build/02_screen/41-login-join-screens.md) · [검증](../04_verify/02_screen/41-login-join-screens.md) |
-| 42 | 02_screen | 관리자 기반·콘텐츠 화면 React 전환 (9단계 9-4, 1/3) | R-019, R-043, R-049 | 완료 | — | [계획](02_screen/42-admin-content-screens.md) · [구현](../03_build/02_screen/42-admin-content-screens.md) · [검증](../04_verify/02_screen/42-admin-content-screens.md) |
+| 42 | 02_screen | 관리자 기반·콘텐츠 화면 React 전환 (9단계 9-4, 1/3) | R-019, R-043, R-049 | 완료 | 43 | [계획](02_screen/42-admin-content-screens.md) · [구현](../03_build/02_screen/42-admin-content-screens.md) · [검증](../04_verify/02_screen/42-admin-content-screens.md) |
+| 43 | 01_feature | 일반 회원의 본인 위키 삭제와 삭제 플래그 | R-051, R-043 | 완료 | — | [계획](01_feature/43-author-wiki-delete.md) · [구현](../03_build/01_feature/43-author-wiki-delete.md) · [검증](../04_verify/01_feature/43-author-wiki-delete.md) |

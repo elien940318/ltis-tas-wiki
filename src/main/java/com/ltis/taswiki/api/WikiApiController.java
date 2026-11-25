@@ -11,10 +11,10 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.ltis.taswiki.admin.service.AdminWikiService;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.wiki.delete.WikiDeleteService;
 import com.ltis.taswiki.web.wiki.parser.service.WikiFunctionService;
 
 /**
@@ -23,14 +23,14 @@ import com.ltis.taswiki.web.wiki.parser.service.WikiFunctionService;
 @Controller
 public class WikiApiController {
 
-	/** 위키 삭제·잠금 버튼을 보여 주는 등급 (wiki/show.jsp와 같음) */
+	/** 위키 잠금 등급 (wiki/show.jsp와 같음). 삭제는 WikiDeleteService(처음 쓴 사람도, R-051) */
 	private static final Integer[] WIKI_MANAGER_GRADES = { 3, 8, 9 };
 
 	@Resource(name = "wikiFunctionServiceImpl")
 	private WikiFunctionService wikiFunctionService;
 
-	@Resource(name = "adminWikiService")
-	private AdminWikiService adminWikiService;
+	@Resource(name = "wikiDeleteService")
+	private WikiDeleteService wikiDeleteService;
 
 	// R-043: 공간 권한의 서버 판정
 	@Resource(name = "spacePermissionService")
@@ -67,14 +67,16 @@ public class WikiApiController {
 		return ApiResponses.message(wikiFunctionService.updateWikiProdectStatus(wikiIdx));
 	}
 
-	/** 위키 삭제 (등급 3·8·9). data: {flag: success|fail, msg} */
+	/**
+	 * 위키 삭제. 공간 수정 권한 + (등급 3·8·9 또는 처음 쓴 사람, R-051 43). 행은 남기고 삭제 플래그를 바꾼다(V7).
+	 * data: {flag: success|fail, msg}
+	 */
 	@RequestMapping(value = "/api/wikis/{wikiIdx}", method = RequestMethod.DELETE)
 	@ResponseBody
 	public Map<String, Object> delete(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx,
 			@RequestParam("revision") Integer revision) throws Throwable {
-		ApiResponses.requireGrade(loginUser, WIKI_MANAGER_GRADES);
-		// R-043: 등급만으로는 다른 공간의 위키도 지울 수 있었다. 그 위키의 공간 수정 권한도 필요
-		spacePermissionService.requireEditWiki(loginUser, wikiIdx);
-		return ApiResponses.ok(adminWikiService.entityDeleteWiki(wikiIdx, revision, loginUser.getWeUserIdx()));
+		ApiResponses.requireLogin(loginUser);
+		// R-043: 공간은 위키 번호로 서버가 찾는다. 작성자도 서버가 찾는다(R-051)
+		return ApiResponses.ok(wikiDeleteService.delete(loginUser, wikiIdx, revision));
 	}
 }

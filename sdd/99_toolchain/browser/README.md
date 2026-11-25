@@ -25,11 +25,13 @@ bash sdd/99_toolchain/browser/run.sh spacemanage  # 공간 관리 화면(36, 202
 bash sdd/99_toolchain/browser/run.sh board        # 공간 게시판(38, 2026-11-25 R-019 9-2): 관리자가 공간 1에 글·댓글(API), 회원이 /space/1/board → React 목록 → 글쓰기(본문의 태그는 글자로) → 보기(조회수 POST) → 댓글 쓰기·수정 → /space/1/board/{글}/form → 수정 → 관리자 글엔 수정·삭제 버튼 없음 → 내 글 삭제 → 메인의 게시판 버튼, /space/1/board/form → 쓰기
 bash sdd/99_toolchain/browser/run.sh dashboard    # 대시보드(39, 2026-11-25 R-019 9-3): 관리자가 공간 1에 위키 6개·공지, 구성원 공개 공간에 위키·글(API) → 회원 로그인 → /app/dashboard, 상자 7개, 비공개 것이 없음, 최근 위키 더 보기·접기, 위키 별 추가·해제, 작성자 이름 메뉴의 인맥 추가, 공지 → 게시판 보기, 로고 → 대시보드
 bash sdd/99_toolchain/browser/run.sh admin        # 관리자 첫 화면·콘텐츠(42, 2026-11-26 R-019 9-4): 관리자가 공간·위키(태그)·글(API) → 일반 회원 /app/admin·관리자 API 403 → /admin/index → 첫 화면·헤더 관리자 링크 → /admin/space 찾기·이름 저장 → /admin/wiki 상태·선택 삭제 → /admin/keyword 삭제 → /admin/board 본문(글자로) → 공간 삭제
+bash sdd/99_toolchain/browser/run.sh wikidelete   # 본인 위키 삭제(43, 2026-11-26 R-051): 회원이 내 글·하위 글(API), 관리자 글엔 삭제 버튼 없음, 내 글 삭제 → 하위 글 안내 확인 창 → 공간 메인(트리에 하위 글만), 지운 글 보기 404, 관리자 "삭제된 위키"에 지운 사람·시각. V7 뒤 시드에서 실행
 bash sdd/99_toolchain/browser/run.sh myinfo       # 내 정보(40, 2026-11-25 R-019 9-3): 관리자가 구성원 공개 공간을 만들어 회원을 초대·인맥 추가(API) → 회원 /user/profile → React 프로필, 닉네임 저장·헤더 반영, 사진 올리기, /user/myspace → 초대 수락 → 공간 보기, /user/connection → 나도 추가·삭제, /user/action → 내 위키, 닉네임 되돌리기
 
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
 ```
 - 로그인은 React 로그인 화면(라벨 아이디·비밀번호)으로 한다(41). 일반 회원이 여는 JSP 공통 레이아웃 화면이 옛 형식 위키 화면뿐이라, 옛 화면 AJAX(jQuery + wiki.js) 단계는 로그인한 React 화면에 `jquery-1.7.2.js`·`wiki.js`를 넣어 보낸다(`legacyJs`). JSP 하단 홍보 문구 확인은 main의 옛 편집기 화면에서 한다
+- 2026-11-26(43): 404 응답은 주소를 `== 404 응답 …`으로 따로 출력한다(콘솔 메시지에는 주소가 없다). V7(43) 뒤에는 V7을 적용한 시드 DB를 쓴다(앞의 시드를 되돌린 뒤 앱을 다시 기동하면 Flyway가 적용한다)
 - 판정 예(2026-11-26 42, 시드 DB): admin 11건(OK 8), main 10건(관리자 로그인 화면 대신 일반 로그인), 그 밖은 41과 같음, 모두 "403 또는 토큰 없음 0". 콘솔 오류는 rest의 일부러 보내는 404 1건뿐
 - 판정 예(2026-11-26 41, 시드 DB): join 7건(OK 8), main 10건, rest 11건, account 6건, spaces 19건, react 5건, markdown 33건, lists 7건, dashboard 16건, board 13건, spacemanage 7건, myinfo 11건 모두 "403 또는 토큰 없음 0". 콘솔 오류는 rest가 일부러 보내는 `POST /api/wikis/1/agree` 404 1건뿐
 - 업로드한 파일은 데이터 폴더(앱 컨테이너 `/data/real`, 볼륨 `app-data`)에 남는다. 앱을 다시 빌드해도 남으므로 필요하면 지운다(5단계, R-030).

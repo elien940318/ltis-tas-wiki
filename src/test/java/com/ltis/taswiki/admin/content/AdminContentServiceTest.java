@@ -173,11 +173,15 @@ public class AdminContentServiceTest {
 		s.spaces("공간", null);
 		assertEquals(Boolean.FALSE, dao.lastFilter.get("recent"));
 		assertEquals("공간", dao.lastFilter.get("q"));
-		s.wikis(null, " ", null, null, null);
+		s.wikis(null, " ", null, null, null, false);
 		assertEquals(Boolean.TRUE, dao.lastFilter.get("recent"));
-		s.wikis(null, null, null, null, "3");
+		s.wikis(null, null, null, null, "3", false);
+		s.wikis(null, null, null, null, null, true);
+		assertEquals(Boolean.FALSE, dao.lastFilter.get("recent")); // 삭제 이력은 기간 제한 없음
+		assertEquals(Boolean.TRUE, dao.lastFilter.get("deleted"));
+		s.wikis(null, null, null, null, "3", false);
 		assertEquals(Boolean.FALSE, dao.lastFilter.get("recent"));
-		assertStatus(400, () -> s.wikis(null, null, null, null, "5")); // 없는 보호 코드
+		assertStatus(400, () -> s.wikis(null, null, null, null, "5", false)); // 없는 보호 코드
 	}
 
 	@Test
