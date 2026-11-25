@@ -22,14 +22,6 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 public interface UserConnectionDao {
 
 	/**
-	 * 내가 추가한 인맥 정보를 조회한다.
-	 * @param memberSessionVo
-	 * @return
-	 * @throws Throwable
-	 */
-	List<AddFriendVo> getMyConnection(MemberSessionVo memberSessionVo) throws Throwable;
-	
-	/**
 	 * 나를 추가한 인맥 정보를 조회한다. 
 	 * @param memberSessionVo
 	 * @return

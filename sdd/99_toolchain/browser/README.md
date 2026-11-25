@@ -16,7 +16,7 @@ bash sdd/99_toolchain/browser/run.sh main      # 관리자: 로그인, 옛 형�
 # rest에는 main에서 만든 위키 번호와 join에서 가입한 회원 번호가 필요하다
 docker compose exec -T mysql mysql -uroot -ppass glider -N -e "select max(we_wiki_idx) from we_wiki where we_wiki_title like 'r026%'; select we_user_idx from we_user where we_user_id='r026@taswiki.test'"
 bash sdd/99_toolchain/browser/run.sh rest WIKI=<위키 번호> NEWUSER=<회원 번호>   # 첨부 삭제, 위키 수정, 댓글, 리비전 되돌리기(지금 리비전을 API로 읽어 리비전 1과 비교), 가입 승인, 첫 화면 로그아웃, 새 회원 로그인, 토큰이 바뀐 뒤 열려 있던 화면의 AJAX
-bash sdd/99_toolchain/browser/run.sh account NEWUSER=<회원 번호>   # (rest 다음) 관리자 회원 상세의 비밀번호 초기화, 임시 비밀번호 로그인 → 변경 화면으로만 이동, 비밀번호 변경, 새 비밀번호 로그인 (2026-11-24 R-034)
+bash sdd/99_toolchain/browser/run.sh account NEWUSER=<회원 번호>   # (rest 다음) 관리자 회원 상세의 비밀번호 초기화, 임시 비밀번호 로그인 → React 변경 화면(/app/my/password, 40)으로만 이동·다른 API 403, 비밀번호 변경, 새 비밀번호 로그인 (2026-11-24 R-034)
 bash sdd/99_toolchain/browser/run.sh react     # React 화면(R-019): 로그인 → /user/favorite → /app/favorites, JSP AJAX로 넣은 즐겨찾기를 React에서 삭제(fetch + X-XSRF-TOKEN), 화면 안 이동·404, 로그아웃, 비로그인 접근 → 로그인 뒤 복귀 (2026-11-24)
 bash sdd/99_toolchain/browser/run.sh markdown  # React 위키 화면(R-016, 2026-11-25): /wiki/new/1 → React 작성, CodeMirror 입력·툴바(알림·Mermaid), 미리보기 Mermaid SVG, 저장 → 보기(표·알림·Mermaid, 원문 스크립트 실행 안 됨), 댓글 쓰기·수정, 즐겨찾기, 옛 주소 이동, 수정 → 리비전 2, 다른 탭이 먼저 저장하면 409 안내. 32: 첨부 올리기 → 이미지 표시·첨부 목록, HTML 저장 파일(SVG·data URI), 템플릿 저장·넣기·지우기, 하위 글, 옛 리비전 주소 → 비교·되돌리기
 bash sdd/99_toolchain/browser/run.sh lists     # 위키 목록 화면(34, 2026-11-25 R-019 9-1·R-049): JSP 하단·헤더에 원본 홍보 문구 없음, JSP 헤더 검색창 → /search?qry= → React 검색 → 보기, React 헤더 검색창(새로고침 없음), /wiki/mywiki → 내 위키, /space/tag → 키워드 고르기, /template → React 템플릿 작성(CodeMirror·미리보기) → 보기, /template/list → 목록에서 삭제
@@ -24,6 +24,7 @@ bash sdd/99_toolchain/browser/run.sh spaces    # 공간 보기 화면(35, 2026-1
 bash sdd/99_toolchain/browser/run.sh spacemanage  # 공간 관리 화면(36, 2026-11-25 R-019 9-2): /space/form → React 만들기(그룹 공개·구성원 수정), 설정에서 로고 올리기, 회원이 403 화면에서 가입 신청 → /space/joinManage/{공간} → 승인 → 회원이 그룹 공개 공간을 봄, 메인의 설정 버튼 → 이름 바꿔 저장, /space/{공간}/form → 설정
 bash sdd/99_toolchain/browser/run.sh board        # 공간 게시판(38, 2026-11-25 R-019 9-2): 관리자가 공간 1에 글·댓글(API), 회원이 /space/1/board → React 목록 → 글쓰기(본문의 태그는 글자로) → 보기(조회수 POST) → 댓글 쓰기·수정 → /space/1/board/{글}/form → 수정 → 관리자 글엔 수정·삭제 버튼 없음 → 내 글 삭제 → 메인의 게시판 버튼, /space/1/board/form → 쓰기
 bash sdd/99_toolchain/browser/run.sh dashboard    # 대시보드(39, 2026-11-25 R-019 9-3): 관리자가 공간 1에 위키 6개·공지, 구성원 공개 공간에 위키·글(API) → 회원 로그인 → /app/dashboard, 상자 7개, 비공개 것이 없음, 최근 위키 더 보기·접기, 위키 별 추가·해제, 작성자 이름 메뉴의 인맥 추가, 공지 → 게시판 보기, 로고 → 대시보드
+bash sdd/99_toolchain/browser/run.sh myinfo       # 내 정보(40, 2026-11-25 R-019 9-3): 관리자가 구성원 공개 공간을 만들어 회원을 초대·인맥 추가(API) → 회원 /user/profile → React 프로필, 닉네임 저장·헤더 반영, 사진 올리기, /user/myspace → 초대 수락 → 공간 보기, /user/connection → 나도 추가·삭제, /user/action → 내 위키, 닉네임 되돌리기
 
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
 ```

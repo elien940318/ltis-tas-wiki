@@ -17,7 +17,6 @@ import org.apache.commons.lang.StringUtils;
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.FavorityType;
-import com.ltis.taswiki.web.domain.WeAddFriend;
 import com.ltis.taswiki.web.domain.WeFavorite;
 import com.ltis.taswiki.web.domain.WePoint;
 import com.ltis.taswiki.web.domain.WeUser;
@@ -115,51 +114,6 @@ public class WikiFunctionServiceImpl implements WikiFunctionService {
 		} catch (Throwable e) {
 			result = -2;
 			logger.debug("#공감하기 에러 : " + e.getMessage());
-		}
-
-		return result;
-	}
-
-	@SuppressWarnings("unchecked")
-	@Override
-	public String addUserFriend(Integer loginUserIdx, Integer friendId) throws Exception {
-		// TODO Auto-generated method stub
-		String result = "";
-
-		WeAddFriend weAddFriend = new WeAddFriend();
-		weAddFriend.setWe_user_idx(loginUserIdx);
-		weAddFriend.setWe_target_user_idx(friendId);
-
-		try {
-			// 관심인맥으로 등록되어있는지 확인한다.
-			
-			if(loginUserIdx == friendId) {
-				result = "본인을 관심인맥으로 추가할 수 없습니다.";
-			} else {
-				weAddFriend = (WeAddFriend) entityService.getRowEntity(weAddFriend);
-				
-				// 관심인맥으로 등록되어있지않으면 추가한다.
-				if (weAddFriend == null) {
-					weAddFriend = new WeAddFriend();
-					weAddFriend.setWe_user_idx(loginUserIdx);
-					weAddFriend.setWe_target_user_idx(friendId);
-					weAddFriend.setWe_add_date(new Date());
-					weAddFriend.setWe_use_yn("Y");
-
-					logger.debug("###  weAddFriend ### : " + weAddFriend.toString());
-					entityService.insertEntity(weAddFriend);
-					result = "관심인맥으로 등록했습니다.";
-
-					// 회원 포인트 추가 - 관심인맥 
-					commonService.updateUserPoint(friendId, WePoint.ADD_FRIEND.point);
-				} else {
-					result = "이미 관심인맥으로 등록되어 있습니다.";					
-				}
-			}
-
-		} catch (Throwable e) {
-			e.getCause();
-			result = "관리자에게 문의하세요.";
 		}
 
 		return result;

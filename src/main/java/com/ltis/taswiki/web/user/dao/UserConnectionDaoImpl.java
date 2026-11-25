@@ -24,14 +24,6 @@ import org.springframework.stereotype.Repository;
 @Repository("userConnectionDao")
 public class UserConnectionDaoImpl extends AutowiredSqlSessionDaoSupport implements UserConnectionDao {
 
-	@Override
-	public List<AddFriendVo> getMyConnection(MemberSessionVo memberSessionVo) throws Throwable {
-		List<AddFriendVo> addFriendVoList = null;
-		addFriendVoList = getSqlSession().selectList("MemberManage.getMyConnection" , memberSessionVo); 
-		
-		return addFriendVoList;
-	}
-
 	
 	@Override
 	public List<AddFriendVo> getConnectionToMe(MemberSessionVo memberSessionVo) throws Throwable {

@@ -50,9 +50,4 @@ public interface CommonDao {
 	 */
 	List<WikiVo> getWikiSearchList(String wiki_text, Integer viewerIdx) throws Throwable;
 
-	/**
-	 * @param domain
-	 * @return
-	 */
-	List<WeGroupInfo> getGroupList(WeGroupInfo domain) throws Throwable;
 }

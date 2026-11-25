@@ -64,24 +64,7 @@ public class UserActionServiceImpl implements UserActionService {
 	}
 
 	
-	@Override
-	public List<WikiLogVo> getMyWikiLogAction(MemberSessionVo memberSessionVo) throws Throwable {
-
-		return userActionDao.getMyWikiLogAction(memberSessionVo);
-	}
-
 	
-	@Override
-	public List<WikiLogVo> getSpaceInfoByIdx(List<Integer> wikiSpaceIdxList) throws Throwable {
-		return userActionDao.getSpaceInfoByIdx(wikiSpaceIdxList);
-	}
-
-
-	@Override
-	public List<WeSpaceJoin> getUserSpaceJoinList(WeSpaceJoin joinDomain, int type) throws Throwable {
-
-		return userActionDao.getUserSpaceJoinList(joinDomain, type);
-	}
 
 
 	

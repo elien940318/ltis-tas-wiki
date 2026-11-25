@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -66,7 +66,7 @@ async function login(page, id) {
     // 2026-11-25(R-016 31)부터 새 문서는 React 작성 화면(마크다운)이다. 옛 편집기는 옛 형식 문서의 수정에 남으므로,
     // 옛 형식 문서를 옛 저장 주소로 하나 만들고(화면 AJAX) 첨부 업로드·저장은 옛 편집기의 수정 화면에서 확인한다
     await step('옛 형식 위키 만들기 (옛 저장 주소 POST /wiki/new, AJAX)', async () => {
-      await page.goto(B + '/user/profile'); // 39: /dashboard는 React로 옮겨 jQuery가 있는 JSP 화면에서 보낸다
+      await page.goto(B + '/index'); // 39·40: /dashboard·/user/profile이 React라 jQuery가 있는 JSP 화면(로그인한 첫 화면)에서 보낸다
       const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/wiki/new',
         data: { we_space_idx: 1, we_wiki_title: 'r026 csrf 확인', we_wiki_text: 'r026 본문입니다', we_wiki_markup: 'r026', weTag: '' },
         complete: x => ok(x.status + ' ' + x.responseText.slice(0, 120)) })));
@@ -89,24 +89,15 @@ async function login(page, id) {
       const [res] = await Promise.all([waitRes(page, '/wiki/edit'), okBtn(page)]);
       console.log('     wiki/edit: ' + (await res.text()).slice(0, 160));
     });
-    await step('프로필: 사진 업로드 + 저장 (multipart XHR 두 번)', async () => {
-      await page.goto(B + '/user/profile');
-      await Promise.all([waitRes(page, '/user/profileUpload'), page.setInputFiles('#file', PNG)]);
-      await okBtn(page);
-      await page.waitForTimeout(500);
-      const thumb = await page.getAttribute('#preImg', 'src');
-      const tr = await page.request.get(B + thumb);
-      console.log('     미리보기 ' + thumb + ' → ' + tr.status());
-      const [res] = await Promise.all([waitRes(page, '/user/updateUserProfile'), page.click('#saveBtn')]);
-      console.log('     updateUserProfile: ' + res.status() + ' ' + (await res.text()).slice(0, 100));
-    });
+    // 2026-11-25(40): 옛 프로필 화면의 사진 업로드(XHR 두 번)는 React로 옮겨 myinfo 단계에서 본다
     // 2026-11-25(38): 옛 게시판 글쓰기 폼(/space/1/board/form)은 React로 옮겨 board 단계에서 본다
     // 2026-11-25(34): 옛 템플릿 화면(/template, /template/list)은 React로 옮겨 lists 단계에서 본다
-    await step('인맥 추가 (GET → POST, default 레이아웃 함수)', async () => {
-      await page.goto(B + '/user/connection');
-      await page.evaluate(() => addUserListInFriend(2));
-      const [res] = await Promise.all([waitRes(page, '/user/addfriend'), okBtn(page)]);
-      console.log('     addfriend: ' + res.status() + ' ' + (await res.text()).slice(0, 80));
+    // 40: 옛 인맥 화면(/user/connection)은 React로 옮겼다. JSP 레이아웃의 인맥추가 메뉴가 쓰는 POST /user/addfriend를 jQuery로 보낸다
+    await step('인맥 추가 (JSP 레이아웃 메뉴의 POST /user/addfriend, jQuery)', async () => {
+      await page.goto(B + '/index');
+      const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/user/addfriend', data: { arrayCheckId: '2' },
+        complete: x => ok(x.status + ' ' + x.responseText.slice(0, 80)) })));
+      console.log('     addfriend: ' + res);
     });
     await step('관리자: 접근 제어 등록 (버튼 submit → 핸들러가 this.submit())', async () => {
       await page.goto(B + '/admin/filter');
@@ -188,7 +179,7 @@ async function login(page, id) {
       const page2 = await ctx.newPage();
       track(page2, 'tab2');
       await page2.goto(B + '/dashboard');
-      await page.goto(B + '/user/profile');
+      await page.goto(B + '/index'); // 40: jQuery가 있는 JSP 화면
       const before = await page.evaluate(() => GliderWiki.Csrf.token());
       // 다른 탭에서 다시 로그인(토큰 교체)
       await page2.goto(B + '/');
@@ -225,22 +216,29 @@ async function login(page, id) {
       await user.goto(B + '/');
       await user.fill('#j_username', 'r026@taswiki.test');
       await user.fill('#j_password', temp);
-      await Promise.all([user.waitForURL('**/user/password', { timeout: 15000 }), user.click('#loginBtn')]);
+      // 40: 변경 화면은 React(/app/my/password)
+      await Promise.all([user.waitForURL('**/app/my/password', { timeout: 15000 }), user.click('#loginBtn')]);
+      await user.getByText('비밀번호를 바꿔야 합니다').waitFor();
       await user.goto(B + '/dashboard');
-      console.log('     /dashboard → ' + user.url().replace(B, '') + ', 안내 ' + (await user.locator('#resetNotice').count()));
+      await user.waitForURL('**/app/my/password');
+      const api = await user.evaluate(async () => (await fetch('/api/me/profile')).status);
+      const blocked = await user.evaluate(async () => (await fetch('/api/dashboard')).status);
+      console.log('     /dashboard → ' + user.url().replace(B, '') + ', /api/me/profile ' + api + ', /api/dashboard ' + blocked);
+      if (api !== 403 || blocked !== 403) throw new Error('강제 변경 중에 다른 API가 열림');
     });
-    await step('비밀번호 변경 (AJAX)', async () => {
-      await user.fill('#currentPassword', temp);
-      await user.fill('#newPassword', 'r034newpass');
-      await user.fill('#newPasswordCheck', 'r034newpass');
-      const [res] = await Promise.all([waitRes(user, '/user/password'), user.click('#changePasswordBtn')]);
-      console.log('     password: ' + (await res.text()).slice(0, 60));
-      await Promise.all([user.waitForURL('**/dashboard', { timeout: 15000 }), okBtn(user)]);
+    await step('비밀번호 변경 (React 화면, fetch POST /api/me/password) → 대시보드', async () => {
+      await user.getByLabel(/^현재 비밀번호/).fill(temp);
+      await user.getByLabel(/^새 비밀번호$|^새 비밀번호 */).first().fill('r034newpass');
+      await user.getByLabel(/새 비밀번호 확인/).fill('r034newpass');
+      const [res] = await Promise.all([waitRes(user, '/api/me/password'), user.getByRole('button', { name: '변경' }).click()]);
+      console.log('     password: ' + res.status()); // 바로 화면을 옮겨 본문은 읽지 않는다
+      await user.waitForURL('**/app/dashboard', { timeout: 15000 });
+      // 위에서 일부러 부른 API의 403(강제 변경 중)은 오류에서 뺀다
+      for (let i = errors.length - 1; i >= 0; i--) if (errors[i].startsWith('reset ') && errors[i].includes('status of 403')) errors.splice(i, 1);
     });
     await step('새 비밀번호로 다시 로그인', async () => {
-      await user.goto(B + '/user/profile'); // 39: 로그인 뒤 화면(/dashboard)이 React라 JSP 화면에서 로그아웃
-      await user.evaluate(() => GliderWiki.logout());
-      await user.waitForURL(u => String(u).replace(B, '') === '/');
+      // 40: React 헤더의 로그아웃 버튼(POST /logout)
+      await Promise.all([user.waitForURL(u => String(u).replace(B, '') === '/'), user.getByRole('button', { name: '로그아웃' }).click()]);
       await user.fill('#j_username', 'r026@taswiki.test');
       await user.fill('#j_password', 'r034newpass');
       await Promise.all([user.waitForURL('**/dashboard', { timeout: 15000 }), user.click('#loginBtn')]);
@@ -254,7 +252,7 @@ async function login(page, id) {
     await step('로그인', () => login(page, 'user@taswiki.local'));
     // 39: 옛 대시보드 JSP의 즐겨찾기 주소(/space/addFavorite)를 지워 JSP 화면(jQuery)에서 공간 즐겨찾기 API로 넣는다
     await step('JSP 화면의 AJAX로 공간 즐겨찾기 추가 (POST /api/spaces/1/favorite)', async () => {
-      await page.goto(B + '/user/profile');
+      await page.goto(B + '/index'); // 40: jQuery가 있는 JSP 화면
       const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/api/spaces/1/favorite',
         complete: x => ok(x.status + ' ' + x.responseText) })));
       console.log('     favorite: ' + res);
@@ -452,9 +450,9 @@ async function login(page, id) {
     // 34 (2026-11-25, R-019 9-1·R-049): 내 위키·검색·키워드·템플릿 React 화면, JSP 헤더 검색창 → React 검색, 옛 주소 이동, 하단 홍보 링크 없음
     track(page, 'user');
     let wiki = 0;
-    await step('로그인, JSP 하단·헤더에 원본 홍보 링크 없음', async () => {
+    await step('로그인, JSP 하단에 원본 홍보 링크 없음', async () => {
       await login(page, 'user@taswiki.local');
-      await page.goto(B + '/user/profile'); // 39: 로그인 뒤 화면(대시보드)이 React라 JSP 화면에서 하단·헤더를 본다
+      await page.goto(B + '/index'); // 39·40: 로그인 뒤 화면이 React라 JSP 화면(로그인한 첫 화면)에서 하단을 본다
       const html = await page.content();
       const found = ['gliderwiki.org', 'GLiDER', '기술지원 및 교육', '라이센스 정책', 'OpenSource Team'].filter(w => html.includes(w));
       if (found.length) throw new Error('홍보 문구: ' + found.join(', '));
@@ -470,10 +468,10 @@ async function login(page, id) {
       wiki = Number((res.match(/"wikiIdx":(\d+)/) || [])[1]);
       console.log('     ' + res.slice(0, 80));
     });
-    await step('JSP 헤더 검색창 → /search?qry= → React 검색 결과 → 보기', async () => {
-      await page.goto(B + '/user/profile'); // 39: JSP 헤더가 있는 화면
-      await page.fill('#searchText input[name=qry]', '회의록');
-      await Promise.all([page.waitForURL('**/app/search?q=*'), page.press('#searchText input[name=qry]', 'Enter')]);
+    // 40: 일반 회원이 여는 JSP 공통 레이아웃 화면(헤더 검색창)이 옛 형식 위키 화면뿐이라, 검색창이 보내는 주소(/search?qry=)로 바로 간다
+    await step('JSP 헤더 검색창의 주소 /search?qry= → React 검색 결과 → 보기', async () => {
+      await page.goto(B + '/search?qry=' + encodeURIComponent('회의록'));
+      await page.waitForURL('**/app/search?q=*');
       await page.getByText(/"회의록" 검색 결과/).waitFor();
       await page.getByRole('link', { name: 'r034 브라우저 회의록' }).click();
       await page.waitForURL('**/app/wikis/' + wiki);
@@ -692,6 +690,82 @@ async function login(page, id) {
     });
     // 403 안내는 일부러 낸 것이라 오류에서 뺀다
     for (let i = errors.length - 1; i >= 0; i--) if (errors[i].includes('status of 403')) errors.splice(i, 1);
+    await userCtx.close();
+  }
+
+  if (phase === 'myinfo') {
+    // 40 (2026-11-25, R-019 9-3): 내 정보 React 화면(프로필·사진, 공간 초대 수락, 인맥), 옛 주소 이동(/user/profile·myspace·connection·action).
+    // 관리자가 구성원 공개 공간을 만들어 회원(2번)을 초대하고, 회원을 인맥으로 추가해 둔다(API)
+    track(page, 'admin');
+    const api = (p, method, body) => page.evaluate(async ([p, method, body]) => {
+      const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+      const r = await fetch(p, { method, headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+      return { status: r.status, text: await r.text() };
+    }, [p, method, body]);
+    let sp = 0;
+    await step('관리자: 구성원 공개 공간 만들기 → 회원 초대, 회원을 인맥으로 (API)', async () => {
+      await login(page, 'admin@taswiki.local');
+      const s = await api('/api/spaces', 'POST', { name: 'r040 초대 공간', description: '', exposed: true, viewPrivacy: 'USER', editPrivacy: 'USER', viewUsers: [], editUsers: [] });
+      sp = Number((s.text.match(/"spaceIdx":(\d+)/) || [])[1]);
+      const i = await api(`/api/spaces/${sp}/invites`, 'POST', { userIdxs: [2] });
+      const f = await api('/api/friends', 'POST', { targetUserIdx: 2 });
+      console.log('     공간 ' + sp + ', 초대 ' + i.status + ' ' + i.text.slice(0, 60) + ', 인맥 ' + f.status);
+      if (!sp) throw new Error('공간을 만들지 못함');
+    });
+
+    const userCtx = await browser.newContext();
+    const user = await userCtx.newPage();
+    user.setDefaultTimeout(15000);
+    track(user, 'user');
+    let oldNick = '';
+    await step('회원: /user/profile → React 프로필, 닉네임 바꿔 저장 (fetch PUT) → 헤더 닉네임', async () => {
+      await login(user, 'user@taswiki.local');
+      await user.goto(B + '/user/profile');
+      await user.waitForURL('**/app/my/profile');
+      const nick = user.getByRole('textbox', { name: /닉네임/ });
+      oldNick = await nick.inputValue();
+      await nick.fill('r040닉');
+      const [res] = await Promise.all([waitRes(user, '/api/me/profile'), user.getByRole('button', { name: '저장' }).click()]);
+      await user.getByTestId('me-nick').getByText('r040닉').waitFor();
+      console.log('     PUT ' + res.status() + ', 이전 닉네임 ' + oldNick);
+    });
+    await step('회원: 사진 올리기 (multipart fetch, 토큰은 헤더) → 새 사진 주소', async () => {
+      const [res] = await Promise.all([waitRes(user, '/api/me/photo'), user.locator('input[type=file]').setInputFiles(PNG)]);
+      await user.getByText('사진을 바꿨습니다.').waitFor();
+      await user.waitForFunction(() => /\/resource\/real\/profile\/2\//.test(document.querySelector('img[alt="프로필 사진"]')?.getAttribute('src') || ''));
+      console.log('     photo ' + res.status());
+    });
+    await step('회원: /user/myspace → React 공간 가입·초대 → 초대 수락 (fetch PUT) → 공간을 볼 수 있음', async () => {
+      await user.goto(B + '/user/myspace');
+      await user.waitForURL('**/app/my/spaces');
+      const [res] = await Promise.all([waitRes(user, '/api/space-joins/'), user.getByRole('button', { name: 'r040 초대 공간 초대 수락' }).click()]);
+      await user.getByText('초대를 수락했습니다.').waitFor();
+      await user.getByRole('link', { name: 'r040 초대 공간' }).click();
+      await user.waitForURL('**/app/spaces/' + sp);
+      await user.getByRole('heading', { name: 'r040 초대 공간' }).waitFor();
+      console.log('     PUT ' + res.status());
+    });
+    await step('회원: /user/connection → React 내 인맥 → 나도 추가 (POST) → 삭제 (DELETE)', async () => {
+      await user.goto(B + '/user/connection');
+      await user.waitForURL('**/app/my/friends');
+      const toMe = user.getByRole('region', { name: '나를 추가한 인맥' });
+      const addBtn = toMe.getByRole('button', { name: /인맥 추가$/ }).first();
+      const label = await addBtn.getAttribute('aria-label');
+      const [r1] = await Promise.all([waitRes(user, '/api/friends'), addBtn.click()]);
+      await toMe.getByText('서로 인맥').first().waitFor();
+      const who = label.replace(/ 인맥 추가$/, '');
+      const [r2] = await Promise.all([waitRes(user, '/api/friends/'), user.getByRole('region', { name: '내가 추가한 인맥' }).getByRole('button', { name: `${who} 인맥 삭제` }).click()]);
+      await toMe.getByRole('button', { name: `${who} 인맥 추가` }).waitFor();
+      console.log('     POST ' + r1.status() + ', DELETE ' + r2.status() + ' (' + who + ')');
+    });
+    await step('회원: 옛 활동 내역 /user/action → 내 위키, 닉네임 되돌리기', async () => {
+      await user.goto(B + '/user/action');
+      await user.waitForURL('**/app/my/wikis');
+      await user.goto(B + '/app/my/profile');
+      await user.getByRole('textbox', { name: /닉네임/ }).fill(oldNick);
+      await Promise.all([waitRes(user, '/api/me/profile'), user.getByRole('button', { name: '저장' }).click()]);
+      await user.getByTestId('me-nick').getByText(oldNick).waitFor();
+    });
     await userCtx.close();
   }
 

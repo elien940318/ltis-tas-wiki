@@ -22,6 +22,9 @@ row "대시보드 API /api/dashboard (로그인, 목록은 걸러짐)" $B/api/da
 row "대시보드 목록 API /api/dashboard/notices (로그인)" $B/api/dashboard/notices
 row "대시보드 목록 API 모르는 구간 (400)" $B/api/dashboard/x
 row "옛 대시보드 /dashboard (이동 302)" $B/dashboard
+row "내 정보 API /api/me/profile (로그인, 자기 것)" $B/api/me/profile
+row "옛 프로필 /user/profile (이동 302)" $B/user/profile
+row "옛 활동 내역 /user/action (이동 302)" $B/user/action
 row "게시판 API /api/spaces/2/posts (조회)" $B/api/spaces/2/posts
 row "게시글 API /api/spaces/2/posts/BBS (조회)" $B/api/spaces/2/posts/$BBS
 row "게시글 API 다른 공간 경로 /api/spaces/1/posts/BBS (404)" $B/api/spaces/1/posts/$BBS

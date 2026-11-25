@@ -37,6 +37,9 @@ export function AppLayout() {
                 <Anchor component={NavLink} to="/favorites" size="sm">
                   내 즐겨찾기
                 </Anchor>
+                <Anchor component={NavLink} to="/my/profile" size="sm">
+                  내 정보
+                </Anchor>
                 {me.data?.admin && (
                   <Anchor href="/admin/index" size="sm">
                     관리자

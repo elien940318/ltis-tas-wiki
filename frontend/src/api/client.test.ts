@@ -75,7 +75,7 @@ describe('API 클라이언트', () => {
     );
 
     await expect(api.get('/api/me')).rejects.toMatchObject({ code: 'PASSWORD_CHANGE_REQUIRED' });
-    expect(navigation.assign).toHaveBeenCalledWith('/user/password');
+    expect(navigation.assign).toHaveBeenCalledWith('/app/my/password');
   });
 
   it('JSON이 아닌 응답도 ApiError로', async () => {

@@ -34,41 +34,7 @@ public class UserActionDaoImpl extends AutowiredSqlSessionDaoSupport implements 
 	Logger logger = LoggerFactory.getLogger(this.getClass());
 
 	
-	@Override
-	public List<WikiLogVo> getMyWikiLogAction(MemberSessionVo memberSessionVo) throws Throwable {
-		List<WikiLogVo> wikiLogList = null;
-		wikiLogList = getSqlSession().selectList("MemberManage.getMyWikiLogAction" , memberSessionVo); 
-		
-		return wikiLogList;
-	}
-
-
-	@Override
-	public List<WikiLogVo> getSpaceInfoByIdx(List<Integer> wikiSpaceIdxList) throws Throwable {
-		List<WikiLogVo> wikiLogList = null;
-				
-		wikiLogList = getSqlSession().selectList("MemberManage.getSpaceInfoByIdx" , wikiSpaceIdxList); 
-		
-		return wikiLogList;
-	}
 
 
 	
-	@Override
-	public List<WeSpaceJoin> getUserSpaceJoinList(WeSpaceJoin joinDomain, int type) throws Throwable {
-		List<WeSpaceJoin> joinList = null;
-		
-		// 조회 기간은 1달로 제한 
-		if(type == 1) {
-			String month = DateUtil.getOffsetDate(SystemConst.SEACH_MONTH);
-			joinDomain.setWe_ins_date(month);
-		} else {
-			joinDomain.setWe_ins_date(null);
-		}
-		
-		
-		joinList = getSqlSession().selectList("MemberManage.getUserSpaceJoinList" , joinDomain); 
-		
-		return joinList;
-	}
 }

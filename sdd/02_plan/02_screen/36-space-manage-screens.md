@@ -3,6 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-019, R-043 (`01_planning/01_feature/requirements.md`) |
+| 이후 변경 | `40-my-info-screens`(로고 그림 검사를 공용 `api/UploadedImage`로 빼냄, 받은 초대 수락 화면을 React `/app/my/spaces`로) |
 | 로드맵 | 9단계 9-2 (`06-refactoring-roadmap.md` 4장, 진행 현황) |
 | 상태 | 완료 (2026-11-25) |
 | 선행 작업 | `35-space-view-screens`(공간 보기, 9-2 1/3), `23-space-permission`(공간 권한) |

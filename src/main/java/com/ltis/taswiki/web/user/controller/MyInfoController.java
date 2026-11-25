@@ -5,509 +5,69 @@
  * @작성자      : @author yion
 
  * @변경이력    :
- * @프로그램 설명 : 내 정보 > 프로필 수정
- *                 1) 회원정보 조회
- *                 2) 회원정보 수정
- *                     2-1 : 첨부파일 임시저장
- *                 3) 비밀번호가 입력된 경우 Key 조회하여 다시 암호화 한 후 업데이트
+ * @프로그램 설명 : 내 정보 옛 주소
  */
 package com.ltis.taswiki.web.user.controller;
 
-import com.ltis.taswiki.web.system.TasWikiPaths;
-import java.io.File;
-
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import com.ltis.taswiki.framework.exception.GliderwikiException;
-import com.ltis.taswiki.framework.util.DateUtil;
-import com.ltis.taswiki.framework.util.FileUploader;
-import com.ltis.taswiki.framework.util.StringUtil;
-import com.ltis.taswiki.web.common.service.EntityService;
-import com.ltis.taswiki.web.domain.JoinType;
-import com.ltis.taswiki.web.domain.WeFile;
-import com.ltis.taswiki.web.domain.WeProfile;
-import com.ltis.taswiki.web.domain.WeSpaceJoin;
-import com.ltis.taswiki.web.domain.WeUser;
-import com.ltis.taswiki.web.login.service.LoginService;
-import com.ltis.taswiki.web.login.service.PasswordService;
 import com.ltis.taswiki.web.system.SystemConst;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.user.service.UserActionService;
 import com.ltis.taswiki.web.user.service.UserConnectionService;
-import com.ltis.taswiki.web.user.service.UserProfileService;
-import com.ltis.taswiki.web.vo.AddFriendVo;
-import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.vo.ProfileVo;
-import com.ltis.taswiki.web.vo.TempUploadVo;
-import com.ltis.taswiki.web.vo.WikiLogVo;
-import com.ltis.taswiki.web.wiki.common.service.CommonService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 
 /**
- * @author yion
+ * 옛 내 정보 화면 주소. 내 정보는 React(/app/my/...)로 옮겼다(34 즐겨찾기·내 위키, 40 프로필·비밀번호·공간 가입·인맥).
+ * 메뉴(we_menu "내 정보")·JSP 링크가 옛 주소를 쓰므로 옮긴 화면으로 보낸다. 활동 내역은 내 위키로 합쳤다(9-3 사용자 결정).
+ * 남은 POST /user/addfriend는 JSP 공통 레이아웃의 "인맥추가" 메뉴(default.jsp·tooltip.js)가 쓴다(9-5에서 지움).
  *
+ * @author yion
  */
 @Controller
 public class MyInfoController {
-	Logger logger = LoggerFactory.getLogger(this.getClass());
-
-	@Value("#{config['file.maxSize']}")
-	String uploadMaxSize;
-
-
-	@Autowired
-	private LoginService loginService;
-
-	@Autowired
-	private PasswordService passwordService;
-
-	@Autowired
-	private UserProfileService userProfileService;
-
-	@Autowired
-	private UserActionService userActionService;
-
 
 	@Autowired
 	private UserConnectionService userConnectionService;
 
-	@Autowired
-	private EntityService entityService;
-
-	@Autowired
-	private CommonService commonService;
-
-//	@Autowired
-//	private UserProfileService userProfileService;
-
-	@SuppressWarnings("static-access")
-	@RequestMapping(value="/user/profile", method = RequestMethod.GET)
-	public ModelAndView profile(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		logger.debug("### 사용자 프로필 ");
-		logger.debug("###############################");
-		logger.debug("로그인 ! : " + loginUser.toString());
-		logger.debug("###############################");
-		WeUser weUser = null;			// 사용자 기본정보
-		WeProfile weProfile = null;		// 사용자 프로필 정보
-
-		weUser = commonService.getUserInfo(loginUser.getWeUserIdx());				// 회원 기본 정보 조회
-		weProfile = commonService.getUserProfileInfo(loginUser.getWeUserIdx());		// 회원 프로파일 정보 조회
-
-
-		modelAndView.addObject("weProfile", weProfile);
-		modelAndView.addObject("weUser", weUser);
-
-		modelAndView.setViewName("user/profile/profile");
-		return modelAndView;
+	@RequestMapping(value = "/user/profile", method = RequestMethod.GET)
+	public String profile() {
+		return "redirect:/app/my/profile";
 	}
 
-	/**
-	 * 비밀번호 변경 화면 (R-034). 관리자가 초기화한 회원은 바꾸기 전까지 이 화면으로 이동한다(PasswordChangeRequiredInterceptor).
-	 */
+	/** 비밀번호 강제 변경 중에도 열린다(PasswordChangeRequiredInterceptor, R-034) */
 	@RequestMapping(value = "/user/password", method = RequestMethod.GET)
-	public ModelAndView passwordForm(@LoginUser MemberSessionVo loginUser, ModelAndView modelAndView) {
-		modelAndView.addObject("passwordChangeRequired", loginUser.isPasswordChangeRequired());
-		modelAndView.setViewName("user/profile/password");
-		return modelAndView;
+	public String passwordForm() {
+		return "redirect:/app/my/password";
 	}
 
-	/**
-	 * 비밀번호 변경 저장 (R-018, R-034). 현재 비밀번호를 확인하고 새 비밀번호(6자 이상, 현재와 다름)를 BCrypt로 저장한 뒤
-	 * "다음 로그인 때 변경" 플래그를 지운다. 비밀번호 값은 로그에 남기지 않는다.
-	 * @return json_ (result: SUCCESS | FAIL, msg)
-	 */
-	@RequestMapping(value = "/user/password", method = RequestMethod.POST)
-	public ModelAndView changePassword(@LoginUser MemberSessionVo loginUser,
-			@RequestParam("currentPassword") String currentPassword, @RequestParam("newPassword") String newPassword) throws Throwable {
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("result", "FAIL");
-
-		if (!passwordService.matches(currentPassword, loginService.getLoginPassword(loginUser.getWeUserId()))) {
-			param.put("msg", "현재 비밀번호가 올바르지 않습니다.");
-		} else if (!PasswordService.isValidNewPassword(newPassword)) {
-			param.put("msg", "새 비밀번호를 " + PasswordService.MIN_PASSWORD_LENGTH + "자 이상 입력하세요.");
-		} else if (newPassword.equals(currentPassword)) {
-			param.put("msg", "새 비밀번호는 현재 비밀번호와 달라야 합니다.");
-		} else if (loginService.updatePassword(loginUser.getWeUserIdx(), passwordService.encode(newPassword), "N") == 1) {
-			// 세션 객체도 바꿔야 인터셉터가 더 막지 않는다
-			loginUser.setWeUserPwdResetYn("N");
-			logger.info("비밀번호 변경: weUserIdx=" + loginUser.getWeUserIdx());
-			param.put("result", "SUCCESS");
-		} else {
-			param.put("msg", "비밀번호를 바꾸지 못했습니다. 다시 시도하세요.");
-		}
-		return new ModelAndView("json_").addObject("param", param);
+	@RequestMapping(value = "/user/action", method = RequestMethod.GET)
+	public String userAction() {
+		return "redirect:/app/my/wikis";
 	}
 
-	/**
-	 * 프로파일 이미지 업로드 - 미리보기용
-	 * @param fileVo
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
-	 */
-	@RequestMapping(value = "/user/profileUpload", method = RequestMethod.POST)
-	public ModelAndView profileUpload(@LoginUser MemberSessionVo loginUser, @ModelAttribute("frmFile") TempUploadVo fileVo,
-			HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)  throws Throwable {
-		String svcPath = TasWikiPaths.tempRoot() + File.separator;
-
-
-		//업로드 날짜 및 파일명 구성
-		String today = DateUtil.getToday();
-
-		String weUserIdx = loginUser.getWeUserIdx().toString();
-		String weUserId = loginUser.getWeUserId();
-
-		double maxSize = Double.parseDouble(uploadMaxSize);
-
-		// 파일 객체, 사용자 아이디, 오늘날짜, 파일 업로드 사이즈
-		TempUploadVo tempFile = FileUploader.uploadTempFile(fileVo.getFile(), svcPath, weUserIdx, today, maxSize);
-
-		logger.debug("tempFile : " + tempFile.toString());
-
-
-		Map<String, String> param = new HashMap<String, String>();
-		if(tempFile.isUploaded()) {
-			// DB에 인서트 (WE_FILE 에 임시 저장 후 최종 프로필 수정시 profile 테이블에 업데이트한다.
-			WeFile weFile = new WeFile();
-
-			weFile.setWe_file_real_name(tempFile.getFileRealName());
-			weFile.setWe_file_save_name(tempFile.getFileSaveName());
-			weFile.setWe_file_save_path(tempFile.getFilePath());
-			weFile.setWe_file_size(tempFile.getFileSize()+"");
-			weFile.setWe_file_type(tempFile.getFileType());
-			weFile.setWe_thumb_yn(tempFile.getThumbYn());
-			weFile.setWe_thumb_name(tempFile.getThumbName());
-			weFile.setWe_thumb_path(tempFile.getThumbPath());
-			weFile.setWe_user_idx(Integer.parseInt(weUserIdx));
-			weFile.setWe_ins_date(DateUtil.getTodayTime());
-			weFile.setWe_ins_user(weUserIdx);
-
-			int result = commonService.insertWeFile(weFile);
-
-			logger.debug("### result : " + result);
-
-			if(result == 1) {
-
-				WeFile retFile = (WeFile)entityService.getRowEntity(weFile);
-
-				param.put("result", "1");
-		    	param.put("msg", "성공");
-		    	param.put("realFileName", retFile.getWe_file_real_name());
-		    	param.put("saveFileName", retFile.getWe_file_save_name());
-		    	param.put("thumbPath", retFile.getWe_thumb_path());
-		    	param.put("thumbName", retFile.getWe_thumb_name());
-		    	param.put("filePath", retFile.getWe_file_save_path());
-		    	param.put("fileSize", retFile.getWe_file_size()+"");
-		    	param.put("tmpsrc", svcPath);
-		    	param.put("fileIndex", retFile.getWe_file_idx()+"");
-			} else {
-				param.put("result", "0");
-		    	param.put("msg", "파일 저장에 실패 하였습니다. 다시 시도하세요.");
-		    	param.put("realFileName", tempFile.getFileRealName());
-			}
-
-		} else {
-			param.put("result", "-1");
-	    	param.put("msg", "파일 업로드에 실패 하였습니다.");
-	    	param.put("realFileName", tempFile.getFileRealName());
-		}
-
-		logger.debug("param : "  + param.toString());
-
-		return new ModelAndView("json_").addObject("param", param);
-	}
-
-
-	/**
-	 * 프로필 수정
-	 * @param profileVo
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
-	 */
-	@RequestMapping(value = "/user/updateUserProfile", method = RequestMethod.POST)
-	public ModelAndView updateUserProfile(@ModelAttribute("frmFile") ProfileVo profileVo,
-			HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)  throws Throwable {
-		logger.debug("회원정보 request 값 : " + profileVo.toString());
-		//TODOLIST 회원 세션 정보 획득
-		
-		String weUserName = StringUtil.strNull(request.getParameter("weUserName"));
-		logger.debug("weUserName : " + weUserName);
-		
-
-		String userPassword = StringUtil.strNull(request.getParameter("userPassword"));
-		String weUserPwd = StringUtil.strNull(request.getParameter("weUserPwd"));
-
-		BaseObjectBean baseObj = new BaseObjectBean();
-
-		// 패스워드가 있을 경우 비밀번호 수정 로직 구현
-		if(userPassword.equals("") || weUserPwd.equals("") ) {
-			// 비밀번호가 둘중 하나라도 입력이 안되어있으면 수정할 수 없다.
-			profileVo.setUserPassword("");
-			profileVo.setWeUserPwd("");
-
-		} else {
-			// userPassword : 현재 사용자 패스워드, weUserPwd 바꿀 패스워드
-			profileVo.setUserPassword(userPassword);
-			profileVo.setWeUserPwd(weUserPwd);
-		}
-
-
-		try {
-			baseObj = userProfileService.updateUserProfile(profileVo, request);
-		} catch (Exception e) {
-			logger.info("회원정보 수정 Controller 에서 에러 발생 : " + e.getMessage());
-			baseObj.setRtnResult(-1);
-			baseObj.setRtnMsg("에러가 발생하였습니다. " + e.getMessage());
-		}
-
-		Map<String, String> param = new HashMap<String, String>();
-		param.put("result", baseObj.getRtnResult()+"");
-    	param.put("msg", baseObj.getRtnMsg());
-
-		return new ModelAndView("json_").addObject("param", param);
-	}
-
-	/**
-	 * 내 활동 내역
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
-	 */
-	@RequestMapping(value="/user/action", method = RequestMethod.GET)
-	public ModelAndView userAction(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		// 사용자 위키 활동 내역 리스트 조회
-		List<WikiLogVo> wikiLogVoList = userActionService.getMyWikiLogAction(loginUser);
-
-		List<Integer> wikiSpaceIdxList = new ArrayList<Integer>();
-		// 조회해온 위키 로그 정보의 공간 인덱스를 중복 제거 한다.
-
-		if(wikiLogVoList != null) {
-			if(wikiLogVoList.size() > 0) {
-
-				for(int index=0; index < wikiLogVoList.size(); index++) {
-					if(!wikiSpaceIdxList.contains(wikiLogVoList.get(index).getWeSpaceIdx())) {
-						wikiSpaceIdxList.add(wikiLogVoList.get(index).getWeSpaceIdx());
-					}
-				}
-			}
-		}
-
-
-		List<WikiLogVo> spaceInfoList = null;
-		logger.debug("## wikiSpaceIdxList : " + wikiSpaceIdxList.size());
-		logger.debug("## wikiSpaceIdxList : " + wikiSpaceIdxList.toString());
-		//TODOLIST 중복 제거된 공간 인덱스로  공간정보를 가져온다.
-
-		if(wikiSpaceIdxList != null) {
-			if(wikiSpaceIdxList.size() > 0) {
-				spaceInfoList = userActionService.getSpaceInfoByIdx(wikiSpaceIdxList);
-				wikiSpaceIdxList = null;
-			}
-		}
-
-
-		
-
-		modelAndView.addObject("wikiLogVoList", wikiLogVoList);			// 작성 위키 목록
-		modelAndView.addObject("spaceInfoList", spaceInfoList);			// 위키의 공간 목록
-
-		modelAndView.setViewName("user/myinfo/userAction");
-		return modelAndView;
-	}
-
-	/**
-	 * 즐겨찾기 내역. R-019 7단계(2026-11-24): React 화면(/app/favorites, 데이터는 GET /api/me/favorites)으로 옮겼다.
-	 * 메뉴(we_menu)와 링크가 이 주소를 쓰므로 주소는 남기고 이동만 한다.
-	 */
-	@RequestMapping(value="/user/favorite", method = RequestMethod.GET)
+	@RequestMapping(value = "/user/favorite", method = RequestMethod.GET)
 	public String userFavorite() {
 		return "redirect:/app/favorites";
 	}
 
-	/**
-	 * 내 인맥
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
-	 */
-	@RequestMapping(value="/user/connection", method = RequestMethod.GET)
-	public ModelAndView userConnection(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-
-		// 내가 추가한 관심 인맥 리스트
-		List<AddFriendVo> myFriendList = userConnectionService.getMyConnection(loginUser);
-
-
-		logger.debug("### myFriendList : " + myFriendList.toString());
-
-		List<AddFriendVo> myConnectionList = userConnectionService.getConnectionToMe(loginUser);
-
-		modelAndView.addObject("myFriendList", myFriendList);
-		modelAndView.addObject("myConnectionList", myConnectionList);
-		modelAndView.addObject("myFriendListSize", myFriendList.size());
-		modelAndView.addObject("myConnectionListSize", myConnectionList.size());
-
-		modelAndView.setViewName("user/myinfo/userConnection");
-		return modelAndView;
+	@RequestMapping(value = "/user/connection", method = RequestMethod.GET)
+	public String userConnection() {
+		return "redirect:/app/my/friends";
 	}
 
-
-	@RequestMapping(value="/user/myspace", method = RequestMethod.GET)
-	public ModelAndView userSpace(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		List<Integer> wikiSpaceIdxList = new ArrayList<Integer>();
-
-		// 가입 신청 내역
-		WeSpaceJoin joinDomain = new WeSpaceJoin();
-		joinDomain.setWe_user_idx(loginUser.getWeUserIdx());
-		joinDomain.setWe_join_type(JoinType.REQUEST);
-
-		// 가입 신청 내역을 조회한다.
-		List<WeSpaceJoin> joinList = userActionService.getUserSpaceJoinList(joinDomain, 0);
-
-		// 중복제거 한 후 공간 정보 조회
-		if(joinList != null) {
-			if(joinList.size() > 0) {
-				wikiSpaceIdxList = new ArrayList<Integer>();
-
-				for(int index=0; index < joinList.size(); index++) {
-					if(!wikiSpaceIdxList.contains(joinList.get(index).getWe_space_idx())) {
-						wikiSpaceIdxList.add(joinList.get(index).getWe_space_idx());
-					}
-				}
-			}
-		}
-		
-
-		List<WikiLogVo> joinReqSpaceList = null;
-
-		//TODOLIST 중복 제거된 공간 인덱스로  공간정보를 가져온다.
-		if(wikiSpaceIdxList != null) {
-			if(wikiSpaceIdxList.size() > 0) {
-				joinReqSpaceList = userActionService.getSpaceInfoByIdx(wikiSpaceIdxList);
-				wikiSpaceIdxList = null;
-			}
-
-		}
-		
-		// 초대받은 내역
-		joinDomain.setWe_join_type(JoinType.INVITE);
-		// 최근 한달간의 초대받은 내역 을 조회한다.
-		List<WeSpaceJoin> inviteList = userActionService.getUserSpaceJoinList(joinDomain, 0);
-
-		// 중복제거 한 후 공간 정보 조회
-		if(inviteList != null) {
-			if(inviteList.size() > 0) {
-				wikiSpaceIdxList = new ArrayList<Integer>();
-
-				for(int index=0; index < inviteList.size(); index++) {
-					if(!wikiSpaceIdxList.contains(inviteList.get(index).getWe_space_idx())) {
-						wikiSpaceIdxList.add(inviteList.get(index).getWe_space_idx());
-					}
-				}
-			}
-		}
-		
-
-		List<WikiLogVo> inviteSpaceList = null;
-
-		//TODOLIST 중복 제거된 공간 인덱스로  공간정보를 가져온다.
-		if(wikiSpaceIdxList != null) {
-			if(wikiSpaceIdxList.size() > 0) {
-				inviteSpaceList = userActionService.getSpaceInfoByIdx(wikiSpaceIdxList);
-				wikiSpaceIdxList = null;
-			}
-		}
-		
-		
-		logger.debug("inviteList.size() : " + inviteList.size());
-		
-
-		modelAndView.addObject("joinReqSpaceList",joinReqSpaceList);	// 가입신청한 공간 정보
-		modelAndView.addObject("joinList",joinList);					// 가입신청 목록
-		modelAndView.addObject("joinSize",joinList.size());				// 가입신청 목록
-
-		modelAndView.addObject("inviteSpaceList",inviteSpaceList);		// 초대받은 공간 정보
-		modelAndView.addObject("inviteList",inviteList);				// 초대 공간 목록
-		modelAndView.addObject("inviteSize",inviteList.size());			// 초대 공간 목록
-
-		modelAndView.setViewName("user/myinfo/mySpace");
-		return modelAndView;
-	}
-
-
-	@RequestMapping(value = "/user/awayUser", method = RequestMethod.POST)
-	public ModelAndView updateAwayUser(@LoginUser MemberSessionVo loginUser,
-			HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)  throws Throwable {
-		String awayPassword = StringUtil.strNull(request.getParameter("awayPassword"));
-		String weUserIdx = StringUtil.strNull(request.getParameter("weUserIdx"));
-
-		int result = 0;
-
-		Map<String, String> param = new HashMap<String, String>();
-		if(loginUser.getWeUserIdx() == Integer.parseInt(weUserIdx)) {
-
-			try {
-				WeUser weUser = commonService.getUserInfo(Integer.parseInt(weUserIdx));
-
-				// 사용자가 입력한 현재 비밀번호를 저장 값(BCrypt)과 비교한다 (R-018)
-				if(passwordService.matches(awayPassword, weUser.getWe_user_pwd())) {
-					//비밀번호 일치
-					//회원 정보 초기화 업데이트
-					result = userProfileService.updateAwayUser(loginUser.getWeUserIdx());
-					logger.debug("#### result : "  +result);
-
-					if(result > 0) {
-						param.put("result", result+"");
-				    	param.put("msg", "회원 탈퇴 처리 되었습니다. 곧 자동으로 로그아웃 됩니다. 이용해주셔서 감사합니다.");
-					}
-				} else {
-					result = -1;
-					param.put("result", result+"");
-			    	param.put("msg", "회원 비밀번호가 일치 하지 않습니다.");
-				}
-
-				logger.debug("### result : " + result);
-			} catch (Exception e) {
-				result = -3;
-				param.put("result", result+"");
-		    	param.put("msg", "에러가  발생하였습니다.");
-			}
-
-
-		} else {
-			result = -2;
-			throw new GliderwikiException("사용자 정보가 일치 하지 않습니다.");
-		}
-
-		logger.debug("param : "  + param.toString());
-
-		return new ModelAndView("json_").addObject("param", param);
+	@RequestMapping(value = "/user/myspace", method = RequestMethod.GET)
+	public String userSpace() {
+		return "redirect:/app/my/spaces";
 	}
 
 

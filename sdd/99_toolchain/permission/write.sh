@@ -157,6 +157,18 @@ t stranger 403 "남의 템플릿 삭제" -X POST $B/template/delete/$TPL
 t owner    200 "자기 템플릿 삭제" -X POST $B/template/delete/$TPL
 c=$(curl -s -b $J/owner -o /dev/null -w '%{http_code}' "$B/common/download?filaName=../WEB-INF/web.xml"); echo "$([ $c = 403 ] && echo OK || echo !!) owner     기대 403 실제 $c  /common/download 경로 조작(일반 회원)"
 c=$(curl -s -b $J/admin -o $J/body -w '%{http_code}' "$B/common/download?filaName=../WEB-INF/web.xml"); echo "$(grep -q 'web-app' $J/body && echo !! || echo OK) admin     web.xml 내용 없음, 실제 $c  /common/download 경로 조작(관리자)"
+echo "== 40 내 정보 API (회원 번호는 세션, 옛 /user/updateUserProfile은 폼의 회원 번호로 남의 프로필을 고칠 수 있었다)"
+OWNERNICK=$(q "select we_user_nick from we_user where we_user_idx=2")
+printf '{"userIdx":2,"weUserIdx":2,"name":"r040viewer","nick":"r040viewernick","site":"https://r040.test"}' > $J/p40.json
+t viewer   200 "프로필 저장 API(본문에 남의 회원 번호)" -X PUT -H "$JH" --data-binary @$(cygpath -m $J/p40.json) $B/api/me/profile
+printf '{"name":"r040viewer","nick":"%s","site":""}' "$OWNERNICK" > $J/p40dup.json
+t viewer   409 "프로필 저장 API(남의 닉네임)" -X PUT -H "$JH" --data-binary @$(cygpath -m $J/p40dup.json) $B/api/me/profile
+t viewer   400 "프로필 저장 API(닉네임 공백)" -X PUT -H "$JH" -d '{"name":"x","nick":" ","site":""}' $B/api/me/profile
+t viewer   400 "사진 API(그림이 아님)" -F "file=@$(cygpath -m $J/fake.png);type=image/png" $B/api/me/photo
+t viewer   200 "사진 API" -F "file=@$(cygpath -m $J/big.png);type=image/png" $B/api/me/photo
+t viewer   400 "비밀번호 API(현재 비밀번호 틀림)" -H "$JH" -d '{"currentPassword":"WRONG","newPassword":"newpass99"}' $B/api/me/password
+t viewer   400 "탈퇴 API(비밀번호 틀림)" -H "$JH" -d '{"password":"WRONG"}' $B/api/me/away
+q "select concat('40 회원2 닉네임=', u.we_user_nick, '(그대로여야 함) / 회원3 닉네임=', (select we_user_nick from we_user where we_user_idx=3), ' 사진=', (select concat(we_thumb_path, we_thumb_name) from we_profile where we_user_idx=3), ' 회원2 사진=', IFNULL((select concat(we_thumb_path, we_thumb_name) from we_profile where we_user_idx=2),'NULL')) from we_user u where u.we_user_idx=2"
 echo "== DB 확인"
 q "select concat('위키', we_wiki_idx, ' 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision) from we_wiki where we_wiki_idx=$W"
 q "select concat('댓글', we_wiki_comment_idx, '=', we_bbs_text, ' 사용=', we_use_yn) from we_wiki_comment where we_wiki_comment_idx=${MC:-0}"

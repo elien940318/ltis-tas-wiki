@@ -64,9 +64,4 @@ public class CommonDaoImpl extends AutowiredSqlSessionDaoSupport implements  Com
 	}
 
 
-	@Override
-	public List<WeGroupInfo> getGroupList(WeGroupInfo domain) throws Throwable {
-		return getSqlSession().selectList("CommonManage.getGroupList", domain);
-	}
-
 }

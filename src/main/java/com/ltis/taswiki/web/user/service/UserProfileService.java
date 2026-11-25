@@ -25,17 +25,6 @@ import com.ltis.taswiki.web.vo.ProfileVo;
 public interface UserProfileService {
 
 	/**
-	 * 회원 정보를 수정한다.
-	 * 첨부파일이 존재할 경우 파일 핸들러 처리를 한 후 리턴한다. 
-	 * 비밀번호가 변경 된 경우 비밀번호까지 업데이트 처리한다.
-	 * @param profileVo
-	 * @param request
-	 * @return
-	 * @throws Throwable
-	 */
-	BaseObjectBean updateUserProfile(ProfileVo profileVo, HttpServletRequest request) throws Throwable;
-
-	/**
 	 * @param weUserIdx
 	 * @return
 	 */

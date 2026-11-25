@@ -47,11 +47,6 @@ public class UserConnectionServiceImpl implements UserConnectionService {
 	private CommonService commonService;
 
 	@Override
-	public List<AddFriendVo> getMyConnection(MemberSessionVo memberSessionVo) throws Throwable {
-		return userConnectionDao.getMyConnection(memberSessionVo);
-	}
-
-	@Override
 	public List<AddFriendVo> getConnectionToMe(MemberSessionVo memberSessionVo) throws Throwable {
 		return userConnectionDao.getConnectionToMe(memberSessionVo);
 	}

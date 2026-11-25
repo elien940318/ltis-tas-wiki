@@ -3,6 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-019, R-043 (`01_planning/01_feature/requirements.md`) |
+| 이후 변경 | `40-my-info-screens`(로고 그림 검사를 공용 `api/UploadedImage`로 빼냄, 받은 초대 수락 화면을 React `/app/my/spaces`로) |
 | 선행 작업 | `35-space-view-screens`, `23-space-permission` |
 | 계획 | `02_plan/02_screen/36-space-manage-screens.md` |
 | 검증 | `04_verify/02_screen/36-space-manage-screens.md` |

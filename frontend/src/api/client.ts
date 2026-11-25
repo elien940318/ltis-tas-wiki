@@ -31,7 +31,8 @@ export const navigation = {
   },
 };
 
-export const PASSWORD_CHANGE_PATH = '/user/password';
+/** 비밀번호 강제 변경 화면(R-034, 40에서 React로) */
+export const PASSWORD_CHANGE_PATH = '/app/my/password';
 
 export function csrfToken(): string | undefined {
   const match = document.cookie.split('; ').find((part) => part.startsWith('XSRF-TOKEN='));

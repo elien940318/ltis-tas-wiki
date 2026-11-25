@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+  내 정보 API (40-my-info-screens, R-019 9-3). 회원 번호(userIdx)는 늘 로그인 세션의 값이다(옛 프로필 저장은 폼의 회원 번호를 믿었다).
+-->
+<mapper namespace="MyInfo">
+
+	<select id="MyInfo.profile" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT u.WE_USER_IDX  AS userIdx
+		     , u.WE_USER_ID   AS userId
+		     , u.WE_USER_NAME AS name
+		     , u.WE_USER_NICK AS nick
+		     , p.WE_USER_SITE AS site
+		     , p.WE_THUMB_PATH AS thumbPath
+		     , p.WE_THUMB_NAME AS thumbName
+		  FROM WE_USER u
+		  LEFT JOIN WE_PROFILE p ON p.WE_USER_IDX = u.WE_USER_IDX
+		 WHERE u.WE_USER_IDX = #{userIdx}
+	</select>
+
+	<!-- 다른 회원이 쓰는 닉네임인지 -->
+	<select id="MyInfo.nickTaken" parameterType="java.util.HashMap" resultType="int">
+		SELECT COUNT(*) FROM WE_USER WHERE WE_USER_NICK = #{nick} AND WE_USER_IDX != #{userIdx}
+	</select>
+
+	<update id="MyInfo.updateUser" parameterType="java.util.HashMap">
+		UPDATE WE_USER SET WE_USER_NAME = #{name}, WE_USER_NICK = #{nick} WHERE WE_USER_IDX = #{userIdx}
+	</update>
+
+	<update id="MyInfo.updateSite" parameterType="java.util.HashMap">
+		UPDATE WE_PROFILE SET WE_USER_SITE = #{site}, WE_UPD_DATE = NOW() WHERE WE_USER_IDX = #{userIdx}
+	</update>
+
+	<!-- 사진: 원본·작은 그림 칸을 같은 파일로(path는 데이터 폴더 real 아래 /profile/{회원}/). null이면 기본 그림 -->
+	<update id="MyInfo.updatePhoto" parameterType="java.util.HashMap">
+		UPDATE WE_PROFILE
+		   SET WE_FILE_REAL_NAME = #{realName}, WE_FILE_SAVE_NAME = #{name}, WE_FILE_SAVE_PATH = #{path},
+		       WE_THUMB_PATH = #{path}, WE_THUMB_NAME = #{name}, WE_UPD_DATE = NOW()
+		 WHERE WE_USER_IDX = #{userIdx}
+	</update>
+
+	<!-- 내 가입 신청(종류 REQUEST)·받은 초대(종류 INVITE), 최근 것부터 -->
+	<select id="MyInfo.joins" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT j.WE_SPACE_JOIN_IDX AS joinIdx
+		     , j.WE_SPACE_IDX      AS spaceIdx
+		     , s.WE_SPACE_NAME     AS spaceName
+		     , j.WE_JOIN_STATUS    AS status
+		     <if test="type == 'INVITE'">, u.WE_USER_NICK AS inviterNick</if>
+		     , DATE_FORMAT(j.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		  FROM WE_SPACE_JOIN j
+		  JOIN WE_SPACE s ON s.WE_SPACE_IDX = j.WE_SPACE_IDX AND s.WE_USE_YN = 'Y'
+		  <if test="type == 'INVITE'">LEFT JOIN WE_USER u ON u.WE_USER_IDX = j.WE_INS_USER</if>
+		 WHERE j.WE_USER_IDX = #{userIdx}
+		   AND j.WE_JOIN_TYPE = #{type}
+		 ORDER BY j.WE_INS_DATE DESC, j.WE_SPACE_JOIN_IDX DESC
+	</select>
+
+	<!-- 인맥 추가(40): 대상 회원이 있고 탈퇴하지 않았는지, 이미 있는 관계 행(사용 여부) -->
+	<select id="MyInfo.activeUser" parameterType="int" resultType="int">
+		SELECT COUNT(*) FROM WE_USER WHERE WE_USER_IDX = #{userIdx} AND WE_USER_NICK != ''
+	</select>
+
+	<select id="MyInfo.friendRow" parameterType="java.util.HashMap" resultType="String">
+		SELECT WE_USE_YN FROM WE_ADD_FRIEND WHERE WE_USER_IDX = #{userIdx} AND WE_TARGET_USER_IDX = #{targetIdx} LIMIT 1
+	</select>
+
+	<insert id="MyInfo.insertFriend" parameterType="java.util.HashMap">
+		INSERT INTO WE_ADD_FRIEND (WE_USER_IDX, WE_TARGET_USER_IDX, WE_ADD_DATE, WE_USE_YN) VALUES (#{userIdx}, #{targetIdx}, NOW(), 'Y')
+	</insert>
+
+	<!-- 지운 인맥(N)을 다시 추가하면 그 행을 다시 켠다(옛 추가는 지운 행이 있으면 "이미 등록"이라며 다시 추가할 수 없었다) -->
+	<update id="MyInfo.reactivateFriend" parameterType="java.util.HashMap">
+		UPDATE WE_ADD_FRIEND SET WE_USE_YN = 'Y', WE_ADD_DATE = NOW(), WE_DEL_DATE = NULL
+		 WHERE WE_USER_IDX = #{userIdx} AND WE_TARGET_USER_IDX = #{targetIdx}
+	</update>
+
+	<!-- 내가 추가한 인맥 -->
+	<select id="MyInfo.myFriends" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT f.WE_TARGET_USER_IDX AS userIdx
+		     , u.WE_USER_NICK       AS nick
+		     , DATE_FORMAT(f.WE_ADD_DATE, '%Y-%m-%d %H:%i:%s') AS addedAt
+		  FROM WE_ADD_FRIEND f
+		  JOIN WE_USER u ON u.WE_USER_IDX = f.WE_TARGET_USER_IDX
+		 WHERE f.WE_USER_IDX = #{userIdx}
+		   AND f.WE_USE_YN = 'Y'
+		 ORDER BY f.WE_ADD_DATE DESC
+	</select>
+
+	<!-- 나를 추가한 인맥. mutual: 나도 그 회원을 추가했는지 -->
+	<select id="MyInfo.friendsToMe" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT f.WE_USER_IDX  AS userIdx
+		     , u.WE_USER_NICK AS nick
+		     , DATE_FORMAT(f.WE_ADD_DATE, '%Y-%m-%d %H:%i:%s') AS addedAt
+		     , EXISTS (SELECT 1 FROM WE_ADD_FRIEND m WHERE m.WE_USER_IDX = #{userIdx} AND m.WE_TARGET_USER_IDX = f.WE_USER_IDX
+		                AND m.WE_USE_YN = 'Y') AS mutual
+		  FROM WE_ADD_FRIEND f
+		  JOIN WE_USER u ON u.WE_USER_IDX = f.WE_USER_IDX
+		 WHERE f.WE_TARGET_USER_IDX = #{userIdx}
+		   AND f.WE_USE_YN = 'Y'
+		 ORDER BY f.WE_ADD_DATE DESC
+	</select>
+</mapper>

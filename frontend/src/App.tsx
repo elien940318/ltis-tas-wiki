@@ -8,6 +8,7 @@ import { AppLayout } from './layout/AppLayout';
 import { BoardEditPage, BoardListPage, BoardNewPage, BoardPostPage } from './pages/BoardPages';
 import { DashboardPage } from './pages/DashboardPage';
 import { FavoritesPage } from './pages/FavoritesPage';
+import { MyFriendsPage, MyPasswordPage, MyProfilePage, MySpacesPage } from './pages/MyInfoPages';
 import { MyWikisPage } from './pages/MyWikisPage';
 import { SearchPage } from './pages/SearchPage';
 import { SpaceCreatePage, SpaceSettingsPage } from './pages/SpaceFormPage';
@@ -64,6 +65,10 @@ export function AppRoutes() {
         <Route path="spaces/:spaceIdx/board/:postIdx/edit" element={<BoardEditPage />} />
         <Route path="spaces/:spaceIdx/wikis/new" element={<Suspense fallback={loading}><WikiNewPage /></Suspense>} />
         <Route path="my/wikis" element={<MyWikisPage />} />
+        <Route path="my/profile" element={<MyProfilePage />} />
+        <Route path="my/password" element={<MyPasswordPage />} />
+        <Route path="my/spaces" element={<MySpacesPage />} />
+        <Route path="my/friends" element={<MyFriendsPage />} />
         <Route path="search" element={<SearchPage />} />
         <Route path="tags" element={<TagsPage />} />
         <Route path="templates" element={<TemplatesPage />} />

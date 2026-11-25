@@ -44,7 +44,7 @@ public class PasswordChangeRequiredInterceptorTest {
 		MockHttpServletResponse response = new MockHttpServletResponse();
 
 		assertFalse(interceptor.preHandle(new MockHttpServletRequest("GET", "/dashboard"), response, null));
-		assertEquals("/user/password", response.getRedirectedUrl());
+		assertEquals("/app/my/password", response.getRedirectedUrl()); // 40: React 비밀번호 화면
 	}
 
 	@Test
@@ -67,11 +67,21 @@ public class PasswordChangeRequiredInterceptorTest {
 	}
 
 	@Test
-	public void 변경_화면과_레이아웃_조각은_허용() throws Exception {
+	public void 변경_화면과_그_화면이_부르는_API_레이아웃_조각은_허용() throws Exception {
 		login("Y");
-		assertTrue(interceptor.preHandle(new MockHttpServletRequest("GET", "/user/password"), new MockHttpServletResponse(), null));
-		assertTrue(interceptor.preHandle(new MockHttpServletRequest("POST", "/user/password"), new MockHttpServletResponse(), null));
-		assertTrue(interceptor.preHandle(new MockHttpServletRequest("GET", "/menu/headerMenu"), new MockHttpServletResponse(), null));
+		for (String[] ok : new String[][] { { "GET", "/app/my/password" }, { "GET", "/app/assets/index-abc.js" }, { "GET", "/api/me" },
+				{ "POST", "/api/me/password" }, { "GET", "/user/password" }, { "GET", "/menu/headerMenu" } }) {
+			assertTrue(ok[0] + " " + ok[1], interceptor.preHandle(new MockHttpServletRequest(ok[0], ok[1]), new MockHttpServletResponse(), null));
+		}
+	}
+
+	@Test
+	public void 변경_중에는_다른_내_정보_API와_화면도_막힌다() throws Exception {
+		login("Y");
+		for (String[] no : new String[][] { { "GET", "/api/me/profile" }, { "POST", "/api/me/away" }, { "GET", "/app/my/profile" },
+				{ "POST", "/user/password" }, { "GET", "/api/me/password" }, { "GET", "/app/dashboard" } }) {
+			assertFalse(no[0] + " " + no[1], interceptor.preHandle(new MockHttpServletRequest(no[0], no[1]), new MockHttpServletResponse(), null));
+		}
 	}
 
 	private static void login(String resetYn) {

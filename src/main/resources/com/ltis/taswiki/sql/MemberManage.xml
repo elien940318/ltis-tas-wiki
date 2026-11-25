@@ -56,65 +56,6 @@
 
 
 
-	<!-- 내 활동 내역 목록을 조회한다.  -->
-	<select id="MemberManage.getMyWikiLogAction" parameterType="memberSessionVo" resultType="wikiLogVo">
-	    <!-- 34(R-043): 지금 볼 수 있는 공간의 글만. 권한을 잃은 비공개 공간의 내 글 제목·공간 이름이 /user/action에 보였다 -->
-	    <bind name="viewerIdx" value="weUserIdx"/>
-	    select /* MemberManage.getMyWikiLogAction - 내 활동 내역 목록을 조회한다.  */
-		       b.we_space_idx 		as weSpaceIdx
-		     , b.we_wiki_idx 		as weWikiIdx
-		     , b.we_wiki_title		as weWikiTitle
-	         , b.we_wiki_agree		as weWikiAgree
-	         , b.we_wiki_view_cnt	as weWikiViewCnt
-	         , b.we_wiki_protect	as weWikiProtect
-	         , b.we_ins_user		as weInsUser
-		     , b.we_wiki_status     as weWikiStatus
-		     , b.we_ins_user as weUserIdx
-		     , b.we_wiki_revision	as weWikiRevision
-		     , DATE_FORMAT(b.we_ins_date,  '%Y-%m-%d %H:%i:%s') as weInsDate
-			 from we_wiki b
-			where b.we_ins_user = #{weUserIdx}
-			and   b.we_use_yn = 'Y'
-			and   <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
-
-	</select>
-
-	<!-- 내 활동 내역 공간을 조회한다. -->
-	<select id="MemberManage.getSpaceInfoByIdx"  resultType="wikiLogVo">
-	    select /* MemberManage.getSpaceInfoByIdx - 내 활동 내역 공간을 조회한다.  */
-			   we_space_idx		as weSpaceIdx
-		     , we_space_name	as weSpaceName
-		     , we_space_desc	as weSpaceDesc
-		     , we_admin_idx		as weAdminIdx
-		     , we_ins_user		as weInsUser
-		     , we_ins_date 		as weCreDate
-		from we_space
-		where 1 = 1
-		and   we_space_idx in
-		<foreach collection="list" item="item" index="index" separator="," open="(" close=")">
-		    #{item}
-		</foreach>
-		and   we_use_yn ='Y'
-	</select>
-
-	<!-- 내가 신청한 가입 내역을 조회한다. -->
-	<select id="MemberManage.getUserSpaceJoinList"  resultType="weSpaceJoin">
-		select /* MemberManage.getUserSpaceJoinList - 내가 신청한 가입 내역을 조회한다.  */
-		       we_space_join_idx
-		     , we_space_idx
-		     , we_join_type
-		     , we_user_idx
-		     , we_join_status
-		     , DATE_FORMAT(we_ins_date,  '%Y-%m-%d %H:%i:%s') as we_ins_date
-		from we_space_join
-		where we_user_idx = #{we_user_idx}
-		and we_join_type = #{we_join_type}
-		<if test="we_ins_date != null">
-		and we_ins_date >= #{we_ins_date}
-		</if>
-		and we_join_status in ('APPROVE', 'REQUEST', 'REJECT', 'REAPPLICATION')
-	</select>
-
 
 
 	<!-- 내 즐겨찾기 공간 내역을 조회한다.
@@ -160,22 +101,6 @@
 		and   a.we_favorite_type = 'WIKI'
 		and   a.we_user_idx = #{weUserIdx}
 		and   <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
-	</select>
-
-	<!-- 내가 추가한 인맥을 조회한다. -->
-	<select id="MemberManage.getMyConnection" parameterType="memberSessionVo" resultType="addFriendVo">
-		select /* MemberManage.getMyConnection - 내가 추가한 인맥을 조회한다 */
-		       a.we_user_idx 		 as weUserIdx
-		     , a.we_target_user_idx	 as weTargetUserIdx
-		     , b.we_user_nick		 as weUserNick
-		     , DATE_FORMAT(a.we_add_date,  '%Y-%m-%d %H:%i:%s') as weAddDate
-		     , a.we_use_yn			 as weUseYn
-		from we_add_friend a, we_user b, we_profile c
-		where a.we_target_user_idx = b.we_user_idx
-		and   b.we_user_idx = c.we_user_idx
-		and   a.we_use_yn = 'Y'
-		and   c.we_away_yn = 'N'
-		and   a.we_user_idx = #{weUserIdx}
 	</select>
 
 	<!-- 나를 추가한 인맥을 조회한다. -->

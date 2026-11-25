@@ -1,26 +1,22 @@
 package com.ltis.taswiki.web.space.settings;
 
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
 import javax.annotation.Resource;
-import javax.imageio.ImageIO;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ltis.taswiki.api.ApiException;
+import com.ltis.taswiki.api.UploadedImage;
 import com.ltis.taswiki.web.space.view.SpaceViewDao;
 import com.ltis.taswiki.web.space.view.SpaceViewService;
 import com.ltis.taswiki.web.system.TasWikiPaths;
@@ -35,8 +31,7 @@ public class SpaceSettingsService {
 
 	public static final int USER_SEARCH_LIMIT = 50;
 	public static final int USER_QUERY_MAX = 50;
-	public static final long LOGO_MAX_BYTES = 2L * 1024 * 1024;
-	static final List<String> LOGO_EXTS = Arrays.asList("png", "jpg", "jpeg", "gif");
+	public static final long LOGO_MAX_BYTES = UploadedImage.MAX_BYTES;
 
 	@Resource(name = "spaceSettingsDao")
 	private SpaceSettingsDao dao;
@@ -239,7 +234,7 @@ public class SpaceSettingsService {
 		return "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
 	}
 
-	/** 로고 검사: 확장자 png·jpg·jpeg·gif, 2MB까지, 실제 그림(ImageIO가 읽음). 아니면 400 */
+	/** 로고 검사(규칙은 UploadedImage: png·jpg·jpeg·gif, 2MB, 실제 그림). 아니면 400 */
 	static final class Logo {
 		final String ext;
 		final int width;
@@ -252,28 +247,8 @@ public class SpaceSettingsService {
 		}
 
 		static Logo check(String fileName, byte[] bytes) {
-			String n = fileName == null ? "" : fileName;
-			int dot = n.lastIndexOf('.');
-			String ext = dot < 0 ? "" : n.substring(dot + 1).toLowerCase(Locale.ROOT);
-			if (!LOGO_EXTS.contains(ext)) {
-				throw ApiException.badRequest("로고는 png, jpg, jpeg, gif 그림만 올릴 수 있습니다.");
-			}
-			if (bytes == null || bytes.length == 0) {
-				throw ApiException.badRequest("파일이 비어 있습니다.");
-			}
-			if (bytes.length > LOGO_MAX_BYTES) {
-				throw ApiException.badRequest("로고는 2MB까지 올릴 수 있습니다.");
-			}
-			BufferedImage image;
-			try {
-				image = ImageIO.read(new ByteArrayInputStream(bytes));
-			} catch (IOException e) {
-				image = null;
-			}
-			if (image == null) {
-				throw ApiException.badRequest("그림 파일이 아닙니다.");
-			}
-			return new Logo(ext, image.getWidth(), image.getHeight());
+			UploadedImage image = UploadedImage.check("로고", fileName, bytes); // 40: 공용 검사로 빼냄
+			return new Logo(image.ext, image.width, image.height);
 		}
 	}
 }

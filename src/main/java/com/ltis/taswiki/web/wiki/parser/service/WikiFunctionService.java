@@ -26,14 +26,6 @@ public interface WikiFunctionService {
 	 */
 	int updateAgreeUserInsert(Integer weWikiIdx, Integer weUserIdx) throws Exception;
 
-	/**
-	 * 관심인맥 추가
-	 * @param Id 대상 회원 ID
-	 * @return
-	 * @throws Exception
-	 */
-	String addUserFriend(Integer loginUserIdx, Integer Id) throws Exception ;
-
 
 	/**
 	 * Wiki 즐겨찾기
