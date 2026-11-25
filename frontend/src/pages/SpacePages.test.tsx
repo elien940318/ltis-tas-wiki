@@ -123,7 +123,7 @@ describe('공간 화면', () => {
     const link = await screen.findByRole('link', { name: '<b>기본</b>' });
     expect(link.getAttribute('href')).toBe('/spaces/1');
     expect(screen.getByText('구성원 공개')).toBeTruthy();
-    expect(screen.getByRole('link', { name: '공간 만들기' }).getAttribute('href')).toBe('/space/form');
+    expect(screen.queryByRole('link', { name: '공간 만들기' })).toBeNull(); // 등급 1(만들기는 등급 3 이상, 36)
     expect(document.querySelector('main b')).toBeNull();
 
     await user.click(screen.getByRole('tab', { name: '가입한 공간' }));
@@ -171,8 +171,8 @@ describe('공간 화면', () => {
     const user = userEvent.setup();
     space = detail({ canManage: true, canEdit: false, joinStatus: 'NONE', canRequestJoin: true });
     renderAt('/spaces/7');
-    expect((await screen.findByRole('link', { name: '공간 설정' })).getAttribute('href')).toBe('/space/7/form');
-    expect(screen.getByRole('link', { name: '가입 관리' }).getAttribute('href')).toBe('/space/joinManage/7');
+    expect((await screen.findByRole('link', { name: '공간 설정' })).getAttribute('href')).toBe('/spaces/7/settings');
+    expect(screen.getByRole('link', { name: '가입 관리' }).getAttribute('href')).toBe('/spaces/7/members');
     expect(screen.queryByRole('link', { name: '새 위키' })).toBeNull();
     await user.click(screen.getByRole('button', { name: '가입 신청' }));
     expect(await screen.findByText('이미 가입 신청한 공간입니다.')).toBeTruthy();

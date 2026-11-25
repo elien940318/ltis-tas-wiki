@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -528,7 +528,7 @@ async function login(page, id) {
 
   if (phase === 'spaces') {
     // 35 (2026-11-25, R-019 9-2): 공간 목록·메인·정보 React 화면, 위키 트리 10개 단위 페이지, 403 화면의 가입 신청, 옛 주소 이동
-    // 관리자가 비공개 공간(옛 JSP 공간 만들기 POST, 구성원은 관리자 자신. 구성원을 비워 보내면 옛 저장 코드가 NPE, 36에서 정리)과 공간 1의 시험 위키(맨 위 11개 + 하위 1개, API)를 만든다
+    // 관리자가 비공개 공간(공간 만들기 API, 36. 35 때는 옛 JSP 저장 POST /space/create였다)과 공간 1의 시험 위키(맨 위 11개 + 하위 1개, API)를 만든다
     track(page, 'admin');
     const api = (p, method, body, form) => page.evaluate(async ([p, method, body, form]) => {
       const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
@@ -538,9 +538,9 @@ async function login(page, id) {
     }, [p, method, body, form]);
     let privateIdx = 0;
     let firstRoot = 0;
-    await step('관리자: 비공개 공간 만들기 (옛 공간 만들기 POST /space/create)', async () => {
+    await step('관리자: 비공개 공간 만들기 (공간 만들기 API POST /api/spaces)', async () => {
       await login(page, 'admin@taswiki.local');
-      const r = await api('/space/create', 'POST', 'we_space_name=r035+%EB%B9%84%EA%B3%B5%EA%B0%9C&we_space_desc=r035&we_space_exposed=N&we_view_privacy=USER&we_edit_privacy=USER&we_view_data=1&we_edit_data=1', true);
+      const r = await api('/api/spaces', 'POST', { name: 'r035 비공개', description: 'r035', exposed: false, viewPrivacy: 'USER', editPrivacy: 'USER', viewUsers: [], editUsers: [] });
       const owned = JSON.parse((await api('/api/spaces?scope=owned', 'GET')).text).data;
       privateIdx = (owned.find(s => s.name === 'r035 비공개') || {}).spaceIdx || 0;
       console.log('     create ' + r.status + ', 비공개 공간 ' + privateIdx);
@@ -626,6 +626,74 @@ async function login(page, id) {
       console.log('     join-requests ' + r.status());
     });
     // 403 화면은 일부러 낸 것이라 오류에서 뺀다(브라우저가 실패한 자원으로 기록한다)
+    for (let i = errors.length - 1; i >= 0; i--) if (errors[i].includes('status of 403')) errors.splice(i, 1);
+    await userCtx.close();
+  }
+
+  if (phase === 'spacemanage') {
+    // 36 (2026-11-25, R-019 9-2): 공간 만들기·설정·로고·가입 관리 React 화면, 그룹 공개 공간의 가입 승인(회원 행 인정), 옛 주소 이동
+    track(page, 'admin');
+    let spaceIdx = 0;
+    await step('관리자: 메뉴 주소 /space/form → React 만들기, 그룹 공개(그룹 없음)·구성원 수정으로 만들기 (fetch POST)', async () => {
+      await login(page, 'admin@taswiki.local');
+      await page.goto(B + '/space/form');
+      await page.waitForURL('**/app/spaces/new');
+      await page.getByRole('textbox', { name: '공간 이름' }).fill('r036 공간');
+      await page.getByRole('region', { name: '위키를 볼 수 있는 사람' }).getByRole('radio', { name: '그룹 지정' }).check();
+      await page.getByRole('region', { name: '위키를 만들고 고칠 수 있는 사람' }).getByRole('radio', { name: '구성원 지정' }).check();
+      const [res] = await Promise.all([waitRes(page, '/api/spaces'), page.getByRole('button', { name: '만들기' }).click()]);
+      await page.waitForURL(/\/app\/spaces\/\d+\/settings$/);
+      spaceIdx = Number(page.url().match(/spaces\/(\d+)\/settings/)[1]);
+      console.log('     POST ' + res.status() + ', 공간 ' + spaceIdx);
+    });
+    await step('관리자: 설정 화면에서 로고 올리기 (multipart fetch, 토큰은 헤더)', async () => {
+      await page.getByRole('region', { name: '로고' }).waitFor();
+      const [res] = await Promise.all([waitRes(page, '/logo'), page.locator('input[type=file]').setInputFiles(PNG)]);
+      await page.getByText('로고를 바꿨습니다.').waitFor();
+      await page.waitForFunction(() => /\/resource\/real\/space\//.test(document.querySelector('img[alt="공간 로고"]')?.getAttribute('src') || ''));
+      console.log('     logo ' + res.status());
+    });
+
+    const userCtx = await browser.newContext();
+    const user = await userCtx.newPage();
+    user.setDefaultTimeout(15000);
+    track(user, 'user');
+    await step('회원: 그룹 공개 공간(볼 수 없음) → 403 안내 → 가입 신청', async () => {
+      await login(user, 'user@taswiki.local');
+      await user.goto(B + '/app/spaces/' + spaceIdx);
+      await user.getByText('이 공간을 볼 권한이 없습니다').waitFor();
+      await Promise.all([waitRes(user, '/join-requests'), user.getByRole('button', { name: '가입 신청' }).click()]);
+      await user.getByText('가입 신청을 보냈습니다.').waitFor();
+    });
+    await step('관리자: /space/joinManage/{공간} → React 가입 관리 → 승인 (fetch PUT)', async () => {
+      await page.goto(B + '/space/joinManage/' + spaceIdx);
+      await page.waitForURL('**/app/spaces/' + spaceIdx + '/members');
+      const [res] = await Promise.all([waitRes(page, '/joins/'), page.getByRole('button', { name: '사용자 승인' }).click()]);
+      await page.getByText(/가입 신청을 승인했습니다/).waitFor();
+      await page.getByText('대기 중인 가입 신청이 없습니다.').waitFor();
+      console.log('     PUT ' + res.status());
+    });
+    await step('회원: 승인 뒤 그룹 공개 공간을 본다(회원 행 인정, 36 사용자 결정)', async () => {
+      await user.goto(B + '/app/spaces/' + spaceIdx);
+      await user.getByRole('heading', { name: 'r036 공간' }).waitFor();
+      if (await user.getByRole('link', { name: '공간 설정' }).count()) throw new Error('구성원에게 공간 설정 버튼이 보임');
+    });
+    await step('관리자: 메인의 공간 설정 버튼 → 이름 바꿔 저장 (fetch PUT), 그룹 밖 조회 회원에 승인한 회원', async () => {
+      await page.goto(B + '/app/spaces/' + spaceIdx);
+      await page.getByRole('link', { name: '공간 설정' }).click();
+      await page.waitForURL('**/app/spaces/' + spaceIdx + '/settings');
+      await page.getByRole('region', { name: '위키를 볼 수 있는 사람' }).getByLabel(/고른 회원/).getByText('사용자', { exact: true }).waitFor();
+      await page.getByRole('textbox', { name: '공간 이름' }).fill('r036 공간 바꿈');
+      const [res] = await Promise.all([waitRes(page, '/api/spaces/' + spaceIdx), page.getByRole('button', { name: '저장' }).click()]);
+      await page.getByText('저장했습니다.').waitFor();
+      console.log('     PUT ' + res.status());
+    });
+    await step('관리자: 옛 주소 /space/{공간}/form → React 설정', async () => {
+      await page.goto(B + '/space/' + spaceIdx + '/form');
+      await page.waitForURL('**/app/spaces/' + spaceIdx + '/settings');
+      await page.getByRole('heading', { name: '공간 설정' }).waitFor();
+    });
+    // 403 안내는 일부러 낸 것이라 오류에서 뺀다
     for (let i = errors.length - 1; i >= 0; i--) if (errors[i].includes('status of 403')) errors.splice(i, 1);
     await userCtx.close();
   }

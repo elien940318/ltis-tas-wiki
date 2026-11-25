@@ -16,7 +16,6 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import org.apache.commons.lang.StringUtils;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.WebAttributes;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -60,22 +59,8 @@ public class GliderwikiAccessDeniedHandler implements AccessDeniedHandler {
 			// Set the 403 status code.
 			response.setStatus(HttpServletResponse.SC_FORBIDDEN);
 
-			String errorUrl = request.getRequestURI();
-
-			if (equalSpaceCreateFormUrl(errorUrl)) {
-				response.addHeader("errorMessage", "auth.restrict");
-			}
-
 			dispatch(request, response);
 		}
-	}
-
-	private boolean equalSpaceCreateFormUrl(String errorUrl) {
-		if (StringUtils.equals("/space/createSpaceCheck", errorUrl)) {
-			return true;
-		}
-
-		return false;
 	}
 
 	private void dispatch(HttpServletRequest request, HttpServletResponse response) throws ServletException,

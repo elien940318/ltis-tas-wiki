@@ -103,13 +103,39 @@ t stranger 200 "가입 신청 API(볼 권한 없이)" -X POST $B/api/spaces/2/jo
 t stranger 409 "가입 신청 API(두 번째)" -X POST $B/api/spaces/2/join-requests
 q "select concat('35 새 가입 신청 수=', count(*), ' 종류=', min(we_join_type), ' 상태=', min(we_join_status), ' 신청자=', min(we_ins_user)) from we_space_join where we_space_idx=2 and we_user_idx=5"
 q "delete from we_space_join where we_space_idx=2 and we_user_idx=5; update we_space_join set we_user_idx=5 where we_space_join_idx=$SJ"
-echo "== 관리 권한 (공간)"
-t editor   403 "공간 설정 변경(PUT)" -d "_method=PUT&we_space_idx=2&we_space_name=hacked&we_space_desc=x&we_space_exposed=Y&we_view_privacy=ALLGROUP&we_edit_privacy=ALLGROUP" $B/space/create
-t stranger 403 "초대" -d "spaceIdx=2&arrUserIdx=5" $B/space/inviteRequest
-t stranger 403 "가입 승인" -d "spaceIdx=2&userIdx=5&spaceJoinIdx=$SJ" $B/space/entryApprove
-t stranger 403 "가입 거절" -d "spaceJoinIdx=$SJ" $B/space/entryReject
-t editor   403 "권한 회원 삭제" -d "spaceIdx=2&userIdx=3&authorityType=view" $B/space/user/delete
-t owner    200 "가입 승인(신청 번호와 공간이 맞음)" -d "spaceIdx=2&userIdx=5&spaceJoinIdx=$SJ" $B/space/entryApprove
+echo "== 관리 권한 (공간, 36 새 API)"
+S2='{"name":"r043비공개공간","description":"r043 private","exposed":true,"viewPrivacy":"USER","editPrivacy":"USER","viewGroups":[],"viewUsers":[3],"editGroups":[],"editUsers":[4]}'
+G2='{"name":"r043비공개공간","description":"r043 private","exposed":true,"viewPrivacy":"GROUP","editPrivacy":"USER","viewGroups":[],"viewUsers":[3],"editGroups":[],"editUsers":[4]}'
+printf '%s' "$S2" > $J/s2.json; printf '%s' "$G2" > $J/g2.json   # 한글은 파일로 보낸다(명령줄 인자는 CP949)
+t editor   403 "공간 설정 변경 API" -X PUT -H "$JH" --data-binary @$(cygpath -m $J/g2.json) $B/api/spaces/2
+t editor   403 "공간 설정 읽기 API" $B/api/spaces/2/settings
+t viewer   403 "공간 만들기 API(등급 1)" -H "$JH" -d '{"name":"r036x","viewPrivacy":"ALLGROUP","editPrivacy":"ALLGROUP"}' $B/api/spaces
+t admin    409 "공간 만들기 API(같은 이름)" -H "$JH" --data-binary @$(cygpath -m $J/s2.json) $B/api/spaces
+t admin    400 "공간 만들기 API(없는 회원)" -H "$JH" -d '{"name":"r036bad","viewPrivacy":"USER","editPrivacy":"ALLGROUP","viewUsers":[99999]}' $B/api/spaces
+t stranger 403 "초대 API" -H "$JH" -d '{"userIdxs":[5]}' $B/api/spaces/2/invites
+t stranger 403 "가입 승인 API" -X PUT -H "$JH" -d '{"action":"approve"}' $B/api/spaces/2/joins/$SJ
+t admin    404 "가입 승인 API(다른 공간 경로)" -X PUT -H "$JH" -d '{"action":"approve"}' $B/api/spaces/1/joins/$SJ
+t editor   403 "로고 API" -F "file=@$(cygpath -m $J/r032.png);type=image/png" $B/api/spaces/2/logo
+printf '<html><script>alert(1)</script></html>' > $J/fake.png
+t owner    400 "로고 API(그림이 아님)" -F "file=@$(cygpath -m $J/fake.png);type=image/png" $B/api/spaces/2/logo
+t owner    200 "로고 API" -F "file=@$(cygpath -m $J/r032.png);type=image/png" $B/api/spaces/2/logo
+echo "== 36 그룹 공개 공간의 가입 승인 (사용자 결정: 회원 행도 인정)"
+t owner    200 "공간 설정 API(그룹 공개, 그룹 없음, 회원 3)" -X PUT -H "$JH" --data-binary @$(cygpath -m $J/g2.json) $B/api/spaces/2
+t viewer   200 "그룹 공개 공간 보기(회원 행)" $B/api/spaces/2
+t stranger 403 "그룹 공개 공간 보기(승인 전)" $B/api/spaces/2
+t owner    200 "가입 승인 API" -X PUT -H "$JH" -d '{"action":"approve"}' $B/api/spaces/2/joins/$SJ
+t stranger 200 "그룹 공개 공간 보기(승인 뒤)" $B/api/spaces/2
+t owner    409 "가입 승인 API(이미 처리)" -X PUT -H "$JH" -d '{"action":"approve"}' $B/api/spaces/2/joins/$SJ
+echo "== 36 초대 수락 (권한 행, 요청의 공간 번호는 믿지 않음)"
+q "delete from we_space_user where we_space_idx=2 and we_user_idx=5; update we_space_join set we_user_idx=0 where we_space_join_idx=$SJ"
+t stranger 403 "초대 전 보기" $B/api/spaces/2
+t owner    200 "초대 API" -H "$JH" -d '{"userIdxs":[5,2]}' $B/api/spaces/2/invites
+IJ=$(q "select max(we_space_join_idx) from we_space_join where we_space_idx=2 and we_user_idx=5 and we_join_type='INVITE'")
+t stranger 200 "초대 수락 API(공간 번호를 1로 위조)" -X PUT -H "$JH" -d '{"spaceIdx":1,"status":"APPROVE"}' $B/api/space-joins/$IJ
+t stranger 200 "초대 수락 뒤 보기" $B/api/spaces/2
+q "select concat('36 초대 ', we_space_join_idx, ' 공간=', we_space_idx, ' 상태=', we_join_status, ' 초대한 사람=', IFNULL(we_ins_user, 'NULL')) from we_space_join where we_space_join_idx=$IJ"
+q "delete from we_space_join where we_space_join_idx=$IJ; update we_space_join set we_user_idx=5 where we_space_join_idx=$SJ"
+t owner    200 "공간 설정 API(원래대로 구성원 공개)" -X PUT -H "$JH" --data-binary @$(cygpath -m $J/s2.json) $B/api/spaces/2
 echo "== 템플릿·다운로드"
 t stranger 403 "남의 템플릿 삭제" -X POST $B/template/delete/$TPL
 t owner    200 "자기 템플릿 삭제" -X POST $B/template/delete/$TPL

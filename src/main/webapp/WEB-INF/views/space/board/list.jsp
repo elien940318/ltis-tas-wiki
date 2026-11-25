@@ -85,7 +85,6 @@ taglib prefix="space" tagdir="/WEB-INF/tags/space" %>
 </section>
 
 <js:scripts>
-<script type="text/javascript" src="/resource/glider/space/spaceService.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
 	$("#insertBbs").bind("click", function(){

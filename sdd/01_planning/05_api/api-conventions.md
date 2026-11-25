@@ -1,6 +1,6 @@
 # REST API 규칙 (현재 기준)
 
-최종 갱신: 2026-11-25 (R-019 9-2: 공간 목록·정보·위키 트리·즐겨찾기·가입 신청 API(35). 그 전 R-019 9-1: 내 위키·검색·키워드 목록 API, 템플릿 목록에 작성일. 그 전 R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
+최종 갱신: 2026-11-25 (R-019 9-2 36: 공간 만들기·설정·로고·가입 관리·초대 API, 옛 공간 권한 목록 API 2개 삭제, 초대 수락 고침. 35: 공간 목록·정보·위키 트리·즐겨찾기·가입 신청 API(35). 그 전 R-019 9-1: 내 위키·검색·키워드 목록 API, 템플릿 목록에 작성일. 그 전 R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
 
 화면(JSP + jQuery, 2026-11-24 7단계부터 옮긴 화면은 React)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 
@@ -84,6 +84,14 @@
 | GET | `/api/spaces/{spaceIdx}/wiki-tree?page=` → `{page, pageSize(10), totalRoots, totalPages, items:[{wikiIdx, title, format, authorNick, updatedAt, commentCount, children:[…]}]}` (글타래로 묶어 맨 위 문서 10개 단위, 묶음 안 최근 변경 순) | 공간 조회 | — (2026-11-25 새, 35) |
 | POST | `/api/spaces/{spaceIdx}/favorite` → `{added}` (지우기는 `DELETE /api/favorites/SPACE/{idx}`) | 공간 조회 | — (2026-11-25 새, 35. JSP `POST /space/addFavorite`와 같은 저장) |
 | POST | `/api/spaces/{spaceIdx}/join-requests` → `{message}` (볼 권한 없이 받는다. 전체 공개·관리자·구성원·이전 신청·초대 기록이 있으면 409, 없는 공간 404. 응답에 공간 내용 없음) | 로그인 | — (2026-11-25 새, 35. JSP `POST /space/joinRequest` 대체·삭제) |
+| POST | `/api/spaces` `{name(100자), description(800자), exposed, viewPrivacy, editPrivacy, viewGroups[], viewUsers[], editGroups[], editUsers[]}` → `{spaceIdx}` (만든 사람이 관리자. 같은 이름 409, 없는 그룹·회원 400. 그룹 공개는 그룹과 회원을 둘 다, 구성원 공개는 회원만, 전체 공개는 목록을 비움) | 등급 3 이상 | — (2026-11-25 새, 36. JSP `POST /space/create` 대체·삭제) |
+| GET | `/api/spaces/{spaceIdx}/settings` → 위 값 + `viewGroups·editGroups:[{groupIdx, name}]`, `viewUsers·editUsers:[{userIdx, nick, name}]`, `adminIdx, adminNick, logoUrl` | 공간 관리 | — (2026-11-25 새, 36) |
+| PUT | `/api/spaces/{spaceIdx}` (만들기와 같은 본문, 권한 행을 받은 목록으로 바꿈) | 공간 관리 | — (2026-11-25 새, 36. JSP `PUT /space/create` 대체·삭제) |
+| POST·DELETE | `/api/spaces/{spaceIdx}/logo` multipart `file`(png·jpg·jpeg·gif, 2MB, 실제 그림만) → `{logoUrl}` / 기본 그림으로 | 공간 관리 | — (2026-11-25 새, 36. JSP `/space/logo/preUpload` 대체·삭제) |
+| GET | `/api/space-members/groups` → `[{groupIdx, name}]`, `/api/space-members/users?q=`(1~50자, 최대 50건) → `[{userIdx, nick, name}]` | 로그인 | — (2026-11-25 새, 36. 공간 권한·초대에서 고르기) |
+| GET | `/api/spaces/{spaceIdx}/joins` → `{requests:[{joinIdx, userIdx, nick, requestedAt}], invites:[{joinIdx, userIdx, nick, invitedAt, status}]}` | 공간 관리 | — (2026-11-25 새, 36. JSP `/space/joinManage/{idx}` 대체) |
+| PUT | `/api/spaces/{spaceIdx}/joins/{joinIdx}` `{action: approve\|reject}` (승인하면 회원 조회 권한 행. 다른 공간·초대 번호 404, 처리한 신청 409) | 공간 관리 | — (2026-11-25 새, 36. JSP `/space/entryApprove`·`entryReject` 대체·삭제) |
+| POST | `/api/spaces/{spaceIdx}/invites` `{userIdxs[]}` → `{invited, skipped}` (구성원·신청·초대 기록이 있는 회원은 건너뜀, 전체 공개 공간 409) | 공간 관리 | — (2026-11-25 새, 36. JSP `/space/inviteRequest` 대체·삭제) |
 | GET | `/api/markdown/templates` → `[{templateIdx, name, authorIdx, authorNick, createdAt, canDelete}]` (형식 `MARKDOWN`만) | 로그인 | — (2026-11-25 새, 32) |
 | GET | `/api/markdown/templates/{templateIdx}` → `{templateIdx, name, markdown, authorIdx}` | 로그인 | — (2026-11-25 새, 32) |
 | POST | `/api/markdown/templates` `{name(100자), markdown}` → `{templateIdx}` | 로그인 | — (2026-11-25 새, 32) |
@@ -98,13 +106,11 @@
 | POST | `/api/friends` `{targetUserIdx}` | 로그인 | `WikiFunctionService.addUserFriend` |
 | DELETE | `/api/friends/{targetUserIdx}` | 로그인 | `CommonService.delRelationDWR` |
 | DELETE | `/api/favorites/{SPACE\|WIKI}/{targetIdx}` | 로그인 | `CommonService.delFavoriteDWR` |
-| PUT | `/api/space-joins/{joinIdx}` `{spaceIdx, status}` | 로그인(본인 건) | `UserActionService.cancelJoinToSpaceDWR` |
+| PUT | `/api/space-joins/{joinIdx}` `{spaceIdx, status}` (36: 대기 중인 신청의 취소, 대기 중인 초대의 수락·거절만. 공간은 기록 값을 쓰고 요청의 `spaceIdx`는 보지 않음. 수락하면 회원 조회 권한 행) | 로그인(본인 건) | `UserActionService.cancelJoinToSpaceDWR` |
 | POST | `/api/wikis/{wikiIdx}/agree` | 로그인 | `WikiFunctionService.updateAgreeUserInsert` |
 | POST | `/api/wikis/{wikiIdx}/report` | 로그인 | `WikiFunctionService.addWikiQuota` |
 | PUT | `/api/wikis/{wikiIdx}/protect` | 등급 3·8·9 | `WikiFunctionService.updateWikiProdectStatus` |
 | DELETE | `/api/wikis/{wikiIdx}?revision=` | 등급 3·8·9 | `AdminWikiService.entityDeleteWiki` |
-| GET | `/api/spaces/{spaceIdx}/authority/groups` | 로그인 | `spaceService.groupSelectedList` |
-| GET | `/api/spaces/{spaceIdx}/authority/users` | 로그인 | `spaceService.userSelectedList` |
 
 ### 관리자 (모두 등급 9, `/api/admin/**`)
 | 방식 | 경로 | 대체한 DWR |

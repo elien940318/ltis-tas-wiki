@@ -8,10 +8,10 @@
 -->
 <mapper namespace="SpaceView">
 
-	<!-- 공간의 회원·그룹 권한 행으로 볼 수 있거나 수정할 수 있다(viewableSpace와 같은 조건, 관리자·등급 9·전체 공개는 뺌) -->
+	<!-- 공간의 회원·그룹 권한 행으로 볼 수 있거나 수정할 수 있다(viewableSpace와 같은 조건, 관리자·등급 9·전체 공개는 뺌. 36: 그룹 공개도 회원 행 인정) -->
 	<sql id="SpaceView.granted">
-		( (s.WE_VIEW_PRIVACY = 'USER' AND EXISTS (SELECT 1 FROM WE_SPACE_USER gu WHERE gu.WE_SPACE_IDX = s.WE_SPACE_IDX AND gu.WE_USER_IDX = #{viewerIdx} AND gu.WE_VIEW_PERMIT = '1'))
-		  OR (s.WE_EDIT_PRIVACY = 'USER' AND EXISTS (SELECT 1 FROM WE_SPACE_USER gu WHERE gu.WE_SPACE_IDX = s.WE_SPACE_IDX AND gu.WE_USER_IDX = #{viewerIdx} AND gu.WE_EDIT_PERMIT = '1'))
+		( (s.WE_VIEW_PRIVACY IN ('USER','GROUP') AND EXISTS (SELECT 1 FROM WE_SPACE_USER gu WHERE gu.WE_SPACE_IDX = s.WE_SPACE_IDX AND gu.WE_USER_IDX = #{viewerIdx} AND gu.WE_VIEW_PERMIT = '1'))
+		  OR (s.WE_EDIT_PRIVACY IN ('USER','GROUP') AND EXISTS (SELECT 1 FROM WE_SPACE_USER gu WHERE gu.WE_SPACE_IDX = s.WE_SPACE_IDX AND gu.WE_USER_IDX = #{viewerIdx} AND gu.WE_EDIT_PERMIT = '1'))
 		  OR (s.WE_VIEW_PRIVACY = 'GROUP' AND EXISTS (SELECT 1 FROM WE_SPACE_GROUP gg INNER JOIN WE_GROUP_USER ggu ON gg.WE_GROUP_IDX = ggu.WE_GROUP_IDX WHERE gg.WE_SPACE_IDX = s.WE_SPACE_IDX AND ggu.WE_USER_IDX = #{viewerIdx} AND gg.WE_VIEW_PERMIT = 1))
 		  OR (s.WE_EDIT_PRIVACY = 'GROUP' AND EXISTS (SELECT 1 FROM WE_SPACE_GROUP gg INNER JOIN WE_GROUP_USER ggu ON gg.WE_GROUP_IDX = ggu.WE_GROUP_IDX WHERE gg.WE_SPACE_IDX = s.WE_SPACE_IDX AND ggu.WE_USER_IDX = #{viewerIdx} AND gg.WE_EDIT_PERMIT = 1)) )
 	</sql>
@@ -61,7 +61,7 @@
 		   AND s.WE_USE_YN = 'Y'
 	</select>
 
-	<!-- 볼 수 있는·수정할 수 있는 그룹과 회원. kind: view | edit. 공간의 공개 범위(GROUP·USER)에 맞는 행만 -->
+	<!-- 볼 수 있는·수정할 수 있는 그룹과 회원. kind: view | edit. 그룹은 그룹 공개일 때, 회원은 그룹·구성원 공개일 때(36) -->
 	<select id="SpaceView.members" parameterType="java.util.HashMap" resultType="java.util.HashMap">
 		SELECT 'GROUP' AS type, g.WE_GROUP_NAME AS name
 		  FROM WE_SPACE s
@@ -79,8 +79,8 @@
 		  JOIN WE_USER u ON u.WE_USER_IDX = su.WE_USER_IDX
 		 WHERE s.WE_SPACE_IDX = #{spaceIdx}
 		<choose>
-		<when test="kind == 'view'">   AND s.WE_VIEW_PRIVACY = 'USER' AND su.WE_VIEW_PERMIT = '1'</when>
-		<otherwise>   AND s.WE_EDIT_PRIVACY = 'USER' AND su.WE_EDIT_PERMIT = '1'</otherwise>
+		<when test="kind == 'view'">   AND s.WE_VIEW_PRIVACY IN ('USER','GROUP') AND su.WE_VIEW_PERMIT = '1'</when>
+		<otherwise>   AND s.WE_EDIT_PRIVACY IN ('USER','GROUP') AND su.WE_EDIT_PERMIT = '1'</otherwise>
 		</choose>
 		 ORDER BY type, name
 	</select>

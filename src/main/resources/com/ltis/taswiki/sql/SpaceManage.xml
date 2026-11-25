@@ -11,6 +11,7 @@
 		(조회 또는 수정 ALLGROUP, 개설자, 등급 9, 공개 설정에 맞는 조회·수정 권한 행). 여러 공간을 가로지르는 목록 쿼리에 넣는다.
 		사용: <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
 		viewerIdx가 없으면 ALLGROUP 공간만 남는다(빠뜨려도 전체가 보이지 않게)
+		36(2026-11-25 사용자 결정): 그룹 공개 공간도 회원 권한 행(가입 승인·초대 수락·설정에서 지정한 회원)을 인정한다
 	-->
 	<sql id="SpaceManage.viewableSpace">
 		EXISTS (
@@ -19,25 +20,13 @@
 			AND ( vs.we_view_privacy = 'ALLGROUP' OR vs.we_edit_privacy = 'ALLGROUP'
 				OR vs.we_admin_idx = #{viewerIdx}
 				OR EXISTS (SELECT 1 FROM we_profile vp WHERE vp.we_user_idx = #{viewerIdx} AND vp.we_grade = 9)
-				OR (vs.we_view_privacy = 'USER' AND EXISTS (SELECT 1 FROM we_space_user vu WHERE vu.we_space_idx = vs.we_space_idx AND vu.we_user_idx = #{viewerIdx} AND vu.we_view_permit = '1'))
-				OR (vs.we_edit_privacy = 'USER' AND EXISTS (SELECT 1 FROM we_space_user vu WHERE vu.we_space_idx = vs.we_space_idx AND vu.we_user_idx = #{viewerIdx} AND vu.we_edit_permit = '1'))
+				OR (vs.we_view_privacy IN ('USER','GROUP') AND EXISTS (SELECT 1 FROM we_space_user vu WHERE vu.we_space_idx = vs.we_space_idx AND vu.we_user_idx = #{viewerIdx} AND vu.we_view_permit = '1'))
+				OR (vs.we_edit_privacy IN ('USER','GROUP') AND EXISTS (SELECT 1 FROM we_space_user vu WHERE vu.we_space_idx = vs.we_space_idx AND vu.we_user_idx = #{viewerIdx} AND vu.we_edit_permit = '1'))
 				OR (vs.we_view_privacy = 'GROUP' AND EXISTS (SELECT 1 FROM we_space_group vg INNER JOIN we_group_user vgu ON vg.we_group_idx = vgu.we_group_idx WHERE vg.we_space_idx = vs.we_space_idx AND vgu.we_user_idx = #{viewerIdx} AND vg.we_view_permit = 1))
 				OR (vs.we_edit_privacy = 'GROUP' AND EXISTS (SELECT 1 FROM we_space_group vg INNER JOIN we_group_user vgu ON vg.we_group_idx = vgu.we_group_idx WHERE vg.we_space_idx = vs.we_space_idx AND vgu.we_user_idx = #{viewerIdx} AND vg.we_edit_permit = 1))
 			)
 		)
 	</sql>
-
-	<!-- 그룹에 속한 사용자 리스트 조회 -->
-	<select id="SpaceManage.getGroupUserList" parameterType="int" resultType="groupUserVo">
-		select /* AdminManage.getGroupUserList - 그룹에 속한 사용자 리스트 조회 */
-		       a.we_user_idx 	as weUserIdx
-		     , a.we_user_name   AS weUserName
-		from we_user a, we_group_user b
-		where b.we_use_yn = 'Y'
-		and a.we_user_idx = b.we_user_idx
-		and b.we_group_idx = #{groupIdx,jdbcType=NUMERIC}
-		order by a.we_user_idx
-	</select>
 
 	<select id="SpaceManage.getSpaceInfo" parameterType="int" resultType="spaceInfoVo">
 	<![CDATA[
@@ -100,38 +89,6 @@
 		</choose>
 	</select>
 
-	<select id="SpaceManage.getMyUserAuthorityList" parameterType="int" resultType="java.util.HashMap">
-	SELECT c.we_user_idx
-         , c.we_group_name
-         , e.we_user_name
-         , e.we_user_nick
-         , e.we_user_id
-         , e.we_user_join_date
-         , MAX(CAST(IFNULL(d.we_insert_permit,0) AS CHAR)) AS we_insert_permit
-         , MAX(CAST(IFNULL(d.we_view_permit,0) AS CHAR)) AS we_view_permit
-	FROM  (SELECT a.we_group_idx, a.we_user_idx, b.we_group_name FROM we_group_user a, we_group_info b WHERE  a.we_group_idx = b.we_group_idx)  c
-	LEFT JOIN (SELECT we_user_idx, we_insert_permit, we_edit_permit, we_view_permit FROM we_space_user WHERE we_space_idx = #{userIdx,jdbcType=NUMERIC}) d
-	ON c.we_user_idx = d.we_user_idx
-	INNER JOIN we_user e
-	ON  c.we_user_idx = e.we_user_idx
-	AND e.we_user_auth_yn = 'Y'
-	GROUP BY we_user_idx, we_group_name, we_user_name, we_user_nick, we_user_id, we_user_join_date
-	</select>
-
-
-	<select id="SpaceManage.getMyGroupAuthorityList" parameterType="int" resultType="java.util.HashMap">
-	SELECT a.we_group_idx
-         , a.we_group_name
-         , a.we_group_owner
-	 	 , a.we_ins_date
-	 	 ,(SELECT c.we_user_nick FROM we_user c WHERE c.we_user_idx = a.we_group_owner) AS we_user_nick
-         , MAX(CAST(IFNULL(b.we_insert_permit,0) AS CHAR)) AS we_insert_permit
-         , MAX(CAST(IFNULL(b.we_view_permit,0) AS CHAR)) AS we_view_permit
-	FROM we_group_info a LEFT JOIN (SELECT we_group_idx, we_insert_permit, we_edit_permit, we_view_permit FROM we_space_group WHERE we_space_idx=#{userIdx,jdbcType=NUMERIC}) b
-	ON a.we_group_idx = b.we_group_idx
-	GROUP BY we_group_idx, we_group_name, we_group_type, we_group_owner, we_ins_date, we_user_nick
-	</select>
-	
 
 	<select id="SpaceManage.getRecentSpaceList" resultType="java.util.HashMap">
 	SELECT /* SpaceManage.getRecentSpaceList -  최근 생성된 공간을 조회한다 (대시보드)  */
@@ -230,65 +187,5 @@
 	</choose>
 	</select>
 
-
-	<select id="SpaceManage.getMyInviteList" parameterType="int" resultType="java.util.HashMap" >
-	SELECT a.we_user_idx
-        ,  a.we_ins_date
-        ,  a.we_space_idx
-        ,  a.we_join_status
-        ,  b.we_user_nick
-	FROM  we_space_join a
-	inner join we_user b
-	on a.we_user_idx = b.we_user_idx
-	WHERE we_space_idx=#{spaceIdx}
-	AND   we_join_type='INVITE'
-	</select>
-
-
-	<select id="SpaceManage.getMyEntryRequestedList" parameterType="int" resultType="java.util.HashMap" >
-	SELECT a.we_space_join_idx
-		,  a.we_user_idx
-		,  a.we_space_idx
-        ,  a.we_ins_date
-        ,  a.we_join_status
-        ,  b.we_user_nick
-	FROM  we_space_join a
-	inner join we_user b
-	on a.we_user_idx = b.we_user_idx
-	WHERE we_space_idx=#{spaceIdx}
-	AND   we_join_type='REQUEST'
-	AND   we_join_status in ('REQUEST', 'REAPPLICATION')
-	</select>
-
-
-	<update id="SpaceManage.entryReject" parameterType="int">
-		UPDATE we_space_join
-		SET we_join_status = 'REJECT'
-		WHERE we_space_join_idx = #{spaceJoinIdx}
-	</update>
-
-	<update id="SpaceManage.entryApprove" parameterType="int">
-		UPDATE we_space_join
-		SET we_join_status = 'APPROVE'
-		WHERE we_space_join_idx = #{spaceJoinIdx}
-	</update>
-
-	<insert id="SpaceManage.entrySpaceUser" parameterType="com.ltis.taswiki.web.domain.WeSpaceUser">
-		INSERT INTO we_space_user (
-			we_space_idx,
-			we_user_idx,
-			we_view_permit,
-			we_insert_permit,
-			we_edit_permit,
-			we_ins_date
-		) Values (
-			#{we_space_idx},
-			#{we_user_idx},
-			#{we_view_permit},
-			#{we_insert_permit},
-			#{we_edit_permit},
-			#{we_ins_date}
-		)
-	</insert>
 
 </mapper>

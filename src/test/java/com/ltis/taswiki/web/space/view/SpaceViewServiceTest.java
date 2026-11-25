@@ -106,5 +106,9 @@ public class SpaceViewServiceTest {
 		assertEquals("redirect:/app/spaces?scope=owned", c.openList());
 		assertEquals("redirect:/app/spaces/3", c.main(3));
 		assertEquals("redirect:/app/spaces/3/info", c.show(3));
+		// 36: 공간 만들기·설정·가입 관리
+		assertEquals("redirect:/app/spaces/new", c.createForm());
+		assertEquals("redirect:/app/spaces/3/settings", c.updateForm(3));
+		assertEquals("redirect:/app/spaces/3/members", c.joinManage(3));
 	}
 }

@@ -1,5 +1,5 @@
 # 조회 경로 권한 행렬. 기대: stranger 403, viewer 보기만, editor 보기+수정, owner·admin 모두
-# 2026-11-25(35): 공간 메인·정보는 React로 옮겨 새 API로 본다. 옛 주소는 이동(302)
+# 2026-11-25(35): 공간 메인·정보는 React로 옮겨 새 API로 본다. 옛 주소는 이동(302). 36: 공간 설정·가입 관리도 새 API로, 옛 권한 목록 API 2개는 지움
 # 시험 데이터 번호(W 위키, BBS 글, WC·BC 댓글, WF 첨부)는 all.sh가 넘긴다. 없으면 처음 만든 기준 DB의 번호를 쓴다
 . "$(dirname "$0")/lib.sh"
 W=${W:-3}; BBS=${BBS:-1}; WC=${WC:-1}; BC=${BC:-1}; WF=${WF:-1}
@@ -28,9 +28,9 @@ row "위키 작성 화면 /wiki/new/2 (수정)" $B/wiki/new/2
 row "에디터 /wiki/editor/2 (수정)" $B/wiki/editor/2
 row "하위 위키 화면 /wiki/new/2/W (수정)" $B/wiki/new/2/$W
 row "위키 수정 화면 /wiki/edit/W (수정)" $B/wiki/edit/$W
-row "공간 설정 /space/2/form (관리)" $B/space/2/form
-row "가입 관리 /space/joinManage/2 (관리)" $B/space/joinManage/2
-row "권한 회원 API (관리)" $B/api/spaces/2/authority/users
-row "권한 그룹 API (관리)" $B/api/spaces/2/authority/groups
+row "공간 설정 API /api/spaces/2/settings (관리)" $B/api/spaces/2/settings
+row "가입 관리 API /api/spaces/2/joins (관리)" $B/api/spaces/2/joins
+row "옛 공간 설정 /space/2/form (이동 302)" $B/space/2/form
+row "옛 가입 관리 /space/joinManage/2 (이동 302)" $B/space/joinManage/2
 rowp "메뉴 확인 /api/authority/wiki (수정→SUCCESS)" -G "$B/api/authority/wiki" --data-urlencode spaceIdx=2
 rowp "조회 확인 /space/checkSearchSpaceInfo" -d "spaceIdx=2&authorityType=ALLGROUP" $B/space/checkSearchSpaceInfo

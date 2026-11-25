@@ -16,7 +16,7 @@ import { NotFoundPage } from './NotFoundPage';
 import { FavoriteStar } from './SpacesPage';
 
 // 공간 메인 (35, 전에는 JSP /space/main/{공간}). 위키 트리를 맨 위 문서 10개 단위로 나눠 보여 준다(사용자 결정 2026-11-25).
-// 옛 메인의 최근 업데이트·최근 업로드 상자는 옮기지 않았다. 공간 설정·가입 관리(36)·게시판(37)은 옮길 때까지 JSP 화면을 연다.
+// 옛 메인의 최근 업데이트·최근 업로드 상자는 옮기지 않았다. 공간 설정·가입 관리는 React(36), 게시판(37)은 옮길 때까지 JSP 화면을 연다.
 // 볼 권한이 없으면(403) 가입 신청 버튼을 보여 준다.
 
 export function SpaceMainPage() {
@@ -80,10 +80,10 @@ function SpaceActions({ space }: { space: SpaceDetail }) {
       </Button>
       {space.canManage && (
         <>
-          <Button component="a" href={`/space/${id}/form`} size="sm" variant="default">
+          <Button component={Link} to={`/spaces/${id}/settings`} size="sm" variant="default">
             공간 설정
           </Button>
-          <Button component="a" href={`/space/joinManage/${id}`} size="sm" variant="default">
+          <Button component={Link} to={`/spaces/${id}/members`} size="sm" variant="default">
             가입 관리
           </Button>
         </>

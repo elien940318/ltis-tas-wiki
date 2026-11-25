@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+  공간 관리 API (36-space-manage-screens, R-019 9-2). 권한 검사는 컨트롤러가 먼저 한다(requireManage, 만들기는 등급 3).
+  권한 행은 옛 저장과 같은 모양으로 넣는다: 조회 행(view 1, insert 0, edit 0), 수정 행(view 0, insert 1, edit 1).
+  SpaceManage.viewableSpace는 view_permit·edit_permit만 보고, SpacePermissionService는 위 조합을 본다.
+-->
+<mapper namespace="SpaceSettings">
+
+	<!-- 같은 이름의 사용 중인 공간(excludeIdx는 자기 자신, 없으면 0) -->
+	<select id="SpaceSettings.nameTaken" parameterType="java.util.HashMap" resultType="int">
+		SELECT COUNT(*) FROM WE_SPACE
+		 WHERE WE_SPACE_NAME = #{name} AND WE_USE_YN = 'Y' AND WE_SPACE_IDX != #{excludeIdx}
+	</select>
+
+	<insert id="SpaceSettings.insertSpace" parameterType="java.util.HashMap" useGeneratedKeys="true" keyProperty="spaceIdx" keyColumn="WE_SPACE_IDX">
+		INSERT INTO WE_SPACE (WE_SPACE_NAME, WE_SPACE_DESC, WE_VIEW_PRIVACY, WE_EDIT_PRIVACY, WE_ADMIN_IDX, WE_SPACE_EXPOSED,
+		                      WE_USE_YN, WE_INS_USER, WE_INS_DATE)
+		VALUES (#{name}, #{description}, #{viewPrivacy}, #{editPrivacy}, #{userIdx}, #{exposed}, 'Y', #{userIdx}, NOW())
+	</insert>
+
+	<update id="SpaceSettings.updateSpace" parameterType="java.util.HashMap">
+		UPDATE WE_SPACE
+		   SET WE_SPACE_NAME = #{name}, WE_SPACE_DESC = #{description}, WE_VIEW_PRIVACY = #{viewPrivacy},
+		       WE_EDIT_PRIVACY = #{editPrivacy}, WE_SPACE_EXPOSED = #{exposed}, WE_UPD_USER = #{userIdx}, WE_UPD_DATE = NOW()
+		 WHERE WE_SPACE_IDX = #{spaceIdx}
+	</update>
+
+	<!-- kind: view | edit -->
+	<delete id="SpaceSettings.deleteGroupRows" parameterType="java.util.HashMap">
+		DELETE FROM WE_SPACE_GROUP WHERE WE_SPACE_IDX = #{spaceIdx}
+		<choose>
+		<when test="kind == 'view'"> AND WE_VIEW_PERMIT = '1'</when>
+		<otherwise> AND WE_EDIT_PERMIT = '1'</otherwise>
+		</choose>
+	</delete>
+
+	<delete id="SpaceSettings.deleteUserRows" parameterType="java.util.HashMap">
+		DELETE FROM WE_SPACE_USER WHERE WE_SPACE_IDX = #{spaceIdx}
+		<choose>
+		<when test="kind == 'view'"> AND WE_VIEW_PERMIT = '1'</when>
+		<otherwise> AND WE_EDIT_PERMIT = '1'</otherwise>
+		</choose>
+	</delete>
+
+	<insert id="SpaceSettings.insertGroupRow" parameterType="java.util.HashMap">
+		INSERT INTO WE_SPACE_GROUP (WE_SPACE_IDX, WE_GROUP_IDX, WE_EDIT_PERMIT, WE_INSERT_PERMIT, WE_VIEW_PERMIT, WE_INS_DATE)
+		<choose>
+		<when test="kind == 'view'">VALUES (#{spaceIdx}, #{targetIdx}, '0', '0', '1', NOW())</when>
+		<otherwise>VALUES (#{spaceIdx}, #{targetIdx}, '1', '1', '0', NOW())</otherwise>
+		</choose>
+	</insert>
+
+	<insert id="SpaceSettings.insertUserRow" parameterType="java.util.HashMap">
+		INSERT INTO WE_SPACE_USER (WE_SPACE_IDX, WE_VIEW_PERMIT, WE_INSERT_PERMIT, WE_EDIT_PERMIT, WE_USER_IDX, WE_INS_DATE)
+		<choose>
+		<when test="kind == 'view'">VALUES (#{spaceIdx}, '1', '0', '0', #{targetIdx}, NOW())</when>
+		<otherwise>VALUES (#{spaceIdx}, '0', '1', '1', #{targetIdx}, NOW())</otherwise>
+		</choose>
+	</insert>
+
+	<!-- 가입 승인·초대 수락: 회원 조회 행이 없을 때만 넣는다 -->
+	<insert id="SpaceSettings.grantViewIfAbsent" parameterType="java.util.HashMap">
+		INSERT INTO WE_SPACE_USER (WE_SPACE_IDX, WE_VIEW_PERMIT, WE_INSERT_PERMIT, WE_EDIT_PERMIT, WE_USER_IDX, WE_INS_DATE)
+		SELECT #{spaceIdx}, '1', '0', '0', #{userIdx}, NOW() FROM DUAL
+		 WHERE NOT EXISTS (SELECT 1 FROM WE_SPACE_USER WHERE WE_SPACE_IDX = #{spaceIdx} AND WE_USER_IDX = #{userIdx} AND WE_VIEW_PERMIT = '1')
+	</insert>
+
+	<!-- 사용 중인 그룹(옛 기본 데이터는 사용 여부가 비어 있다)·승인된 회원 중 목록에 있는 번호 -->
+	<select id="SpaceSettings.existingGroups" parameterType="java.util.HashMap" resultType="int">
+		SELECT WE_GROUP_IDX FROM WE_GROUP_INFO
+		 WHERE (WE_USE_YN IS NULL OR WE_USE_YN != 'N') AND WE_GROUP_IDX IN
+		 <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+	</select>
+
+	<select id="SpaceSettings.existingUsers" parameterType="java.util.HashMap" resultType="int">
+		SELECT WE_USER_IDX FROM WE_USER
+		 WHERE WE_USER_AUTH_YN = 'Y' AND WE_USER_IDX IN
+		 <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+	</select>
+
+	<!-- 설정 화면: 공간 값 -->
+	<select id="SpaceSettings.space" parameterType="int" resultType="java.util.HashMap">
+		SELECT s.WE_SPACE_IDX AS spaceIdx, s.WE_SPACE_NAME AS name, s.WE_SPACE_DESC AS description, s.WE_SPACE_EXPOSED AS exposed,
+		       s.WE_VIEW_PRIVACY AS viewPrivacy, s.WE_EDIT_PRIVACY AS editPrivacy, s.WE_ADMIN_IDX AS adminIdx, u.WE_USER_NICK AS adminNick
+		  FROM WE_SPACE s LEFT JOIN WE_USER u ON u.WE_USER_IDX = s.WE_ADMIN_IDX
+		 WHERE s.WE_SPACE_IDX = #{spaceIdx} AND s.WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 설정 화면: 권한 행의 그룹·회원 (kind: view | edit). 공개 범위와 상관없이 행 그대로 -->
+	<select id="SpaceSettings.selectedGroups" parameterType="java.util.HashMap" resultType="java.util.HashMap">
+		SELECT DISTINCT g.WE_GROUP_IDX AS groupIdx, g.WE_GROUP_NAME AS name
+		  FROM WE_SPACE_GROUP sg JOIN WE_GROUP_INFO g ON g.WE_GROUP_IDX = sg.WE_GROUP_IDX
+		 WHERE sg.WE_SPACE_IDX = #{spaceIdx}
+		<choose>
+		<when test="kind == 'view'"> AND sg.WE_VIEW_PERMIT = '1'</when>
+		<otherwise> AND sg.WE_EDIT_PERMIT = '1'</otherwise>
+		</choose>
+		 ORDER BY g.WE_GROUP_NAME
+	</select>
+
+	<select id="SpaceSettings.selectedUsers" parameterType="java.util.HashMap" resultType="java.util.HashMap">
+		SELECT DISTINCT u.WE_USER_IDX AS userIdx, u.WE_USER_NICK AS nick, u.WE_USER_NAME AS name
+		  FROM WE_SPACE_USER su JOIN WE_USER u ON u.WE_USER_IDX = su.WE_USER_IDX
+		 WHERE su.WE_SPACE_IDX = #{spaceIdx}
+		<choose>
+		<when test="kind == 'view'"> AND su.WE_VIEW_PERMIT = '1'</when>
+		<otherwise> AND su.WE_EDIT_PERMIT = '1'</otherwise>
+		</choose>
+		 ORDER BY u.WE_USER_NICK
+	</select>
+
+	<!-- 고를 수 있는 그룹·회원 -->
+	<select id="SpaceSettings.groups" resultType="java.util.HashMap">
+		SELECT WE_GROUP_IDX AS groupIdx, WE_GROUP_NAME AS name FROM WE_GROUP_INFO
+		 WHERE WE_USE_YN IS NULL OR WE_USE_YN != 'N'
+		 ORDER BY WE_GROUP_NAME
+	</select>
+
+	<!-- pattern은 LIKE 특수 문자를 이스케이프한 값 -->
+	<select id="SpaceSettings.users" parameterType="java.util.HashMap" resultType="java.util.HashMap">
+		SELECT WE_USER_IDX AS userIdx, WE_USER_NICK AS nick, WE_USER_NAME AS name FROM WE_USER
+		 WHERE WE_USER_AUTH_YN = 'Y' AND (WE_USER_NICK LIKE #{pattern} OR WE_USER_NAME LIKE #{pattern})
+		 ORDER BY WE_USER_NICK
+		 LIMIT #{limit}
+	</select>
+
+	<!-- 로고: 공간의 가장 최근 이미지 행 -->
+	<select id="SpaceSettings.imageRow" parameterType="int" resultType="java.util.HashMap">
+		SELECT WE_SPACE_IMAGE_IDX AS imageIdx, WE_IMG_PATH AS path, WE_IMG_NAME AS name
+		  FROM WE_SPACE_IMAGE WHERE WE_SPACE_IDX = #{spaceIdx} ORDER BY WE_SPACE_IMAGE_IDX DESC LIMIT 1
+	</select>
+
+	<insert id="SpaceSettings.insertImage" parameterType="java.util.HashMap">
+		INSERT INTO WE_SPACE_IMAGE (WE_SPACE_IDX, WE_IMG_PATH, WE_IMG_NAME, WE_IMG_WIDTH_SIZE, WE_IMG_HEIGHT_SIZE, WE_USED, WE_INS_DATE)
+		VALUES (#{spaceIdx}, #{path}, #{name}, #{width}, #{height}, 1, NOW())
+	</insert>
+
+	<update id="SpaceSettings.updateImage" parameterType="java.util.HashMap">
+		UPDATE WE_SPACE_IMAGE SET WE_IMG_PATH = #{path}, WE_IMG_NAME = #{name}, WE_IMG_WIDTH_SIZE = #{width}, WE_IMG_HEIGHT_SIZE = #{height}
+		 WHERE WE_SPACE_IMAGE_IDX = #{imageIdx}
+	</update>
+
+	<!-- 가입 관리: 대기 중인 가입 신청, 보낸 초대(모든 상태) -->
+	<select id="SpaceSettings.pendingRequests" parameterType="int" resultType="java.util.HashMap">
+		SELECT j.WE_SPACE_JOIN_IDX AS joinIdx, j.WE_USER_IDX AS userIdx, u.WE_USER_NICK AS nick,
+		       DATE_FORMAT(j.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS requestedAt
+		  FROM WE_SPACE_JOIN j LEFT JOIN WE_USER u ON u.WE_USER_IDX = j.WE_USER_IDX
+		 WHERE j.WE_SPACE_IDX = #{spaceIdx} AND j.WE_JOIN_TYPE = 'REQUEST' AND j.WE_JOIN_STATUS IN ('REQUEST', 'REAPPLICATION')
+		 ORDER BY j.WE_SPACE_JOIN_IDX
+	</select>
+
+	<select id="SpaceSettings.invites" parameterType="int" resultType="java.util.HashMap">
+		SELECT j.WE_SPACE_JOIN_IDX AS joinIdx, j.WE_USER_IDX AS userIdx, u.WE_USER_NICK AS nick,
+		       DATE_FORMAT(j.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS invitedAt, j.WE_JOIN_STATUS AS status
+		  FROM WE_SPACE_JOIN j LEFT JOIN WE_USER u ON u.WE_USER_IDX = j.WE_USER_IDX
+		 WHERE j.WE_SPACE_IDX = #{spaceIdx} AND j.WE_JOIN_TYPE = 'INVITE'
+		 ORDER BY j.WE_SPACE_JOIN_IDX DESC
+	</select>
+
+	<select id="SpaceSettings.join" parameterType="int" resultType="java.util.HashMap">
+		SELECT WE_SPACE_JOIN_IDX AS joinIdx, WE_SPACE_IDX AS spaceIdx, WE_USER_IDX AS userIdx,
+		       WE_JOIN_TYPE AS joinType, WE_JOIN_STATUS AS joinStatus
+		  FROM WE_SPACE_JOIN WHERE WE_SPACE_JOIN_IDX = #{joinIdx}
+	</select>
+
+	<update id="SpaceSettings.setJoinStatus" parameterType="java.util.HashMap">
+		UPDATE WE_SPACE_JOIN SET WE_JOIN_STATUS = #{status} WHERE WE_SPACE_JOIN_IDX = #{joinIdx}
+	</update>
+
+	<insert id="SpaceSettings.insertInvite" parameterType="java.util.HashMap">
+		INSERT INTO WE_SPACE_JOIN (WE_SPACE_IDX, WE_JOIN_TYPE, WE_USER_IDX, WE_JOIN_STATUS, WE_INS_DATE, WE_INS_USER)
+		VALUES (#{spaceIdx}, 'INVITE', #{userIdx}, 'REQUEST', NOW(), #{inviterIdx})
+	</insert>
+
+</mapper>

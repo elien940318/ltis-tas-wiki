@@ -223,9 +223,12 @@ public class SpacePermissionService {
 		}
 		if (type == AuthorityType.GROUP) {
 			List<Map<String, Object>> rows = spaceDao.checkGroupIntoMe(spaceIdx, userIdx, tranType);
-			return rows != null && !rows.isEmpty();
+			if (rows != null && !rows.isEmpty()) {
+				return true;
+			}
+			// 36(2026-11-25 사용자 결정): 그룹 공개 공간도 회원 권한 행(가입 승인·초대 수락·설정에서 지정)을 인정한다
 		}
-		if (type == AuthorityType.USER) {
+		if (type == AuthorityType.GROUP || type == AuthorityType.USER) {
 			Integer count = spaceDao.checkUserIntoMe(spaceIdx, userIdx, tranType);
 			return count != null && count.intValue() > 0;
 		}

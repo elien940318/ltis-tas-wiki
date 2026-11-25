@@ -32,15 +32,8 @@ $(document).ready(function() {
 				return false;
 			}
 
-			$.ajax({
-				url: "/space/createSpaceCheck",
-				type: "get",
-				success: function(data) {
-					if(data == "SUCCESS") {
-						location.href = goUrl;
-					}
-				}
-			});
+			// 36: React 만들기 화면(/app/spaces/new)이 등급을 안내하고 저장 API가 등급 3을 검사한다(옛 등급 확인 주소는 지움)
+			location.href = goUrl;
 		}
 	});
 });

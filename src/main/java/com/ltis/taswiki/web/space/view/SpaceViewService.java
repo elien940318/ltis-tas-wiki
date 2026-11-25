@@ -91,6 +91,11 @@ public class SpaceViewService {
 		entityService.insertEntity(new WeSpaceJoin(spaceIdx, JoinType.REQUEST, viewerIdx, JoinStatus.REQUEST, viewerIdx));
 	}
 
+	/** 다른 회원의 가입 상태(초대할 수 있는지 판단, 36). row: SpaceView.joinState 결과. 등급 9는 따로 보지 않는다 */
+	public static JoinState joinStateOf(int userIdx, Map<String, Object> row) {
+		return JoinInfo.of(userIdx, false, row).getState();
+	}
+
 	public WikiTree.Page wikiTree(int spaceIdx, int page) {
 		return WikiTree.page(WikiTree.build(spaceViewDao.wikiTreeRows(spaceIdx)), page);
 	}

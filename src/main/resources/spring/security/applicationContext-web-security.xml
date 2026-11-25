@@ -53,10 +53,6 @@
 		<intercept-url pattern="/checkUesrNick" method="POST" access="permitAll" />
 		<intercept-url pattern="/favicon.ico" access="permitAll" />
 
-		<!-- 공간 만들기·설정은 등급 3 이상. 그 밖의 메인·검색·공간·게시판·위키·레이아웃 조각은 아래 /** 규칙(로그인 필요) -->
-		<intercept-url pattern="/space/form" method="GET" access="hasRole('ROLE_USER') and leastLevel(3)" />
-		<intercept-url pattern="/space/createSpaceCheck" method="GET" access="hasRole('ROLE_USER') and leastLevel(3)" />
-		<intercept-url pattern="/space/*/form" method="GET" access="hasRole('ROLE_USER') and leastLevel(3)" />
 
 		<!-- 나머지는 모두 로그인 필요 (기본 거부) -->
 		<intercept-url pattern="/**" access="hasRole('ROLE_USER')" />

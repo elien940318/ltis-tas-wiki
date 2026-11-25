@@ -12,8 +12,6 @@ package com.ltis.taswiki.web.space.dao;
 import java.util.List;
 import java.util.Map;
 
-import com.ltis.taswiki.web.domain.WeSpaceUser;
-import com.ltis.taswiki.web.vo.GroupUserVo;
 import com.ltis.taswiki.web.vo.SpaceInfoVo;
 import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
@@ -26,14 +24,6 @@ import com.google.common.collect.Maps;
  */
 @Repository("spaceDao")
 public class SpaceDao extends AutowiredSqlSessionDaoSupport {
-
-	@SuppressWarnings("unchecked")
-	public List<GroupUserVo> getGroupUserList(int groupIdx) {
-		List<GroupUserVo> groupUserList = null;
-		groupUserList = getSqlSession().selectList("SpaceManage.getGroupUserList", groupIdx);
-
-		return groupUserList;
-	}
 
 	public SpaceInfoVo getSpaceInfo(int spaceIdx) {
 		SpaceInfoVo spaceInfoVo = null;
@@ -76,40 +66,6 @@ public class SpaceDao extends AutowiredSqlSessionDaoSupport {
 
 		return userList;
 	}
-
-	public List<Map<String, Object>> groupSelectedList(int spaceIdx) {
-		List<Map<String, Object>> groupSelectedList = null;
-		groupSelectedList = getSqlSession().selectList("SpaceManage.getMyGroupAuthorityList", spaceIdx);
-
-		return groupSelectedList;
-	}
-
-	public List<Map<String, Object>> userSelectedList(int spaceIdx) {
-		List<Map<String, Object>> userSelectedList = null;
-		userSelectedList = getSqlSession().selectList("SpaceManage.getMyUserAuthorityList", spaceIdx);
-
-		return userSelectedList;
-	}
-
-	/* 공간 조회, 수정 권한 지정 목록조회 - 사용안함 
-	public List<Map<String, Object>> groupList() {
-		List<Map<String, Object>> groupList = null;
-		groupList = getSqlSession().selectList("SpaceManage.getGroupAuthorityList");
-
-		return groupList;
-	}
-	*/
-
-	
-	/* 공간 조회, 수정 권한 지정 목록조회 - 사용안함 
-	public List<Map<String, Object>> userList() {
-		List<Map<String, Object>> userList = null;
-		userList = getSqlSession().selectList("SpaceManage.getUserAuthorityList");
-
-		return userList;
-	}
-	*/
-
 	public List<Map<String, Object>> checkGroupIntoMe(int spaceIdx, int userIdx, String authorityType) {
 		List<Map<String, Object>> checkGroup = null;
 		Map<String, Object> mapper = Maps.newHashMap();
@@ -130,29 +86,5 @@ public class SpaceDao extends AutowiredSqlSessionDaoSupport {
 		checkUser = (Integer) getSqlSession().selectOne("SpaceManage.checkUserIntoMe", mapper);
 
 		return checkUser;
-	}
-
-	public List<Map<String, String>> getMyInviteList(int spaceIdx) {
-		List<Map<String, String>> list;
-		list = getSqlSession().selectList("SpaceManage.getMyInviteList", spaceIdx);
-
-		return list;
-	}
-
-	public List<Map<String, String>> getMyEntryRequestedList(int spaceIdx) {
-		List<Map<String, String>> list;
-		list = getSqlSession().selectList("SpaceManage.getMyEntryRequestedList", spaceIdx);
-
-		return list;
-	}
-
-	public int entryReject(int spaceJoinIdx) {
-		return getSqlSession().update("SpaceManage.entryReject", spaceJoinIdx);
-	}
-
-	public int entryApprove(int spaceJoinIdx, WeSpaceUser weSpaceUser) {
-		getSqlSession().update("SpaceManage.entryApprove", spaceJoinIdx);
-
-		return getSqlSession().insert("SpaceManage.entrySpaceUser", weSpaceUser);
 	}
 }

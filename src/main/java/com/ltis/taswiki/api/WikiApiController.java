@@ -12,14 +12,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.admin.service.AdminWikiService;
-import com.ltis.taswiki.web.space.service.SpaceService;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.wiki.parser.service.WikiFunctionService;
 
 /**
- * 위키 기능 버튼과 공간 권한 목록 (R-022: DWR WikiFunctionService·spaceService, AdminWikiService.entityDeleteWiki 대체).
+ * 위키 기능 버튼 (R-022: DWR WikiFunctionService·AdminWikiService.entityDeleteWiki 대체. 공간 권한 목록 API는 36에서 공간 설정 API로 대체·삭제).
  */
 @Controller
 public class WikiApiController {
@@ -32,9 +31,6 @@ public class WikiApiController {
 
 	@Resource(name = "adminWikiService")
 	private AdminWikiService adminWikiService;
-
-	@Resource(name = "spaceService")
-	private SpaceService spaceService;
 
 	// R-043: 공간 권한의 서버 판정
 	@Resource(name = "spacePermissionService")
@@ -80,25 +76,5 @@ public class WikiApiController {
 		// R-043: 등급만으로는 다른 공간의 위키도 지울 수 있었다. 그 위키의 공간 수정 권한도 필요
 		spacePermissionService.requireEditWiki(loginUser, wikiIdx);
 		return ApiResponses.ok(adminWikiService.entityDeleteWiki(wikiIdx, revision, loginUser.getWeUserIdx()));
-	}
-
-	/** 공간의 그룹별 권한 목록 (공간 만들기·수정 화면) */
-	@RequestMapping(value = "/api/spaces/{spaceIdx}/authority/groups", method = RequestMethod.GET)
-	@ResponseBody
-	public Map<String, Object> spaceGroupAuthority(@LoginUser MemberSessionVo loginUser,
-			@PathVariable("spaceIdx") Integer spaceIdx) throws Throwable {
-		ApiResponses.requireLogin(loginUser);
-		spacePermissionService.requireManage(loginUser, spaceIdx);
-		return ApiResponses.ok(spaceService.groupSelectedList(spaceIdx));
-	}
-
-	/** 공간의 회원별 권한 목록 (공간 만들기·수정 화면) */
-	@RequestMapping(value = "/api/spaces/{spaceIdx}/authority/users", method = RequestMethod.GET)
-	@ResponseBody
-	public Map<String, Object> spaceUserAuthority(@LoginUser MemberSessionVo loginUser,
-			@PathVariable("spaceIdx") Integer spaceIdx) throws Throwable {
-		ApiResponses.requireLogin(loginUser);
-		spacePermissionService.requireManage(loginUser, spaceIdx);
-		return ApiResponses.ok(spaceService.userSelectedList(spaceIdx));
 	}
 }

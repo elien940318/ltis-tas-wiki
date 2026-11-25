@@ -8,8 +8,10 @@ import { AppLayout } from './layout/AppLayout';
 import { FavoritesPage } from './pages/FavoritesPage';
 import { MyWikisPage } from './pages/MyWikisPage';
 import { SearchPage } from './pages/SearchPage';
+import { SpaceCreatePage, SpaceSettingsPage } from './pages/SpaceFormPage';
 import { SpaceInfoPage } from './pages/SpaceInfoPage';
 import { SpaceMainPage } from './pages/SpaceMainPage';
+import { SpaceMembersPage } from './pages/SpaceMembersPage';
 import { SpacesPage } from './pages/SpacesPage';
 import { TagsPage } from './pages/TagsPage';
 import { TemplateViewPage, TemplatesPage } from './pages/TemplatesPage';
@@ -49,7 +51,10 @@ export function AppRoutes() {
         <Route path="wikis/:wikiIdx/revisions" element={<Suspense fallback={loading}><WikiRevisionsPage /></Suspense>} />
         <Route path="spaces" element={<SpacesPage />} />
         <Route path="spaces/:spaceIdx" element={<SpaceMainPage />} />
+        <Route path="spaces/new" element={<SpaceCreatePage />} />
         <Route path="spaces/:spaceIdx/info" element={<SpaceInfoPage />} />
+        <Route path="spaces/:spaceIdx/settings" element={<SpaceSettingsPage />} />
+        <Route path="spaces/:spaceIdx/members" element={<SpaceMembersPage />} />
         <Route path="spaces/:spaceIdx/wikis/new" element={<Suspense fallback={loading}><WikiNewPage /></Suspense>} />
         <Route path="my/wikis" element={<MyWikisPage />} />
         <Route path="search" element={<SearchPage />} />

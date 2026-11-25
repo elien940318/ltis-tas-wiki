@@ -112,6 +112,17 @@ public class SpacePermissionServiceTest {
 	}
 
 	@Test
+	public void 지정_그룹_공간도_회원_행을_인정한다() {
+		// 36(2026-11-25 사용자 결정): 가입 승인·초대 수락으로 들어온 회원은 그룹 밖이어도 본다
+		WeSpace s = space(AuthorityType.GROUP, AuthorityType.GROUP);
+		when(spaceDao.checkUserIntoMe(SPACE, MEMBER, "view")).thenReturn(1);
+
+		assertTrue(service.canView(user(MEMBER, 1), s));
+		assertFalse(service.canEdit(user(MEMBER, 1), s));
+		assertFalse(service.canView(user(STRANGER, 1), s));
+	}
+
+	@Test
 	public void 개설자와_등급9는_항상_관리한다() {
 		WeSpace s = space(AuthorityType.USER, AuthorityType.USER);
 		assertTrue(service.canManage(user(OWNER, 1), s));

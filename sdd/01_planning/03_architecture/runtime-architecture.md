@@ -1,6 +1,6 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-25 (공간 보기 화면 React 전환 R-019 9-2 `02_plan/02_screen/35-space-view-screens.md`; 위키 목록 화면 React 전환·원본 홍보 자료와 시험 주소 제거 R-019 9-1·R-049 `02_plan/02_screen/34-wiki-list-screens.md`; 옛 위키 문서 변환기 R-017 8-1 `02_plan/01_feature/33-glider-converter.md`; 마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 R-016 8단계 `02_plan/02_screen/32-markdown-wiki-extras.md`; React 위키 화면 R-016 8단계 `02_plan/02_screen/31-markdown-wiki-screens.md`; 마크다운 위키 엔진 `02_plan/01_feature/30-markdown-engine.md`; React 화면 기반 R-019 7단계 `02_plan/03_architecture/29-react-foundation.md`; 비밀번호 BCrypt·계정 R-018·R-034 `02_plan/09_security/27-bcrypt-account.md`; Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
+최종 갱신: 2026-11-25 (공간 관리 화면 React 전환과 그룹 공개 공간의 회원 권한 R-019 9-2 `02_plan/02_screen/36-space-manage-screens.md`; 공간 보기 화면 React 전환 R-019 9-2 `02_plan/02_screen/35-space-view-screens.md`; 위키 목록 화면 React 전환·원본 홍보 자료와 시험 주소 제거 R-019 9-1·R-049 `02_plan/02_screen/34-wiki-list-screens.md`; 옛 위키 문서 변환기 R-017 8-1 `02_plan/01_feature/33-glider-converter.md`; 마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 R-016 8단계 `02_plan/02_screen/32-markdown-wiki-extras.md`; React 위키 화면 R-016 8단계 `02_plan/02_screen/31-markdown-wiki-screens.md`; 마크다운 위키 엔진 `02_plan/01_feature/30-markdown-engine.md`; React 화면 기반 R-019 7단계 `02_plan/03_architecture/29-react-foundation.md`; 비밀번호 BCrypt·계정 R-018·R-034 `02_plan/09_security/27-bcrypt-account.md`; Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
@@ -110,7 +110,7 @@
 
 ## 공간 권한 (2026-11-23, R-043)
 - 공간의 조회·수정 권한은 각각 `ALLGROUP`(로그인한 모두) / `GROUP`(지정 그룹) / `USER`(지정 회원)이고, 개설자는 `we_admin_idx`다. **서버가 판정한다**: `SpacePermissionService`(`web/space/service`). 화면 메뉴의 확인(`/api/authority/wiki`, `/space/checkSearchSpaceInfo`)도 같은 판정을 쓰지만 표시용일 뿐이다.
-  - 관리: 등급 9, 개설자 / 수정: 관리 + 수정 `ALLGROUP` + 수정 권한 행 / 조회: 수정 + 조회 `ALLGROUP` + 조회 권한 행
+  - 관리: 등급 9, 개설자 / 수정: 관리 + 수정 `ALLGROUP` + 수정 권한 행 / 조회: 수정 + 조회 `ALLGROUP` + 조회 권한 행. 권한 행: `GROUP`이면 그룹 행과 **회원 행**(가입 승인·초대 수락·설정에서 지정한 그룹 밖 회원, 2026-11-25 36 사용자 결정), `USER`이면 회원 행
   - 조회 권한: 보기, 내보내기, 첨부 내려받기, 즐겨찾기, 공감·신고, 위키 댓글·게시판 글·댓글 쓰기. 수정 권한: 위키 작성·수정·삭제·잠금, 첨부 삭제, 리비전 되돌리기. 관리: 공간 설정, 가입 관리, 초대, 권한 목록. 글·댓글 수정·삭제는 작성자·개설자·등급 9, 템플릿 삭제는 작성자·등급 9.
 - **대상의 공간은 서버가 찾는다**(`spaceOfWiki`, `spaceOfBoard`, `wikiOfFile`). 폼이나 경로의 `spaceIdx`를 믿지 않는다. 게시판 경로의 공간과 글의 공간이 다르면 404. 위키 수정은 위키의 실제 공간으로 덮어쓴다.
 - 거부는 `SpaceAccessDeniedException`(403). 화면은 403 화면, 화면 경로의 POST는 레이아웃 없는 403, `/api/**`는 403 `FORBIDDEN`. 없는 대상은 `ResourceNotFoundException`(404).
@@ -146,13 +146,17 @@
 | `/app/spaces`(`?scope=joined\|owned`) 공간 목록(35) | `/space`, `/space/entryList`, `/space/openList` | `GET /api/spaces?scope=`, `POST /api/spaces/{idx}/favorite`, `DELETE /api/favorites/SPACE/{idx}` |
 | `/app/spaces/:spaceIdx` 공간 메인(35, 위키 트리 10개 단위, 볼 권한이 없으면 가입 신청) | `/space/main/{idx}` | `GET /api/spaces/{idx}`, `GET /api/spaces/{idx}/wiki-tree?page=`, `POST /api/spaces/{idx}/join-requests` |
 | `/app/spaces/:spaceIdx/info` 공간 정보(35) | `/space/{idx}` | `GET /api/spaces/{idx}` |
+| `/app/spaces/new` 공간 만들기(36, 등급 3 이상) | `/space/form` | `POST /api/spaces`, `GET /api/space-members/groups`·`users?q=` |
+| `/app/spaces/:spaceIdx/settings` 공간 설정(36, 권한 3종·로고) | `/space/{idx}/form` | `GET /api/spaces/{idx}/settings`, `PUT /api/spaces/{idx}`, `POST`·`DELETE /api/spaces/{idx}/logo` |
+| `/app/spaces/:spaceIdx/members` 가입 관리(36, 승인·거절·초대) | `/space/joinManage/{idx}` | `GET /api/spaces/{idx}/joins`, `PUT …/joins/{joinIdx}`, `POST …/invites` |
 | 공통 레이아웃(헤더: 메뉴·검색창·닉네임·관리자 링크·로그아웃. 원본 홍보 링크·저작권 줄 없음, R-049) | — | `GET /api/me`, `POST /logout` |
 
 - 서버 호출은 `frontend/src/api/client.ts`(`api.get/post/put/del`)로만 한다: 같은 출처 쿠키, GET 외에는 쿠키 `XSRF-TOKEN` → 헤더 `X-XSRF-TOKEN`, 응답 `{data}`·`{error}` → `ApiError`(상태·코드·문장), 401이면 화면을 다시 열어 서버가 로그인 화면으로 보내게 한다(Vite 개발 서버에서는 `/`), `PASSWORD_CHANGE_REQUIRED`면 `/user/password`.
 - 서버 데이터는 TanStack Query(조회 키는 `src/api/*.ts`, 4xx는 다시 시도하지 않음), 화면 부품은 Mantine(`AppShell`·`Modal`·알림). 전역 상태 라이브러리는 없다.
 - XSS: React는 문자열을 이스케이프해 출력한다. `dangerouslySetInnerHTML`은 **`frontend/src/markdown/MarkdownView.tsx` 한 곳에서 서버가 새니타이즈한 `html`에만** 쓴다(2026-11-25 R-016, R-025). 응답의 원문(`markdown`)·제목·댓글은 글자로 출력한다. Mermaid SVG는 mermaid가 `strict` 모드에서 거른 결과를 그 블록 자리에만 넣는다(`markdown/mermaid.ts`).
 - 여러 공간을 가로지르는 목록(내 위키·검색·키워드, 34)은 `WikiListApiController` → `WikiListService` → `WikiList.xml`이고 쿼리마다 `SpaceManage.viewableSpace`를 넣는다(R-043). 옛 내 위키 쿼리(`MemberManage.getMyWikiLogAction`, 지금은 `/user/action`만 씀)와 옛 태그 구름(`CommonManage.getTagList`, 지금은 대시보드만 씀)은 공간 권한을 보지 않는다(9-3에서 정리). 키워드는 지금 리비전의 태그만 센다(R-045). 목록의 위키 링크는 화면 안 보기(`/app/wikis/{idx}`)로 걸고, 옛 형식 문서는 보기 화면이 JSP로 보낸다.
-- 공간 보기(35)는 `SpaceApiController` → `SpaceViewService` → `SpaceView.xml`. 목록은 `viewableSpace`로 거르고, 공간 하나는 `requireView`로 검사한 뒤 읽는다. 가입 신청만 볼 권한 없이 받는다(볼 수 없는 공간 메인의 403 안내에서 신청, 응답에 공간 내용 없음). 위키 트리는 옛 게시판 답글 방식 저장(`we_wiki_parent_idx` = 글타래 번호, `we_wiki_order_idx` = 글타래 안 순서, `we_wiki_depth_idx` = 깊이)을 `WikiTree`가 묶고 맨 위 문서 10개 단위로 나눈다. 공간 설정·가입 관리·초대는 36, 게시판은 37까지 JSP(React 메인의 버튼이 JSP 화면을 연다). 옛 메인의 최근 업데이트·최근 업로드 상자는 옮기지 않았다(2026-11-25 사용자 결정).
+- 공간 보기(35)는 `SpaceApiController` → `SpaceViewService` → `SpaceView.xml`. 목록은 `viewableSpace`로 거르고, 공간 하나는 `requireView`로 검사한 뒤 읽는다. 가입 신청만 볼 권한 없이 받는다(볼 수 없는 공간 메인의 403 안내에서 신청, 응답에 공간 내용 없음). 위키 트리는 옛 게시판 답글 방식 저장(`we_wiki_parent_idx` = 글타래 번호, `we_wiki_order_idx` = 글타래 안 순서, `we_wiki_depth_idx` = 깊이)을 `WikiTree`가 묶고 맨 위 문서 10개 단위로 나눈다. 공간 설정·가입 관리·초대는 React(36), 게시판은 37까지 JSP(React 메인의 버튼이 JSP 화면을 연다). 옛 메인의 최근 업데이트·최근 업로드 상자는 옮기지 않았다(2026-11-25 사용자 결정).
+- 공간 관리(36)는 `SpaceSettingsApiController` → `SpaceSettingsService` → `SpaceSettings.xml`. 만들기는 등급 3 이상(서버가 검사, React 화면은 안내), 설정·로고·가입 관리·초대는 `requireManage`. 권한 행은 옛 저장과 같은 모양(조회 행 view 1·insert 0·edit 0, 수정 행 view 0·insert 1·edit 1)으로 받은 목록으로 바꾼다. 가입 승인·초대 수락은 회원 조회 행을 넣는다(`grantViewIfAbsent`). 초대 수락(`PUT /api/space-joins/{번호}`)은 기록의 공간 번호를 쓴다(전에는 요청 값으로 덮어썼다). 로고는 `ImageIO`로 그림인지 확인하고 데이터 폴더 `real/space/{공간}/`에 저장한다. 옛 공간 저장·초대·승인 주소와 JSP·`spaceService.js`는 지웠고, 남은 `/space/addFavorite`·`/space/checkSearchSpaceInfo`는 대시보드 JSP용(9-3)이다.
 - 큰 라이브러리는 그 화면에서만 불러온다: 작성·수정 화면·새 템플릿 화면(CodeMirror, `React.lazy`), Mermaid(다이어그램이 있는 본문에서 `import()`). 첫 화면 묶음 JS 약 524KB(2026-11-25).
 - 빌드(`pom.xml`): `frontend/`를 빌드 폴더로 복사(`initialize`, 컨테이너의 소스 마운트가 읽기 전용) → Node 설치·`npm ci`·`npm run build`(`generate-resources`, 출력 `${build.dir}/frontend-dist`, Node·npm 캐시는 Maven 로컬 저장소 = 볼륨 `m2-cache`) → `npm test`(`test`) → WAR `webResources`로 `app/`. `-Dskip.frontend=true`(앱 컨테이너는 `TASWIKI_SKIP_FRONTEND=true`)면 모두 건너뛰고 `/app`은 404. `-DskipTests`면 화면 테스트도 건너뛴다. Node 26은 `libatomic`이 필요해 앱 이미지에 넣었다.
 - 개발: PC의 Vite 개발 서버(`frontend/`에서 `npm run dev`, `http://localhost:5173/app/`). `/app` 밖의 요청은 모두 앱(8080)으로 넘기고 Host를 바꾸지 않아 로그인 뒤 이동도 5173에 머문다. 사용법은 `01_planning/06_iac/local-dev-environment.md`.

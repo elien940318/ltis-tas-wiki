@@ -2,11 +2,13 @@ import { ActionIcon, Anchor, Badge, Button, Group, Loader, Paper, Stack, Table, 
 import { notifications } from '@mantine/notifications';
 import { Link, useSearchParams } from 'react-router';
 import { ApiError } from '../api/client';
+import { useMe } from '../api/me';
+import { CREATE_GRADE } from '../api/spaceSettings';
 import { privacyLabel, type SpaceListItem, type SpaceScope, useSpaces, useToggleSpaceFavorite } from '../api/spaces';
 import { QueryError } from '../components/QueryError';
 
 // 공간 목록 (35, 전에는 JSP /space·/space/entryList·/space/openList). 서버가 볼 수 있는 공간만 돌려준다(R-043).
-// 공간 만들기는 36에서 옮길 때까지 JSP 화면(/space/form)을 연다.
+// 공간 만들기(/spaces/new, 36)는 등급 3 이상에게만 보인다(서버도 같은 등급을 검사).
 
 const tabs: { value: SpaceScope; label: string; empty: string }[] = [
   { value: 'all', label: '전체 공간', empty: '볼 수 있는 공간이 없습니다.' },
@@ -19,6 +21,7 @@ function toScope(value: string | null): SpaceScope {
 }
 
 export function SpacesPage() {
+  const me = useMe();
   const [params, setParams] = useSearchParams();
   const scope = toScope(params.get('scope'));
 
@@ -26,9 +29,11 @@ export function SpacesPage() {
     <Stack gap="lg">
       <Group justify="space-between">
         <Title order={2}>공간 목록</Title>
-        <Button component="a" href="/space/form" size="sm">
-          공간 만들기
-        </Button>
+        {me.data && me.data.grade >= CREATE_GRADE && (
+          <Button component={Link} to="/spaces/new" size="sm">
+            공간 만들기
+          </Button>
+        )}
       </Group>
       <Tabs value={scope} onChange={(v) => setParams(v === 'all' || !v ? {} : { scope: v })}>
         <Tabs.List>
