@@ -6,6 +6,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { ApiError } from './api/client';
 import { AppLayout } from './layout/AppLayout';
 import { BoardEditPage, BoardListPage, BoardNewPage, BoardPostPage } from './pages/BoardPages';
+import { DashboardPage } from './pages/DashboardPage';
 import { FavoritesPage } from './pages/FavoritesPage';
 import { MyWikisPage } from './pages/MyWikisPage';
 import { SearchPage } from './pages/SearchPage';
@@ -45,7 +46,8 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route index element={<Navigate to="/favorites" replace />} />
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="dashboard" element={<DashboardPage />} />
         <Route path="favorites" element={<FavoritesPage />} />
         <Route path="wikis/:wikiIdx" element={<WikiViewPage />} />
         <Route path="wikis/:wikiIdx/edit" element={<Suspense fallback={loading}><WikiEditPage /></Suspense>} />

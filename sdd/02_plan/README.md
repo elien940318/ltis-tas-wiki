@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **39**
+- 다음 작업 번호: **40**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -31,13 +31,13 @@
 | 20 | 01_feature | 원격 패치·확장 기능, 업체 서버용 REST, REST 예제 제거 | R-042 | 완료 | — | [계획](01_feature/20-remove-remote-patch.md) · [구현](../03_build/01_feature/20-remove-remote-patch.md) · [검증](../04_verify/01_feature/20-remove-remote-patch.md) |
 | 21 | 03_architecture | Java 11 + Spring 5.3 / Security 5.7 (XML 설정 유지, Tomcat 9) | R-015 | 완료 | 22, 24, 37 | [계획](03_architecture/21-spring5-java11.md) · [구현](../03_build/03_architecture/21-spring5-java11.md) · [검증](../04_verify/03_architecture/21-spring5-java11.md) |
 | 22 | 09_security | CSRF 보호 | R-026 | 완료 | 24, 34 | [계획](09_security/22-csrf.md) · [구현](../03_build/09_security/22-csrf.md) · [검증](../04_verify/09_security/22-csrf.md) |
-| 23 | 09_security | 공간 권한의 서버 검사 | R-043 | 완료 | 24, 27, 29, 34, 35, 36, 38 | [계획](09_security/23-space-permission.md) · [구현](../03_build/09_security/23-space-permission.md) · [검증](../04_verify/09_security/23-space-permission.md) |
+| 23 | 09_security | 공간 권한의 서버 검사 | R-043 | 완료 | 24, 27, 29, 34, 35, 36, 38, 39 | [계획](09_security/23-space-permission.md) · [구현](../03_build/09_security/23-space-permission.md) · [검증](../04_verify/09_security/23-space-permission.md) |
 | 24 | 03_architecture | Spring Boot 2.7.18 전환 (5단계) | R-015, R-030, R-039, R-020, R-044 | 완료 | 27, 29 | [계획](03_architecture/24-spring-boot.md) · [구현](../03_build/03_architecture/24-spring-boot.md) · [검증](../04_verify/03_architecture/24-spring-boot.md) |
 | 25 | 06_iac | 서브에이전트 도입 (조사·리뷰·검증 위임) | R-046 | 완료 | — | [계획](06_iac/25-subagents.md) · [구현](../03_build/06_iac/25-subagents.md) · [검증](../04_verify/06_iac/25-subagents.md) |
 | 26 | 03_architecture | sdd 문서 체계 정리 (문서 성격, 번호·섹션 규칙, 이후 변경, 작업 목록) | R-047 | 완료 | — | [계획](03_architecture/26-sdd-doc-rules.md) · [구현](../03_build/03_architecture/26-sdd-doc-rules.md) · [검증](../04_verify/03_architecture/26-sdd-doc-rules.md) |
 | 27 | 09_security | 비밀번호 BCrypt 전환과 자체 계정 정리 (6단계) | R-018, R-034 | 완료 | — | [계획](09_security/27-bcrypt-account.md) · [구현](../03_build/09_security/27-bcrypt-account.md) · [검증](../04_verify/09_security/27-bcrypt-account.md) |
 | 28 | 06_iac | UI 개발용 MCP(Context7·Playwright)와 로컬 Node | R-048 | 완료 | — | [계획](06_iac/28-ui-dev-mcp.md) · [구현](../03_build/06_iac/28-ui-dev-mcp.md) · [검증](../04_verify/06_iac/28-ui-dev-mcp.md) |
-| 29 | 03_architecture | React 프런트엔드 기반 (7단계) | R-019 | 완료 | 34, 35 | [계획](03_architecture/29-react-foundation.md) · [구현](../03_build/03_architecture/29-react-foundation.md) · [검증](../04_verify/03_architecture/29-react-foundation.md) |
+| 29 | 03_architecture | React 프런트엔드 기반 (7단계) | R-019 | 완료 | 34, 35, 39 | [계획](03_architecture/29-react-foundation.md) · [구현](../03_build/03_architecture/29-react-foundation.md) · [검증](../04_verify/03_architecture/29-react-foundation.md) |
 | 30 | 01_feature | 마크다운 엔진과 문서 API (8단계 1/3) | R-016 | 완료 | 31, 32 | [계획](01_feature/30-markdown-engine.md) · [구현](../03_build/01_feature/30-markdown-engine.md) · [검증](../04_verify/01_feature/30-markdown-engine.md) |
 | 31 | 02_screen | React 위키 화면 (8단계 2/3) | R-016, R-019 | 완료 | 32, 35, 38 | [계획](02_screen/31-markdown-wiki-screens.md) · [구현](../03_build/02_screen/31-markdown-wiki-screens.md) · [검증](../04_verify/02_screen/31-markdown-wiki-screens.md) |
 | 32 | 02_screen | 마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 (8단계 3/3) | R-016, R-019 | 완료 | 34 | [계획](02_screen/32-markdown-wiki-extras.md) · [구현](../03_build/02_screen/32-markdown-wiki-extras.md) · [검증](../04_verify/02_screen/32-markdown-wiki-extras.md) |
@@ -47,3 +47,4 @@
 | 36 | 02_screen | 공간 관리 화면 React 전환 (9단계 9-2, 2/3) | R-019, R-043 | 완료 | — | [계획](02_screen/36-space-manage-screens.md) · [구현](../03_build/02_screen/36-space-manage-screens.md) · [검증](../04_verify/02_screen/36-space-manage-screens.md) |
 | 37 | 03_architecture | commons-io를 commons-fileupload 1.5에 맞춤 (공간 로고 업로드 500) | R-050 | 완료 | — | [계획](03_architecture/37-commons-io-upgrade.md) · [구현](../03_build/03_architecture/37-commons-io-upgrade.md) · [검증](../04_verify/03_architecture/37-commons-io-upgrade.md) |
 | 38 | 02_screen | 공간 게시판 React 전환 (9단계 9-2, 3/3) | R-019, R-043 | 완료 | — | [계획](02_screen/38-space-board-screens.md) · [구현](../03_build/02_screen/38-space-board-screens.md) · [검증](../04_verify/02_screen/38-space-board-screens.md) |
+| 39 | 02_screen | 대시보드 React 전환 (9단계 9-3, 1/3) | R-019, R-043 | 완료 | — | [계획](02_screen/39-dashboard-screen.md) · [구현](../03_build/02_screen/39-dashboard-screen.md) · [검증](../04_verify/02_screen/39-dashboard-screen.md) |

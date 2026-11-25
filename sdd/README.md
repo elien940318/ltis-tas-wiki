@@ -86,14 +86,14 @@
 - 작업 문서(02_plan·03_build·04_verify)의 헤더 표에 `요구사항 | R-NNN`을 적는다.
 
 ## 현재 환경 메모 (2026-11-25)
-- **지금 위치**: 9단계(나머지 화면 React 전환, JSP 제거) 진행. 9-1 위키 나머지(34) 완료, 9-2 공간(35 공간 보기·36 공간 관리·38 게시판, 37은 commons-io 버그 수정) 완료, 다음은 9-3 사용자 → 9-4 관리자 → 9-5 JSP·옛 태그 파서 제거. 끝난 작업은 작업 목록 `02_plan/README.md`(00~38), 요구사항별 상태는 요구사항 대장
+- **지금 위치**: 9단계(나머지 화면 React 전환, JSP 제거) 진행. 9-1 위키 나머지(34) 완료, 9-2 공간(35 공간 보기·36 공간 관리·38 게시판, 37은 commons-io 버그 수정) 완료, 9-3 사용자는 39 대시보드 완료, 다음은 40 내 정보 → 41 로그인·가입 → 9-4 관리자 → 9-5 JSP·옛 태그 파서 제거. 끝난 작업은 작업 목록 `02_plan/README.md`(00~39), 요구사항별 상태는 요구사항 대장
 - 배포 환경(DEV/PROD)이 아직 없다. 로컬에서 리팩토링하는 단계이며, 나중에 Docker로 운영하는 것이 목표다.
 - 사내 내부망 전용이다. **메일 기능은 없고**(R-033), 가입한 계정은 관리자가 승인한다. 로그인은 자체 ID/PW이며 나중에 다른 프로젝트의 계정과 연동한다(R-034, R-035).
 - 빌드는 Maven(`pom.xml`)이다. 로컬에 JDK·Maven이 없어도 앱 컨테이너 이미지(Tomcat 9 + JDK 11 + Maven)로 빌드·테스트·기동한다. 방법은 `04_verify/10_test/README.md`를 참고한다.
 - 앱은 Spring Boot 2.7.18 실행형 WAR다(5단계 완료, 2026-11-24). 앱 컨테이너가 빌드한 WAR를 `java -jar`로 실행하고, 설정은 `application.yml`과 환경 변수, 업로드 파일은 볼륨 `app-data`에 둔다. 기동 확인은 로그 `Started TasWikiApplication`과 `/actuator/health`.
 - 로컬 DB와 앱은 `docker compose --profile app up -d`로 띄운다. 개발 계정은 `admin@taswiki.local` / `user@taswiki.local`, 비밀번호 `taswiki1234`이다. 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다.
 - 웹 인스톨러는 없다(R-023). 스키마는 Flyway가 앱 기동 때 적용하고(5단계, 지금 V6), 관리자는 앱이 시작될 때 환경 변수로 만든다(`01_planning/04_data/schema-management.md`).
-- 단위 테스트는 `mvn test`로 돌린다(`04_verify/10_test/README.md` B4, 2026-11-25 기준선 자바 112건·화면 66건·실패 0). `99_toolchain`에 화면 확인(`browser/`, Docker의 Playwright 스크립트: join·main·rest·account·react·markdown·lists·spaces·spacemanage·board), 공간 권한 행렬(`permission/`, curl), 마크다운 위키 API 확인(`markdown/`), 위키 목록 확인(`wikilist/`), 옛 문서 변환기(`converter/`), 작업 목록 생성·검사(`tasks/`), 대시보드 갱신 절차(`dashboard/`)가 있다. 정해진 화면 정합 묶음(exactness suite)은 아직 없다. 개발 중 화면 확인·라이브러리 문서 조회용 MCP(Playwright·Context7, `.mcp.json`, R-048)는 진단용이고 검증 증거가 아니다.
+- 단위 테스트는 `mvn test`로 돌린다(`04_verify/10_test/README.md` B4, 2026-11-25 기준선 자바 117건·화면 69건·실패 0). `99_toolchain`에 화면 확인(`browser/`, Docker의 Playwright 스크립트: join·main·rest·account·react·markdown·lists·spaces·spacemanage·board·dashboard), 공간 권한 행렬(`permission/`, curl), 마크다운 위키 API 확인(`markdown/`), 위키 목록 확인(`wikilist/`), 옛 문서 변환기(`converter/`), 작업 목록 생성·검사(`tasks/`), 대시보드 갱신 절차(`dashboard/`)가 있다. 정해진 화면 정합 묶음(exactness suite)은 아직 없다. 개발 중 화면 확인·라이브러리 문서 조회용 MCP(Playwright·Context7, `.mcp.json`, R-048)는 진단용이고 검증 증거가 아니다.
 - **리팩토링 기준선**: `02_plan/03_architecture/00-refactoring-baseline.md`. 현재 상태와 남은 기술 부채가 정리되어 있다.
 - **리팩토링 로드맵 (개정)**: `02_plan/03_architecture/06-refactoring-roadmap.md`. 단계 순서와 이유, Spring Boot 버전·프런트엔드(React, 2026-11-23 결정) 판단 근거, 추가 개선 항목, 단계별 미결 사항.
 - 앱 컨테이너는 다시 시작할 때마다 `mvn clean package`로 새로 빌드한다(지운 클래스가 남지 않도록, 2026-11-23).

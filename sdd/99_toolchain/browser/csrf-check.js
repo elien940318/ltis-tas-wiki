@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -66,7 +66,7 @@ async function login(page, id) {
     // 2026-11-25(R-016 31)부터 새 문서는 React 작성 화면(마크다운)이다. 옛 편집기는 옛 형식 문서의 수정에 남으므로,
     // 옛 형식 문서를 옛 저장 주소로 하나 만들고(화면 AJAX) 첨부 업로드·저장은 옛 편집기의 수정 화면에서 확인한다
     await step('옛 형식 위키 만들기 (옛 저장 주소 POST /wiki/new, AJAX)', async () => {
-      await page.goto(B + '/dashboard');
+      await page.goto(B + '/user/profile'); // 39: /dashboard는 React로 옮겨 jQuery가 있는 JSP 화면에서 보낸다
       const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/wiki/new',
         data: { we_space_idx: 1, we_wiki_title: 'r026 csrf 확인', we_wiki_text: 'r026 본문입니다', we_wiki_markup: 'r026', weTag: '' },
         complete: x => ok(x.status + ' ' + x.responseText.slice(0, 120)) })));
@@ -238,6 +238,7 @@ async function login(page, id) {
       await Promise.all([user.waitForURL('**/dashboard', { timeout: 15000 }), okBtn(user)]);
     });
     await step('새 비밀번호로 다시 로그인', async () => {
+      await user.goto(B + '/user/profile'); // 39: 로그인 뒤 화면(/dashboard)이 React라 JSP 화면에서 로그아웃
       await user.evaluate(() => GliderWiki.logout());
       await user.waitForURL(u => String(u).replace(B, '') === '/');
       await user.fill('#j_username', 'r026@taswiki.test');
@@ -251,10 +252,12 @@ async function login(page, id) {
     // 화면 안 이동·404, 로그아웃(POST /logout), 비로그인으로 열면 로그인 뒤 원래 주소로 돌아옴. 앱이 화면 빌드를 포함해 떠 있어야 한다
     track(page, 'user');
     await step('로그인', () => login(page, 'user@taswiki.local'));
-    await step('JSP 화면의 AJAX로 공간 즐겨찾기 추가', async () => {
-      const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/space/addFavorite',
-        data: { favoriteType: 'SPACE', spaceIdx: 1, wikiIdx: 0 }, complete: x => ok(x.status + ' ' + x.responseText) })));
-      console.log('     addFavorite: ' + res);
+    // 39: 옛 대시보드 JSP의 즐겨찾기 주소(/space/addFavorite)를 지워 JSP 화면(jQuery)에서 공간 즐겨찾기 API로 넣는다
+    await step('JSP 화면의 AJAX로 공간 즐겨찾기 추가 (POST /api/spaces/1/favorite)', async () => {
+      await page.goto(B + '/user/profile');
+      const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/api/spaces/1/favorite',
+        complete: x => ok(x.status + ' ' + x.responseText) })));
+      console.log('     favorite: ' + res);
     });
     await step('/user/favorite → React 화면 /app/favorites', async () => {
       await page.goto(B + '/user/favorite');
@@ -451,6 +454,7 @@ async function login(page, id) {
     let wiki = 0;
     await step('로그인, JSP 하단·헤더에 원본 홍보 링크 없음', async () => {
       await login(page, 'user@taswiki.local');
+      await page.goto(B + '/user/profile'); // 39: 로그인 뒤 화면(대시보드)이 React라 JSP 화면에서 하단·헤더를 본다
       const html = await page.content();
       const found = ['gliderwiki.org', 'GLiDER', '기술지원 및 교육', '라이센스 정책', 'OpenSource Team'].filter(w => html.includes(w));
       if (found.length) throw new Error('홍보 문구: ' + found.join(', '));
@@ -467,6 +471,7 @@ async function login(page, id) {
       console.log('     ' + res.slice(0, 80));
     });
     await step('JSP 헤더 검색창 → /search?qry= → React 검색 결과 → 보기', async () => {
+      await page.goto(B + '/user/profile'); // 39: JSP 헤더가 있는 화면
       await page.fill('#searchText input[name=qry]', '회의록');
       await Promise.all([page.waitForURL('**/app/search?q=*'), page.press('#searchText input[name=qry]', 'Enter')]);
       await page.getByText(/"회의록" 검색 결과/).waitFor();
@@ -687,6 +692,76 @@ async function login(page, id) {
     });
     // 403 안내는 일부러 낸 것이라 오류에서 뺀다
     for (let i = errors.length - 1; i >= 0; i--) if (errors[i].includes('status of 403')) errors.splice(i, 1);
+    await userCtx.close();
+  }
+
+  if (phase === 'dashboard') {
+    // 39 (2026-11-25, R-019 9-3): 대시보드 React 화면(상자 모두, 더 보기·접기, 위키 즐겨찾기 별, 회원 이름의 인맥 추가), 옛 주소 이동.
+    // 관리자가 공간 1에 위키 6개·공지 글, 구성원 공개 비공개 공간에 위키·글을 API로 만든다. 회원(구성원 아님)의 대시보드에 비공개 것이 없어야 한다
+    track(page, 'admin');
+    const api = (p, method, body) => page.evaluate(async ([p, method, body]) => {
+      const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+      const r = await fetch(p, { method, headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+      return { status: r.status, text: await r.text() };
+    }, [p, method, body]);
+    await step('관리자: 공간 1에 위키 6개·공지 글, 비공개 공간에 위키·글 (API)', async () => {
+      await login(page, 'admin@taswiki.local');
+      for (let i = 1; i <= 6; i++) await api('/api/spaces/1/wikis', 'POST', { title: `r039 위키 ${i}`, markdown: 'r039 본문 ' + i, tags: [] });
+      await api('/api/spaces/1/posts', 'POST', { title: 'r039 공지', text: 'r039' });
+      const s = await api('/api/spaces', 'POST', { name: 'r039 비공개', description: '', exposed: true, viewPrivacy: 'USER', editPrivacy: 'USER', viewUsers: [], editUsers: [] });
+      const sp = Number((s.text.match(/"spaceIdx":(\d+)/) || [])[1]);
+      const w = await api(`/api/spaces/${sp}/wikis`, 'POST', { title: 'r039 비밀 위키', markdown: 'secret', tags: [] });
+      const b = await api(`/api/spaces/${sp}/posts`, 'POST', { title: 'r039 비밀 글', text: 'secret' });
+      console.log('     비공개 공간 ' + sp + ', 위키 ' + w.status + ', 글 ' + b.status);
+      if (!sp) throw new Error('비공개 공간을 만들지 못함');
+    });
+
+    const userCtx = await browser.newContext();
+    const user = await userCtx.newPage();
+    user.setDefaultTimeout(15000);
+    track(user, 'user');
+    await step('회원: 로그인 → /dashboard → React 대시보드, 상자 모두', async () => {
+      await login(user, 'user@taswiki.local');
+      await user.waitForURL('**/app/dashboard');
+      for (const name of ['최근 위키 목록', '최근 생성된 공간', '전체 위키', '최근 공지사항', '최근 업데이트', '랭킹', 'Keyword 목록']) {
+        await user.getByRole('region', { name }).waitFor();
+      }
+      await user.getByRole('region', { name: '최근 위키 목록' }).getByRole('link', { name: 'r039 위키 6' }).waitFor();
+      await user.getByRole('region', { name: '최근 공지사항' }).getByRole('link', { name: 'r039 공지' }).waitFor();
+      await user.getByText(/총 공간 \d+개, 위키 \d+개/).waitFor();
+    });
+    await step('회원: 비공개 공간의 위키·글·공간 이름이 없음(R-043)', async () => {
+      await user.getByRole('region', { name: '최근 업데이트' }).getByRole('link', { name: 'r039 위키 6' }).waitFor();
+      const html = await user.content();
+      for (const secret of ['r039 비밀 위키', 'r039 비밀 글', 'r039 비공개']) if (html.includes(secret)) throw new Error('보이면 안 됨: ' + secret);
+    });
+    await step('회원: 최근 위키 더 보기(GET page=2) → 접기', async () => {
+      const box = user.getByRole('region', { name: '최근 위키 목록' });
+      await Promise.all([user.waitForResponse(r => r.url().includes('/api/dashboard/recent-wikis?page=2')), box.getByRole('button', { name: '더 보기' }).click()]);
+      await box.getByRole('link', { name: 'r039 위키 1' }).waitFor();
+      await box.getByRole('button', { name: '접기' }).click();
+      await box.getByRole('link', { name: 'r039 위키 1' }).waitFor({ state: 'detached' });
+    });
+    await step('회원: 위키 즐겨찾기 별 추가 (fetch POST) → 해제 (DELETE)', async () => {
+      const box = user.getByRole('region', { name: '최근 위키 목록' });
+      const [r1] = await Promise.all([waitRes(user, '/favorite'), box.getByRole('button', { name: 'r039 위키 6 즐겨찾기 추가' }).click()]);
+      await box.getByRole('button', { name: 'r039 위키 6 즐겨찾기 해제' }).waitFor();
+      const [r2] = await Promise.all([waitRes(user, '/api/favorites/WIKI/'), box.getByRole('button', { name: 'r039 위키 6 즐겨찾기 해제' }).click()]);
+      await box.getByRole('button', { name: 'r039 위키 6 즐겨찾기 추가' }).waitFor();
+      console.log('     POST ' + r1.status() + ', DELETE ' + r2.status());
+    });
+    await step('회원: 작성자 이름 메뉴 → 인맥 추가 (fetch POST /api/friends)', async () => {
+      const box = user.getByRole('region', { name: '최근 위키 목록' });
+      await box.getByRole('button', { name: /메뉴$/ }).first().click();
+      const [res] = await Promise.all([waitRes(user, '/api/friends'), user.getByRole('menuitem', { name: '인맥 추가' }).click()]);
+      console.log('     POST ' + res.status() + ' ' + (await res.text()).slice(0, 80));
+    });
+    await step('회원: 공지 글 → React 게시판 보기, 헤더 로고 → 대시보드', async () => {
+      await user.getByRole('region', { name: '최근 공지사항' }).getByRole('link', { name: 'r039 공지' }).click();
+      await user.waitForURL(/\/app\/spaces\/1\/board\/\d+$/);
+      await user.getByRole('link', { name: 'TAS Wiki' }).click();
+      await user.waitForURL('**/app/dashboard');
+    });
     await userCtx.close();
   }
 

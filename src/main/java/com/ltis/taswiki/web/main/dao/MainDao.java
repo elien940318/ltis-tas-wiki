@@ -39,65 +39,6 @@ public class MainDao extends AutowiredSqlSessionDaoSupport {
 	*/
 
 	@SuppressWarnings("unchecked")
-	public List<Map<String, String>> getWikiList(int userIdx, String listType, Integer startRow, Integer endRow) {
-		List<Map<String, String>> wikiList = null;
-		Map<String, Object> mapper = Maps.newHashMap();
-		mapper.put("userIdx", userIdx);
-		mapper.put("listType", listType);
-		mapper.put("viewerIdx", userIdx);	// R-043: 볼 수 있는 공간만(SpaceManage.viewableSpace)
-		mapper.put("startRow", startRow);
-		mapper.put("endRow", endRow);
-		
-		wikiList = getSqlSession().selectList("MainManage.getWikiList", mapper);
-
-		return wikiList;
-	}
-
-	/**
-	 * 최근 업데이트 목록 - 대시 보드 
-	 * @param startRow
-	 * @param endRow
-	 * @return
-	 */
-	@SuppressWarnings("unchecked")
-	public List<Map<String, String>> getUpdatedList(Integer viewerIdx, Integer startRow, Integer endRow) {
-		Map<String, Object> mapper = Maps.newHashMap();
-		mapper.put("viewerIdx", viewerIdx);	// R-043
-		
-		mapper.put("startRow", startRow);
-		mapper.put("endRow", endRow);
-		
-		List<Map<String, String>> updatedList = getSqlSession().selectList("MainManage.getUpdatedList", mapper);
-
-		return updatedList;
-	}
-
-	@SuppressWarnings("unchecked")
-	public List<Map<String, String>> getFavorList(Integer viewerIdx) {
-		Map<String, Object> mapper = Maps.newHashMap();
-		mapper.put("viewerIdx", viewerIdx);	// R-043
-		List<Map<String, String>> favoriteList = getSqlSession().selectList("MainManage.getFavorList", mapper);
-
-		return favoriteList;
-	}
-
-	@SuppressWarnings("unchecked")
-	public List<Map<String, String>> getAgreeList(Integer viewerIdx) {
-		Map<String, Object> mapper = Maps.newHashMap();
-		mapper.put("viewerIdx", viewerIdx);	// R-043
-		List<Map<String, String>> agreeList = getSqlSession().selectList("MainManage.getAgreeList", mapper);
-
-		return agreeList;
-	}
-
-	@SuppressWarnings("unchecked")
-	public List<Map<String, String>> getUserPointList() {
-		List<Map<String, String>> userPointList = getSqlSession().selectList("MainManage.getUserPointList");
-
-		return userPointList;
-	}
-
-	@SuppressWarnings("unchecked")
 	public List<Map<String,String>> getHomeWikiList(String listType) {
 		List<Map<String,String>> list;
 		Map<String, Object> mapper = Maps.newHashMap();
@@ -130,24 +71,6 @@ public class MainDao extends AutowiredSqlSessionDaoSupport {
 	@SuppressWarnings("unchecked")
 	public int getToMePeopleCount(int userIdx) {
 		return (Integer) getSqlSession().selectOne("MainManage.getToMePeopleCount", userIdx);
-	}
-
-	/**
-	 * @param weUserIdx
-	 * @param startRow
-	 * @param endRow
-	 * @return
-	 */
-	public List<Map<String, String>> getMyNotiList(Integer weUserIdx, Integer startRow, Integer endRow) {
-		Map<String, Object> mapper = Maps.newHashMap();
-		mapper.put("weUserIdx", weUserIdx);
-		mapper.put("startRow", startRow);
-		mapper.put("endRow", endRow);
-		
-		List<Map<String, String>> list = null;
-		list = getSqlSession().selectList("MainManage.getMyNotiList", mapper);
-
-		return list;
 	}
 
 }

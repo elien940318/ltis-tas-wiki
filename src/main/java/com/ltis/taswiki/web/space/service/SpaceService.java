@@ -35,10 +35,6 @@ public class SpaceService {
 	@Resource(name = "spaceDao")
 	SpaceDao spaceDao;
 
-	public List<Map<String, String>> getRecentSpaceList(Integer weUserIdx, Integer startRow, Integer endRow) throws Throwable {
-		return spaceDao.getRecentSpaceList(weUserIdx, startRow, endRow);
-	}
-
 	public SpaceInfoVo getSpaceInfo(int spaceIdx) throws Throwable {
 		SpaceInfoVo spaceInfoVo = spaceDao.getSpaceInfo(spaceIdx);
 

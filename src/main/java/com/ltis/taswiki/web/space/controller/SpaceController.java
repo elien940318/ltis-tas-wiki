@@ -11,12 +11,10 @@ package com.ltis.taswiki.web.space.controller;
 
 import javax.annotation.Resource;
 
-import com.ltis.taswiki.web.domain.FavorityType;
 import com.ltis.taswiki.web.domain.WebConstant;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.wiki.common.service.CommonService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,16 +26,13 @@ import org.springframework.web.bind.annotation.ResponseBody;
 /**
  * 옛 공간 화면 주소. 공간 화면은 React(/app/spaces/...)로 옮겼다(35 보기, 36 관리).
  * 메뉴(we_menu)·JSP 링크·위키 저장 뒤 이동 주소가 옛 주소를 쓰므로 옮긴 화면으로 보낸다.
- * 남은 AJAX 두 개는 대시보드 JSP가 쓴다(9-3에서 옮김).
+ * 남은 AJAX(checkSearchSpaceInfo)는 옛 위키 JSP의 wiki.js가 쓴다(9-5에서 지움). 대시보드의 즐겨찾기(/space/addFavorite)는 39에서 지웠다.
  *
  * @author bluepoet
  */
 @Controller
 @RequestMapping(value = "/space")
 public class SpaceController {
-
-	@Resource(name = "commonService")
-	private CommonService commonService;
 
 	// R-043: 공간 권한의 서버 판정
 	@Resource(name = "spacePermissionService")
@@ -85,21 +80,7 @@ public class SpaceController {
 		return "redirect:/app/spaces/" + spaceIdx + "/members";
 	}
 
-	/** 대시보드 JSP의 즐겨찾기 별 */
-	@RequestMapping(value = "/addFavorite", method = RequestMethod.POST)
-	@ResponseBody
-	public int addFavorite(@LoginUser MemberSessionVo loginUser, @RequestParam(value = "favoriteType") FavorityType type,
-			@RequestParam(value = "spaceIdx") int spaceIdx,@RequestParam(value = "wikiIdx", required=false) int wikiIdx) throws Throwable {
-		if (type == FavorityType.WIKI && wikiIdx > 0) {
-			spaceIdx = spacePermissionService.spaceOfWiki(wikiIdx);
-		}
-		spacePermissionService.requireView(loginUser, spaceIdx);
-		int result = commonService.addFavorite(loginUser.getWeUserIdx(), type, spaceIdx, wikiIdx);
-
-		return result;
-	}
-
-	/** 대시보드 JSP의 공간 링크 조회 권한 확인 */
+	/** 옛 위키 JSP(wiki.js)의 공간 링크 조회 권한 확인 */
 	@RequestMapping(value = "/checkSearchSpaceInfo", method = RequestMethod.POST)
 	@ResponseBody
 	public WebConstant checkSearchSpaceInfo(@LoginUser MemberSessionVo loginUser,

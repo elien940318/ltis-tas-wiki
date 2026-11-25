@@ -6,7 +6,6 @@ t(){ role=$1; expect=$2; label=$3; shift 3; c=$(pc $J/$role -o $J/body -w '%{htt
 echo "== 조회 권한 (공감·즐겨찾기·댓글·게시글)"
 t stranger 403 "공감 API" -X POST $B/api/wikis/$W/agree
 t viewer   200 "공감 API" -X POST $B/api/wikis/$W/agree
-t stranger 403 "공간 즐겨찾기(공개 공간 번호로 위장)" -d "favoriteType=WIKI&spaceIdx=1&wikiIdx=$W" $B/space/addFavorite
 t stranger 403 "위키 즐겨찾기(위장)" -d "spaceIdx=1&wikiIdx=$W" $B/wiki/addFavorite
 t stranger 403 "위키 댓글 쓰기" -d "we_bbs_text=x&noSpam=1&randomKey=1" $B/wiki/$W/insertComment
 t viewer   302 "위키 댓글 쓰기" -d "we_bbs_text=r043viewercomment&we_ins_name=v&noSpam=1&randomKey=1" $B/wiki/$W/insertComment

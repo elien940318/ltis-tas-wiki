@@ -103,6 +103,7 @@ export function useToggleSpaceFavorite() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['spaces'] });
       void queryClient.invalidateQueries({ queryKey: meKeys.favorites });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] }); // 39: 대시보드의 별
     },
   });
 }

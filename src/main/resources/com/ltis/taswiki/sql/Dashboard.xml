@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+  대시보드 API (39-dashboard-screen, R-019 9-3). 공간이 있는 목록·수에는 모두 SpaceManage.viewableSpace를 넣는다(R-043).
+  파라미터 viewerIdx는 로그인 세션의 회원 번호다. 목록은 offset·size(한 쪽 + 1건, 다음 쪽이 있는지 보려고)로 자른다.
+-->
+<mapper namespace="Dashboard">
+
+	<!-- 위키 목록 한 줄. order: recent(쓴 순서) | title(제목 순) -->
+	<select id="Dashboard.wikis" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT w.WE_WIKI_IDX     AS wikiIdx
+		     , w.WE_WIKI_TITLE   AS title
+		     , w.WE_SPACE_IDX    AS spaceIdx
+		     , s.WE_VIEW_PRIVACY AS viewPrivacy
+		     , w.WE_INS_USER     AS authorIdx
+		     , u.WE_USER_NICK    AS authorNick
+		     , DATE_FORMAT(w.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		     , EXISTS (SELECT 1 FROM WE_FAVORITE f WHERE f.WE_USER_IDX = #{viewerIdx} AND f.WE_FAVORITE_TYPE = 'WIKI'
+		                AND f.WE_WIKI_IDX = w.WE_WIKI_IDX AND f.WE_USE_YN = 'Y') AS favorited
+		  FROM WE_WIKI w
+		  JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = w.WE_INS_USER
+		 WHERE w.WE_USE_YN = 'Y'
+		   AND s.WE_USE_YN = 'Y'
+		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+		<choose>
+		<when test="order == 'title'"> ORDER BY w.WE_WIKI_TITLE, w.WE_WIKI_IDX</when>
+		<otherwise> ORDER BY w.WE_INS_DATE DESC, w.WE_WIKI_IDX DESC</otherwise>
+		</choose>
+		 LIMIT #{offset}, #{size}
+	</select>
+
+	<!-- 최근 생성된 공간 -->
+	<select id="Dashboard.spaces" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT s.WE_SPACE_IDX    AS spaceIdx
+		     , s.WE_SPACE_NAME   AS name
+		     , s.WE_VIEW_PRIVACY AS viewPrivacy
+		     , s.WE_INS_USER     AS creatorIdx
+		     , u.WE_USER_NICK    AS creatorNick
+		     , DATE_FORMAT(s.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		     , EXISTS (SELECT 1 FROM WE_FAVORITE f WHERE f.WE_USER_IDX = #{viewerIdx} AND f.WE_FAVORITE_TYPE = 'SPACE'
+		                AND f.WE_SPACE_IDX = s.WE_SPACE_IDX AND f.WE_USE_YN = 'Y') AS favorited
+		  FROM WE_SPACE s
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = s.WE_INS_USER
+		 WHERE s.WE_USE_YN = 'Y'
+		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="s.WE_SPACE_IDX"/></include>
+		 ORDER BY s.WE_INS_DATE DESC, s.WE_SPACE_IDX DESC
+		 LIMIT #{offset}, #{size}
+	</select>
+
+	<!-- 최근 공지사항: 대시보드 공개(WE_SPACE_EXPOSED)인 볼 수 있는 공간의 게시판 새 글(옛 getMyNotiList와 같은 공개 조건) -->
+	<select id="Dashboard.notices" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT b.WE_BBS_IDX    AS postIdx
+		     , b.WE_SPACE_IDX  AS spaceIdx
+		     , s.WE_SPACE_NAME AS spaceName
+		     , b.WE_BBS_TITLE  AS title
+		     , IFNULL(u.WE_USER_NICK, b.WE_INS_NAME) AS authorNick
+		     , DATE_FORMAT(b.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		  FROM WE_BBS b
+		  JOIN WE_SPACE s ON s.WE_SPACE_IDX = b.WE_SPACE_IDX
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = b.WE_INS_USER
+		 WHERE b.WE_USE_YN = 'Y'
+		   AND s.WE_USE_YN = 'Y'
+		   AND s.WE_SPACE_EXPOSED = 'Y'
+		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.WE_SPACE_IDX"/></include>
+		 ORDER BY b.WE_INS_DATE DESC, b.WE_BBS_IDX DESC
+		 LIMIT #{offset}, #{size}
+	</select>
+
+	<!-- 최근 업데이트: 마지막으로 저장된 때 순서, 위키마다 한 줄. 이름·사진은 마지막으로 고친 회원(없으면 쓴 회원). 본문은 앞부분만 읽는다 -->
+	<select id="Dashboard.updates" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT w.WE_WIKI_IDX   AS wikiIdx
+		     , w.WE_WIKI_TITLE AS title
+		     , COALESCE(w.WE_UPD_USER, w.WE_INS_USER) AS authorIdx
+		     , u.WE_USER_NICK  AS authorNick
+		     , CASE WHEN p.WE_THUMB_PATH IS NOT NULL AND p.WE_THUMB_NAME IS NOT NULL AND p.WE_THUMB_NAME != ''
+		            THEN CONCAT('/resource/real', p.WE_THUMB_PATH, p.WE_THUMB_NAME) END AS profileImage
+		     , DATE_FORMAT(COALESCE(w.WE_UPD_DATE, w.WE_INS_DATE), '%Y-%m-%d %H:%i:%s') AS updatedAt
+		     , LEFT(w.WE_WIKI_TEXT, 1000) AS text
+		  FROM WE_WIKI w
+		  JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = COALESCE(w.WE_UPD_USER, w.WE_INS_USER)
+		  LEFT JOIN WE_PROFILE p ON p.WE_USER_IDX = COALESCE(w.WE_UPD_USER, w.WE_INS_USER)
+		 WHERE w.WE_USE_YN = 'Y'
+		   AND s.WE_USE_YN = 'Y'
+		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+		 ORDER BY COALESCE(w.WE_UPD_DATE, w.WE_INS_DATE) DESC, w.WE_WIKI_IDX DESC
+		 LIMIT #{offset}, #{size}
+	</select>
+
+	<!-- 볼 수 있는 공간 수, 그 공간의 사용 중인 위키 수(옛 화면은 전체를 셌다) -->
+	<select id="Dashboard.spaceCount" parameterType="java.util.HashMap" resultType="int">
+		SELECT COUNT(*) FROM WE_SPACE s
+		 WHERE s.WE_USE_YN = 'Y'
+		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="s.WE_SPACE_IDX"/></include>
+	</select>
+
+	<select id="Dashboard.wikiCount" parameterType="java.util.HashMap" resultType="int">
+		SELECT COUNT(*) FROM WE_WIKI w
+		  JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
+		 WHERE w.WE_USE_YN = 'Y'
+		   AND s.WE_USE_YN = 'Y'
+		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+	</select>
+
+	<!-- 베스트 공감 Top 5(공감 1건 이상) -->
+	<select id="Dashboard.topAgree" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT w.WE_WIKI_IDX AS wikiIdx, w.WE_WIKI_TITLE AS title, w.WE_WIKI_AGREE AS count
+		  FROM WE_WIKI w
+		  JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
+		 WHERE w.WE_USE_YN = 'Y'
+		   AND s.WE_USE_YN = 'Y'
+		   AND w.WE_WIKI_AGREE > 0
+		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+		 ORDER BY w.WE_WIKI_AGREE DESC, w.WE_WIKI_IDX DESC
+		 LIMIT 5
+	</select>
+
+	<!-- 베스트 즐겨찾기 Top 5: 볼 수 있는 위키만 세고 자른다(옛 쿼리는 먼저 5건을 자르고 걸러 덜 보였다) -->
+	<select id="Dashboard.topFavorite" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT w.WE_WIKI_IDX AS wikiIdx, w.WE_WIKI_TITLE AS title, COUNT(*) AS count
+		  FROM WE_FAVORITE f
+		  JOIN WE_WIKI w ON w.WE_WIKI_IDX = f.WE_WIKI_IDX
+		  JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
+		 WHERE f.WE_FAVORITE_TYPE = 'WIKI'
+		   AND f.WE_USE_YN = 'Y'
+		   AND w.WE_USE_YN = 'Y'
+		   AND s.WE_USE_YN = 'Y'
+		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+		 GROUP BY w.WE_WIKI_IDX, w.WE_WIKI_TITLE
+		 ORDER BY count DESC, w.WE_WIKI_IDX DESC
+		 LIMIT 5
+	</select>
+
+	<!-- 베스트 활동포인트 Top 5(10점 넘는 회원, 옛 동작. 공간과 무관) -->
+	<select id="Dashboard.topPoint" resultType="java.util.LinkedHashMap">
+		SELECT u.WE_USER_IDX AS userIdx, u.WE_USER_NICK AS nick, p.WE_POINT AS point
+		  FROM WE_PROFILE p
+		  JOIN WE_USER u ON u.WE_USER_IDX = p.WE_USER_IDX
+		 WHERE p.WE_POINT > 10
+		 ORDER BY p.WE_POINT DESC, u.WE_USER_IDX
+		 LIMIT 5
+	</select>
+</mapper>

@@ -18,6 +18,10 @@ row "댓글 조회 /wiki/W/getComment (조회)" "$B/wiki/$W/getComment?weWikiCom
 row "첨부 내려받기 /wiki/download (조회)" "$B/wiki/download?we_file_idx=$WF"
 row "PDF 내보내기 /wiki/export/pdf/W (조회)" $B/wiki/export/pdf/$W
 row "PDF 내보내기 /exp/pdf/W (조회)" $B/exp/pdf/$W
+row "대시보드 API /api/dashboard (로그인, 목록은 걸러짐)" $B/api/dashboard
+row "대시보드 목록 API /api/dashboard/notices (로그인)" $B/api/dashboard/notices
+row "대시보드 목록 API 모르는 구간 (400)" $B/api/dashboard/x
+row "옛 대시보드 /dashboard (이동 302)" $B/dashboard
 row "게시판 API /api/spaces/2/posts (조회)" $B/api/spaces/2/posts
 row "게시글 API /api/spaces/2/posts/BBS (조회)" $B/api/spaces/2/posts/$BBS
 row "게시글 API 다른 공간 경로 /api/spaces/1/posts/BBS (404)" $B/api/spaces/1/posts/$BBS

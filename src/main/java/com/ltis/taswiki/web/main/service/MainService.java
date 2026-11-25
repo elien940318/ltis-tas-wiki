@@ -15,15 +15,11 @@ import java.util.Map;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
-import com.ltis.taswiki.framework.util.DateUtil;
 import com.ltis.taswiki.util.RequestManager;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.VisitCounter;
-import com.ltis.taswiki.web.domain.WeSpace;
-import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WeWikiTag;
 import com.ltis.taswiki.web.main.dao.MainDao;
-import com.ltis.taswiki.web.system.SystemConst;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -65,78 +61,6 @@ public class MainService {
 	}
 	*/
 
-	/**
-	 * 대시보드 기본 위키 리스트 조회 
-	 * @param userIdx
-	 * @param listType
-	 * @return
-	 */
-	public List<Map<String, String>> getWikiList(Integer userIdx, String listType) {
-		int startRow = 0;
-		int endRow = 0;
-		if(listType.equals("recent")) {
-			startRow = 0;
-			endRow = 5;
-		} else {
-			startRow = 0;
-			endRow = 20;
-		}
-		return this.getMoreWikiList(userIdx, listType, startRow, endRow);
-	}
-	
-	/**
-	 * 대시보드 위키목록 펼치기 
-	 * @param userIdx
-	 * @param listType
-	 * @param startRow
-	 * @param endRow
-	 * @return
-	 */
-	public List<Map<String, String>> getMoreWikiList(Integer userIdx, String listType, Integer startRow, Integer endRow){
-		logger.debug("##userIdx : " + userIdx);
-		logger.debug("##listType : " + listType);
-		logger.debug("##startRow : " + startRow);
-		logger.debug("##endRow : " + endRow);
-		
-		return mainDao.getWikiList(userIdx, listType, startRow, endRow);
-	}
-
-	public int getAllSpaceCount() throws Throwable {
-		WeSpace weSpace = new WeSpace();
-		weSpace.setWe_use_yn("Y");
-
-		return entityService.getCountEntity(weSpace);
-	}
-
-	public int getAllWikiCount() throws Throwable {
-		WeWiki weWiki = new WeWiki();
-		weWiki.setWe_use_yn("Y");
-
-		return entityService.getCountEntity(weWiki);
-	}
-
-	/**
-	 * 최근 업데이트 목록 - 대시 보드 
-	 * @param startRow
-	 * @param endRow
-	 * @return
-	 */
-	public List<Map<String, String>> getUpdatedList(Integer viewerIdx, Integer startRow, Integer endRow) {
-		return mainDao.getUpdatedList(viewerIdx, startRow, endRow);
-	}
-
-	public List<Map<String, String>> getFavorList(Integer viewerIdx) {
-		return mainDao.getFavorList(viewerIdx);
-	}
-
-	public List<Map<String, String>> getAgreeList(Integer viewerIdx) {
-		return mainDao.getAgreeList(viewerIdx);
-	}
-
-	public List<Map<String, String>> getUserPointList() {
-		return mainDao.getUserPointList();
-	}
-
 	public List<Map<String, String>> getHomeWikiList(String listType) {
 		return mainDao.getHomeWikiList(listType);
 	}
@@ -169,15 +93,5 @@ public class MainService {
 		VisitCounter visitCounter = new VisitCounter(request);
 
 		return visitCounter.getAllVisitCountInfo();
-	}
-
-	/**
-	 * @param weUserIdx
-	 * @return
-	 */
-	public List<Map<String, String>> getMyNotiList(Integer weUserIdx, Integer startRow, Integer endRow) {
-		// 최근 한달로 조정해야 할 경우 아래 코드 추가 
-		// String month = DateUtil.getOffsetDate(SystemConst.SEACH_MONTH);
-		return mainDao.getMyNotiList(weUserIdx, startRow, endRow);
 	}
 }

@@ -54,18 +54,6 @@ public class SpaceDao extends AutowiredSqlSessionDaoSupport {
 		return userList;
 	}
 
-	@SuppressWarnings("unchecked")
-	public List<Map<String, String>> getRecentSpaceList(int userIdx, Integer startRow, Integer endRow) {
-		List<Map<String, String>> userList = null;
-		Map<String, Object> mapper = Maps.newHashMap();
-		mapper.put("userIdx", userIdx);
-		mapper.put("startRow", startRow);
-		mapper.put("endRow", endRow);
-		
-		userList = getSqlSession().selectList("SpaceManage.getRecentSpaceList", mapper);
-
-		return userList;
-	}
 	public List<Map<String, Object>> checkGroupIntoMe(int spaceIdx, int userIdx, String authorityType) {
 		List<Map<String, Object>> checkGroup = null;
 		Map<String, Object> mapper = Maps.newHashMap();

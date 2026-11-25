@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Anchor, AppShell, Button, Container, Group, Text, TextInput } from '@mantine/core';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { logout } from '../api/client';
 import { useMe } from '../api/me';
 
@@ -15,11 +15,11 @@ export function AppLayout() {
         <Container size="lg" h="100%">
           <Group h="100%" justify="space-between" wrap="nowrap">
             <Group gap="lg" wrap="nowrap">
-              <Anchor href="/dashboard" fw={700} c="dark" underline="never">
+              <Anchor component={Link} to="/dashboard" fw={700} c="dark" underline="never">
                 TAS Wiki
               </Anchor>
               <Group gap="md" wrap="nowrap" visibleFrom="sm" component="nav" aria-label="주 메뉴">
-                <Anchor href="/dashboard" size="sm">
+                <Anchor component={NavLink} to="/dashboard" size="sm">
                   대시보드
                 </Anchor>
                 <Anchor component={NavLink} to="/spaces" size="sm">

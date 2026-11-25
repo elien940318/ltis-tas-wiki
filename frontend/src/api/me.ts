@@ -52,3 +52,6 @@ export function useDeleteFavorite() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: meKeys.favorites }),
   });
 }
+
+/** 프로필 사진이 없을 때의 기본 그림(옛 화면과 같은 파일, 39) */
+export const DEFAULT_PROFILE_IMAGE = '/resource/glider/front/images/default_img.jpg';

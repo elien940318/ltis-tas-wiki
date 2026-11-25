@@ -23,6 +23,7 @@ bash sdd/99_toolchain/browser/run.sh lists     # 위키 목록 화면(34, 2026-1
 bash sdd/99_toolchain/browser/run.sh spaces    # 공간 보기 화면(35, 2026-11-25 R-019 9-2): 관리자가 비공개 공간(공간 만들기 API, 36 전에는 옛 POST)과 공간 1에 위키 맨 위 11개 + 하위 1개를 만듦 → 관리자 메인의 관리 버튼, 회원: /space → 목록 탭, 즐겨찾기 별 추가·해제, 위키 트리 10개·2페이지, 트리 → 보기 → 공간 링크, /space/1 → 정보, 옛 목록 주소 → 탭, 볼 수 없는 공간 403 → 가입 신청
 bash sdd/99_toolchain/browser/run.sh spacemanage  # 공간 관리 화면(36, 2026-11-25 R-019 9-2): /space/form → React 만들기(그룹 공개·구성원 수정), 설정에서 로고 올리기, 회원이 403 화면에서 가입 신청 → /space/joinManage/{공간} → 승인 → 회원이 그룹 공개 공간을 봄, 메인의 설정 버튼 → 이름 바꿔 저장, /space/{공간}/form → 설정
 bash sdd/99_toolchain/browser/run.sh board        # 공간 게시판(38, 2026-11-25 R-019 9-2): 관리자가 공간 1에 글·댓글(API), 회원이 /space/1/board → React 목록 → 글쓰기(본문의 태그는 글자로) → 보기(조회수 POST) → 댓글 쓰기·수정 → /space/1/board/{글}/form → 수정 → 관리자 글엔 수정·삭제 버튼 없음 → 내 글 삭제 → 메인의 게시판 버튼, /space/1/board/form → 쓰기
+bash sdd/99_toolchain/browser/run.sh dashboard    # 대시보드(39, 2026-11-25 R-019 9-3): 관리자가 공간 1에 위키 6개·공지, 구성원 공개 공간에 위키·글(API) → 회원 로그인 → /app/dashboard, 상자 7개, 비공개 것이 없음, 최근 위키 더 보기·접기, 위키 별 추가·해제, 작성자 이름 메뉴의 인맥 추가, 공지 → 게시판 보기, 로고 → 대시보드
 
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
 ```

@@ -9,67 +9,42 @@
  */
 package com.ltis.taswiki.web.main.controller;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Resource;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang.StringUtils;
-import com.ltis.taswiki.web.domain.FavorityType;
 import com.ltis.taswiki.web.main.service.MainService;
-import com.ltis.taswiki.web.space.service.SpaceService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.vo.WikiTagVo;
-import com.ltis.taswiki.web.wiki.common.service.CommonService;
-import com.ltis.taswiki.api.TagCountVo;
-import com.ltis.taswiki.web.system.SystemConst;
 import com.ltis.taswiki.web.wiki.list.LegacyRedirects;
-import com.ltis.taswiki.web.wiki.list.WikiListService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.ModelAndView;
 
 
 /**
- * @author bluepoet
+ * 첫 화면(/, 41에서 옮김), 검색·대시보드 옛 주소.
+ * 대시보드는 React(/app/dashboard, 39-dashboard-screen). 로그인 성공 기본 주소·헤더 로고·메뉴 "둘러보기"가 /dashboard를 쓴다.
  *
+ * @author bluepoet
  */
 
 @Controller
 public class MainController {
 	Logger logger = LoggerFactory.getLogger(this.getClass());
-	
-	public static final String wikiRecentType = "recent";
-	public static final String wikiAllType = "all";
-
-	@Resource(name = "spaceService")
-	private SpaceService spaceService;
 
 	@Resource(name = "mainService")
 	private MainService mainService;
 
-	@Resource(name = "wikiListService")
-	private WikiListService wikiListService;
 
-	@Resource(name = "commonService")
-	private CommonService commonService;
-	
-
-	
 	/**
 	 * 인덱스 - 최초 접근시 인스톨 여부 판단하여 인덱스로 리턴한다. 
 	 * @param loginUser
@@ -128,147 +103,10 @@ public class MainController {
 	public String searchResult(@RequestParam(value = "qry", required = false) String qry) {
 		return LegacyRedirects.search(qry);
 	}
-	
-	
-	/**
-	 * 대시 보드 
-	 * @param loginUser
-	 * @param model
-	 * @return
-	 * @throws Throwable
-	 */
+
+	/** 대시보드는 React(39-dashboard-screen, 데이터는 GET /api/dashboard…) */
 	@RequestMapping(value = "/dashboard", method = RequestMethod.GET)
-	public String main(@LoginUser MemberSessionVo loginUser, ModelMap model) throws Throwable {
-
-		// 최근에 생성된 공간 가져오기
-		List<Map<String, String>> recentSpaceList = spaceService.getRecentSpaceList(loginUser.getWeUserIdx(), 0, 5);
-
-		// 태그 구름: 키워드 화면(34)과 같은 기준(지금 리비전, 볼 수 있는 공간만, R-043·R-045), 많은 순 50개.
-		// 옛 TagService.getTagList는 공간 권한을 보지 않아 비공개 공간의 태그 이름이 보였다
-		List<WikiTagVo> tagVoList = new ArrayList<WikiTagVo>();
-		for (TagCountVo tag : wikiListService.tags(loginUser.getWeUserIdx())) {
-			if (tagVoList.size() >= SystemConst.TAG_MAX_SIZE) {
-				break;
-			}
-			WikiTagVo vo = new WikiTagVo();
-			vo.setWeTag(tag.getTag());
-			vo.setTagCnt(tag.getWikiCount());
-			tagVoList.add(vo);
-		}
-
-		// 내 활동내역 가져오기 -- 사용안함 
-		//List<Map<String, String>> myActionList = mainService.getMyActionList(loginUser.getWeUserIdx());
-		
-		// 내가 속한 공간 및 전체 오픈공간의 공지사항 가져오기 
-		List<Map<String, String>> myNotiList = mainService.getMyNotiList(loginUser.getWeUserIdx(), 0, 5);
-		
-
-		// 최근위키와 전체위키 가져오기
-		List<Map<String, String>> recentWikiList = mainService.getWikiList(loginUser.getWeUserIdx(), wikiRecentType);
-		List<Map<String, String>> allWikiList = mainService.getWikiList(loginUser.getWeUserIdx(), wikiAllType);
-
-		// 전체 공간과 위키갯수 가져오기
-		int allSpaceCount = mainService.getAllSpaceCount();
-		int allWikiCount = mainService.getAllWikiCount();
-
-		// 최근 업데이트 내역 가져오기
-		List<Map<String, String>> updatedList = mainService.getUpdatedList(loginUser.getWeUserIdx(), 0, 5);
-
-		// 랭킹 가져오기
-		List<Map<String, String>> favorList = mainService.getFavorList(loginUser.getWeUserIdx());
-		List<Map<String, String>> agreeList = mainService.getAgreeList(loginUser.getWeUserIdx());
-		List<Map<String, String>> userPointList = mainService.getUserPointList();
-
-		//model.addAttribute("myActionList", myActionList); // 내 활동 내역 사용안함 
-		
-		model.addAttribute("menuAttr", "default");		// 기본 메뉴 출력 
-		model.addAttribute("recentSpaceList", recentSpaceList);
-		model.addAttribute("myNotiList", myNotiList);
-		model.addAttribute("tagVoList", tagVoList);
-		model.addAttribute("recentWikiList", recentWikiList);
-		model.addAttribute("allWikiList", allWikiList);
-		model.addAttribute("allSpaceCount", allSpaceCount);
-		model.addAttribute("allWikiCount", allWikiCount);
-		model.addAttribute("updatedList", updatedList);
-		model.addAttribute("favorList", favorList);
-		model.addAttribute("agreeList", agreeList);
-		model.addAttribute("userPointList", userPointList);
-
-		return "/main/dashboard";
+	public String dashboard() {
+		return "redirect:/app/dashboard";
 	}
-
-	@RequestMapping(value = "/delFavorite", method = RequestMethod.POST)
-	@ResponseBody
-	public int delFavorite(@LoginUser MemberSessionVo loginUser,
-			@RequestParam(value = "spaceIdx", required = false) Integer spaceIdx,
-			@RequestParam(value = "wikiIdx", required = false) Integer wikiIdx,
-			@RequestParam(value = "favoriteType") String type) throws Throwable {
-		FavorityType favorType;
-		int addIdx;
-
-		if (StringUtils.equals(type, "SPACE")) {
-			favorType = FavorityType.SPACE;
-			addIdx = spaceIdx;
-		} else {
-			favorType = FavorityType.WIKI;
-			addIdx = wikiIdx;
-		}
-
-		int result = commonService.delFavorite(loginUser.getWeUserIdx(), favorType, addIdx);
-
-		return result;
-	}
-	
-	/**
-	 * 컨텐츠  더 보기 
-	 * @param wikiType
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
-	 */
-	@RequestMapping(value="/moreitem/{type}", method = RequestMethod.GET)
-	public ModelAndView moreItem(@PathVariable("type") String type, @LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		Map<String, Object> param = new HashMap<String, Object>();
-		
-		// R-043: 회원 번호는 요청 값(userIdx)이 아니라 로그인 세션에서 가져온다(남의 번호로 그 사람이 볼 수 있는 목록을 받지 못하게)
-		Integer userIdx = loginUser.getWeUserIdx();
-		Integer startRow = Integer.parseInt(request.getParameter("startRow"));
-		Integer endRow = Integer.parseInt(request.getParameter("endRow"));
-		List<Map<String, String>> recentList = null;
-		if(type != null) {
-			
-			if(type.equals("recent") || type.equals("all")) {
-				// 최근 위키 , 전체 위키 
-				recentList = mainService.getMoreWikiList(userIdx, type, startRow, endRow);
-			} else if(type.equals("space")) {
-				// 최근 공간 
-				recentList = spaceService.getRecentSpaceList(userIdx, startRow, endRow);
-			} else if(type.equals("notice")) {
-				// 공지사항 
-				recentList = mainService.getMyNotiList(userIdx, startRow, endRow);
-			} else if(type.equals("update")) {
-				// 최근 업데이트
-				recentList = mainService.getUpdatedList(userIdx, startRow, endRow);
-			} 
-			
-			if(recentList.size() == 0) {
-				param.put("result", "0");
-				param.put("recentList", null);
-				
-			} else {
-				param.put("result", "1");
-				param.put("recentList", recentList);
-			}
-		} else {
-			param.put("result", "-1");
-		}
-				
-		
-		modelAndView.setViewName("/main/dashboard");
-		return new ModelAndView("json_").addObject("param", param);
-		
-	}
-	
 }
