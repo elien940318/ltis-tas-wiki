@@ -6,7 +6,7 @@
 <!--[if gt IE 7]><!--> <html lang="ko"> <!--<![endif]-->
 <head>
 	<meta charset="utf-8">
-	<title>::Enterprise OpenSource Wiki – GLiDER™</title>
+	<title>TAS Wiki</title>
 	<link rel="stylesheet" href="/resource/glider/front/css/common.css">
 	<link rel="stylesheet" href="/resource/glider/front/css/main.css">
 	<link rel="stylesheet" href="/resource/glider/front/css/modal.css">

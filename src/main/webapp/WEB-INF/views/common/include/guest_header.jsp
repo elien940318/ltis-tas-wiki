@@ -3,26 +3,14 @@
 	<div class="main">
 		<div class="wrap-cont">
 			<h1>
-				<a href="/">GLiDERWiki</a>
+				<a href="/">TAS Wiki</a>
 			</h1>
 			<ul class="navi">
-				<li>
-					<a href="javascript:aboutWiki();">GLiDER™ Wiki</a>
-				</li>
 				<c:if test="${not loginUser.guest}"><%-- R-041: 메인은 로그인한 사용자만 --%>
-				<li class="bar"> | </li>
 				<li>
 					<a href="/dashboard">둘러보기</a>
 				</li>
 				</c:if>
-				<li class="bar"> | </li>
-				<li>
-					<a href="javascript:licensePolicy();">라이센스 정책</a>
-				</li>
-				<li class="bar"> | </li>
-				<li>
-					<a href="javascript:supportTech();">기술지원 및 교육</a>
-				</li>
 			</ul>
 		</div>
 	</div>

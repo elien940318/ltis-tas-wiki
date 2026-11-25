@@ -425,7 +425,7 @@ public class CommonServiceImpl implements CommonService {
 		html.append("<!DOCTYPE html>\n");
 		html.append("<html lang=\"ko\" xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"ko\">\n");
 		html.append("<head>\n");
-		html.append("<title>::Enterprise OpenSource Wiki – GLiDER™ </title>\n");
+		html.append("<title>TAS Wiki</title>\n");
 		html.append("<meta charset=\"utf-8\">\n");
 		html.append("<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n");
 		html.append("<meta http-equiv=\"Expires\" content=\"0\"/>\n");

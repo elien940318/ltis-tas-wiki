@@ -12,13 +12,11 @@ package com.ltis.taswiki.web.wiki.parser.controller;
 import java.io.FileOutputStream;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import net.sf.json.JSONArray;
 
 import com.ltis.taswiki.framework.exception.DBHandleException;
 import com.ltis.taswiki.framework.exception.ResourceNotFoundException;
@@ -30,21 +28,17 @@ import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WePoint;
 import com.ltis.taswiki.web.domain.WeSpace;
 import com.ltis.taswiki.web.domain.WeTemplate;
-import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.system.SystemConst;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.JsonResponse;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.JsonResponse.ResponseStatus;
-import com.ltis.taswiki.web.wiki.common.service.CommonService;
-import com.ltis.taswiki.web.wiki.parser.service.WikiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -64,17 +58,9 @@ public class TemplateController {
 	
 	Logger logger = LoggerFactory.getLogger(this.getClass());
 
-	@Autowired
-	private WikiService wikiService;
-
-	
 	@SuppressWarnings("rawtypes")
 	@Autowired
 	private EntityService entityService;
-
-	
-	@Autowired
-	private CommonService commonService;
 
 	// R-043: 등급 판정(isAdmin)
 	@Autowired
@@ -82,43 +68,24 @@ public class TemplateController {
 	
 	
 	/**
-	 * 위키 신규 페이지를 생성한다.
-	 *
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
+	 * 템플릿 화면은 React(34-wiki-list-screens, R-019 9-1). 옛 주소는 메뉴(we_menu)가 쓰므로 남겨 이동시킨다.
+	 * 옛 템플릿(GLIDER)은 사내 구축 때 변환기가 마크다운으로 바꾼다(R-017).
 	 */
-	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/template", method = RequestMethod.GET)
-	public String newForm(@LoginUser MemberSessionVo loginUser, @ModelAttribute("wikiForm") WeWiki wikiForm, Model model) throws Throwable {
-		
-
-		// 템플릿 정보 조회
-		WeTemplate temp = new WeTemplate();
-		temp.setWe_use_yn("Y");
-
-		List<WeTemplate> template = wikiService.getWeTemplateList(temp);
-
-
-		JSONArray jsonTemplate = null;
-		if (template != null) {
-			jsonTemplate = JSONArray.fromObject(template); // 리스트형태
-			// jsonTemplate =
-			// JSONObject.fromObject(JSONSerializer.toJSON(template)); // 오브젝트
-			// 형태
-			logger.debug("### jsonTemplate : " + jsonTemplate.toString());
-		} else {
-			jsonTemplate = null;
-		}
-
-		model.addAttribute("editMode", "template");
-		model.addAttribute("template", jsonTemplate);
-
-		return "/wiki/template/tempform";
+	public String newForm() {
+		return "redirect:/app/templates/new";
 	}
-	
+
+	@RequestMapping(value = "/template/list", method = RequestMethod.GET)
+	public String templateList() {
+		return "redirect:/app/templates";
+	}
+
+	@RequestMapping(value = "/template/view/{weTemplateIdx}", method = RequestMethod.GET)
+	public String view(@PathVariable("weTemplateIdx") Integer weTemplateIdx) {
+		return "redirect:/app/templates/" + weTemplateIdx;
+	}
+
 	
 	/**
 	 * 템플릿을 저장한다. 
@@ -188,61 +155,6 @@ public class TemplateController {
 	}
 	
 	
-	
-	/**
-	 * 템플릿 조회
-	 * @param loginUser
-	 * @param weTemplateIdx
-	 * @param model
-	 * @return
-	 * @throws Throwable
-	 */
-	@RequestMapping(value = "/template/view/{weTemplateIdx}", method = RequestMethod.GET)
-	public String view(@LoginUser MemberSessionVo loginUser, @PathVariable("weTemplateIdx") Integer weTemplateIdx, ModelMap model) throws Throwable {
-
-		logger.debug("###loginUser : " + loginUser.toString());
-
-		WeTemplate template = commonService.getTemplateByIdx(weTemplateIdx);
-
-		
-
-		//회원 닉네임검색
-		WeUser weuser = new WeUser();
-		weuser.setWe_user_idx(template.getWe_ins_user());
-		weuser = (WeUser) entityService.getRowEntity(weuser);
-
-		
-		model.addAttribute("userNick", weuser.getWe_user_nick());
-		model.addAttribute("template", template );
-
-		return "/wiki/template/view";
-
-	}
-	
-
-	/**
-	 * 템플릿 리스트 조회 
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
-	 */
-	@RequestMapping(value = "/template/list", method = RequestMethod.GET)
-	public ModelAndView templateList(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		// 템플릿 정보 조회
-		WeTemplate temp = new WeTemplate();
-		temp.setWe_use_yn("Y");
-		
-		List<WeTemplate> tempList = (List<WeTemplate>) wikiService.getWeTemplateList(temp);
-			
-				
-		modelAndView.addObject("tempList", tempList); 
-		modelAndView.addObject("templateSize", tempList.size());
-		modelAndView.setViewName("/wiki/template/list");
-		
-		return modelAndView;
-	}
 	
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/template/delete/{weTemplateIdx}", method = RequestMethod.POST)

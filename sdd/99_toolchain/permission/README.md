@@ -6,10 +6,10 @@
 |---|---|
 | `setup.sql` | 시험 데이터: 회원 3(조회만)·4(수정 가능)·5(권한 없음)는 회원 2(user@)를 복제(같은 비밀번호), 공간 2는 회원 2가 개설한 비공개 공간(조회·수정 `USER`), 회원 5의 가입 신청 |
 | `lib.sh` | `pc`(CSRF 토큰을 붙이는 curl), `login`, `q`(DB 조회) |
-| `read.sh` | 조회 경로 28개를 역할 5개(stranger·viewer·editor·owner·admin)로 부른 표 |
+| `read.sh` | 조회 경로 29개(2026-11-25 34: 지운 `/wiki/list/2` 행 뺌, 그 전 30개)를 역할 5개(stranger·viewer·editor·owner·admin)로 부른 표 |
 | `write.sh` | 변경 요청 84개(2026-11-25 R-016: 마크다운 위키 API 11개, 31에서 댓글·즐겨찾기·조회수·잠금 13개, 32에서 첨부·하위 글·리비전·템플릿 22개 추가). 권한 없는 역할로 먼저 보내 403·404를 확인하고, 권한 있는 역할로 성공을 확인한다. 끝에 DB 상태 |
-| `lists.sh` | 목록 화면·API 24개에 권한 없는 회원(stranger)에게 비공개 공간의 이름·제목이 나오는지(2026-11-24 R-019: `/api/me/favorites` 추가) |
-| `all.sh` | 백업으로 되돌리기 → `setup.sql` → 개설자로 위키·게시글·댓글·템플릿·즐겨찾기 만들기, 권한 없는 회원(stranger)의 비공개 공간·위키 즐겨찾기를 SQL로 넣기(즐겨찾기 뒤 권한을 잃은 경우) → 위 셋 → 백업으로 되돌리기 |
+| `lists.sh` | 목록 화면·API 25개에 권한 없는 회원(stranger)에게 비공개 공간의 이름·제목·태그가 나오는지(2026-11-24 R-019: `/api/me/favorites` 추가. 2026-11-25 34: 옛 목록 화면 `/search`·`/space/tag`·`/wiki/mywiki`·`/template/list`를 새 API `/api/me/wikis`·`/api/search/wikis`·`/api/tags`·`/api/tags/wikis`·`/api/markdown/templates`로 바꿈) |
+| `all.sh` | 백업으로 되돌리기 → `setup.sql` → 개설자로 위키·게시글·댓글·템플릿·즐겨찾기 만들기, 권한 없는 회원(stranger)의 비공개 공간·위키 즐겨찾기를 SQL로 넣기(즐겨찾기 뒤 권한을 잃은 경우) → 위 셋(목록 실측 앞에 비공개 공간의 마크다운 위키·태그 `r043mdwiki`·`r043mdtag`를 만들고 작성자를 stranger로 바꿔 둔다 = 권한을 잃은 공간의 내 글, 34) → 백업으로 되돌리기 |
 
 ## 실행
 앱을 띄운 상태에서 저장소 루트에서(Git Bash).

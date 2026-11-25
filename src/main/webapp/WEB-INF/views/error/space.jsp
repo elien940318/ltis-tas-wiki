@@ -10,7 +10,7 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-<title>::Enterprise OpenSource Wiki – GLiDER™ </title>
+<title>TAS Wiki</title>
 <script type="text/javascript">
 //<![CDATA[
 

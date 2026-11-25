@@ -9,7 +9,7 @@
 
 		<form action="/">
 			<div class="body-cont control">
-				<h3 class="tit-sec"><em>GLiDER Wiki</em> 페이지</h3>
+				<h3 class="tit-sec"><em>TAS Wiki</em> 페이지</h3>
 				<table id="diffList" class="history">
 					<colgroup>
 						<col style="width:40px;" />

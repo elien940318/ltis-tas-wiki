@@ -7,7 +7,6 @@ row(){ label=$1; shift; out=""; for r in stranger viewer editor owner admin; do 
 rowp(){ label=$1; shift; out=""; for r in stranger viewer editor owner admin; do c=$(pc $J/$r -o $J/body -w '%{http_code}' "$@"); out="$out $(printf '%8s' "$c:$(head -c 7 $J/body)")"; done; printf "%-48s%s\n" "$label" "$out"; }
 row "공간 메인 /space/main/2 (조회)" $B/space/main/2
 row "공간 정보 /space/2 (조회)" $B/space/2
-row "위키 목록 /wiki/list/2 (조회)" $B/wiki/list/2
 row "위키 보기 /wiki/W (조회)" $B/wiki/$W
 row "위키 PDF 화면 /wiki/pdf/W (조회)" $B/wiki/pdf/$W
 row "전체 화면 /wiki/fullscreen/W (조회)" $B/wiki/fullscreen/$W

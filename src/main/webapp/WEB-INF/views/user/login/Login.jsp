@@ -10,7 +10,7 @@
 		<div class="box" id="searchId" style="display:block">
 			<form:form id="loginForm" name="loginForm" action="/user/login" method="post">
 			<input type="hidden" name="spring-security-fail-redirect" value="/login?login_error=true" />
-			<div class="tit"><strong>GLiDER™ Wiki 로그인</strong></div>
+			<div class="tit"><strong>TAS Wiki 로그인</strong></div>
 			<div class="cont">
 				<div class="lab">회원 아이디를 입력하세요.</div>
 				<div class="row">

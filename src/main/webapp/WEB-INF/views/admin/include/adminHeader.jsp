@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
 <meta name="viewport" content="width=device-width">
-<title>GLiDERWiki™ Admin mode</title>
+<title>TAS Wiki 관리자</title>
 <link rel="stylesheet" href="/resource/glider/admin/css/admin.css" />
 <script src="http://html5shiv.googlecode.com/svn/trunk/html5.js"></script>
 <script type="text/javascript" charset="UTF-8"
@@ -24,7 +24,7 @@
 		<div class="main">
 			<div class="wrap-cont">
 				<h1>
-					<a href="/admin/index">GLiDERWiki™<span class="top">admin</span>
+					<a href="/admin/index">TAS Wiki<span class="top">admin</span>
 					</a>
 				</h1>
 				<ul class="navi">

@@ -77,7 +77,15 @@ export interface TemplateSummary {
   name: string;
   authorIdx: number | null;
   authorNick: string | null;
+  createdAt: string | null;
   canDelete: boolean;
+}
+
+export interface TemplateDetail {
+  templateIdx: number;
+  name: string;
+  markdown: string;
+  authorIdx: number | null;
 }
 
 export interface Revision {
@@ -145,7 +153,12 @@ export function useTemplates(enabled = true) {
 }
 
 export function getTemplate(templateIdx: number) {
-  return api.get<{ templateIdx: number; name: string; markdown: string }>(`/api/markdown/templates/${templateIdx}`);
+  return api.get<TemplateDetail>(`/api/markdown/templates/${templateIdx}`);
+}
+
+/** 템플릿 보기 화면(34) */
+export function useTemplate(templateIdx: number) {
+  return useQuery({ queryKey: [...wikiKeys.templates, templateIdx], queryFn: () => getTemplate(templateIdx) });
 }
 
 export function createTemplate(name: string, markdown: string) {

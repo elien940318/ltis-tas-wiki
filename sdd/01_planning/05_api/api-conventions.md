@@ -1,6 +1,6 @@
 # REST API 규칙 (현재 기준)
 
-최종 갱신: 2026-11-25 (R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
+최종 갱신: 2026-11-25 (R-019 9-1: 내 위키·검색·키워드 목록 API, 템플릿 목록에 작성일. 그 전 R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
 
 화면(JSP + jQuery, 2026-11-24 7단계부터 옮긴 화면은 React)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 
@@ -75,7 +75,11 @@
 | GET | `/api/wikis/{wikiIdx}/revisions` → `[{revision, title, format, editorIdx, editorNick, savedAt, reason, current}]` (새 것부터) | 위키 공간 조회 | — (2026-11-25 새, 32. JSP `/wiki/engine/{idx}` 대체) |
 | GET | `/api/wikis/{wikiIdx}/revisions/{revision}` → `{wikiIdx, revision, title, format, markdown?, html?}` (마크다운 리비전만 원문·HTML) | 위키 공간 조회 | — (2026-11-25 새, 32) |
 | POST | `/api/wikis/{wikiIdx}/revisions/{revision}/restore` `{baseRevision}` → `{wikiIdx, revision}` (그 리비전의 제목·원문으로 새 리비전, 태그는 지금 것. 409·403은 수정과 같음, 옛 형식 리비전은 400) | 위키 공간 수정 | — (2026-11-25 새, 32. JSP `/wiki/replace` 대체) |
-| GET | `/api/markdown/templates` → `[{templateIdx, name, authorIdx, authorNick, canDelete}]` (형식 `MARKDOWN`만) | 로그인 | — (2026-11-25 새, 32) |
+| GET | `/api/me/wikis` → `[{wikiIdx, spaceIdx, spaceName, title, format, revision, authorNick, viewCount, agreeCount, createdAt, updatedAt}]` (내가 만든 사용 중인 위키, 지금 볼 수 있는 공간의 것만, R-043) | 로그인 | — (2026-11-25 새, 34. JSP `/wiki/mywiki` 대체) |
+| GET | `/api/search/wikis?q=` → `{query, items:[위와 같은 항목], truncated}` (제목 또는 본문, 볼 수 있는 공간만, 제목에 있는 것 먼저, 최대 200건. 검색어는 앞뒤 공백을 빼고 1~100자, 아니면 400. `%`·`_`·`\`는 글자 그대로) | 로그인 | — (2026-11-25 새, 34. JSP `/search` 대체) |
+| GET | `/api/tags` → `[{tag, wikiCount}]` (지금 리비전에 붙은 태그, 볼 수 있는 공간의 사용 중인 위키만 셈, 많은 순 100개) | 로그인 | — (2026-11-25 새, 34. JSP `/space/tag` 대체) |
+| GET | `/api/tags/wikis?tag=` → `{query, items, truncated}` (태그가 지금 리비전에 붙은 위키, 최대 200건, 태그 1~100자) | 로그인 | — (2026-11-25 새, 34. JSP `/space/tag/{태그}` 대체) |
+| GET | `/api/markdown/templates` → `[{templateIdx, name, authorIdx, authorNick, createdAt, canDelete}]` (형식 `MARKDOWN`만) | 로그인 | — (2026-11-25 새, 32) |
 | GET | `/api/markdown/templates/{templateIdx}` → `{templateIdx, name, markdown, authorIdx}` | 로그인 | — (2026-11-25 새, 32) |
 | POST | `/api/markdown/templates` `{name(100자), markdown}` → `{templateIdx}` | 로그인 | — (2026-11-25 새, 32) |
 | DELETE | `/api/markdown/templates/{templateIdx}` (사용 N) | 작성자·등급 9 | — (2026-11-25 새, 32. JSP `/template/delete`와 같은 기준) |

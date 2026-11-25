@@ -9,6 +9,7 @@
  */
 package com.ltis.taswiki.web.main.controller;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,17 +20,17 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang.StringUtils;
-import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.web.domain.FavorityType;
-import com.ltis.taswiki.web.domain.WeSpace;
 import com.ltis.taswiki.web.main.service.MainService;
 import com.ltis.taswiki.web.space.service.SpaceService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.WikiTagVo;
-import com.ltis.taswiki.web.vo.WikiVo;
 import com.ltis.taswiki.web.wiki.common.service.CommonService;
-import com.ltis.taswiki.web.wiki.keyword.service.TagService;
+import com.ltis.taswiki.api.TagCountVo;
+import com.ltis.taswiki.web.system.SystemConst;
+import com.ltis.taswiki.web.wiki.list.LegacyRedirects;
+import com.ltis.taswiki.web.wiki.list.WikiListService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,8 +62,8 @@ public class MainController {
 	@Resource(name = "mainService")
 	private MainService mainService;
 
-	@Resource(name = "tagService")
-	private TagService tagService;
+	@Resource(name = "wikiListService")
+	private WikiListService wikiListService;
 
 	@Resource(name = "commonService")
 	private CommonService commonService;
@@ -121,40 +122,11 @@ public class MainController {
 	
 
 	/**
-	 * 검색 
-	 * @param request
-	 * @param response
-	 * @param modelAndView
-	 * @return
-	 * @throws Throwable
+	 * 검색 화면은 React(34-wiki-list-screens, 데이터는 GET /api/search/wikis). JSP 헤더의 검색창이 이 주소로 보낸다
 	 */
 	@RequestMapping(value = "/search", method = RequestMethod.GET)
-	public ModelAndView searchResult(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		String temp = StringUtil.strNull(request.getParameter("qry"));
-		//String wiki_text = new String( temp.getBytes("ISO-8859-1"),"UTF-8");
-		String wiki_text = temp;
-		logger.debug("#wiki_text :" + wiki_text);
-		
-		List<WikiVo> wikiList = null;
-		List<WeSpace> weSpaceList = null;
-		
-		if(!"".equals(wiki_text)) {
-			wikiList = commonService.getWikiSearchList(wiki_text, loginUser.getWeUserIdx());
-		}
-		
-		int wikiSize = 0;
-		if(wikiList != null) {
-			wikiSize = wikiList.size();
-		}
-		
-		weSpaceList = tagService.createSpaceListWithTag(wikiList);
-		
-		modelAndView.addObject("wikiList", wikiList);
-		modelAndView.addObject("wikiSize", wikiSize);
-		modelAndView.addObject("weSpaceList", weSpaceList);
-		modelAndView.addObject("wiki_text", wiki_text);
-		modelAndView.setViewName("/searchWiki");
-		return modelAndView;
+	public String searchResult(@RequestParam(value = "qry", required = false) String qry) {
+		return LegacyRedirects.search(qry);
 	}
 	
 	
@@ -171,8 +143,18 @@ public class MainController {
 		// 최근에 생성된 공간 가져오기
 		List<Map<String, String>> recentSpaceList = spaceService.getRecentSpaceList(loginUser.getWeUserIdx(), 0, 5);
 
-		// 최근 한달간의 Tag Cloud 목록을 조회한다.
-		List<WikiTagVo> tagVoList = tagService.getTagList();
+		// 태그 구름: 키워드 화면(34)과 같은 기준(지금 리비전, 볼 수 있는 공간만, R-043·R-045), 많은 순 50개.
+		// 옛 TagService.getTagList는 공간 권한을 보지 않아 비공개 공간의 태그 이름이 보였다
+		List<WikiTagVo> tagVoList = new ArrayList<WikiTagVo>();
+		for (TagCountVo tag : wikiListService.tags(loginUser.getWeUserIdx())) {
+			if (tagVoList.size() >= SystemConst.TAG_MAX_SIZE) {
+				break;
+			}
+			WikiTagVo vo = new WikiTagVo();
+			vo.setWeTag(tag.getTag());
+			vo.setTagCnt(tag.getWikiCount());
+			tagVoList.add(vo);
+		}
 
 		// 내 활동내역 가져오기 -- 사용안함 
 		//List<Map<String, String>> myActionList = mainService.getMyActionList(loginUser.getWeUserIdx());

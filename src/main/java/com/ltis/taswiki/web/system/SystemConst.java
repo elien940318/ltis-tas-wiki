@@ -48,5 +48,4 @@ public class SystemConst {
 	
 	public static final String CONFIG_NAME = "config.properties";
 	
-	public static final String SERVER_DOMAIN = "http://www.gliderwiki.org";
 }

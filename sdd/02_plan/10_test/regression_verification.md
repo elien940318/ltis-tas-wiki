@@ -27,7 +27,7 @@
 | F3 | 공감·즐겨찾기·인맥 추가 | `POST /api/wikis/{idx}/agree`(2026-11-23 R-022에서 DWR 대체), `/space/addFavorite`, `POST /user/addfriend`(2026-11-23 R-026에서 GET → POST) |
 | F4 | 공간 가입·초대 | `/space/joinRequest`, `/space/inviteRequest` |
 | F5 | 내 정보 화면 | `/user/profile`, `/user/action`, `/user/favorite`, `/user/connection`, `/user/myspace` (2026-11-22까지는 알림 목록이었으나 알림 제거로 항목을 바꿈. 2026-11-24 R-019: `/user/favorite`은 React `/app/favorites`로 이동, F18) |
-| F6 | 파일 업로드 | `/upload`, `/tempupload` |
+| F6 | 파일 업로드 | `/tempupload`(옛 편집기), `/api/uploads`(React, F19). 원본 시험 코드 `/upload`는 2026-11-25 R-049에서 지움(404가 정상) |
 | F7 | 관리자 시스템관리(접근 제어) | `/admin/filter` (2026-11-23: 메일 설정·테스트 메일은 R-033에서 제거. `/admin/mail`은 404가 정상. 정보관리 메뉴(패치·확장 기능·라이선스)와 `/service/*`는 R-042에서 제거, 404가 정상) |
 | F8 | 초기 관리자 자동 생성 (2026-11-23 R-023에서 웹 인스톨러를 대체. `/admin/install`은 404가 정상) | `InitialAdminCreator`: 사용자가 없는 DB + `TASWIKI_ADMIN_ID`·`TASWIKI_ADMIN_PASSWORD` → 1번 관리자 생성 → 로그인 |
 | F9 | 회원 가입과 관리자 승인 | `/registUser` → 승인 대기 로그인 거부 → 관리자 회원 상세(`GET /api/admin/users/{idx}`, 2026-11-23 R-022에서 DWR 대체) → `POST /admin/user/approve`(기본 그룹 가입, R-038) → 로그인 (2026-11-23 R-033에서 가입 인증 링크를 대체) |
@@ -42,6 +42,7 @@
 | F18 | React 화면 (2026-11-24 R-019) | 빌드에 화면 포함(WAR `app/`), 비로그인 `/app/**` → 로그인 → 원래 주소, `/user/favorite` → `/app/favorites`, 시작 파일 no-cache·자산 1년 캐시·SiteMesh 없음, `/api/me`·`/api/me/favorites`(camelCase, 권한 잃은 공간 제외), React 삭제의 CSRF, 비밀번호 변경 필요 회원 차단, Vite 개발 서버. `04_verify/10_test/README.md` "React 화면 확인", 화면은 `99_toolchain/browser` react |
 | F19 | 마크다운 위키 (2026-11-25 R-016) | (32) 첨부(저장 전 올린 사람만·저장 뒤 조회 권한, 남의 임시 첨부 400, HTML 첨부는 내려받기), 템플릿(옛 편집기 목록과 분리), 하위 글(글타래·순서·깊이), 리비전 목록·비교·되돌리기와 옛 리비전 주소 이동, HTML 저장(Mermaid SVG·이미지 data URI). (31) React 보기·작성·수정 화면: CodeMirror 입력·툴바, 미리보기, Mermaid SVG, 댓글·즐겨찾기·조회수, 옛 주소 이동, 잠금 문서 403, 다른 탭 저장 뒤 409 안내. (30) 렌더링(GFM·알림 블록·각주·Mermaid 코드 블록)과 새니타이저(XSS 입력 제거), 원문 그대로 저장(md5), 파생 데이터(제목·링크·각주·태그), 수정 리비전·백업 형식·409 충돌, 401·CSRF·400·404, 옛 형식 문서는 옛 편집기 그대로·마크다운 API 거부, 권한 행렬의 마크다운 API. `sdd/99_toolchain/markdown/api.sh`, `permission/all.sh`, `browser/run.sh markdown` |
 | F20 | 옛 위키 문서 변환기 (2026-11-25 R-017) | `converter/`: 단위 테스트(태그별 변환·이스케이프·표·목록·각주·그래프·앱 렌더러로 그린 결과), V5 미만 DB에서 멈춤, 옛 저장 경로로 만든 위키·리비전·템플릿의 `report`(DB 그대로)·`convert`(형식·원문 백업·조회 API html·옛 주소 이동)·다시 `convert`(0건)·`restore`(원문 md5)·고친 문서는 되돌리지 않음, V5 스키마. 렌더러·새니타이저(`MarkdownRenderer`·`MarkdownHtmlPolicy`)나 그 의존성을 바꿀 때, 옛 저장 경로를 바꿀 때. `sdd/99_toolchain/converter/run.sh build`, `check.sh` |
+| F21 | 위키 목록 화면·원본 홍보 자료 삭제 (2026-11-25 R-019 9-1·R-049) | React 내 위키(`/app/my/wikis`)·검색(`/app/search`, 제목+본문, LIKE 특수 문자 그대로)·키워드(`/app/tags`, 지금 리비전 기준)·템플릿(`/app/templates`) 화면과 API, 옛 주소 8개 이동(`/wiki/mywiki`, `/search?qry=`, `/space/tag`·`/space/tag/{태그}`, `/template`·`/template/list`·`/template/view/{idx}`), 지운 시험 주소 7개 404, 화면에 원본 홍보 문구·플러그인·DB 홍보 메뉴 없음(V6). `sdd/99_toolchain/wikilist/api.sh`, 브라우저 `lists` 단계. 공간 권한은 F16(`permission/lists.sh`) |
 
 ## 4. 데이터
 | ID | 항목 |

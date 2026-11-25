@@ -82,7 +82,7 @@ conv restore --wiki=$W; has $J/out.txt '건너뜀 위키 '"$W"'.*변환 뒤 고�
 ok "$(q "select we_wiki_format from we_wiki where we_wiki_idx=$W")" MARKDOWN "고친 위키는 마크다운 그대로"
 
 echo "== 스키마 검사"
-ok "$(q "select max(cast(version as unsigned)) from flyway_schema_history where success=1")" 5 "Flyway V5"
+ok "$(q "select count(*) from flyway_schema_history where version='5' and success=1")" 1 "Flyway V5 적용(변환기 전제, 34부터 V6도 있어 최신 버전이 아니라 V5 행을 본다)"
 ok "$(q "select group_concat(concat(table_name,'.',column_name,'=',data_type) order by table_name, column_name) from information_schema.columns where table_schema='glider' and column_name in ('WE_WIKI_TEXT','WE_WIKI_MARKUP','WE_TEMPLATE_TEXT','WE_TEMPLATE_MARKUP')")" \
   "we_template.WE_TEMPLATE_MARKUP=mediumtext,we_template.WE_TEMPLATE_TEXT=mediumtext,we_wiki.WE_WIKI_MARKUP=mediumtext,we_wiki.WE_WIKI_TEXT=mediumtext,we_wiki_bak.WE_WIKI_MARKUP=mediumtext,we_wiki_bak.WE_WIKI_TEXT=mediumtext" "본문 컬럼 MEDIUMTEXT"
 echo "끝: 위키 $W, 템플릿 $T. DB를 백업으로 되돌리세요"

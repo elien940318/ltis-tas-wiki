@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -74,9 +74,9 @@ async function login(page, id) {
     });
     let legacyWiki = '';
     await step('옛 편집기(수정 화면): 첨부 업로드 (jquery.form XHR multipart)', async () => {
-      await page.goto(B + '/wiki/list/1');
-      const href = await page.locator('a[href^="/wiki/"]').filter({ hasText: 'r026 csrf 확인' }).first().getAttribute('href');
-      legacyWiki = href.replace(/\D+/g, '');
+      // 2026-11-25(34): /wiki/list/{공간}을 지워 내 위키 API로 번호를 찾는다
+      const mine = await (await page.request.get(B + '/api/me/wikis')).json();
+      legacyWiki = String(mine.data.find(w => w.title === 'r026 csrf 확인').wikiIdx);
       await page.goto(B + '/wiki/edit/' + legacyWiki);
       await page.fill('#wikiEditor', 'r026 본문입니다(첨부)');
       const [res] = await Promise.all([waitRes(page, '/wiki/fileUpload'), page.setInputFiles('#file', PNG)]);
@@ -109,21 +109,7 @@ async function login(page, id) {
       console.log('     board/create: ' + res.status());
       await page.waitForLoadState();
     });
-    await step('템플릿 작성 (AJAX)', async () => {
-      await page.goto(B + '/template');
-      await page.fill('#we_wiki_title', 'r026 템플릿');
-      await page.fill('#wikiEditor', 'r026 템플릿 본문');
-      await page.click('#saveWiki');
-      const [res] = await Promise.all([waitRes(page, '/template/new/save'), okBtn(page)]);
-      console.log('     template/new/save: ' + res.status());
-    });
-    await step('템플릿 삭제 (GET → POST로 바꾼 곳)', async () => {
-      await page.goto(B + '/template/list');
-      const link = page.locator('a[name=deleteTemp]').first();
-      await link.click();
-      const [res] = await Promise.all([waitRes(page, '/template/delete/'), okBtn(page)]);
-      console.log('     template/delete: ' + res.status());
-    });
+    // 2026-11-25(34): 옛 템플릿 화면(/template, /template/list)은 React로 옮겨 lists 단계에서 본다
     await step('인맥 추가 (GET → POST, default 레이아웃 함수)', async () => {
       await page.goto(B + '/user/connection');
       await page.evaluate(() => addUserListInFriend(2));
@@ -464,6 +450,79 @@ async function login(page, id) {
       await page.waitForURL('**/app/wikis/' + wiki);
       await page.getByRole('heading', { level: 1, name: 'r016 브라우저 문서' }).waitFor();
       console.log('     ' + summary + ' / 되돌리기 ' + res.status() + ' → 리비전 ' + (await res.json()).data.revision);
+    });
+  }
+
+  if (phase === 'lists') {
+    // 34 (2026-11-25, R-019 9-1·R-049): 내 위키·검색·키워드·템플릿 React 화면, JSP 헤더 검색창 → React 검색, 옛 주소 이동, 하단 홍보 링크 없음
+    track(page, 'user');
+    let wiki = 0;
+    await step('로그인, JSP 하단·헤더에 원본 홍보 링크 없음', async () => {
+      await login(page, 'user@taswiki.local');
+      const html = await page.content();
+      const found = ['gliderwiki.org', 'GLiDER', '기술지원 및 교육', '라이센스 정책', 'OpenSource Team'].filter(w => html.includes(w));
+      if (found.length) throw new Error('홍보 문구: ' + found.join(', '));
+      console.log('     하단 링크 ' + JSON.stringify(await page.locator('footer a').allTextContents()));
+    });
+    await step('시험 문서(태그 r034 브라우저) 만들기 (React 작성 화면, API)', async () => {
+      const res = await page.evaluate(async () => {
+        const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+        const r = await fetch('/api/spaces/1/wikis', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token },
+          body: JSON.stringify({ title: 'r034 브라우저 회의록', markdown: '목록 화면 확인', tags: ['r034 브라우저'] }) });
+        return r.status + ' ' + (await r.text());
+      });
+      wiki = Number((res.match(/"wikiIdx":(\d+)/) || [])[1]);
+      console.log('     ' + res.slice(0, 80));
+    });
+    await step('JSP 헤더 검색창 → /search?qry= → React 검색 결과 → 보기', async () => {
+      await page.fill('#searchText input[name=qry]', '회의록');
+      await Promise.all([page.waitForURL('**/app/search?q=*'), page.press('#searchText input[name=qry]', 'Enter')]);
+      await page.getByText(/"회의록" 검색 결과/).waitFor();
+      await page.getByRole('link', { name: 'r034 브라우저 회의록' }).click();
+      await page.waitForURL('**/app/wikis/' + wiki);
+      await page.getByRole('heading', { name: 'r034 브라우저 회의록' }).first().waitFor();
+    });
+    await step('React 헤더 검색창 (화면 안 이동)', async () => {
+      await page.evaluate(() => { window.__noReload = true; });
+      await page.getByRole('textbox', { name: '검색어 입력' }).fill('목록 화면');
+      await page.getByRole('textbox', { name: '검색어 입력' }).press('Enter');
+      await page.getByRole('link', { name: 'r034 브라우저 회의록' }).waitFor();
+      console.log('     ' + page.url().replace(B, '') + ', 새로고침 없음 ' + (await page.evaluate(() => window.__noReload === true)));
+    });
+    await step('메뉴 /wiki/mywiki → React 내 위키 목록', async () => {
+      await page.goto(B + '/wiki/mywiki');
+      await page.waitForURL('**/app/my/wikis');
+      await page.getByRole('heading', { name: '내 위키 목록' }).waitFor();
+      await page.getByRole('link', { name: 'r034 브라우저 회의록' }).waitFor();
+    });
+    await step('키워드: /space/tag → React, 태그 고르기 → 그 태그의 위키', async () => {
+      await page.goto(B + '/space/tag');
+      await page.waitForURL('**/app/tags');
+      await page.getByText('r034 브라우저 (1)').click();
+      await page.getByRole('heading', { name: '"r034 브라우저" 키워드의 위키' }).waitFor();
+      await page.getByRole('link', { name: 'r034 브라우저 회의록' }).waitFor();
+      console.log('     ' + decodeURIComponent(page.url().replace(B, '')));
+    });
+    await step('템플릿: /template → React 작성, 저장 → 보기(서버가 그린 본문)', async () => {
+      await page.goto(B + '/template');
+      await page.waitForURL('**/app/templates/new');
+      await page.getByRole('textbox', { name: '템플릿 이름' }).fill('r034 브라우저 템플릿');
+      const editor = page.getByRole('textbox', { name: '본문(마크다운)' });
+      await editor.click();
+      await page.keyboard.type('## 안건\n\n- 하나');
+      await page.getByLabel('미리보기 영역').getByRole('heading', { name: '안건' }).waitFor();
+      const [res] = await Promise.all([waitRes(page, '/api/markdown/templates'), page.getByRole('button', { name: '저장' }).click()]);
+      console.log('     templates POST: ' + res.status());
+      await page.waitForURL(/\/app\/templates\/\d+$/);
+      await page.getByLabel('템플릿 본문').getByRole('heading', { name: '안건' }).waitFor();
+    });
+    await step('템플릿: /template/list → React 목록에서 삭제 (fetch DELETE, 확인 모달)', async () => {
+      await page.goto(B + '/template/list');
+      await page.waitForURL('**/app/templates');
+      await page.getByRole('button', { name: 'r034 브라우저 템플릿 삭제' }).click();
+      const [res] = await Promise.all([waitRes(page, '/api/markdown/templates/'), page.getByRole('button', { name: '지우기' }).click()]);
+      console.log('     templates DELETE: ' + res.status());
+      await page.getByRole('link', { name: 'r034 브라우저 템플릿' }).waitFor({ state: 'detached' });
     });
   }
 

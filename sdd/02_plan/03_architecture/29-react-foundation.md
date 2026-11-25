@@ -9,6 +9,7 @@
 | 작성일 | 2026-11-24 |
 | 구현 기록 | `03_build/03_architecture/29-react-foundation.md` |
 | 검증 기록 | `04_verify/03_architecture/29-react-foundation.md` |
+| 이후 변경 | `34-wiki-list-screens`(공통 레이아웃에 검색창과 내 위키·키워드·템플릿 메뉴) |
 
 ## 사용자 결정 (7장 미결 사항, 모두 2026-11-24)
 | 항목 | 결정 |

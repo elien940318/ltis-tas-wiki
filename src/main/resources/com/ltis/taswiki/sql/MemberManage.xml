@@ -58,6 +58,8 @@
 
 	<!-- 내 활동 내역 목록을 조회한다.  -->
 	<select id="MemberManage.getMyWikiLogAction" parameterType="memberSessionVo" resultType="wikiLogVo">
+	    <!-- 34(R-043): 지금 볼 수 있는 공간의 글만. 권한을 잃은 비공개 공간의 내 글 제목·공간 이름이 /user/action에 보였다 -->
+	    <bind name="viewerIdx" value="weUserIdx"/>
 	    select /* MemberManage.getMyWikiLogAction - 내 활동 내역 목록을 조회한다.  */
 		       b.we_space_idx 		as weSpaceIdx
 		     , b.we_wiki_idx 		as weWikiIdx
@@ -73,6 +75,7 @@
 			 from we_wiki b
 			where b.we_ins_user = #{weUserIdx}
 			and   b.we_use_yn = 'Y'
+			and   <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
 
 	</select>
 

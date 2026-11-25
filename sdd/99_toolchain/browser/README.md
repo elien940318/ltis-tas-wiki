@@ -11,7 +11,7 @@
 docker compose exec -T mysql mysqldump -uroot -ppass --single-transaction --default-character-set=utf8 glider > backup.sql
 
 bash sdd/99_toolchain/browser/run.sh join      # 비로그인: 가입 화면(아이디·닉네임 중복 확인, 가입 신청)
-bash sdd/99_toolchain/browser/run.sh main      # 관리자: 로그인, 옛 형식 위키 만들기(옛 저장 주소 AJAX)·옛 편집기 수정 화면의 첨부 업로드·저장(2026-11-25부터 새 문서 작성은 React), 프로필 사진·저장, 게시글, 템플릿 작성·삭제, 인맥 추가, 접근 제어 등록·삭제, 그룹 회원 추가, 관리자 화면 로그아웃·로그인
+bash sdd/99_toolchain/browser/run.sh main      # 관리자: 로그인, 옛 형식 위키 만들기(옛 저장 주소 AJAX)·옛 편집기 수정 화면의 첨부 업로드·저장(2026-11-25부터 새 문서 작성은 React), 프로필 사진·저장, 게시글, 인맥 추가(옛 템플릿 화면 시나리오는 2026-11-25 34에서 lists 단계로), 접근 제어 등록·삭제, 그룹 회원 추가, 관리자 화면 로그아웃·로그인
 
 # rest에는 main에서 만든 위키 번호와 join에서 가입한 회원 번호가 필요하다
 docker compose exec -T mysql mysql -uroot -ppass glider -N -e "select max(we_wiki_idx) from we_wiki where we_wiki_title like 'r026%'; select we_user_idx from we_user where we_user_id='r026@taswiki.test'"
@@ -19,6 +19,7 @@ bash sdd/99_toolchain/browser/run.sh rest WIKI=<위키 번호> NEWUSER=<회원 �
 bash sdd/99_toolchain/browser/run.sh account NEWUSER=<회원 번호>   # (rest 다음) 관리자 회원 상세의 비밀번호 초기화, 임시 비밀번호 로그인 → 변경 화면으로만 이동, 비밀번호 변경, 새 비밀번호 로그인 (2026-11-24 R-034)
 bash sdd/99_toolchain/browser/run.sh react     # React 화면(R-019): 로그인 → /user/favorite → /app/favorites, JSP AJAX로 넣은 즐겨찾기를 React에서 삭제(fetch + X-XSRF-TOKEN), 화면 안 이동·404, 로그아웃, 비로그인 접근 → 로그인 뒤 복귀 (2026-11-24)
 bash sdd/99_toolchain/browser/run.sh markdown  # React 위키 화면(R-016, 2026-11-25): /wiki/new/1 → React 작성, CodeMirror 입력·툴바(알림·Mermaid), 미리보기 Mermaid SVG, 저장 → 보기(표·알림·Mermaid, 원문 스크립트 실행 안 됨), 댓글 쓰기·수정, 즐겨찾기, 옛 주소 이동, 수정 → 리비전 2, 다른 탭이 먼저 저장하면 409 안내. 32: 첨부 올리기 → 이미지 표시·첨부 목록, HTML 저장 파일(SVG·data URI), 템플릿 저장·넣기·지우기, 하위 글, 옛 리비전 주소 → 비교·되돌리기
+bash sdd/99_toolchain/browser/run.sh lists     # 위키 목록 화면(34, 2026-11-25 R-019 9-1·R-049): JSP 하단·헤더에 원본 홍보 문구 없음, JSP 헤더 검색창 → /search?qry= → React 검색 → 보기, React 헤더 검색창(새로고침 없음), /wiki/mywiki → 내 위키, /space/tag → 키워드 고르기, /template → React 템플릿 작성(CodeMirror·미리보기) → 보기, /template/list → 목록에서 삭제
 
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
 ```
@@ -26,6 +27,7 @@ docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 gl
 - compose 프로젝트 이름이 달라 네트워크 이름이 `ltis-tas-wiki_default`가 아니면 `NET=<네트워크> bash .../run.sh ...`.
 - 판정 예(2026-11-24): join 3건, main 14건, rest 10건(R-019 실행 때 11건), account 6건, react 5건 모두 "403 또는 토큰 없음 0", 콘솔·페이지 오류 0. react는 앱이 화면 빌드를 포함해 떠 있어야 한다.
 - 판정 예(2026-11-25, 시드 DB에서 차례로): join 3건, main 15건, rest 10건, account 6건, react 5건, markdown 19건 모두 "403 또는 토큰 없음 0", 콘솔·페이지 오류 0. markdown 단계의 일부러 낸 409(충돌 시험)는 콘솔 오류에서 뺀다.
+- 판정 예(2026-11-25 34, 시드 DB): main 13건(옛 템플릿 작성·삭제 2건을 lists로 옮김), react 5건, markdown 33건, lists 7건 모두 "403 또는 토큰 없음 0", 콘솔·페이지 오류 0.
 - 개발 DB에 파일이 없는 프로필 사진(예전 시험 데이터)이 있으면 `/dashboard`에서 콘솔 오류(자원 404)가 난다. 시드 상태 DB에서 실행하면 없다.
 - main의 "인맥 추가"가 가끔 `page.goto: net::ERR_ABORTED`로 실패한다(앞 스텝 템플릿 삭제 뒤의 자동 이동과 겹침). 다시 실행하면 통과한다.
 

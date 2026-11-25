@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+  여러 공간을 가로지르는 위키 목록 (34-wiki-list-screens, R-019 9-1).
+  모든 쿼리에 SpaceManage.viewableSpace를 넣는다(R-043). 파라미터 viewerIdx는 로그인 세션의 회원 번호다.
+  WE_WIKI_FORMAT은 읽기만 한다(엔티티에 넣지 않는 컬럼, MarkdownWiki.xml 참고).
+-->
+<mapper namespace="WikiList">
+
+	<sql id="WikiList.itemColumns">
+		SELECT w.WE_WIKI_IDX       AS wikiIdx
+		     , w.WE_SPACE_IDX      AS spaceIdx
+		     , s.WE_SPACE_NAME     AS spaceName
+		     , w.WE_WIKI_TITLE     AS title
+		     , w.WE_WIKI_FORMAT    AS format
+		     , w.WE_WIKI_REVISION  AS revision
+		     , u.WE_USER_NICK      AS authorNick
+		     , w.WE_WIKI_VIEW_CNT  AS viewCount
+		     , w.WE_WIKI_AGREE     AS agreeCount
+		     , DATE_FORMAT(w.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		     , DATE_FORMAT(COALESCE(w.WE_UPD_DATE, w.WE_INS_DATE), '%Y-%m-%d %H:%i:%s') AS updatedAt
+		  FROM WE_WIKI w
+		  JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = w.WE_INS_USER
+		 WHERE w.WE_USE_YN = 'Y'
+		   AND s.WE_USE_YN = 'Y'
+		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+	</sql>
+
+	<!-- 내가 만든 위키 (옛 /wiki/mywiki, MemberManage.getMyWikiLogAction은 공간 권한을 보지 않았다) -->
+	<select id="WikiList.myWikis" parameterType="java.util.HashMap" resultType="com.ltis.taswiki.api.WikiListItemVo">
+		<include refid="WikiList.itemColumns"/>
+		   AND w.WE_INS_USER = #{viewerIdx}
+		 ORDER BY s.WE_SPACE_NAME, w.WE_SPACE_IDX, w.WE_WIKI_IDX DESC
+	</select>
+
+	<!-- 제목 또는 본문 검색. pattern은 LIKE 특수 문자를 이스케이프한 값(WikiListService.likePattern). 제목에 있는 것을 먼저 -->
+	<select id="WikiList.search" parameterType="java.util.HashMap" resultType="com.ltis.taswiki.api.WikiListItemVo">
+		<include refid="WikiList.itemColumns"/>
+		   AND (w.WE_WIKI_TITLE LIKE #{pattern} OR w.WE_WIKI_TEXT LIKE #{pattern})
+		 ORDER BY (w.WE_WIKI_TITLE LIKE #{pattern}) DESC, w.WE_WIKI_IDX DESC
+		 LIMIT #{limit}
+	</select>
+
+	<!-- 키워드 목록: 지금 리비전에 붙은 태그만, 볼 수 있는 공간의 사용 중인 위키만 센다(R-045) -->
+	<select id="WikiList.tags" parameterType="java.util.HashMap" resultType="com.ltis.taswiki.api.TagCountVo">
+		SELECT t.WE_TAG AS tag
+		     , COUNT(DISTINCT w.WE_WIKI_IDX) AS wikiCount
+		  FROM WE_WIKI_TAG t
+		  JOIN WE_WIKI w ON w.WE_WIKI_IDX = t.WE_WIKI_IDX AND w.WE_WIKI_REVISION = t.WE_WIKI_REVISION
+		  JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
+		 WHERE t.WE_USE_YN = 'Y'
+		   AND w.WE_USE_YN = 'Y'
+		   AND s.WE_USE_YN = 'Y'
+		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+		 GROUP BY t.WE_TAG
+		 ORDER BY wikiCount DESC, t.WE_TAG
+		 LIMIT #{limit}
+	</select>
+
+	<!-- 태그가 지금 리비전에 붙은 위키 -->
+	<select id="WikiList.tagWikis" parameterType="java.util.HashMap" resultType="com.ltis.taswiki.api.WikiListItemVo">
+		<include refid="WikiList.itemColumns"/>
+		   AND EXISTS (SELECT 1 FROM WE_WIKI_TAG t
+		                WHERE t.WE_WIKI_IDX = w.WE_WIKI_IDX
+		                  AND t.WE_WIKI_REVISION = w.WE_WIKI_REVISION
+		                  AND t.WE_USE_YN = 'Y'
+		                  AND t.WE_TAG = #{tag})
+		 ORDER BY w.WE_WIKI_IDX DESC
+		 LIMIT #{limit}
+	</select>
+
+</mapper>

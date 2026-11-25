@@ -488,7 +488,7 @@ pageContext.setAttribute("cr", "\r");
             popX     : 1,
             popY     : 1,
             hiddenId : "utilArea",
-			popTitle:"Enterprise OpenSource Wiki GLiDER™"
+			popTitle:"TAS Wiki"
 		});
 	}
 

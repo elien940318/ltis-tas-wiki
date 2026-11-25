@@ -4,7 +4,7 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns="http://www.w3.org/1999/xhtml" xml:lang="ko">
 <head>
-<title>::Enterprise OpenSource Wiki – GLiDER™</title>
+<title>TAS Wiki</title>
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta http-equiv="Expires" content="0" />

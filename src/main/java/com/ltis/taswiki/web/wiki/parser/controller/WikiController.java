@@ -22,7 +22,6 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.Writer;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -71,12 +70,10 @@ import com.ltis.taswiki.web.domain.WeWikiSummary;
 import com.ltis.taswiki.web.domain.WeWikiTag;
 import com.ltis.taswiki.web.system.SystemConst;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.user.service.UserActionService;
 import com.ltis.taswiki.web.vo.JsonResponse;
 import com.ltis.taswiki.web.vo.JsonResponse.ResponseStatus;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.TempUploadVo;
-import com.ltis.taswiki.web.vo.WikiLogVo;
 import com.ltis.taswiki.web.wiki.common.service.CommonService;
 import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiService;
 import com.ltis.taswiki.web.wiki.parser.service.WikiService;
@@ -118,8 +115,6 @@ public class WikiController {
 	@Autowired
 	private CommonService commonService;
 
-	@Autowired
-	private UserActionService userActionService;
 
 	@Value("#{config['file.maxSize']}")
 	String uploadMaxSize;
@@ -200,72 +195,12 @@ public class WikiController {
 	}
 
 	/**
-	 * 내가 작성한 위키 목록을 조회 한다.
-	 *
-	 * @param loginUser
-	 * @param model
-	 * @return
-	 * @throws Throwable
+	 * 내 위키 목록은 React(34-wiki-list-screens, 데이터는 GET /api/me/wikis). 옛 주소는 메뉴(we_menu)가 쓴다.
+	 * (공간별 위키 목록 /wiki/list/{공간}은 쓰이지 않아 지웠다, R-049)
 	 */
 	@RequestMapping(value = "/mywiki", method = RequestMethod.GET)
-	public String myWikiList(@LoginUser MemberSessionVo loginUser, Model model) throws Throwable {
-		// 사용자 위키 활동 내역 리스트 조회
-		List<WikiLogVo> wikiLogVoList = userActionService.getMyWikiLogAction(loginUser);
-
-		List<Integer> wikiSpaceIdxList = new ArrayList<Integer>();
-		// 조회해온 위키 로그 정보의 공간 인덱스를 중복 제거 한다.
-
-		if (wikiLogVoList != null) {
-			if (wikiLogVoList.size() > 0) {
-
-				for (int index = 0; index < wikiLogVoList.size(); index++) {
-					if (!wikiSpaceIdxList.contains(wikiLogVoList.get(index).getWeSpaceIdx())) {
-						wikiSpaceIdxList.add(wikiLogVoList.get(index).getWeSpaceIdx());
-					}
-				}
-			}
-		}
-
-		List<WikiLogVo> spaceInfoList = null;
-		logger.debug("## wikiSpaceIdxList : " + wikiSpaceIdxList.size());
-		logger.debug("## wikiSpaceIdxList : " + wikiSpaceIdxList.toString());
-		// TODOLIST 중복 제거된 공간 인덱스로 공간정보를 가져온다.
-
-		if (wikiSpaceIdxList != null) {
-			if (wikiSpaceIdxList.size() > 0) {
-				spaceInfoList = userActionService.getSpaceInfoByIdx(wikiSpaceIdxList);
-				wikiSpaceIdxList = null;
-			}
-		}
-
-		model.addAttribute("wikiLogVoList", wikiLogVoList);
-		model.addAttribute("spaceInfoList", spaceInfoList);
-
-		return "/wiki/mywiki";
-
-	}
-
-	/**
-	 * 위키 목록 조회 - 추후 공간 클릭시 위키 목록으로 이동 (사용안함)
-	 *
-	 * @param weWikiIdx
-	 * @param model
-	 * @return
-	 * @throws Throwable
-	 */
-	@RequestMapping(value = "/list/{spaceIdx}", method = RequestMethod.GET)
-	public String list(@PathVariable("spaceIdx") Integer spaceIdx, @LoginUser MemberSessionVo loginUser, Model model) throws Throwable {
-		spacePermissionService.requireView(loginUser, spaceIdx);
-
-		// 공간에 속한 위키 목록 조회함.
-
-		List<WeWiki> wikiList = wikiService.getWikiList(spaceIdx);
-
-		model.addAttribute("wikiList", wikiList);
-		model.addAttribute("spaceIdx", spaceIdx);
-
-		return "/wiki/list";
-
+	public String myWikiList() {
+		return "redirect:/app/my/wikis";
 	}
 
 	/**

@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
 <meta name="viewport" content="width=device-width">
-<title>GLiDERWiki™ Web Installer </title>
+<title>TAS Wiki 관리자</title>
 <link rel="stylesheet" href="/resource/glider/admin/css/install.css">
 <style type="text/css">
 #signup {
@@ -40,7 +40,7 @@
 <div id="signup" style="display: block; position: fixed; opacity: 1; z-index: 11000; left: 50%; margin-left: -202px; top: 150px;">
 	<div id="signup-ct">
 		<div id="signup-header" align="center">
-			<h2>GLiDER Wiki™ Admin Mode</h2>
+			<h2>TAS Wiki 관리자</h2>
 			<a class="modal_close" href="#"></a>
 		</div>
 

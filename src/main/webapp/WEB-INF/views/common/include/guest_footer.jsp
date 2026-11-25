@@ -3,6 +3,5 @@
 
 <footer class="footer">
 	<div class="wrap-cont">
-		<p class="copyright bluelink"><b>Copyright &copy; 2012 <a href="http://www.gliderwiki.org" target="_blank">GLiDERWiki™ OpenSource Team</a></b></p>
 	</div>
 </footer>

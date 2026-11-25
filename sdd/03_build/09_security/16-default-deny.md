@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-036 |
-| 이후 변경 | `18-guest-read-block`(비로그인 허용 경로 축소), `20-remove-remote-patch`(`/service/*` 삭제) |
+| 이후 변경 | `18-guest-read-block`(비로그인 허용 경로 축소), `20-remove-remote-patch`(`/service/*` 삭제), `34-wiki-list-screens`(`/sysinfo`·`/list` 주소와 보안 규칙 삭제) |
 | 계획 | `02_plan/09_security/16-default-deny.md` |
 | 검증 | `04_verify/09_security/16-default-deny.md` |
 | 구현일 | 2026-11-23 |

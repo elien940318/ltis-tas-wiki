@@ -5,7 +5,7 @@
 | 요구사항 | R-043 |
 | 계획 | `02_plan/09_security/23-space-permission.md` |
 | 검증 | `04_verify/09_security/23-space-permission.md` |
-| 이후 변경 | `24-spring-boot`(R-044 화면 오류 응답: GET 외 화면 요청의 레이아웃 없는 응답을 권한 거부·대상 없음에서 모든 예외로, 감싼 예외의 상태 코드), `27-bcrypt-account`(권한 행렬 시드 `setup.sql`에서 `WE_USER_KEY` 제거, 시드 SQL에 V2 스키마 변경), `29-react-foundation`(즐겨찾기 조회 `MemberManage.getMyFavorite*`에 `viewableSpace` 조각, 권한 행렬 `all.sh`에 권한 없는 회원의 즐겨찾기·`lists.sh`에 `/api/me/favorites`) |
+| 이후 변경 | `24-spring-boot`(R-044 화면 오류 응답: GET 외 화면 요청의 레이아웃 없는 응답을 권한 거부·대상 없음에서 모든 예외로, 감싼 예외의 상태 코드), `27-bcrypt-account`(권한 행렬 시드 `setup.sql`에서 `WE_USER_KEY` 제거, 시드 SQL에 V2 스키마 변경), `29-react-foundation`(즐겨찾기 조회 `MemberManage.getMyFavorite*`에 `viewableSpace` 조각, 권한 행렬 `all.sh`에 권한 없는 회원의 즐겨찾기·`lists.sh`에 `/api/me/favorites`), `34-wiki-list-screens`(키워드·검색·내 위키 목록을 공간 권한 조각을 넣은 새 API로 옮김, `/user/action` 쿼리(`getMyWikiLogAction`)와 대시보드 태그 구름에도 공간 권한, 권한 행렬 `lists.sh`·`all.sh`·`read.sh`) |
 | 구현일 | 2026-11-23 |
 
 ## 판정 (새로 추가)

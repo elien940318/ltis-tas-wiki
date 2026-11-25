@@ -2,38 +2,26 @@
     pageEncoding="UTF-8"
 %><%@ taglib prefix="decorator" uri="http://www.opensymphony.com/sitemesh/decorator"
 %><%@include file="/WEB-INF/views/common/include/tags.jspf"%>
-<c:set var="siteTitle">::Enterprise OpenSource Wiki – GLiDER™</c:set>
+<c:set var="siteTitle">TAS Wiki</c:set>
 
 <!DOCTYPE html>
 <html lang="ko" xmlns="http://www.w3.org/1999/xhtml" xml:lang="ko">
 <head>
-	<title>::Enterprise OpenSource Wiki – GLiDER™ </title>
+	<title>TAS Wiki</title>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
 	<meta http-equiv="Expires" content="0"/>
 	<meta http-equiv="Pragma" content="no-cache"/>
-	<meta name="Subject" content="GLiDER, OpenSource Wiki, OpenSource KMS, 한국형 오픈소스 위키, 협업툴, 지식정보공유툴 ">
-	<meta name="Title" content="OpenSource Wiki GLiDER, 한국형 오픈소스 위키  글라이더 ">
-	<meta name="Keywords" content="OpenSource, Wiki, Java, JSP, Spring, MySQL, HSQL, Enterprise OpenSource Wiki, KMS, 지식관리도구 , 지식정보공유">
-	<meta name="Author" content="GLiDERWiki™ OpenSource Team">
-	<meta name="Classification" content=" Wiki, Java, JSP, Spring, MySQL, HSQL, KMS">
-	<meta name="Author-Date(Date)" content="2012.10.1">
-	<meta name="Location" content="Seoul, KOREA, South KOREA">
-	<meta name="Distribution" content="GLiDERWiki™ OpenSource Team">
-	<meta name="Copyright" content="GLiDERWiki™ OpenSource Team">
-	<meta name="robots" content="index,follow" />
 	<c:choose>
 	<c:when test="${empty title }">
 	<meta property="og:title" content="${fn:escapeXml(siteTitle)}" />
-	<meta name="description" content="Enterprise OpenSource WIKI - KMS Platform for collaboration" />
+	<meta name="description" content="TAS Wiki" />
 	</c:when>
 	<c:otherwise>
 	<meta property="og:title" content="${fn:escapeXml(title)}" />
 	<meta name="description" content="${htmlContent }" />
 	</c:otherwise>
 	</c:choose>
-	<meta property="og:site_name" content="GLiDER Wiki" />
-	<meta property="og:image" content="http://www.gliderwiki.org/resource/glider/front/images/bg-cont.png" />
 	
 	<link rel="stylesheet" href="/resource/glider/front/css/common.css">
 	<link rel="stylesheet" href="/resource/glider/front/css/modal.css">

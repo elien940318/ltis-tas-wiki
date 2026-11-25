@@ -22,8 +22,8 @@ mvnc -q -DskipTests package; echo "mvn exit=$?"
 ```bash
 mvnc test | grep -E "Tests run:|FAIL|BUILD"
 ```
-판정 (2026-11-25, `32-markdown-wiki-extras` 기준선): 자바 `Tests run: 79, Failures: 0, Errors: 0, Skipped: 0`, 화면(Vitest) `Test Files  7 passed (7)`·`Tests  39 passed (39)`, `BUILD SUCCESS`.
-- 테스트 클래스: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3), `SpacePermissionServiceTest`(9), `GliderwikiHandlerExceptionResolverTest`(5), `V2__bcrypt_passwordsTest`(4), `PasswordServiceTest`(5), `PasswordChangeRequiredInterceptorTest`(6), `RememberMeKeyTest`(2), `MeApiVoTest`(3), `FrontendControllerTest`(2), `MarkdownRendererTest`(10), `WikiDraftTest`(3), `WikiCommentServiceTest`(3), `MarkdownFileServiceTest`(7) — 21개. 모두 테스트 대상 클래스와 같은 패키지에 있다.
+판정 (2026-11-25, `34-wiki-list-screens` 기준선): 자바 `Tests run: 83, Failures: 0, Errors: 0, Skipped: 0`, 화면(Vitest) `Test Files  8 passed (8)`·`Tests  46 passed (46)`, `BUILD SUCCESS`. (32 기준선: 자바 79, 화면 7파일·39건)
+- 테스트 클래스: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `SpaceServiceTest`(1), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3), `SpacePermissionServiceTest`(9), `GliderwikiHandlerExceptionResolverTest`(5), `V2__bcrypt_passwordsTest`(4), `PasswordServiceTest`(5), `PasswordChangeRequiredInterceptorTest`(6), `RememberMeKeyTest`(2), `MeApiVoTest`(3), `FrontendControllerTest`(2), `MarkdownRendererTest`(10), `WikiDraftTest`(3), `WikiCommentServiceTest`(3), `MarkdownFileServiceTest`(7), `WikiListServiceTest`(4) — 22개. 모두 테스트 대상 클래스와 같은 패키지에 있다.
 - 화면 테스트 7개(`frontend/src`): `api/client.test.ts`(8: CSRF 헤더, 오류 해석, 401·비밀번호 변경 이동, 로그아웃), `pages/FavoritesPage.test.tsx`(4: 목록·링크, 빈 목록, 삭제 확인 → DELETE + CSRF → 다시 조회, 조회 실패 안내), `markdown/markdownCommands.test.ts`(7: 툴바 명령·첨부 문법), `markdown/MarkdownView.test.tsx`(2: 서버 html, Mermaid 블록 그림·오류 안내), `markdown/lineDiff.test.ts`(5: 리비전 줄 비교), `markdown/exportHtml.test.ts`(3: HTML 저장), `pages/WikiPages.test.tsx`(10: 보기·옛 형식 이동·수정 저장·409 안내·작성, 32에서 첨부·하위 글·템플릿·보기 링크·리비전 비교와 되돌리기. 편집기는 글상자로 바꿔 시험). `mvn test`의 `test` 단계에서 `npm test`로 돈다(`-DskipTests`·`-Dskip.frontend=true`면 건너뜀).
 - **테스트가 하나라도 실패하면 빌드가 실패한다**(`BUILD FAILURE`, exit 1). 실패를 무시하는 설정은 없다.
 - 테스트는 DB·네트워크 없이 돈다(Mockito, 순수 단위 테스트). `src/test`에 `main` 프로그램이나 `@Ignore`를 두지 않는다.
@@ -239,6 +239,17 @@ docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 gl
 ```
 판정(2026-11-25): 단위 테스트 실패 0(`GliderToMarkdownTest` 13), `check.sh`의 `!!` 없음.
 - **V5보다 앞의 백업을 V5 뒤에 되돌리지 않는다.** `mysqldump` 백업은 자기 안의 테이블만 지우고 다시 만들어서 `WE_GLIDER_BACKUP`이 남고, 다음 기동 때 V5가 "이미 있음"으로 실패한다(2026-11-25 겪음). 그렇게 됐으면 `DROP TABLE WE_GLIDER_BACKUP`과 `DELETE FROM flyway_schema_history WHERE version='5' AND success=0` 뒤 다시 띄운다.
+
+## 위키 목록 화면 확인 (F21, 2026-11-25 R-019 9-1·R-049)
+React 내 위키·검색·키워드·템플릿의 API, 옛 주소 이동, 지운 시험 주소, 원본 홍보 자료 삭제를 curl로 본다. 개발 DB(공간 1)에 위키·템플릿을 만들므로 백업 뒤 실행한다. 비공개 공간의 제목·태그가 새 API에 나오지 않는지는 F16(`permission/lists.sh`), 화면 동작은 브라우저 `lists` 단계.
+```bash
+docker compose exec -T mysql mysqldump -uroot -ppass --single-transaction --default-character-set=utf8 glider > backup.sql
+bash sdd/99_toolchain/wikilist/api.sh | tee f21.txt
+grep -c "^OK" f21.txt; grep "^!!" f21.txt
+bash sdd/99_toolchain/browser/run.sh lists
+docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
+```
+판정(2026-11-25, 34): `api.sh` `OK` 74·`!!` 없음, 브라우저 `lists` FAIL 0·"403 또는 토큰 없음 0"·콘솔 오류 0.
 
 ## 초기 관리자 확인 (F8)
 

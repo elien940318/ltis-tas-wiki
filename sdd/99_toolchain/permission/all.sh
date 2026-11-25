@@ -30,6 +30,11 @@ echo "데이터: wiki=$W bbs=$BBS wikiComment=$WC bbsComment=$BC join=$SJ $(q "s
 echo; echo "######## 조회 행렬"; bash "$D/read.sh"
 echo; echo "######## 변경 행렬"; bash "$D/write.sh"
 q "delete from we_space_user where we_user_idx=5; update we_space_join set we_join_status='REQUEST' where we_space_join_idx=$SJ"
+# 34: 비공개 공간의 마크다운 위키(태그 r043mdtag)를 만들고 작성자를 stranger(5)로 바꾼다 = 권한을 잃은 공간의 내 글.
+#     새 목록 API(/api/me/wikis·검색·키워드)에 제목·태그가 나오면 안 된다(옛 /wiki/mywiki 쿼리는 공간 권한을 보지 않았다)
+pc $J/owner -o /dev/null -H 'Content-Type: application/json' -d '{"title":"r043mdwiki","markdown":"r043private body","tags":["r043mdtag"]}' $B/api/spaces/2/wikis
+q "update we_wiki set we_ins_user=5 where we_wiki_title='r043mdwiki'"
+echo "데이터(34): mdwiki=$(q "select max(we_wiki_idx) from we_wiki where we_wiki_title='r043mdwiki'") $(q "select concat('mdtag=',count(*)) from we_wiki_tag where we_tag='r043mdtag' and we_use_yn='Y'")"
 echo; echo "######## 목록 실측 (stranger에 비공개 이름·제목이 없어야 함)"; bash "$D/lists.sh"
 # 끝나면 백업으로 되돌린다(시험 회원·공간·위키 없음)
 MSYS_NO_PATHCONV=1 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < "$(cygpath -w "$1" 2>/dev/null || echo "$1")" 2>/dev/null

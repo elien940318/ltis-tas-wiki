@@ -8,7 +8,7 @@
 | 작성일 | 2026-11-23 |
 | 구현 기록 | `03_build/09_security/22-csrf.md` |
 | 검증 기록 | `04_verify/09_security/22-csrf.md` |
-| 이후 변경 | `24-spring-boot`(R-044 화면 오류 응답: POST 전용 주소의 GET이 404 대신 405·400) |
+| 이후 변경 | `24-spring-boot`(R-044 화면 오류 응답: POST 전용 주소의 GET이 404 대신 405·400), `34-wiki-list-screens`(`sysinfo.jsp` 삭제, 브라우저 도구 `main` 단계의 옛 템플릿 화면 시나리오를 지우고 `lists` 단계 추가) |
 
 ## 배경
 Security 5.7은 CSRF 보호를 기본으로 켠다. R-015(4단계 플랫폼 교체)에서는 원인을 좁히려고 `<csrf disabled="true" />`로 꺼 두었다. 지금은 로그인한 사용자가 다른 사이트를 열기만 해도 그 사이트가 이 위키로 POST를 보내 글 저장·삭제·관리자 작업을 대신 실행할 수 있다.

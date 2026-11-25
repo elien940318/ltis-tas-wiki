@@ -221,6 +221,7 @@
 		     , t.WE_TEMPLATE_NAME AS name
 		     , t.WE_INS_USER      AS authorIdx
 		     , u.WE_USER_NICK     AS authorNick
+		     , DATE_FORMAT(t.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
 		  FROM WE_TEMPLATE t
 		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = t.WE_INS_USER
 		 WHERE t.WE_USE_YN = 'Y'

@@ -6,6 +6,10 @@ import { Navigate, Route, Routes } from 'react-router';
 import { ApiError } from './api/client';
 import { AppLayout } from './layout/AppLayout';
 import { FavoritesPage } from './pages/FavoritesPage';
+import { MyWikisPage } from './pages/MyWikisPage';
+import { SearchPage } from './pages/SearchPage';
+import { TagsPage } from './pages/TagsPage';
+import { TemplateViewPage, TemplatesPage } from './pages/TemplatesPage';
 import { WikiViewPage } from './pages/WikiViewPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -26,6 +30,7 @@ export function createQueryClient() {
 const WikiEditPage = lazy(() => import('./pages/WikiEditPage').then((m) => ({ default: m.WikiEditPage })));
 const WikiNewPage = lazy(() => import('./pages/WikiEditPage').then((m) => ({ default: m.WikiNewPage })));
 const WikiRevisionsPage = lazy(() => import('./pages/WikiRevisionsPage').then((m) => ({ default: m.WikiRevisionsPage })));
+const TemplateNewPage = lazy(() => import('./pages/TemplateNewPage').then((m) => ({ default: m.TemplateNewPage })));
 
 const loading = <Loader aria-label="불러오는 중" />;
 
@@ -40,6 +45,12 @@ export function AppRoutes() {
         <Route path="wikis/:wikiIdx/edit" element={<Suspense fallback={loading}><WikiEditPage /></Suspense>} />
         <Route path="wikis/:wikiIdx/revisions" element={<Suspense fallback={loading}><WikiRevisionsPage /></Suspense>} />
         <Route path="spaces/:spaceIdx/wikis/new" element={<Suspense fallback={loading}><WikiNewPage /></Suspense>} />
+        <Route path="my/wikis" element={<MyWikisPage />} />
+        <Route path="search" element={<SearchPage />} />
+        <Route path="tags" element={<TagsPage />} />
+        <Route path="templates" element={<TemplatesPage />} />
+        <Route path="templates/new" element={<Suspense fallback={loading}><TemplateNewPage /></Suspense>} />
+        <Route path="templates/:templateIdx" element={<TemplateViewPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -7,6 +7,7 @@
 | 계획 | `02_plan/03_architecture/29-react-foundation.md` |
 | 검증 | `04_verify/03_architecture/29-react-foundation.md` |
 | 날짜 | 2026-11-24 |
+| 이후 변경 | `34-wiki-list-screens`(공통 레이아웃에 검색창과 내 위키·키워드·템플릿 메뉴) |
 
 ## 결과 요약
 React 화면을 별도 서버 없이 Spring Boot 앱에 묶었다. `mvn package` 한 번에 `frontend/`(Vite)가 빌드되어 WAR의 `/app/`에 들어가고, 앱이 같은 주소·포트에서 내려 준다(CORS 없음, 세션·CSRF·보안 규칙 그대로). 첫 화면으로 "내 즐겨찾기"를 옮겼다(`/user/favorite` → `/app/favorites`). 조사에서 찾은 즐겨찾기 쿼리의 공간 권한 누락(R-043)을 고쳤다. 화면 개발은 PC의 Vite 개발 서버로 한다.

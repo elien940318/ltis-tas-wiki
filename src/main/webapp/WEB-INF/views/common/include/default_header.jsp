@@ -3,7 +3,7 @@
 <header class="header" role="banner">
 <div class="main">
 	<div class="wrap-cont">
-		<h1><a href="/dashboard" title="home">GLiDERWiki</a></h1>
+		<h1><a href="/dashboard" title="home">TAS Wiki</a></h1>
 
 		<div class="search-global">
 			<h2 class="ir">검색</h2>
@@ -35,9 +35,6 @@
 
 <js:scripts>
 <script type="text/javascript" src="/resource/libs/jquery/jquery.form.js"></script>
-<script type="text/javascript" src="/resource/libs/plugin/jquery-about-glider.js"></script>
-<script type="text/javascript" src="/resource/libs/plugin/jquery-glider-license.js"></script>
-<script type="text/javascript" src="/resource/libs/plugin/jquery-glider-support.js"></script>
 <script type="text/javascript" src="/resource/libs/plugin/jquery-markup-layer.js"></script>
 
 <script type="text/javascript">
@@ -59,26 +56,6 @@
 		    });
 		});
 
-		/**
-		 * 글라이더 위키에 대하여
-		 */
-		$("#aboutWiki").bind("click", function() {
-			$.about_glider();
-		});
-
-		/**
-		 * 라이센스 정책
-		 */
-		$("#licensePolicy").bind("click", function() {
-			$.glider_license();
-		});
-
-		/**
-		 * 기술지원 및 교육
-		 */
-		$("#support").bind("click", function() {
-			$.glider_support();
-		});
 
 
 		// 서브 메뉴를 닫는다.

@@ -141,7 +141,7 @@ T=$(sed -n 's/.*"templateIdx":\([0-9]*\).*/\1/p' $J/t)
 ok "$(q "select concat(we_template_format,' ',we_use_yn) from we_template where we_template_idx=$T")" "MARKDOWN Y" "형식 MARKDOWN"
 curl -s -b $U $B/api/markdown/templates > $J/tl; has $J/tl '"name":"r016 회의록"' "목록"; has $J/tl '"canDelete":true' "자기 템플릿은 지울 수 있음"
 curl -s -b $U $B/api/markdown/templates/$T > $J/tg; has $J/tg '"markdown":"## 참석자' "원문"
-curl -s -b $U -o $J/legacy $B/template/list; has $J/legacy "template" "옛 템플릿 목록 화면"; hasnt $J/legacy 'r016 회의록' "옛 편집기 템플릿 목록에 없음"
+curl -s -b $U -o /dev/null -w "%{http_code} %{redirect_url}" $B/template/list > $J/code; ok "$(cat $J/code)" "302 $B/app/templates" "옛 템플릿 목록 주소 → React(34)"
 pc $A -o /dev/null -w '%{http_code}' -X DELETE $B/api/markdown/templates/$T > $J/code; ok "$(cat $J/code)" 200 "관리자는 지울 수 있음"
 curl -s -b $U -o /dev/null -w '%{http_code}' $B/api/markdown/templates/$T > $J/code; ok "$(cat $J/code)" 404 "지운 템플릿"
 
