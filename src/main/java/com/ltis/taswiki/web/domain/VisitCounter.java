@@ -65,9 +65,11 @@ public class VisitCounter {
 
 		File visitCacheFile = getVisitCacheFile();
 
-		if (visitCacheFile != null) {
-			checkVisitSessionFile();
+		// 41: 파일이 없으면(이 파일을 만들던 설치기를 R-023에서 지웠다) 오늘 0부터 세고 파일을 만든다. 전에는 아무것도 세지 않았다
+		if (visitCacheFile == null) {
+			this.pastVisitDate = dateFormat(new Date());
 		}
+		checkVisitSessionFile();
 
 		createVisitResultData(result);
 

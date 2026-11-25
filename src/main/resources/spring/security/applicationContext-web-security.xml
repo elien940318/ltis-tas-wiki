@@ -23,7 +23,10 @@
 		<intercept-url pattern="/resource/data/**" access="hasRole('ROLE_USER') and leastLevel(9)" />
 
 		<!-- REST API (R-022, sdd/01_planning/05_api/api-conventions.md). 먼저 맞는 규칙이 적용된다 -->
+		<!-- 로그인 전 계정 API(41): 아이디 찾기, 로그인 화면 통계, 가입 -->
 		<intercept-url pattern="/api/account/find-id" method="POST" access="permitAll" />
+		<intercept-url pattern="/api/account/home" method="GET" access="permitAll" />
+		<intercept-url pattern="/api/account/join" method="POST" access="permitAll" />
 		<intercept-url pattern="/api/admin/**" access="hasRole('ROLE_USER') and leastLevel(9)" />
 		<intercept-url pattern="/api/**" access="hasRole('ROLE_USER')" />
 		
@@ -43,14 +46,15 @@
 		<!-- R-015 5단계: Docker 헬스 체크(actuator). health 외의 끝점은 application.yml에서 끈다 -->
 		<intercept-url pattern="/actuator/health" method="GET" access="permitAll" />
 
-		<!-- 로그인·가입 (비로그인) -->
+		<!-- 로그인·가입 (비로그인). 41-login-join-screens(2026-11-26): 화면은 React다. /·/index·/join은 그 화면으로 이동만 한다.
+		     React 화면 파일(/app/assets/**)은 모두 연다(사용자 결정: 데이터·비밀 값이 없고 API는 로그인이 필요하다).
+		     다른 /app 화면은 아래 /** 규칙(로그인 필요)을 따른다 -->
 		<intercept-url pattern="/" access="permitAll" />
 		<intercept-url pattern="/index" method="GET" access="permitAll" />
-		<intercept-url pattern="/login" access="permitAll" />
 		<intercept-url pattern="/join" method="GET" access="permitAll" />
-		<intercept-url pattern="/registUser" method="POST" access="permitAll" />
-		<intercept-url pattern="/checkUesrId" method="POST" access="permitAll" />
-		<intercept-url pattern="/checkUesrNick" method="POST" access="permitAll" />
+		<intercept-url pattern="/app/login" method="GET" access="permitAll" />
+		<intercept-url pattern="/app/join" method="GET" access="permitAll" />
+		<intercept-url pattern="/app/assets/**" method="GET" access="permitAll" />
 		<intercept-url pattern="/favicon.ico" access="permitAll" />
 
 

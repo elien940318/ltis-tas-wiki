@@ -11,7 +11,6 @@ package com.ltis.taswiki.web.login.service;
 
 
 import com.ltis.taswiki.web.domain.WeUser;
-import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 
@@ -52,13 +51,13 @@ public interface LoginService {
 	int registUser(WeUser weUser) throws Throwable;
 
 	/**
-	 * 사용자의 아이디를 찾아온다.
+	 * 아이디 찾기(41): 닉네임·비밀번호가 맞으면 가린 아이디, 아니면 null(어느 쪽이 틀렸는지 알리지 않는다)
 	 * @param userPassword
 	 * @param userName
 	 * @return
 	 * @throws Throwable
 	 */
-	BaseObjectBean findUserId(String userPassword, String userNick) throws Throwable;
+	String findUserId(String userPassword, String userNick) throws Throwable;
 
 
 	/**

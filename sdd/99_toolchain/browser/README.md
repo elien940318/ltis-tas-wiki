@@ -10,12 +10,12 @@
 ```bash
 docker compose exec -T mysql mysqldump -uroot -ppass --single-transaction --default-character-set=utf8 glider > backup.sql
 
-bash sdd/99_toolchain/browser/run.sh join      # 비로그인: 가입 화면(아이디·닉네임 중복 확인, 가입 신청)
+bash sdd/99_toolchain/browser/run.sh join      # 비로그인(41, 2026-11-26 React): / → /app/login(통계), 다른 화면은 로그인 화면으로, /join → React 가입(POST /api/account/join), 같은 닉네임 409 안내, 승인 전 로그인 → 승인 대기 안내, 틀린 비밀번호 안내, 실패 이동에 바깥 주소 → 로그인 화면만, 아이디 찾기 창, 로그인 → 대시보드, 로그인한 채 /app/login → 대시보드
 bash sdd/99_toolchain/browser/run.sh main      # 관리자: 로그인, 옛 형식 위키 만들기(옛 저장 주소 AJAX)·옛 편집기 수정 화면의 첨부 업로드·저장(2026-11-25부터 새 문서 작성은 React), 프로필 사진·저장, 게시글, 인맥 추가(옛 템플릿 화면 시나리오는 2026-11-25 34에서 lists 단계로), 접근 제어 등록·삭제, 그룹 회원 추가, 관리자 화면 로그아웃·로그인
 
 # rest에는 main에서 만든 위키 번호와 join에서 가입한 회원 번호가 필요하다
 docker compose exec -T mysql mysql -uroot -ppass glider -N -e "select max(we_wiki_idx) from we_wiki where we_wiki_title like 'r026%'; select we_user_idx from we_user where we_user_id='r026@taswiki.test'"
-bash sdd/99_toolchain/browser/run.sh rest WIKI=<위키 번호> NEWUSER=<회원 번호>   # 첨부 삭제, 위키 수정, 댓글, 리비전 되돌리기(지금 리비전을 API로 읽어 리비전 1과 비교), 가입 승인, 첫 화면 로그아웃, 새 회원 로그인, 토큰이 바뀐 뒤 열려 있던 화면의 AJAX
+bash sdd/99_toolchain/browser/run.sh rest WIKI=<위키 번호> NEWUSER=<회원 번호>   # 첨부 삭제, 위키 수정, 댓글, 리비전 되돌리기(지금 리비전을 API로 읽어 리비전 1과 비교), 가입 승인, 옛 화면 로그아웃(GliderWiki.logout, 41부터 옛 첫 화면 대신), 새 회원 로그인, 토큰이 바뀐 뒤 열려 있던 화면의 AJAX
 bash sdd/99_toolchain/browser/run.sh account NEWUSER=<회원 번호>   # (rest 다음) 관리자 회원 상세의 비밀번호 초기화, 임시 비밀번호 로그인 → React 변경 화면(/app/my/password, 40)으로만 이동·다른 API 403, 비밀번호 변경, 새 비밀번호 로그인 (2026-11-24 R-034)
 bash sdd/99_toolchain/browser/run.sh react     # React 화면(R-019): 로그인 → /user/favorite → /app/favorites, JSP AJAX로 넣은 즐겨찾기를 React에서 삭제(fetch + X-XSRF-TOKEN), 화면 안 이동·404, 로그아웃, 비로그인 접근 → 로그인 뒤 복귀 (2026-11-24)
 bash sdd/99_toolchain/browser/run.sh markdown  # React 위키 화면(R-016, 2026-11-25): /wiki/new/1 → React 작성, CodeMirror 입력·툴바(알림·Mermaid), 미리보기 Mermaid SVG, 저장 → 보기(표·알림·Mermaid, 원문 스크립트 실행 안 됨), 댓글 쓰기·수정, 즐겨찾기, 옛 주소 이동, 수정 → 리비전 2, 다른 탭이 먼저 저장하면 409 안내. 32: 첨부 올리기 → 이미지 표시·첨부 목록, HTML 저장 파일(SVG·data URI), 템플릿 저장·넣기·지우기, 하위 글, 옛 리비전 주소 → 비교·되돌리기
@@ -28,6 +28,8 @@ bash sdd/99_toolchain/browser/run.sh myinfo       # 내 정보(40, 2026-11-25 R-
 
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
 ```
+- 로그인은 React 로그인 화면(라벨 아이디·비밀번호)으로 한다(41). 일반 회원이 여는 JSP 공통 레이아웃 화면이 옛 형식 위키 화면뿐이라, 옛 화면 AJAX(jQuery + wiki.js) 단계는 로그인한 React 화면에 `jquery-1.7.2.js`·`wiki.js`를 넣어 보낸다(`legacyJs`). JSP 하단 홍보 문구 확인은 main의 옛 편집기 화면에서 한다
+- 판정 예(2026-11-26 41, 시드 DB): join 7건(OK 8), main 10건, rest 11건, account 6건, spaces 19건, react 5건, markdown 33건, lists 7건, dashboard 16건, board 13건, spacemanage 7건, myinfo 11건 모두 "403 또는 토큰 없음 0". 콘솔 오류는 rest가 일부러 보내는 `POST /api/wikis/1/agree` 404 1건뿐
 - 업로드한 파일은 데이터 폴더(앱 컨테이너 `/data/real`, 볼륨 `app-data`)에 남는다. 앱을 다시 빌드해도 남으므로 필요하면 지운다(5단계, R-030).
 - compose 프로젝트 이름이 달라 네트워크 이름이 `ltis-tas-wiki_default`가 아니면 `NET=<네트워크> bash .../run.sh ...`.
 - 판정 예(2026-11-24): join 3건, main 14건, rest 10건(R-019 실행 때 11건), account 6건, react 5건 모두 "403 또는 토큰 없음 0", 콘솔·페이지 오류 0. react는 앱이 화면 빌드를 포함해 떠 있어야 한다.

@@ -5,7 +5,7 @@
 | 요구사항 | R-041 (`01_planning/01_feature/requirements.md`) |
 | 로드맵 | 3단계. R-040 다음, 다음은 R-025(XSS 최소 조치) |
 | 상태 | 완료 (2026-11-23) |
-| 이후 변경 | `20-remove-remote-patch`(`/service/*` 삭제) |
+| 이후 변경 | `20-remove-remote-patch`(`/service/*` 삭제), `41-login-join-screens`(비로그인 허용 경로: 첫 화면·가입을 React `/app/login`·`/app/join`과 `/api/account/*`로, `/registUser`·`/checkUesrId`·`/checkUesrNick`·`/login` 규칙 삭제) |
 | 작성일 | 2026-11-23 |
 | 구현 기록 | `03_build/09_security/18-guest-read-block.md` |
 | 검증 기록 | `04_verify/09_security/18-guest-read-block.md` |

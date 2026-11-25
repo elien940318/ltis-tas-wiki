@@ -13,12 +13,6 @@
 		<pattern>/wiki/getHtmlFile</pattern>
 	</excludes>
 
-	<decorator name="guest" page="guest.jsp">
-		<pattern>/</pattern>
-		<pattern>/index</pattern>
-		<pattern>/login</pattern>
-	</decorator>
-
 	<decorator name="default" page="default.jsp">
 		<pattern>/*</pattern>
 	</decorator>

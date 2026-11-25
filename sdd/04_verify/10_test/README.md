@@ -22,7 +22,7 @@ mvnc -q -DskipTests package; echo "mvn exit=$?"
 ```bash
 mvnc test | grep -E "Tests run:|FAIL|BUILD"
 ```
-판정 (2026-11-25, `40-my-info-screens` 기준선): 자바 `Tests run: 125, Failures: 0, Errors: 0, Skipped: 0`, 화면(Vitest) `Test Files  13 passed (13)`·`Tests  74 passed (74)`, `BUILD SUCCESS`. (39 기준선: 자바 117, 화면 12파일·69건. 38 기준선: 자바 112, 화면 11파일·66건. 37 기준선: 자바 107, 화면 10파일·59건. 36 기준선: 자바 106, 화면 10파일·59건. 35 기준선: 자바 97, 화면 9파일·54건. 34 기준선: 자바 83, 화면 8파일·46건)
+판정 (2026-11-26, `41-login-join-screens` 기준선): 자바 `Tests run: 131, Failures: 0, Errors: 0, Skipped: 0`, 화면(Vitest) `Test Files  14 passed (14)`·`Tests  79 passed (79)`, `BUILD SUCCESS`. (40 기준선: 자바 125, 화면 13파일·74건. 39 기준선: 자바 117, 화면 12파일·69건. 38 기준선: 자바 112, 화면 11파일·66건. 37 기준선: 자바 107, 화면 10파일·59건. 36 기준선: 자바 106, 화면 10파일·59건. 35 기준선: 자바 97, 화면 9파일·54건. 34 기준선: 자바 83, 화면 8파일·46건)
 - 테스트 클래스: `GliderwikiExceptionTest`(2), `GliderWikiFunctionsTest`(4), `RequestManagerTest`(1), `CommonServiceTest`(2), `WikiControllerTest`(3), `WikiServiceTest`(1), `TransactionUtilTest`(3), `TransactionLeakGuardFilterTest`(3), `SpacePermissionServiceTest`(10), `GliderwikiHandlerExceptionResolverTest`(5), `V2__bcrypt_passwordsTest`(4), `PasswordServiceTest`(5), `PasswordChangeRequiredInterceptorTest`(7), `RememberMeKeyTest`(2), `MeApiVoTest`(3), `FrontendControllerTest`(2), `MarkdownRendererTest`(10), `WikiDraftTest`(3), `WikiCommentServiceTest`(3), `MarkdownFileServiceTest`(7), `WikiListServiceTest`(4), `WikiTreeTest`(6), `SpaceViewServiceTest`(8), `SpaceSettingsTest`(8), `SpaceBoardTest`(4), `SpaceBoardApiControllerTest`(1), `DashboardServiceTest`(5), `MyInfoServiceTest`(7), `UserActionServiceImplTest`(2) — 25개. 모두 테스트 대상 클래스와 같은 패키지에 있다.
 - 화면 테스트 13개(`frontend/src`): `pages/MyInfoPages.test.tsx`(5: 프로필·탈퇴·비밀번호·공간 가입·인맥, 40), `pages/DashboardPage.test.tsx`(3: 첫 화면·상자·수·랭킹·키워드, 더 보기·접기, 별·인맥 추가, 39), `pages/BoardPages.test.tsx`(7: 게시판 목록·403·보기·남의 글·댓글·삭제·쓰기·수정, 38), `pages/ListPages.test.tsx`(7: 내 위키·검색·키워드·템플릿, 34), `pages/SpacePages.test.tsx`(8: 공간 목록 탭·즐겨찾기, 메인 트리·페이지·버튼·가입 신청, 403 화면, 정보, 35), `pages/SpaceManagePages.test.tsx`(5: 공간 만들기·등급 안내·설정·로고·가입 관리, 36), `api/client.test.ts`(8: CSRF 헤더, 오류 해석, 401·비밀번호 변경 이동, 로그아웃), `pages/FavoritesPage.test.tsx`(4: 목록·링크, 빈 목록, 삭제 확인 → DELETE + CSRF → 다시 조회, 조회 실패 안내), `markdown/markdownCommands.test.ts`(7: 툴바 명령·첨부 문법), `markdown/MarkdownView.test.tsx`(2: 서버 html, Mermaid 블록 그림·오류 안내), `markdown/lineDiff.test.ts`(5: 리비전 줄 비교), `markdown/exportHtml.test.ts`(3: HTML 저장), `pages/WikiPages.test.tsx`(10: 보기·옛 형식 이동·수정 저장·409 안내·작성, 32에서 첨부·하위 글·템플릿·보기 링크·리비전 비교와 되돌리기. 편집기는 글상자로 바꿔 시험). `mvn test`의 `test` 단계에서 `npm test`로 돈다(`-DskipTests`·`-Dskip.frontend=true`면 건너뜀).
 - **테스트가 하나라도 실패하면 빌드가 실패한다**(`BUILD FAILURE`, exit 1). 실패를 무시하는 설정은 없다.
@@ -132,20 +132,19 @@ L0=$(docker compose logs app 2>&1 | wc -l)      # 이 시점 이후의 로그만
 for p in /admin/mail /admin/mail/sendtest /authUser/1-1234 /admin/patch /admin/extension /admin/license /service/patchService; do curl -s -b $A -o /dev/null -w "%{http_code} $p\n" $B$p; done   # 모두 404
 curl -s -b $A -o /dev/null -w '%{http_code}\n' $B/admin/filter                                               # 200
 
-# F9 가입 → 승인 대기 → 관리자 승인 → 로그인
-pc $G -d 'we_user_id=newbie@taswiki.local&we_user_name=newbie&we_user_nick=newbie&we_user_pwd=taswiki1234' $B/registUser   # "rtnResult":1
+# F9 가입 → 승인 대기 → 관리자 승인 → 로그인 (2026-11-26 41: 가입은 POST /api/account/join, 로그인 화면은 React /app/login)
+JH='Content-Type: application/json'
+pc $G -H "$JH" -d '{"userId":"newbie@taswiki.local","name":"newbie","nick":"newbie","password":"taswiki1234"}' $B/api/account/join   # 200 "가입했습니다…"
 q "select we_user_idx, we_user_auth_yn from we_user where we_user_id='newbie@taswiki.local'"                 # N
-pc $G -d 'userId=newbie@taswiki.local' $B/checkUesrId                                                      # "status":"FAIL" (승인 대기도 중복)
-N=/tmp/n.jar; rm -f $N; pc $N -o /dev/null -w '%{redirect_url}\n' --data-urlencode 'spring-security-fail-redirect=/index?login_error=true' \
-  -d 'j_username=newbie@taswiki.local&j_password=taswiki1234' $B/user/login                                  # .../index?login_error=true
-curl -s -b $N "$B/index?login_error=true" | grep -o '관리자 승인을 기다리는 계정입니다'                        # 승인 대기 안내
+pc $G -o /dev/null -w '%{http_code}\n' -H "$JH" -d '{"userId":"newbie@taswiki.local","name":"x","nick":"newbie2","password":"taswiki1234"}' $B/api/account/join   # 409 (승인 대기도 중복)
+N=/tmp/n.jar; rm -f $N; pc $N -o /dev/null -w '%{redirect_url}\n' -d 'j_username=newbie@taswiki.local&j_password=taswiki1234' $B/user/login   # …/app/login?error=disabled (승인 대기 안내는 React 화면)
 IDX=$(q "select we_user_idx from we_user where we_user_id='newbie@taswiki.local'")
 pc $G -o /dev/null -w 'anon %{http_code}\n' -d "weUserIdx=$IDX" $B/admin/user/approve                     # 302 (로그인으로), 승인 안 됨
 pc $A -d "weUserIdx=$IDX" $B/admin/user/approve                                                      # "result":"SUCCESS"
 q "select we_group_idx, we_use_yn from we_group_user where we_user_idx=$IDX"                              # 1 Y (기본 그룹, R-038)
 pc $A -d "weUserIdx=$IDX" $B/admin/user/approve                                                      # "result":"FAIL" (이미 승인)
 rm -f $N; pc $N -o /dev/null -w '%{http_code}\n' -d 'j_username=newbie@taswiki.local&j_password=taswiki1234' $B/user/login   # 302
-curl -s -b $N $B/user/profile | grep -o "weUserIdx = \"$IDX\""                                               # 로그인됨
+curl -s -b $N $B/api/me | grep -o "\"userIdx\":$IDX"                                                               # 로그인됨
 # 정리
 q "delete from we_group_user where we_user_idx=$IDX"; q "delete from we_profile where we_user_idx=$IDX"; q "delete from we_user where we_user_idx=$IDX"
 
@@ -158,7 +157,7 @@ for p in /admin/install '/admin/install/dropTables?charType=utf8' '/admin/instal
 pc $A -o /dev/null -w 'installUpload %{http_code}\n' -X POST $B/admin/installUpload
 
 # F10 로그: SQL·조회 결과·비밀번호·키가 없어야 한다 (아이디 중복 가입 실패도 한 번 일으켜 SQL 오류 로그를 확인)
-pc $G -d 'we_user_id=admin@taswiki.local&we_user_name=x&we_user_nick=zz&we_user_pwd=taswiki1234' $B/registUser   # "result":"FAIL"
+pc $G -H 'Content-Type: application/json' -d '{"userId":"admin@taswiki.local","name":"x","nick":"zz","password":"taswiki1234"}' $B/api/account/join   # 409 (41부터 저장 전에 중복을 본다)
 docker compose logs app 2>&1 | tail -n +$((L0+1)) | grep -cE '\[###SQL|ResultSetCollectorPrinter|WE_USER_KEY|WE_USER_PWD|we_user_pwd|INSERT INTO WE_USER|taswiki1234|newpass5678'   # 0
 ```
 
@@ -177,12 +176,12 @@ docker compose logs app 2>&1 | tail -n +$((L0+1)) | grep -cE '\[###SQL|ResultSet
 ```bash
 q "select count(*), sum(we_user_pwd like '{bcrypt}%') from we_user where we_user_auth_yn='Y'"                    # 같은 두 수 (모두 BCrypt)
 q "select count(*) from information_schema.columns where table_schema='glider' and column_name='we_user_key'"     # 0
-pc $G --data-urlencode 'userId=a b c' $B/checkUesrId                                                              # "status":"FAIL","response":null,"result":-1
-pc $G -d 'we_user_id=meta_kcg_01&we_user_name=k&we_user_nick=kcg01&we_user_pwd=kcgpass01' $B/registUser          # "rtnResult":1 (이메일이 아닌 아이디)
+pc $G -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -d '{"userId":"a b c","name":"k","nick":"abc","password":"kcgpass01"}' $B/api/account/join   # 400 (허용 문자 아님)
+pc $G -H 'Content-Type: application/json' -d '{"userId":"meta_kcg_01","name":"k","nick":"kcg01","password":"kcgpass01"}' $B/api/account/join   # 200 (이메일이 아닌 아이디)
 K=$(q "select we_user_idx from we_user where we_user_id='meta_kcg_01'"); pc $A -o /dev/null -d "weUserIdx=$K" $B/admin/user/approve
 TMP=$(pc $A -d "weUserIdx=$K" $B/admin/user/resetPassword | grep -o '"tempPassword":"[^"]*"' | cut -d'"' -f4); echo ${#TMP}   # 12
 M=/tmp/m.jar; rm -f $M; pc $M -o /dev/null -d "j_username=meta_kcg_01&j_password=$TMP" $B/user/login
-curl -s -b $M -o /dev/null -w '%{http_code} %{redirect_url}\n' $B/dashboard                                     # 302 …/user/password
+curl -s -b $M -o /dev/null -w '%{http_code} %{redirect_url}\n' $B/dashboard                                     # 302 …/app/my/password (40)
 pc $M -X POST $B/api/wikis/1/agree                                                                               # PASSWORD_CHANGE_REQUIRED (403)
 pc $M --data-urlencode "currentPassword=$TMP" -d 'newPassword=newpass99' $B/user/password                         # "result":"SUCCESS"
 curl -s -b $M -o /dev/null -w '%{http_code}\n' $B/dashboard                                                     # 200

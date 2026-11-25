@@ -39,16 +39,6 @@ public class MainDao extends AutowiredSqlSessionDaoSupport {
 	*/
 
 	@SuppressWarnings("unchecked")
-	public List<Map<String,String>> getHomeWikiList(String listType) {
-		List<Map<String,String>> list;
-		Map<String, Object> mapper = Maps.newHashMap();
-		mapper.put("listType", listType);
-		list = getSqlSession().selectList("MainManage.getHomeWikiList", mapper);
-
-		return list;
-	}
-
-	@SuppressWarnings("unchecked")
 	public int getWikiCount() {
 		return (Integer) getSqlSession().selectOne("MainManage.getWikiCount");
 	}
@@ -56,21 +46,6 @@ public class MainDao extends AutowiredSqlSessionDaoSupport {
 	@SuppressWarnings("unchecked")
 	public int getTagCount() {
 		return (Integer) getSqlSession().selectOne("MainManage.getTagCount");
-	}
-
-	@SuppressWarnings("unchecked")
-	public int getMyWikiCount(int userIdx) {
-		return (Integer) getSqlSession().selectOne("MainManage.getMyWikiCount", userIdx);
-	}
-
-	@SuppressWarnings("unchecked")
-	public int getMyPeopleCount(int userIdx) {
-		return (Integer) getSqlSession().selectOne("MainManage.getMyPeopleCount", userIdx);
-	}
-
-	@SuppressWarnings("unchecked")
-	public int getToMePeopleCount(int userIdx) {
-		return (Integer) getSqlSession().selectOne("MainManage.getToMePeopleCount", userIdx);
 	}
 
 }

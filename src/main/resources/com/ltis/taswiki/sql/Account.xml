@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+  로그인 전 계정 API (41-login-join-screens, R-019 9-3). 가입할 때 아이디·닉네임이 이미 있는지 서버가 확인한다
+  (옛 가입은 화면에서만 물었다). 탈퇴한 회원(닉네임을 비움)의 아이디도 이미 있는 것으로 본다(WE_USER_ID 고유).
+-->
+<mapper namespace="Account">
+
+	<select id="Account.idTaken" parameterType="String" resultType="int">
+		SELECT COUNT(*) FROM WE_USER WHERE WE_USER_ID = #{userId}
+	</select>
+
+	<select id="Account.nickTaken" parameterType="String" resultType="int">
+		SELECT COUNT(*) FROM WE_USER WHERE WE_USER_NICK = #{nick}
+	</select>
+</mapper>

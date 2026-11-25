@@ -22,14 +22,12 @@ import com.ltis.taswiki.web.domain.WeProfile;
 import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.login.dao.LoginDao;
 import com.ltis.taswiki.web.system.SystemConst;
-import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.wiki.common.service.CommonService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.util.HtmlUtils;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
@@ -140,40 +138,24 @@ public class LoginServiceImpl implements LoginService {
 	}
 
 	@Override
-	public BaseObjectBean findUserId(String userPassword, String userNick) throws Throwable {
-		// TODOLIST we_user테이블에 we_user_nick, we_user_auth_yn 값으로 인덱스 추가 해야 함
+	public String findUserId(String userPassword, String userNick) throws Throwable {
 		WeUser domain = new WeUser();
 		domain.setWe_user_nick(userNick);		// 사용자 닉네임으로  조회 (중복되면 안됨)
-		domain.setWe_user_auth_yn("Y");			
+		domain.setWe_user_auth_yn("Y");
 		WeUser searchUser = null;
-
-		BaseObjectBean resultBean = new BaseObjectBean();
 
 		try {
 			searchUser = (WeUser) entityService.getRowEntity(domain);
-
-			if(searchUser != null ) {
-				// R-018: 저장 값(BCrypt)과 비교한다
-				if(passwordService.matches(userPassword, searchUser.getWe_user_pwd())) {
-					String userId = maskUserId(searchUser.getWe_user_id());
-
-					resultBean.setRtnMsg("* 가입한 ID는 <span class=\"keyword\">" + HtmlUtils.htmlEscape(userId) + "</span> 입니다."); // R-025: 메시지는 화면에서 HTML로 넣는다
-					resultBean.setRtnResult(1);
-				} else {
-					resultBean.setRtnMsg("* 비밀번호가 올바르지 않습니다.<br />다시 시도하세요.");
-					resultBean.setRtnResult(0);
-				}
-			} else {
-				resultBean.setRtnMsg("* 입력된 정보에 해당하는 아이디가  없습니다. <br />다시 시도하세요.");
-				resultBean.setRtnResult(-1);
-			}
 		} catch (Exception e) {
-			resultBean.setRtnMsg("* 입력된 정보에 해당하는 아이디가  없습니다. <br />다시 시도하세요.");
-			resultBean.setRtnResult(-2);
-			e.printStackTrace();
+			// 닉네임이 겹치는 옛 데이터(한 행이 아님) 등. 찾지 못한 것으로 본다
+			logger.warn("아이디 찾기 조회 실패: " + e.getMessage());
+			return null;
 		}
-
-		return resultBean;
+		// R-018: 저장 값(BCrypt)과 비교한다. 41: 닉네임이 없을 때와 비밀번호가 틀릴 때를 구분하지 않는다(닉네임이 있는지 드러나지 않게)
+		if (searchUser == null || !passwordService.matches(userPassword, searchUser.getWe_user_pwd())) {
+			return null;
+		}
+		return maskUserId(searchUser.getWe_user_id());
 	}
 
 	/**

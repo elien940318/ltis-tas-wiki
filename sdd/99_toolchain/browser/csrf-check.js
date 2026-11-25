@@ -31,11 +31,26 @@ async function step(name, fn) {
 const okBtn = page => page.locator('#okBtn').last().click();
 const waitRes = (page, part) => page.waitForResponse(r => r.url().includes(part) && r.request().method() !== 'GET', { timeout: 15000 });
 
-async function login(page, id) {
+// 41: 로그인 화면은 React(/app/login). 폼은 서버 폼 처리(POST /user/login, 필드 _csrf)로 화면을 옮겨 보낸다
+async function fillLogin(page, id, pw) {
+  await page.getByLabel('아이디', { exact: true }).fill(id);
+  await page.getByLabel('비밀번호', { exact: true }).fill(pw);
+}
+const loginButton = page => page.getByRole('button', { name: '로그인', exact: true });
+async function login(page, id, pw = 'taswiki1234', to = '**/app/dashboard') {
   await page.goto(B + '/');
-  await page.fill('#j_username', id);
-  await page.fill('#j_password', 'taswiki1234');
-  await Promise.all([page.waitForURL('**/dashboard', { timeout: 15000 }), page.click('#loginBtn')]);
+  await page.waitForURL('**/app/login');
+  await fillLogin(page, id, pw);
+  await Promise.all([page.waitForURL(to, { timeout: 15000 }), loginButton(page).click()]);
+}
+const atLogin = u => String(u).replace(B, '').startsWith('/app/login');
+// 41: 일반 회원이 여는 JSP 공통 레이아웃 화면이 옛 형식 위키 화면뿐이라, 옛 화면 AJAX(jQuery + wiki.js의 CSRF 처리)는
+// 로그인한 React 화면에 옛 스크립트 두 개를 넣어서 보낸다(JSP 레이아웃과 같은 파일·순서)
+async function legacyJs(page) {
+  await page.goto(B + '/app/dashboard');
+  await page.waitForURL('**/app/dashboard');
+  await page.addScriptTag({ url: '/resource/libs/jquery/jquery-1.7.2.js' });
+  await page.addScriptTag({ url: '/resource/glider/common/wiki.js' });
 }
 
 (async () => {
@@ -45,18 +60,75 @@ async function login(page, id) {
   page.setDefaultTimeout(15000);
 
   if (phase === 'join') {
+    // 41 (2026-11-26): 로그인 전 화면은 React(/app/login, /app/join). 비로그인으로 연다
     track(page, 'guest');
-    await step('가입 (AJAX, 비로그인)', async () => {
+    await step('비로그인: / → 로그인 화면(통계), 다른 React 화면 → 로그인 화면', async () => {
+      await page.goto(B + '/');
+      await page.waitForURL('**/app/login');
+      const stats = await page.getByLabel('통계').innerText();
+      await page.goto(B + '/app/dashboard');
+      console.log('     통계 ' + JSON.stringify(stats.replace(/\s+/g, ' ')) + ', /app/dashboard → ' + page.url().replace(B, ''));
+      if (!atLogin(page.url())) throw new Error('비로그인에게 다른 화면이 열림');
+    });
+    const fillJoin = async (id, nick) => {
       await page.goto(B + '/join');
-      await page.fill('#we_user_id', 'r026@taswiki.test');
-      await Promise.all([waitRes(page, '/checkUesrId'), page.press('#we_user_id', 'Tab')]);
-      await page.fill('#we_user_name', 'R026');
-      await page.fill('#we_user_nick', 'r026user');
-      await Promise.all([waitRes(page, '/checkUesrNick'), page.press('#we_user_nick', 'Tab')]);
-      await page.fill('#we_user_pwd', 'taswiki1234');
-      await page.fill('#userPassCheck', 'taswiki1234');
-      const [res] = await Promise.all([waitRes(page, '/registUser'), page.click('#joinBtn')]);
-      console.log('     registUser: ' + (await res.text()).slice(0, 120));
+      await page.waitForURL('**/app/join');
+      await page.getByLabel(/^아이디/).fill(id);
+      await page.getByLabel(/^이름/).fill('R026');
+      await page.getByLabel(/^닉네임/).fill(nick);
+      await page.getByLabel(/^비밀번호$|^비밀번호 \*$/).fill('taswiki1234');
+      await page.getByLabel(/^비밀번호 확인/).fill('taswiki1234');
+      const [res] = await Promise.all([waitRes(page, '/api/account/join'), page.getByRole('button', { name: '가입', exact: true }).click()]);
+      return res.status() + ' ' + (await res.text()).slice(0, 120);
+    };
+    await step('가입 (React 화면, fetch POST /api/account/join)', async () => {
+      console.log('     join: ' + await fillJoin('r026@taswiki.test', 'r026user'));
+      await page.getByText('관리자가 승인하면').waitFor();
+    });
+    await step('같은 닉네임으로 가입 → 409 안내', async () => {
+      console.log('     join: ' + await fillJoin('r026b@taswiki.test', 'r026user'));
+      await page.getByText('이미 쓰고 있는 닉네임입니다.').waitFor();
+      // 일부러 낸 409는 오류에서 뺀다
+      for (let i = errors.length - 1; i >= 0; i--) if (errors[i].includes('status of 409')) errors.splice(i, 1);
+    });
+    await step('승인 전 계정으로 로그인 → 승인 대기 안내 (error=disabled)', async () => {
+      await page.goto(B + '/app/login');
+      await fillLogin(page, 'r026@taswiki.test', 'taswiki1234');
+      await Promise.all([page.waitForURL('**/app/login?error=disabled'), loginButton(page).click()]);
+      await page.getByText('관리자 승인을 기다리는 계정').waitFor();
+    });
+    await step('틀린 비밀번호 → 안내 (error=bad)', async () => {
+      await fillLogin(page, 'user@taswiki.local', 'wrong-password');
+      await Promise.all([page.waitForURL('**/app/login?error=bad'), loginButton(page).click()]);
+      await page.getByText('아이디 또는 비밀번호가 올바르지 않습니다.').waitFor();
+    });
+    await step('실패 이동 주소에 바깥 주소 → 로그인 화면으로만', async () => {
+      await page.evaluate(() => {
+        const f = document.createElement('form');
+        f.method = 'post'; f.action = '/user/login';
+        const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+        for (const [k, v] of [['j_username', 'user@taswiki.local'], ['j_password', 'wrong'], ['_csrf', token], ['spring-security-fail-redirect', 'https://example.invalid/']]) {
+          const i = document.createElement('input'); i.name = k; i.value = v; f.appendChild(i);
+        }
+        document.body.appendChild(f); f.submit();
+      });
+      await page.waitForURL('**/app/login?error=bad');
+      console.log('     이동: ' + page.url().replace(B, ''));
+    });
+    await step('아이디 찾기 (fetch POST /api/account/find-id)', async () => {
+      await page.getByRole('button', { name: '아이디 찾기' }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByLabel(/닉네임/).fill(process.env.FIND_NICK || '사용자');
+      await dialog.locator('input[type=password]').fill('taswiki1234');
+      const [res] = await Promise.all([waitRes(page, '/api/account/find-id'), dialog.getByRole('button', { name: '찾기' }).click()]);
+      console.log('     find-id: ' + res.status() + ' ' + (await res.text()).slice(0, 80));
+      await dialog.getByText('가입한 아이디는').waitFor();
+      await page.keyboard.press('Escape');
+    });
+    await step('로그인 → 대시보드, 로그인한 채 /app/login → 대시보드', async () => {
+      await login(page, 'user@taswiki.local');
+      await page.goto(B + '/app/login');
+      await page.waitForURL('**/app/dashboard');
     });
   }
 
@@ -66,7 +138,7 @@ async function login(page, id) {
     // 2026-11-25(R-016 31)부터 새 문서는 React 작성 화면(마크다운)이다. 옛 편집기는 옛 형식 문서의 수정에 남으므로,
     // 옛 형식 문서를 옛 저장 주소로 하나 만들고(화면 AJAX) 첨부 업로드·저장은 옛 편집기의 수정 화면에서 확인한다
     await step('옛 형식 위키 만들기 (옛 저장 주소 POST /wiki/new, AJAX)', async () => {
-      await page.goto(B + '/index'); // 39·40: /dashboard·/user/profile이 React라 jQuery가 있는 JSP 화면(로그인한 첫 화면)에서 보낸다
+      await legacyJs(page); // 41: 옛 첫 화면(JSP)도 React로 옮겨 옛 스크립트를 넣은 React 화면에서 보낸다
       const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/wiki/new',
         data: { we_space_idx: 1, we_wiki_title: 'r026 csrf 확인', we_wiki_text: 'r026 본문입니다', we_wiki_markup: 'r026', weTag: '' },
         complete: x => ok(x.status + ' ' + x.responseText.slice(0, 120)) })));
@@ -82,6 +154,11 @@ async function login(page, id) {
       const [res] = await Promise.all([waitRes(page, '/wiki/fileUpload'), page.setInputFiles('#file', PNG)]);
       console.log('     위키 ' + legacyWiki + ' fileUpload: ' + res.status());
       await page.waitForSelector('[id^=display_items_]');
+      // 41: 34의 "JSP 하단에 원본 홍보 링크 없음"을 옛 첫 화면 대신 이 JSP 공통 레이아웃 화면에서 본다
+      const html = await page.content();
+      const found = ['gliderwiki.org', 'GLiDER', '기술지원 및 교육', '라이센스 정책', 'OpenSource Team'].filter(w => html.includes(w));
+      if (found.length) throw new Error('홍보 문구: ' + found.join(', '));
+      console.log('     JSP 하단 링크 ' + JSON.stringify(await page.locator('footer a').allTextContents()));
     });
     await step('옛 편집기(수정 화면): 저장 (AJAX)', async () => {
       await page.fill('#weEditText', 'r026 첨부');
@@ -94,7 +171,7 @@ async function login(page, id) {
     // 2026-11-25(34): 옛 템플릿 화면(/template, /template/list)은 React로 옮겨 lists 단계에서 본다
     // 40: 옛 인맥 화면(/user/connection)은 React로 옮겼다. JSP 레이아웃의 인맥추가 메뉴가 쓰는 POST /user/addfriend를 jQuery로 보낸다
     await step('인맥 추가 (JSP 레이아웃 메뉴의 POST /user/addfriend, jQuery)', async () => {
-      await page.goto(B + '/index');
+      await legacyJs(page);
       const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/user/addfriend', data: { arrayCheckId: '2' },
         complete: x => ok(x.status + ' ' + x.responseText.slice(0, 80)) })));
       console.log('     addfriend: ' + res);
@@ -168,9 +245,10 @@ async function login(page, id) {
       const res = await page.evaluate(async (idx) => new Promise(ok => $.ajax({ type: 'POST', url: '/admin/user/approve', data: { weUserIdx: idx }, dataType: 'json', complete: x => ok(x.status + ' ' + x.responseText.slice(0, 80)) })), newUser);
       console.log('     approve: ' + res);
     });
-    await step('첫 화면 로그아웃 버튼 (POST)', async () => {
-      await page.goto(B + '/index');
-      await Promise.all([page.waitForURL(u => String(u).replace(B, '') === '/', { timeout: 15000 }), page.click('button[title=로그아웃]')]);
+    // 41: 옛 첫 화면의 로그아웃 버튼은 없어졌다. JSP 레이아웃 메뉴가 쓰는 GliderWiki.logout()(POST /logout)
+    await step('옛 화면 로그아웃 GliderWiki.logout() (POST) → 로그인 화면', async () => {
+      await legacyJs(page);
+      await Promise.all([page.waitForURL(atLogin, { timeout: 15000 }), page.evaluate(() => GliderWiki.logout())]);
       const r = await page.goto(B + '/dashboard');
       console.log('     로그아웃 뒤 /dashboard → ' + page.url().replace(B, ''));
     });
@@ -179,12 +257,11 @@ async function login(page, id) {
       const page2 = await ctx.newPage();
       track(page2, 'tab2');
       await page2.goto(B + '/dashboard');
-      await page.goto(B + '/index'); // 40: jQuery가 있는 JSP 화면
+      await legacyJs(page); // 41: 옛 스크립트를 넣은 화면
       const before = await page.evaluate(() => GliderWiki.Csrf.token());
       // 다른 탭에서 다시 로그인(토큰 교체)
-      await page2.goto(B + '/');
-      await page2.evaluate(() => GliderWiki.logout());
-      await page2.waitForURL(u => String(u).replace(B, '') === '/');
+      await legacyJs(page2);
+      await Promise.all([page2.waitForURL(atLogin), page2.evaluate(() => GliderWiki.logout())]);
       await login(page2, 'r026@taswiki.test');
       const after = await page.evaluate(() => GliderWiki.Csrf.token());
       const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/api/wikis/1/agree', complete: x => ok(x.status) })));
@@ -213,11 +290,8 @@ async function login(page, id) {
     user.setDefaultTimeout(15000);
     track(user, 'reset');
     await step('임시 비밀번호로 로그인 → 변경 화면으로 이동', async () => {
-      await user.goto(B + '/');
-      await user.fill('#j_username', 'r026@taswiki.test');
-      await user.fill('#j_password', temp);
       // 40: 변경 화면은 React(/app/my/password)
-      await Promise.all([user.waitForURL('**/app/my/password', { timeout: 15000 }), user.click('#loginBtn')]);
+      await login(user, 'r026@taswiki.test', temp, '**/app/my/password');
       await user.getByText('비밀번호를 바꿔야 합니다').waitFor();
       await user.goto(B + '/dashboard');
       await user.waitForURL('**/app/my/password');
@@ -238,10 +312,9 @@ async function login(page, id) {
     });
     await step('새 비밀번호로 다시 로그인', async () => {
       // 40: React 헤더의 로그아웃 버튼(POST /logout)
-      await Promise.all([user.waitForURL(u => String(u).replace(B, '') === '/'), user.getByRole('button', { name: '로그아웃' }).click()]);
-      await user.fill('#j_username', 'r026@taswiki.test');
-      await user.fill('#j_password', 'r034newpass');
-      await Promise.all([user.waitForURL('**/dashboard', { timeout: 15000 }), user.click('#loginBtn')]);
+      await Promise.all([user.waitForURL(atLogin), user.getByRole('button', { name: '로그아웃' }).click()]);
+      await fillLogin(user, 'r026@taswiki.test', 'r034newpass');
+      await Promise.all([user.waitForURL('**/app/dashboard', { timeout: 15000 }), loginButton(user).click()]);
     });
   }
 
@@ -252,7 +325,7 @@ async function login(page, id) {
     await step('로그인', () => login(page, 'user@taswiki.local'));
     // 39: 옛 대시보드 JSP의 즐겨찾기 주소(/space/addFavorite)를 지워 JSP 화면(jQuery)에서 공간 즐겨찾기 API로 넣는다
     await step('JSP 화면의 AJAX로 공간 즐겨찾기 추가 (POST /api/spaces/1/favorite)', async () => {
-      await page.goto(B + '/index'); // 40: jQuery가 있는 JSP 화면
+      await legacyJs(page); // 41: 옛 스크립트를 넣은 화면
       const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/api/spaces/1/favorite',
         complete: x => ok(x.status + ' ' + x.responseText) })));
       console.log('     favorite: ' + res);
@@ -280,14 +353,14 @@ async function login(page, id) {
       console.log('     ' + page.url().replace(B, '') + ', 새로고침 없음 ' + (await page.evaluate(() => window.__noReload === true)));
     });
     await step('로그아웃 (POST /logout) → 로그인 화면', async () => {
-      await Promise.all([page.waitForURL(u => String(u).replace(B, '') === '/'), page.getByRole('button', { name: '로그아웃' }).click()]);
+      await Promise.all([page.waitForURL(atLogin), page.getByRole('button', { name: '로그아웃' }).click()]);
     });
     await step('비로그인으로 /app/favorites → 로그인 → 원래 주소로', async () => {
       await page.goto(B + '/app/favorites');
       console.log('     비로그인 → ' + page.url().replace(B, ''));
-      await page.fill('#j_username', 'user@taswiki.local');
-      await page.fill('#j_password', 'taswiki1234');
-      await Promise.all([page.waitForURL('**/app/favorites', { timeout: 15000 }), page.click('#loginBtn')]);
+      await page.waitForURL('**/app/login');
+      await fillLogin(page, 'user@taswiki.local', 'taswiki1234');
+      await Promise.all([page.waitForURL('**/app/favorites', { timeout: 15000 }), loginButton(page).click()]);
       await page.getByRole('heading', { name: '즐겨찾기 목록' }).waitFor();
     });
   }
@@ -450,14 +523,8 @@ async function login(page, id) {
     // 34 (2026-11-25, R-019 9-1·R-049): 내 위키·검색·키워드·템플릿 React 화면, JSP 헤더 검색창 → React 검색, 옛 주소 이동, 하단 홍보 링크 없음
     track(page, 'user');
     let wiki = 0;
-    await step('로그인, JSP 하단에 원본 홍보 링크 없음', async () => {
-      await login(page, 'user@taswiki.local');
-      await page.goto(B + '/index'); // 39·40: 로그인 뒤 화면이 React라 JSP 화면(로그인한 첫 화면)에서 하단을 본다
-      const html = await page.content();
-      const found = ['gliderwiki.org', 'GLiDER', '기술지원 및 교육', '라이센스 정책', 'OpenSource Team'].filter(w => html.includes(w));
-      if (found.length) throw new Error('홍보 문구: ' + found.join(', '));
-      console.log('     하단 링크 ' + JSON.stringify(await page.locator('footer a').allTextContents()));
-    });
+    // 41: JSP 하단 홍보 링크 확인은 main 단계(옛 편집기 화면)로 옮겼다(로그인한 JSP 첫 화면이 없어짐)
+    await step('로그인', () => login(page, 'user@taswiki.local'));
     await step('시험 문서(태그 r034 브라우저) 만들기 (React 작성 화면, API)', async () => {
       const res = await page.evaluate(async () => {
         const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');

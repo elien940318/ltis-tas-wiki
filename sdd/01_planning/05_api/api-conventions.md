@@ -51,17 +51,19 @@
 - 컨트롤러는 `com.ltis.taswiki.api`(관리자는 `com.ltis.taswiki.api.admin`)에 둔다. `@Controller` + `@ResponseBody`, 반환은 `ApiResponses.ok(...)`.
 - 검사: `ApiResponses.requireLogin`, `requireAdmin`(등급 9), `requireGrade(등급...)`. 실패는 `ApiException`을 던진다.
 - `/api/**` 예외는 `GliderwikiHandlerExceptionResolver`가 JSON 오류로 바꾼다. 인증 진입점(`ApiAwareAuthenticationEntryPoint`)은 401, 접근 거부 처리기(`GliderwikiAccessDeniedHandler`)는 403 JSON.
-- 보안 설정: `/api/admin/**`는 등급 9, `/api/**`는 로그인. 로그인 없이 부르는 API는 그 앞에 `permitAll`로 따로 적는다(지금은 `POST /api/account/find-id`).
+- 보안 설정: `/api/admin/**`는 등급 9, `/api/**`는 로그인. 로그인 없이 부르는 API는 그 앞에 `permitAll`로 메서드까지 따로 적는다(지금은 `POST /api/account/find-id`, `GET /api/account/home`, `POST /api/account/join`, 2026-11-26 41).
 - SiteMesh 데코레이터에서 `/api/*`를 뺀다(`decorators.xml`).
 
 ## 화면 구현
 - JSP: `/resource/glider/common/tas-api.js`의 `TasApi.get/post/put/del(url, data, onSuccess, onError)`. 성공하면 `data`를 넘기고, 실패하면 `onError`가 없을 때 오류 메시지를 알림으로 띄운다.
-- React(2026-11-24 R-019): `frontend/src/api/client.ts`의 `api.get/post/put/del(path, body)`. 성공하면 `data`, 실패하면 `ApiError`(`status`·`code`·`message`)를 던진다. CSRF 헤더를 붙이고, 401이면 로그인 화면으로, `PASSWORD_CHANGE_REQUIRED`면 `/user/password`로 보낸다.
+- React(2026-11-24 R-019): `frontend/src/api/client.ts`의 `api.get/post/put/del(path, body)`. 성공하면 `data`, 실패하면 `ApiError`(`status`·`code`·`message`)를 던진다. CSRF 헤더를 붙이고, 401이면 로그인 화면으로, `PASSWORD_CHANGE_REQUIRED`면 `/app/my/password`로 보낸다.
 
 ## API 목록
 | 방식 | 경로 | 권한 | 대체한 DWR |
 |---|---|---|---|
-| POST | `/api/account/find-id` | 누구나 | `LoginService.findUserIdDWR` |
+| POST | `/api/account/find-id` `{nick, password}` → `{maskedId}`(가린 아이디. 맞지 않으면 닉네임이 없든 비밀번호가 틀리든 같은 404, 2026-11-26 41에서 HTML 문장 응답을 바꿈) | 누구나 | `LoginService.findUserIdDWR` |
+| GET | `/api/account/home` → `{totalVisits, todayVisits, wikiCount, tagCount}`(로그인 화면 통계, 방문은 세션마다 한 번 센다) | 누구나 | — (2026-11-26 새, 41. 옛 첫 화면 JSP 대체) |
+| POST | `/api/account/join` `{userId, name, nick, password}` → `{message}`(관리자 승인 전 계정. 아이디 규칙·이름·닉네임 1~30자·비밀번호 6자 400, 아이디·닉네임 중복 409) | 누구나 | — (2026-11-26 새, 41. JSP `/registUser`·`/checkUesrId`·`/checkUesrNick` 대체·삭제) |
 | GET | `/api/me` → `{userIdx, userId, nick, grade, admin, passwordChangeRequired}` | 로그인 | — (2026-11-24 새, React 공통 레이아웃) |
 | GET | `/api/me/favorites` → `{spaces:[{spaceIdx, name, addedAt}], wikis:[{wikiIdx, spaceIdx, title, addedAt}]}` (지금 볼 수 있는 공간의 것만, R-043) | 로그인 | — (2026-11-24 새, JSP `/user/favorite` 대체) |
 | POST | `/api/markdown/render` `{markdown}` → `{html, headings:[{level, text, id}], mermaidCount}` (미리보기, 저장 안 함, 200,000자까지) | 로그인 | — (2026-11-25 새, R-016) |

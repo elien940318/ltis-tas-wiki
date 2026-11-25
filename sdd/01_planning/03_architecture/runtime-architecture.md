@@ -48,9 +48,9 @@
 
 ## 회원 가입과 로그인 (2026-11-23, R-033)
 - **메일 기능이 없다.** 가입 인증 메일, 비밀번호 찾기, 관리자 메일 설정, Active Key 다운로드를 모두 제거했다(사내 내부망 전용). `javax.mail` 의존성도 없다.
-- 가입(`POST /registUser`)하면 `WE_USER_AUTH_YN = 'N'`(승인 대기)으로 저장된다. 관리자가 회원 관리 화면의 회원 상세에서 "승인"을 누르면 `POST /admin/user/approve`가 `'Y'`로 바꾸고, 같은 트랜잭션에서 기본 그룹(1번)에 넣는다(보안 설정 `leastLevel(9)`과 컨트롤러의 등급 확인. 그룹 가입은 2026-11-23 R-038에서 추가).
+- 가입(React `/app/join` → `POST /api/account/join`, 2026-11-26 41. 서버가 아이디 규칙·이름·닉네임 1~30자·아이디와 닉네임 중복(409)을 검사)하면 `WE_USER_AUTH_YN = 'N'`(승인 대기)으로 저장된다. 관리자가 회원 관리 화면의 회원 상세에서 "승인"을 누르면 `POST /admin/user/approve`가 `'Y'`로 바꾸고, 같은 트랜잭션에서 기본 그룹(1번)에 넣는다(보안 설정 `leastLevel(9)`과 컨트롤러의 등급 확인. 그룹 가입은 2026-11-23 R-038에서 추가).
 - 승인 대기 계정이 로그인하면 `GliderwikiAuthenticationProvider`가 `DisabledException`으로 알리고, 첫 화면이 "관리자 승인을 기다리는 계정입니다"를 보여 준다.
-- 비밀번호를 잊은 사용자는 관리자가 초기화한다(아래 "비밀번호와 계정"). 아이디 찾기(`POST /api/account/find-id`, 닉네임 + 비밀번호)는 남아 있다.
+- 비밀번호를 잊은 사용자는 관리자가 초기화한다(아래 "비밀번호와 계정"). 아이디 찾기(`POST /api/account/find-id`, 닉네임 + 비밀번호 → 가린 아이디 `{maskedId}`. 닉네임이 없을 때와 비밀번호가 틀릴 때 같은 404, 41)는 로그인 화면의 창에 남아 있다.
 - `CommonService.getUserInfo`는 승인된 회원만 조회한다. 승인 대기 회원을 다뤄야 하는 곳(관리자 회원 상세)은 `entityService`로 직접 조회한다.
 - 로그인 계정은 나중에 다른 프로젝트의 계정과 연동한다(R-035, 방식 미정).
 
@@ -72,8 +72,8 @@
 
 ## 접근 제어 (2026-11-23, R-036)
 - 보안 설정(`applicationContext-web-security.xml`)은 **기본 거부**다. 맨 끝 `/**`가 로그인 필요이고, 비로그인으로 열어 두는 경로만 위에 적는다. 먼저 맞는 규칙이 적용되므로 좁은 규칙(쓰기 화면)을 넓은 허용 규칙(보기)보다 위에 둔다.
-- 비로그인 허용(R-041, 2026-11-23. 2026-11-24 Docker 헬스 체크 `GET /actuator/health` 추가, R-015 5단계): 로그인·가입·아이디 찾기(`/`, `/index`, `/join`, `/registUser`, `/checkUesrId`, `/checkUesrNick`, `POST /api/account/find-id`), 관리자 로그인 화면, 로그인 화면의 정적 파일(`/resource/glider/**`, `/resource/libs/**`, 보안 필터 밖). 메인·검색·공간·게시판·위키·레이아웃 조각과 업로드 파일(`/resource/real`, `/resource/temp`), HTML 내보내기는 로그인 필요. `/resource/data/**`(샘플·방문 기록)와 `/admin/**`·`/api/admin/**`는 등급 9(`/sysinfo`·`/list` 규칙은 주소와 함께 2026-11-25 34에서 지움).
-- 로그인 후에는 로그인 전에 보려던 주소(저장된 요청)로 돌아가고, 없으면 `/dashboard`로 간다(성공 처리기의 `defaultTargetUrl`). 로그인 폼에 `spring-security-redirect`를 넣으면 저장된 요청이 무시되므로 넣지 않는다(관리자 로그인 화면은 `/admin/index`로 고정).
+- 비로그인 허용(R-041, 2026-11-23. 2026-11-24 Docker 헬스 체크 `GET /actuator/health` 추가, R-015 5단계. 2026-11-26 41에서 React 로그인·가입으로): 로그인·가입 React 화면 `GET /app/login`·`GET /app/join`과 **React 화면 파일 전체 `GET /app/assets/**`**(사용자 결정: 화면 파일에는 데이터·비밀 값이 없고 API는 로그인이 필요하다), 이동만 하는 `/`·`/index`(→ `/app/login`, 로그인했으면 `/app/dashboard`)·`GET /join`(→ `/app/join`), 로그인 전 계정 API `GET /api/account/home`(로그인 화면 통계: 방문·위키 수·태그 수)·`POST /api/account/join`·`POST /api/account/find-id`, 관리자 로그인 화면, JSP 화면의 정적 파일(`/resource/glider/**`, `/resource/libs/**`, 보안 필터 밖). 다른 `/app/**` 화면은 로그인 필요. 메인·검색·공간·게시판·위키·레이아웃 조각과 업로드 파일(`/resource/real`, `/resource/temp`), HTML 내보내기는 로그인 필요. `/resource/data/**`(샘플·방문 기록)와 `/admin/**`·`/api/admin/**`는 등급 9(`/sysinfo`·`/list` 규칙은 주소와 함께 2026-11-25 34에서 지움).
+- 로그인 화면은 React(`/app/login`, 41)지만 로그인 처리는 서버 폼 처리 그대로다: 화면이 만든 폼을 `POST /user/login`(필드 `j_username`·`j_password`·`_spring_security_remember_me`, CSRF는 `_csrf` 필드)으로 보내 화면을 옮긴다. 실패하면 `UserAuthenticationFailureHandler`가 `/app/login?error=bad`(승인 대기면 `error=disabled`)로 보낸다. 폼의 `spring-security-fail-redirect`는 이 앱 안의 경로(`/`로 시작, `//`·역슬래시 없음)일 때만 따른다(관리자 로그인 JSP. 전에는 바깥 주소로 보낼 수 있었다). 로그인한 사람이 `/app/login`·`/app/join`을 열면 대시보드로. 아이디 저장은 브라우저 저장소. 로그인 후에는 로그인 전에 보려던 주소(저장된 요청)로 돌아가고, 없으면 `/dashboard`로 간다(성공 처리기의 `defaultTargetUrl`). 로그인 폼에 `spring-security-redirect`를 넣으면 저장된 요청이 무시되므로 넣지 않는다(관리자 로그인 화면은 `/admin/index`로 고정).
 - **새 경로를 만들면 기본으로 로그인이 필요하다.** 비로그인으로 열어야 하면 보안 설정에 명시하고 이유를 주석으로 적는다.
 - 원본의 개발·시험용 주소는 지웠다(2026-11-25 R-049, 34): `/sysinfo`(관리자에게 JVM·OS·실행 계정·경로를 보여 줌), `/list`(관리자용 개발 링크 모음), `/syntax`, `/upload`(로그인한 누구나 파일 저장), `/calendar`, `/wiki/list/{공간}`. 원본 홍보 자료(하단·비로그인 헤더의 소개·라이선스·기술지원 팝업과 외부 링크, 첫 화면 About, 시스템 홍보 메뉴 V6, 저작권 줄)도 화면에서 지웠다.
 - 거부: 비로그인은 로그인 화면(`/api/**`는 401 JSON), 로그인했지만 권한이 없으면 403. GET은 오류 화면(레이아웃 포함), 그 밖의 방식은 `sendError(403)`(레이아웃의 `c:import`가 POST로 불려 500이 나던 문제 때문), `/api/**`는 403 JSON.
@@ -129,7 +129,7 @@
 ## 프런트엔드 (React, 2026-11-24 R-019 7단계)
 - **별도 서버 없이 Spring Boot 앱에 묶는다**(사용자 결정). 같은 주소·포트라 CORS 설정이 없고, 세션 쿠키·CSRF 쿠키 토큰·보안 규칙(기본 거부)을 그대로 쓴다. 컨테이너는 앱 하나다.
 - 주소: React 화면은 `/app/**`(React Router `basename="/app"`). `/app/assets/**`(해시 이름의 JS·CSS)는 `TasWikiWebConfig`의 리소스 핸들러(WAR 안 `/app/assets/`, 1년 캐시), 그 밖의 `GET /app`·`/app/**`는 `FrontendController`가 `index.html`을 돌려준다(`getResourceAsStream`, `Cache-Control: no-cache`, 빌드 결과가 없으면 404와 WARN). SiteMesh는 `/app/*`를 꾸미지 않는다(`decorators.xml`).
-- 보안: 새 허용 규칙은 없다. `/app/**`(자산 포함)도 맨 끝 `/**` 규칙(로그인 필요)이라 비로그인은 로그인 화면으로 가고, 로그인 뒤 저장된 요청으로 원래 화면에 돌아온다. 관리자가 비밀번호를 초기화한 회원은 `PasswordChangeRequiredInterceptor`가 `/app` 화면을 `/user/password`로, `/api/**`를 403 `PASSWORD_CHANGE_REQUIRED`로 막는다.
+- 보안: 비로그인에게 여는 것은 `/app/login`·`/app/join`과 화면 파일 `/app/assets/**`뿐이다(2026-11-26 41, 사용자 결정). 그 밖의 `/app/**`는 맨 끝 `/**` 규칙(로그인 필요)이라 비로그인은 로그인 화면으로 가고, 로그인 뒤 저장된 요청으로 원래 화면에 돌아온다. 관리자가 비밀번호를 초기화한 회원은 `PasswordChangeRequiredInterceptor`가 `/app` 화면을 `/app/my/password`로, `/api/**`를 403 `PASSWORD_CHANGE_REQUIRED`로 막는다.
 - 옮긴 화면의 옛 주소는 남기고 `/app/...`로 이동시킨다(메뉴 `we_menu`·JSP 링크가 옛 주소를 쓴다). 아직 JSP인 화면은 React에서 일반 링크(`<a href>`, 전체 새로고침)로 연다.
 
 | React 화면 | 옛 주소(이동) | 데이터 |
@@ -152,9 +152,10 @@
 | `/app/spaces/:spaceIdx/settings` 공간 설정(36, 권한 3종·로고) | `/space/{idx}/form` | `GET /api/spaces/{idx}/settings`, `PUT /api/spaces/{idx}`, `POST`·`DELETE /api/spaces/{idx}/logo` |
 | `/app/spaces/:spaceIdx/members` 가입 관리(36, 승인·거절·초대) | `/space/joinManage/{idx}` | `GET /api/spaces/{idx}/joins`, `PUT …/joins/{joinIdx}`, `POST …/invites` |
 | `/app/spaces/:spaceIdx/board`(`?page=`) 게시판 목록, `…/board/new` 쓰기, `…/board/:postIdx` 보기(댓글), `…/board/:postIdx/edit` 수정(38, 본문은 일반 글자) | `/space/{idx}/board`, `/space/{idx}/board/form`, `/space/{idx}/board/{글}`, `/space/{idx}/board/{글}/form` | `GET·POST /api/spaces/{idx}/posts`, `GET·PUT·DELETE …/posts/{글}`, `POST …/posts/{글}/views`, `GET·POST …/posts/{글}/comments`, `PUT·DELETE …/comments/{댓글}` |
+| `/app/login` 로그인(아이디 저장·자동 로그인·실패 안내·아이디 찾기 창·통계), `/app/join` 가입(41, 비로그인. 공통 레이아웃 없음) | `/`, `/index`, `/join` | `POST /user/login`(서버 폼 처리), `GET /api/account/home`, `POST /api/account/join`, `POST /api/account/find-id` |
 | 공통 레이아웃(헤더: 메뉴·검색창·닉네임·관리자 링크·로그아웃. 원본 홍보 링크·저작권 줄 없음, R-049) | — | `GET /api/me`, `POST /logout` |
 
-- 서버 호출은 `frontend/src/api/client.ts`(`api.get/post/put/del`)로만 한다: 같은 출처 쿠키, GET 외에는 쿠키 `XSRF-TOKEN` → 헤더 `X-XSRF-TOKEN`, 응답 `{data}`·`{error}` → `ApiError`(상태·코드·문장), 401이면 화면을 다시 열어 서버가 로그인 화면으로 보내게 한다(Vite 개발 서버에서는 `/`), `PASSWORD_CHANGE_REQUIRED`면 `/user/password`.
+- 서버 호출은 `frontend/src/api/client.ts`(`api.get/post/put/del`)로만 한다: 같은 출처 쿠키, GET 외에는 쿠키 `XSRF-TOKEN` → 헤더 `X-XSRF-TOKEN`, 응답 `{data}`·`{error}` → `ApiError`(상태·코드·문장), 401이면 화면을 다시 열어 서버가 로그인 화면으로 보내게 한다(Vite 개발 서버에서는 `/`), `PASSWORD_CHANGE_REQUIRED`면 `/app/my/password`.
 - 서버 데이터는 TanStack Query(조회 키는 `src/api/*.ts`, 4xx는 다시 시도하지 않음), 화면 부품은 Mantine(`AppShell`·`Modal`·알림). 전역 상태 라이브러리는 없다.
 - XSS: React는 문자열을 이스케이프해 출력한다. `dangerouslySetInnerHTML`은 **`frontend/src/markdown/MarkdownView.tsx` 한 곳에서 서버가 새니타이즈한 `html`에만** 쓴다(2026-11-25 R-016, R-025). 응답의 원문(`markdown`)·제목·댓글은 글자로 출력한다. Mermaid SVG는 mermaid가 `strict` 모드에서 거른 결과를 그 블록 자리에만 넣는다(`markdown/mermaid.ts`).
 - 여러 공간을 가로지르는 목록(내 위키·검색·키워드, 34)은 `WikiListApiController` → `WikiListService` → `WikiList.xml`이고 쿼리마다 `SpaceManage.viewableSpace`를 넣는다(R-043). 옛 내 위키 쿼리(`MemberManage.getMyWikiLogAction`, 지금은 `/user/action`만 씀)와 옛 태그 구름(`CommonManage.getTagList`, 지금은 대시보드만 씀)은 공간 권한을 보지 않는다(9-3에서 정리). 키워드는 지금 리비전의 태그만 센다(R-045). 목록의 위키 링크는 화면 안 보기(`/app/wikis/{idx}`)로 걸고, 옛 형식 문서는 보기 화면이 JSP로 보낸다.

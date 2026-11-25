@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-018, R-034 (`01_planning/01_feature/requirements.md`) |
-| 이후 변경 | `40-my-info-screens`(비밀번호 변경 화면·저장을 React `/app/my/password`·`POST /api/me/password`로, 강제 변경 인터셉터의 허용 목록·이동 주소) |
+| 이후 변경 | `40-my-info-screens`(비밀번호 변경 화면·저장을 React `/app/my/password`·`POST /api/me/password`로, 강제 변경 인터셉터의 허용 목록·이동 주소), `41-login-join-screens`(가입을 `POST /api/account/join`으로: 서버가 길이·중복 검사, 로그인 화면 React) |
 | 로드맵 | 6단계. 5단계(Spring Boot 2.7.18, Flyway) 다음 |
 | 상태 | 완료 (2026-11-24) |
 | 작성일 | 2026-11-24 |

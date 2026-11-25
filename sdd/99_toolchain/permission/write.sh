@@ -169,6 +169,37 @@ t viewer   200 "사진 API" -F "file=@$(cygpath -m $J/big.png);type=image/png" $
 t viewer   400 "비밀번호 API(현재 비밀번호 틀림)" -H "$JH" -d '{"currentPassword":"WRONG","newPassword":"newpass99"}' $B/api/me/password
 t viewer   400 "탈퇴 API(비밀번호 틀림)" -H "$JH" -d '{"password":"WRONG"}' $B/api/me/away
 q "select concat('40 회원2 닉네임=', u.we_user_nick, '(그대로여야 함) / 회원3 닉네임=', (select we_user_nick from we_user where we_user_idx=3), ' 사진=', (select concat(we_thumb_path, we_thumb_name) from we_profile where we_user_idx=3), ' 회원2 사진=', IFNULL((select concat(we_thumb_path, we_thumb_name) from we_profile where we_user_idx=2),'NULL')) from we_user u where u.we_user_idx=2"
+echo "== 41 비로그인 경로와 로그인 전 계정 API (가입은 서버가 길이·중복 검사, 아이디 찾기는 맞지 않으면 같은 404)"
+rm -f $J/guest
+A41=$(curl -s $B/app/login | grep -o '/app/assets/[^"]*\.js' | head -1)
+t guest    302 "첫 화면 / (→ /app/login)" $B/
+t guest    200 "로그인 화면 /app/login" $B/app/login
+t guest    200 "가입 화면 /app/join" $B/app/join
+t guest    200 "화면 파일 $A41" $B$A41
+t guest    302 "다른 React 화면 /app/dashboard (로그인 필요)" $B/app/dashboard
+t guest    401 "내 정보 API /api/me (로그인 필요)" $B/api/me
+t guest    401 "대시보드 API (로그인 필요)" $B/api/dashboard
+t guest    200 "통계 API /api/account/home" $B/api/account/home
+t guest    302 "옛 가입 저장 /registUser (지움, 로그인 필요)" -X POST $B/registUser
+t guest    302 "옛 아이디 중복 확인 /checkUesrId (지움, 로그인 필요)" -X POST -d userId=x $B/checkUesrId
+t guest    302 "옛 가입 화면 /join (→ /app/join)" $B/join
+printf '{"userId":"R041.User@Taswiki.Test","name":"r041","nick":"r041nick","password":"taswiki1234"}' > $J/j41.json
+t guest    200 "가입 API" -H "$JH" --data-binary @$(cygpath -m $J/j41.json) $B/api/account/join
+t guest    409 "가입 API(같은 아이디, 대소문자 다름)" -H "$JH" -d '{"userId":"r041.user@taswiki.test","name":"x","nick":"r041other","password":"taswiki1234"}' $B/api/account/join
+printf '{"userId":"r041b","name":"x","nick":"%s","password":"taswiki1234"}' "$OWNERNICK" > $J/j41dup.json
+t guest    409 "가입 API(남의 닉네임)" -H "$JH" --data-binary @$(cygpath -m $J/j41dup.json) $B/api/account/join
+t guest    400 "가입 API(닉네임 31자)" -H "$JH" -d '{"userId":"r041c","name":"x","nick":"1234567890123456789012345678901","password":"taswiki1234"}' $B/api/account/join
+t guest    400 "가입 API(비밀번호 5자)" -H "$JH" -d '{"userId":"r041d","name":"x","nick":"r041d","password":"12345"}' $B/api/account/join
+t guest    400 "가입 API(아이디 허용 문자 아님)" -H "$JH" -d '{"userId":"r041 e!","name":"x","nick":"r041e","password":"taswiki1234"}' $B/api/account/join
+printf '{"nick":"%s","password":"taswiki1234"}' "$OWNERNICK" > $J/f41.json
+t guest    200 "아이디 찾기 API" -H "$JH" --data-binary @$(cygpath -m $J/f41.json) $B/api/account/find-id
+printf '{"nick":"%s","password":"WRONG"}' "$OWNERNICK" > $J/f41bad.json
+t guest    404 "아이디 찾기 API(비밀번호 틀림)" -H "$JH" --data-binary @$(cygpath -m $J/f41bad.json) $B/api/account/find-id
+t guest    404 "아이디 찾기 API(없는 닉네임, 같은 404)" -H "$JH" -d '{"nick":"r041none","password":"taswiki1234"}' $B/api/account/find-id
+t guest    302 "로그인 실패 이동(바깥 주소 → /app/login?error=bad)" -d "j_username=x&j_password=x&spring-security-fail-redirect=https://example.invalid/" $B/user/login
+echo "     이동: $(pc $J/guest -o /dev/null -w '%{redirect_url}' -d "j_username=x&j_password=x&spring-security-fail-redirect=https://example.invalid/" $B/user/login)"
+t viewer   302 "로그인한 채 /app/login (→ 대시보드)" $B/app/login
+q "select concat('41 가입 ', u.we_user_id, ' 승인=', u.we_user_auth_yn, ' 이름=', u.we_user_name, ' 비밀번호 BCrypt=', u.we_user_pwd like '{bcrypt}%', ' 프로필 행=', (select count(*) from we_profile p where p.we_user_idx=u.we_user_idx), ' / r041 회원 수=', (select count(*) from we_user where we_user_id like 'r041%')) from we_user u where u.we_user_nick='r041nick'"
 echo "== DB 확인"
 q "select concat('위키', we_wiki_idx, ' 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision) from we_wiki where we_wiki_idx=$W"
 q "select concat('댓글', we_wiki_comment_idx, '=', we_bbs_text, ' 사용=', we_use_yn) from we_wiki_comment where we_wiki_comment_idx=${MC:-0}"

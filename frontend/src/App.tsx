@@ -8,6 +8,7 @@ import { AppLayout } from './layout/AppLayout';
 import { BoardEditPage, BoardListPage, BoardNewPage, BoardPostPage } from './pages/BoardPages';
 import { DashboardPage } from './pages/DashboardPage';
 import { FavoritesPage } from './pages/FavoritesPage';
+import { JoinPage, LoginPage } from './pages/GuestPages';
 import { MyFriendsPage, MyPasswordPage, MyProfilePage, MySpacesPage } from './pages/MyInfoPages';
 import { MyWikisPage } from './pages/MyWikisPage';
 import { SearchPage } from './pages/SearchPage';
@@ -46,6 +47,9 @@ const loading = <Loader aria-label="불러오는 중" />;
 export function AppRoutes() {
   return (
     <Routes>
+      {/* 로그인 전 화면(41): 공통 레이아웃(/api/me) 없이. 서버가 비로그인에게 이 두 주소만 연다 */}
+      <Route path="login" element={<LoginPage />} />
+      <Route path="join" element={<JoinPage />} />
       <Route element={<AppLayout />}>
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<DashboardPage />} />

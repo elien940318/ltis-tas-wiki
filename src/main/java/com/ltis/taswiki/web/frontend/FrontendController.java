@@ -13,13 +13,17 @@ import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
+import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
+import com.ltis.taswiki.web.vo.MemberSessionVo;
+
 /**
  * React 화면의 시작 파일 (R-019 7단계).
  *
  * 화면 빌드 결과(frontend/, Vite)는 WAR의 /app/에 들어간다. /app/assets/**(해시 이름의 JS·CSS)는
  * TasWikiWebConfig의 리소스 핸들러가 내려 주고, 그 밖의 /app 아래 GET은 모두 index.html을 돌려준다
  * (React Router가 주소를 보고 화면을 고른다). 실행형 WAR라서 getRealPath 대신 getResourceAsStream을 쓴다.
- * 접근 권한은 보안 설정의 맨 끝 /** 규칙(로그인 필요)을 따른다.
+ * 접근 권한은 보안 설정의 맨 끝 /** 규칙(로그인 필요)을 따른다. 로그인 전 화면(/app/login, /app/join)과 /app/assets/**만
+ * 비로그인에게 연다(41-login-join-screens, 사용자 결정 2026-11-26: 화면 파일에는 데이터·비밀 값이 없고 API는 로그인이 필요하다).
  */
 @Controller
 public class FrontendController {
@@ -27,6 +31,16 @@ public class FrontendController {
 	static final String INDEX_HTML = "/app/index.html";
 
 	private static final Logger logger = LoggerFactory.getLogger(FrontendController.class);
+
+	/** 로그인 전 화면. 이미 로그인했으면 대시보드로(41) */
+	@RequestMapping(value = { "/app/login", "/app/join" }, method = RequestMethod.GET)
+	public void guest(@LoginUser MemberSessionVo loginUser, HttpServletRequest request, HttpServletResponse response) throws IOException {
+		if (!loginUser.isGuest()) {
+			response.sendRedirect("/app/dashboard");
+			return;
+		}
+		index(request, response);
+	}
 
 	@RequestMapping(value = { "/app", "/app/**" }, method = RequestMethod.GET)
 	public void index(HttpServletRequest request, HttpServletResponse response) throws IOException {

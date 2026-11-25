@@ -46,27 +46,6 @@
  	-->
  
 
-	<select id="MainManage.getHomeWikiList" parameterType="java.util.HashMap" resultType="java.util.HashMap">
-		SELECT a.we_wiki_idx
-	      	 , a.we_wiki_title
-	      	 , a.we_wiki_view_cnt
-		FROM we_wiki a
-		INNER JOIN we_space b
-		ON a.we_space_idx=b.we_space_idx
-		WHERE b.we_view_privacy='ALLGROUP'
-		AND   a.we_wiki_status='S'
-		AND   a.we_use_yn='Y'
-		<choose>
-		<when test="listType == 'best'">
-		ORDER BY we_wiki_view_cnt DESC
-		</when>
-		<otherwise>
-		ORDER BY a.we_ins_date DESC
-		</otherwise>
-		</choose>
-		LIMIT 4;
-	</select>
-
 	<select id="MainManage.getWikiCount" resultType="int">
 		SELECT COUNT(*) AS CNT
 		FROM we_wiki
@@ -78,32 +57,6 @@
 		SELECT COUNT(*) AS CNT
 		FROM we_wiki_tag
 		WHERE we_use_yn='Y'
-	</select>
-
-	<select id="MainManage.getMyWikiCount" resultType="int">
-		SELECT COUNT(*) AS CNT
-		FROM we_wiki
-		WHERE we_ins_user=#{userIdx}
-	</select>
-
-	<select id="MainManage.getMyPeopleCount" resultType="int">
-		SELECT count(a.we_target_user_idx) AS CNT
-		FROM we_add_friend a, we_user b, we_profile c
-		WHERE a.we_target_user_idx = b.we_user_idx
-		AND   b.we_user_idx = c.we_user_idx
-		AND   a.we_use_yn = 'Y'
-		AND   c.we_away_yn = 'N'
-		AND   a.we_user_idx = #{userIdx}
-	</select>
-
-	<select id="MainManage.getToMePeopleCount" resultType="int">
-		select count(a.we_user_idx) AS CNT
-		from we_add_friend a, we_user b, we_profile c
-		where a.we_user_idx = b.we_user_idx
-		and   b.we_user_idx = c.we_user_idx
-		and   a.we_use_yn = 'Y'
-		and   c.we_away_yn = 'N'
-		and   a.we_target_user_idx = #{userIdx}
 	</select>
 
 

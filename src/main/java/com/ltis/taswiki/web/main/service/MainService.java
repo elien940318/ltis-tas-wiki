@@ -61,28 +61,12 @@ public class MainService {
 	}
 	*/
 
-	public List<Map<String, String>> getHomeWikiList(String listType) {
-		return mainDao.getHomeWikiList(listType);
-	}
-
 	public int getWikiCount() {
 		return mainDao.getWikiCount();
 	}
 
 	public int getTagCount() {
 		return mainDao.getTagCount();
-	}
-
-	public int getMyWikiCount(int userIdx) {
-		return mainDao.getMyWikiCount(userIdx);
-	}
-
-	public int getMyPeopleCount(int userIdx) {
-		return mainDao.getMyPeopleCount(userIdx);
-	}
-
-	public int getToMePeopleCount(int userIdx) {
-		return mainDao.getToMePeopleCount(userIdx);
 	}
 
 	/**
