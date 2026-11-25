@@ -25,8 +25,7 @@
 		class="com.ltis.taswiki.web.system.security.UserAuthenticationSuccessHandler">
 		<!-- R-041: 로그인 전에 보려던 주소(저장된 요청)가 있으면 그리로, 없으면 메인으로 -->
 		<property name="defaultTargetUrl" value="/dashboard" />
-		<!-- 관리자 로그인 폼의 이동 주소. Security 3.0은 기본으로 읽었고 4.0부터는 지정해야 읽는다(R-015) -->
-		<property name="targetUrlParameter" value="spring-security-redirect" />
+		<!-- 42(2026-11-26): 이동 주소 파라미터(spring-security-redirect)는 쓰던 관리자 로그인 화면을 지워 읽지 않는다(바깥 주소로 보낼 여지를 없앰) -->
 	</bean>
 
 	<bean id="authenticationFailureHandler"
@@ -34,8 +33,7 @@
 	</bean>
 
 	<bean id="gliderwikiLogoutHandler" class="com.ltis.taswiki.web.system.security.GliderwikiLogoutHandler">
-		<!-- 관리자 로그아웃(/logout?spring-security-redirect=/admin/wikiadminlogin). 위와 같은 이유(R-015) -->
-		<property name="targetUrlParameter" value="spring-security-redirect" />
+		<!-- 로그아웃 뒤에는 늘 첫 화면(/ → /app/login). 42에서 관리자 로그인 화면으로 보내던 이동 파라미터를 뺐다 -->
 	</bean>
 
 	<!-- 인증관련 모듈 -->

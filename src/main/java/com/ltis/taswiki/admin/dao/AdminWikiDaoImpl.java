@@ -28,26 +28,7 @@ import org.springframework.stereotype.Repository;
 public class AdminWikiDaoImpl extends AutowiredSqlSessionDaoSupport implements AdminWikiDao{
 
 
-	@Override
-	public List<WeWiki> getWikiSearchList(String weUserNick, String weWikiTitle, String weWikiText, String weSpaceName) throws Throwable {
-		Map<String, String> mapper = new HashMap<String, String>();
-		mapper.put("weUserNick", weUserNick);
-		mapper.put("weWikiTitle", weWikiTitle);
-		mapper.put("weWikiText", weWikiText);
-		mapper.put("weSpaceName", weSpaceName);
-		
-		List<WeWiki> list = null;
-		
-		list = getSqlSession().selectList("AdminManage.getWikiSearchList", mapper);
-		return list;
-	}
-
 	
-	@Override
-	public WeWiki getWikiDetailInfo(Integer weWikiIdx) throws Throwable {
-		return (WeWiki) getSqlSession().selectOne("AdminManage.getWikiDetailInfo" , weWikiIdx);
-	}
-
 
 	@Override
 	public int updateWeWikiByAdmin(WeWiki domain) throws Throwable {
@@ -55,13 +36,5 @@ public class AdminWikiDaoImpl extends AutowiredSqlSessionDaoSupport implements A
 		return result;
 	}
 
-
-	@Override
-	public List<WeWiki> getWikiListMonth(Date month) throws Throwable {
-		List<WeWiki> list = null;
-		
-		list = getSqlSession().selectList("AdminManage.getWikiListMonth", month);
-		return list;
-	}
 
 }

@@ -24,7 +24,7 @@
 		<div class="main">
 			<div class="wrap-cont">
 				<h1>
-					<a href="/admin/index">TAS Wiki<span class="top">admin</span>
+					<a href="/app/admin">TAS Wiki<span class="top">admin</span>
 					</a>
 				</h1>
 				<ul class="navi">
@@ -34,7 +34,7 @@
 					<li class="bar">|</li>
 					<li><a href="/admin/filter" <c:if test="${menu eq '3'}"> class="active" </c:if>>시스템관리</a></li>
 					<li class="bar">|</li>
-					<li><a href="#" onclick="GliderWiki.logout('/admin/wikiadminlogin'); return false;">로그아웃</a>
+					<li><a href="#" onclick="GliderWiki.logout(); return false;">로그아웃</a>
 					</li>
 				</ul>
 			</div>

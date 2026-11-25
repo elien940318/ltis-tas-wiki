@@ -7,6 +7,6 @@
 	if (typeof window.GliderWiki === "undefined") { window.GliderWiki = {};}
 	if (typeof GliderWiki.LoginUser === "undefined") { GliderWiki.LoginUser = {}; }
 
-	GliderWiki.LoginUser.isGuest = ${loginUser.guest};
+	GliderWiki.LoginUser.isGuest = ${empty loginUser or loginUser.guest}; <%-- 42: 보안 단계가 막은 오류 화면에는 loginUser가 없다(전에는 "isGuest = ;" 스크립트 오류) --%>
 })(jQuery);
 </script>

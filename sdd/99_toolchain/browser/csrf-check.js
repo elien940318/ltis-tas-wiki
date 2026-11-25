@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -194,14 +194,18 @@ async function legacyJs(page) {
       const [res] = await Promise.all([waitRes(page, '/admin/group/adduser'), page.evaluate(() => addUserListInGroup('2'))]);
       console.log('     adduser: ' + res.status() + ' ' + (await res.text()).slice(0, 80));
     });
-    await step('관리자 화면 로그아웃 (헤더 링크 → POST, 관리자 로그인으로 이동)', async () => {
-      await page.goto(B + '/admin/index');
-      await Promise.all([page.waitForURL('**/admin/wikiadminlogin', { timeout: 15000 }), page.click('text=로그아웃')]);
+    // 42: 관리자 로그인 화면은 일반 로그인으로 합쳤다. 아직 JSP인 관리자 화면(접근 제어)의 헤더 로그아웃
+    await step('관리자 JSP 화면 로그아웃 (헤더 링크 → POST, 로그인 화면으로)', async () => {
+      await page.goto(B + '/admin/filter');
+      await Promise.all([page.waitForURL(atLogin, { timeout: 15000 }), page.click('text=로그아웃')]);
     });
-    await step('관리자 로그인 화면으로 다시 로그인 (form:form)', async () => {
-      await page.fill('#j_username', 'admin@taswiki.local');
-      await page.fill('#j_password', 'taswiki1234');
-      await Promise.all([page.waitForURL(u => !String(u).includes('wikiadminlogin'), { timeout: 15000 }), page.click('#loginBtn')]);
+    await step('옛 관리자 로그인 주소 → 로그인 화면 → 로그인 → /admin/index → /app/admin', async () => {
+      await page.goto(B + '/admin/wikiadminlogin');
+      await page.waitForURL('**/app/login');
+      await fillLogin(page, 'admin@taswiki.local', 'taswiki1234');
+      await Promise.all([page.waitForURL('**/app/dashboard', { timeout: 15000 }), loginButton(page).click()]);
+      await page.goto(B + '/admin/index');
+      await page.waitForURL('**/app/admin');
       console.log('     이동: ' + page.url().replace(B, ''));
     });
   }
@@ -999,6 +1003,103 @@ async function legacyJs(page) {
       await user.waitForURL('**/app/spaces/1/board/new');
     });
     await userCtx.close();
+  }
+
+  if (phase === 'admin') {
+    // 42 (2026-11-26, R-019 9-4): 관리자 첫 화면·공간·위키·키워드·게시판 React 화면. 시드 DB에서 실행한다
+    track(page, 'admin');
+    const api = (p, method, body) => page.evaluate(async ([p, method, body]) => {
+      const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+      const r = await fetch(p, { method, headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+      return { status: r.status, text: await r.text() };
+    }, [p, method, body]);
+    let sp = 0;
+    await step('관리자: 공간·위키(태그)·글 만들기 (API)', async () => {
+      await login(page, 'admin@taswiki.local');
+      const s = await api('/api/spaces', 'POST', { name: 'r042 공간', description: 'r042', exposed: true, viewPrivacy: 'ALLGROUP', editPrivacy: 'ALLGROUP', viewUsers: [], editUsers: [] });
+      sp = Number((s.text.match(/"spaceIdx":(\d+)/) || [])[1]);
+      const w1 = await api(`/api/spaces/${sp}/wikis`, 'POST', { title: 'r042 위키 하나', markdown: 'r042 본문', tags: ['r042tag'] });
+      const w2 = await api(`/api/spaces/${sp}/wikis`, 'POST', { title: 'r042 위키 둘', markdown: 'r042 본문', tags: [] });
+      const b = await api(`/api/spaces/${sp}/posts`, 'POST', { title: 'r042 글', text: '<b>r042</b> 본문' });
+      console.log('     공간 ' + sp + ', 위키 ' + w1.status + '·' + w2.status + ', 글 ' + b.status);
+    });
+    const ctx2 = await browser.newContext();
+    const user = await ctx2.newPage();
+    user.setDefaultTimeout(15000);
+    track(user, 'user');
+    await step('일반 회원: /app/admin·관리자 API는 403', async () => {
+      await login(user, 'user@taswiki.local');
+      const r = await user.goto(B + '/app/admin');
+      const a = await user.evaluate(async () => (await fetch('/api/admin/overview')).status);
+      console.log('     /app/admin ' + r.status() + ', /api/admin/overview ' + a);
+      if (r.status() !== 403 || a !== 403) throw new Error('일반 회원에게 관리자 화면이 열림');
+      for (let i = errors.length - 1; i >= 0; i--) if (errors[i].startsWith('user ') && errors[i].includes('status of 403')) errors.splice(i, 1);
+    });
+    await step('관리자: /admin/index → 첫 화면(수·방문·최근 공간·위키), React 헤더의 관리자 링크', async () => {
+      await page.goto(B + '/admin/index');
+      await page.waitForURL('**/app/admin');
+      const stats = await page.getByLabel('전체 통계').innerText();
+      await page.getByRole('link', { name: 'r042 위키 하나' }).first().waitFor();
+      const href = await page.getByRole('banner').getByRole('link', { name: '관리자' }).getAttribute('href');
+      console.log('     통계 ' + JSON.stringify(stats.replace(/\s+/g, ' ')) + ', 헤더 관리자 링크 ' + href);
+    });
+    await step('공간: /admin/space → 찾기 → 관리 창 → 이름 바꿔 저장 (fetch PUT)', async () => {
+      await page.goto(B + '/admin/space');
+      await page.waitForURL('**/app/admin/spaces');
+      await page.getByLabel('공간 이름').fill('r042');
+      await page.getByRole('button', { name: '찾기' }).click();
+      await page.getByRole('button', { name: 'r042 공간 관리' }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByText('이 공간의 위키 2개').waitFor();
+      await dialog.getByLabel(/^공간 이름/).fill('r042 공간 바뀜');
+      const [res] = await Promise.all([waitRes(page, `/api/admin/spaces/${sp}`), dialog.getByRole('button', { name: '저장' }).click()]);
+      console.log('     PUT ' + res.status());
+      await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: 'r042 공간 바뀜 관리' }).waitFor();
+    });
+    await step('위키: /admin/wiki → 제목 찾기 → 상태를 보호로 → 하나 골라 삭제', async () => {
+      await page.goto(B + '/admin/wiki');
+      await page.waitForURL('**/app/admin/wikis');
+      await page.getByLabel('제목').fill('r042');
+      await page.getByRole('button', { name: '찾기' }).click();
+      await page.getByLabel('r042 위키 하나 상태').waitFor();
+      const [st] = await Promise.all([waitRes(page, '/status'), page.getByLabel('r042 위키 하나 상태').selectOption('2')]);
+      await page.getByLabel('r042 위키 둘 고르기').check();
+      await page.getByRole('button', { name: '선택 위키 삭제' }).click();
+      const [del] = await Promise.all([waitRes(page, '/api/admin/wikis?idxs='), page.getByRole('dialog').getByRole('button', { name: '지우기' }).click()]);
+      await page.getByLabel('r042 위키 둘 고르기').waitFor({ state: 'detached' });
+      console.log('     상태 PUT ' + st.status() + ', 삭제 DELETE ' + del.status());
+    });
+    await step('키워드: /admin/keyword → r042tag 삭제', async () => {
+      await page.goto(B + '/admin/keyword');
+      await page.waitForURL('**/app/admin/keywords');
+      await page.getByRole('button', { name: 'r042tag 삭제' }).click();
+      const [res] = await Promise.all([waitRes(page, '/api/admin/keywords/'), page.getByRole('dialog').getByRole('button', { name: '지우기' }).click()]);
+      await page.getByRole('button', { name: 'r042tag 삭제' }).waitFor({ state: 'detached' });
+      console.log('     DELETE ' + res.status());
+    });
+    await step('게시판: /admin/board → 공간 골라 찾기 → 본문(글자로)', async () => {
+      await page.goto(B + '/admin/board');
+      await page.waitForURL('**/app/admin/posts');
+      await page.getByLabel('공간').selectOption(String(sp));
+      await page.getByRole('button', { name: '찾기' }).click();
+      await page.getByRole('button', { name: 'r042 글' }).click();
+      const text = await page.getByTestId('admin-post-text').textContent();
+      console.log('     본문 ' + JSON.stringify(text));
+      if (!text.includes('<b>r042</b>')) throw new Error('본문이 글자로 보이지 않음');
+      await page.keyboard.press('Escape');
+    });
+    await step('공간 삭제 (확인 창, fetch DELETE) → 목록에서 사라짐', async () => {
+      await page.goto(B + '/app/admin/spaces');
+      await page.getByLabel('공간 이름').fill('r042');
+      await page.getByRole('button', { name: '찾기' }).click();
+      await page.getByRole('button', { name: 'r042 공간 바뀜 관리' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: '공간 삭제' }).click();
+      const confirm = page.getByRole('dialog').filter({ hasText: '모두 지웁니다' });
+      const [res] = await Promise.all([waitRes(page, `/api/admin/spaces/${sp}`), confirm.getByRole('button', { name: '지우기' }).click()]);
+      await page.getByText('공간이 없습니다.').waitFor();
+      console.log('     DELETE ' + res.status());
+    });
   }
 
   if (phase === 'markdown') {

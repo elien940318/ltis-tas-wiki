@@ -22,30 +22,9 @@ import com.ltis.taswiki.web.domain.WeWiki;
 public interface AdminWikiDao {
 
 	/**
-	 * @param weUserNick
-	 * @param weWikiTitle
-	 * @param weWikiText
-	 * @param weSpaceName
-	 * @return
-	 */
-	List<WeWiki> getWikiSearchList(String weUserNick, String weWikiTitle, String weWikiText, String weSpaceName) throws Throwable;
-
-	/**
-	 * @param weWikiIdx
-	 * @return
-	 */
-	WeWiki getWikiDetailInfo(Integer weWikiIdx) throws Throwable;
-
-	/**
 	 * @param domain
 	 * @return
 	 */
 	int updateWeWikiByAdmin(WeWiki domain) throws Throwable;
-
-	/**
-	 * @param month
-	 * @return
-	 */
-	List<WeWiki> getWikiListMonth(Date month) throws Throwable;
 
 }

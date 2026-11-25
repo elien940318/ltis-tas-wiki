@@ -39,23 +39,6 @@ public class AdminKeywordServiceImpl implements AdminKeywordService {
 	private AdminKeywordDao adminKeywordDao;
 	
 	@Override
-	public List<KeywordVo> getKeywordList(KeywordVo keyword) throws Throwable {
-		return adminKeywordDao.getKeywordList(keyword);
-	}
-
-	public List<KeywordVo> getMoreKeyword(Integer startRow, Integer endRow) throws Throwable {
-		logger.debug("#startRow : " + startRow);
-		logger.debug("#endRow : " + endRow);
-		
-		KeywordVo keyword = new KeywordVo();
-		
-		keyword.setStartRow(startRow);	// 잘라올 시작점 
-		keyword.setEndRow(endRow);		// 21개
-		
-		return this.getKeywordList(keyword);
-	}
-
-	@Override
 	public int deleteKeyword(Integer weWikiTagIdx, Integer weUserIdx) throws Throwable {
 		WeWikiTag domain = new WeWikiTag();
 		domain.setWe_wiki_tag_idx(weWikiTagIdx);

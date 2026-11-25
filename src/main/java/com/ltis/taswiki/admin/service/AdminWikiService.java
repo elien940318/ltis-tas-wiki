@@ -24,24 +24,6 @@ import com.ltis.taswiki.web.domain.WeWiki;
 public interface AdminWikiService {
 
 	/**
-	 * @param weUserNick
-	 * @param weWikiTitle
-	 * @param weWikiText
-	 * @param weSpaceName
-	 * @return
-	 */
-	List<WeWiki> getWikiSearchList(String weUserNick, String weWikiTitle, String weWikiText, String weSpaceName) throws Throwable;
-
-	/**
-	 * 위키 상세 내용 조회 
-	 * @param weWikiIdx
-	 * @param attrId
-	 * @return
-	 * @throws Throwable
-	 */
-	Object[] getWikiDetailInfo(Integer weWikiIdx, String attrId) throws Throwable;
-	
-	/**
 	 * 선택된 위키 삭제 업데이트 
 	 * @param wikiIdx
 	 * @param weUserIdx
@@ -68,11 +50,4 @@ public interface AdminWikiService {
 	 */
 	int updateWikiStatus(Integer wikiIdx, Integer weUserIdx, String status) throws Throwable;
 	
-	/**
-	 * 최근 개설된 위키 리스트 (1달)
-	 * @param space
-	 * @param month
-	 * @return
-	 */
-	List<WeWiki> getWikiListMonth(Date month) throws Throwable;
 }

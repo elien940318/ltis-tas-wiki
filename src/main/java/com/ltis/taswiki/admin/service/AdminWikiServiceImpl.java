@@ -64,35 +64,7 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 	private AdminKeywordService adminKeywordService;
 
 
-	@Override
-	public List<WeWiki> getWikiSearchList(String weUserNick, String weWikiTitle, String weWikiText, String weSpaceName) throws Throwable {
-		return adminWikiDao.getWikiSearchList(weUserNick, weWikiTitle, weWikiText, weSpaceName);
-	}
-
 	
-	@Override
-	public Object[] getWikiDetailInfo(Integer weWikiIdx, String attrId) throws Throwable {
-		
-		//1. 위키 정보 조회 
-		WeWiki weWiki = adminWikiDao.getWikiDetailInfo(weWikiIdx);	
-		
-		
-		//2. 위키의 공간 정보 조회 
-		WeSpace weSpace = adminSpaceDao.getSpaceDetailInfo(weWiki.getWe_space_idx());	
-		
-		//3. 공간에 접근 가능한 그룹 (추후)
-		
-		//4. 공간에 접근 가능한 사용자 리스트 (추후)
-		
-		Object[] returnArrayObject = new Object[3];
-		
-		returnArrayObject[0] = weWiki;	// 위키 정보 
-		returnArrayObject[1] = weSpace;	// 공간 정보    
-		returnArrayObject[2] = attrId;		   
-		
-		return returnArrayObject;		
-	}
-
 
 	@Override
 	public int arrayDeleteWiki(String wikiIdx, Integer weUserIdx) throws Throwable {
@@ -173,10 +145,4 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 	}
 
 
-	@Override
-	public List<WeWiki> getWikiListMonth(Date month) throws Throwable {
-
-		return adminWikiDao.getWikiListMonth(month);
-	}
-	
 }

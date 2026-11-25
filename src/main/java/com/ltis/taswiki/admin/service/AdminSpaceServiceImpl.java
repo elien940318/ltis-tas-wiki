@@ -42,42 +42,7 @@ public class AdminSpaceServiceImpl implements AdminSpaceService {
 	@Autowired
 	private CommonService commonService;
 	
-	@Override
-	public List<WeSpace> getSpaceListMonth(WeSpace space, Date month) throws Throwable {
-		return adminSpaceDao.getSpaceListMonth(space, month);
-	}
-
-	@Override
-	public List<WeSpace> getSpaceSearchList(WeSpace weSpace) throws Throwable {
-		return adminSpaceDao.getSpaceSearchList(weSpace);
-	}
 	
-	
-	@Override
-	public Object[] getSpaceDetailInfo(Integer weSpaceIdx, String attrId) throws Throwable {
-		//1. 공간 상세 정보 조회
-		WeSpace weSpace = adminSpaceDao.getSpaceDetailInfo(weSpaceIdx);	
-		
-		
-		logger.debug("weSpace : " + weSpace.getWe_view_privacy().toString());
-		
-		//2. 공간에 속한 위키 갯수 
-		List<WeWiki> wikiList = adminSpaceDao.getWikiListInSpace(weSpaceIdx);
-		
-		//3. 공간에 접근 가능한 그룹 (추후)
-		
-		//4. 공간에 접근 가능한 사용자 리스트 (추후)
-		
-		Object[] returnArrayObject = new Object[5];
-		
-		returnArrayObject[0] = weSpace;		// 공간 정보 
-		returnArrayObject[1] = wikiList;	// 위키 목록   
-		returnArrayObject[2] = attrId;		   
-		returnArrayObject[3] = weSpace.getWe_view_privacy().toString();		   
-		returnArrayObject[4] = weSpace.getWe_edit_privacy().toString();		   
-		return returnArrayObject;		
-	}
-
 
 	@Override
 	public int updateSpaceByAdmin(Integer spaceIdx, String spaceName, String spaceDesc,
@@ -115,10 +80,5 @@ public class AdminSpaceServiceImpl implements AdminSpaceService {
 		return returnArrayObject;		
 	}
 
-
-	@Override
-	public List<WeBbs> getBbsSearchList(WeBbs weBbs) throws Throwable {
-		return adminSpaceDao.getBbsSearchList(weBbs);
-	}
 
 }

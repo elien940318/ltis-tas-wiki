@@ -41,7 +41,7 @@ export function AppLayout() {
                   내 정보
                 </Anchor>
                 {me.data?.admin && (
-                  <Anchor href="/admin/index" size="sm">
+                  <Anchor href="/app/admin" size="sm">
                     관리자
                   </Anchor>
                 )}

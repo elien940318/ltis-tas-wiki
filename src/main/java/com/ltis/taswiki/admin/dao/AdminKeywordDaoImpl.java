@@ -28,13 +28,6 @@ public class AdminKeywordDaoImpl extends AutowiredSqlSessionDaoSupport implement
 
 	
 	@Override
-	public List<KeywordVo> getKeywordList(KeywordVo keyword) throws Throwable {
-		List<KeywordVo>  list = null;
-		list = getSqlSession().selectList("AdminManage.getKeywordList", keyword);
-		return list;
-	}
-
-	@Override
 	public Integer updateKeywordWiki(WeWikiTag weWikiTag) throws Throwable {
 		// TODO Auto-generated method stub
 		return getSqlSession().update("AdminManage.updateKeywordWiki", weWikiTag);

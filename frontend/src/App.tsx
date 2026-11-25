@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Navigate, Route, Routes } from 'react-router';
 import { ApiError } from './api/client';
 import { AppLayout } from './layout/AppLayout';
+import { AdminHomePage, AdminKeywordsPage, AdminLayout, AdminPostsPage, AdminSpacesPage, AdminWikisPage } from './pages/AdminPages';
 import { BoardEditPage, BoardListPage, BoardNewPage, BoardPostPage } from './pages/BoardPages';
 import { DashboardPage } from './pages/DashboardPage';
 import { FavoritesPage } from './pages/FavoritesPage';
@@ -78,6 +79,14 @@ export function AppRoutes() {
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="templates/new" element={<Suspense fallback={loading}><TemplateNewPage /></Suspense>} />
         <Route path="templates/:templateIdx" element={<TemplateViewPage />} />
+        {/* 관리자(42). 서버가 /app/admin을 등급 9에게만 연다 */}
+        <Route path="admin" element={<AdminLayout />}>
+          <Route index element={<AdminHomePage />} />
+          <Route path="spaces" element={<AdminSpacesPage />} />
+          <Route path="wikis" element={<AdminWikisPage />} />
+          <Route path="keywords" element={<AdminKeywordsPage />} />
+          <Route path="posts" element={<AdminPostsPage />} />
+        </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -1,8 +1,11 @@
 package com.ltis.taswiki.api.admin;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,17 +15,15 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.ltis.taswiki.admin.service.AdminKeywordService;
+import com.ltis.taswiki.admin.content.AdminContentService;
 import com.ltis.taswiki.admin.service.AdminMenuService;
-import com.ltis.taswiki.admin.service.AdminSpaceService;
-import com.ltis.taswiki.admin.service.AdminWikiService;
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.api.ApiResponses;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
- * 관리자 메뉴·공간·위키·키워드 관리 (R-022: DWR AdminMenuService·AdminSpaceService·AdminWikiService·AdminKeywordService 대체).
+ * 관리자 메뉴·첫 화면·공간·위키·키워드·게시판 관리 (R-022: DWR 대체. 42-admin-content-screens: 메뉴 밖은 React 화면용 camelCase 응답으로 다시 만듦).
  * 모두 관리자(등급 9)만. 처리한 관리자 번호는 로그인 세션에서 가져온다.
  */
 @Controller
@@ -31,14 +32,8 @@ public class AdminContentApiController {
 	@Resource(name = "adminMenuService")
 	private AdminMenuService adminMenuService;
 
-	@Resource(name = "adminSpaceService")
-	private AdminSpaceService adminSpaceService;
-
-	@Resource(name = "adminWikiService")
-	private AdminWikiService adminWikiService;
-
-	@Resource(name = "adminKeywordService")
-	private AdminKeywordService adminKeywordService;
+	@Resource(name = "adminContentService")
+	private AdminContentService adminContentService;
 
 	// ---- 메뉴 ----
 
@@ -96,89 +91,126 @@ public class AdminContentApiController {
 		return ApiResponses.ok(adminMenuService.deleteMenu(menuIdx));
 	}
 
-	// ---- 공간 ----
-
-	/** 공간 상세: [공간, 공간의 위키 목록, attrId, 보기 권한, 수정 권한] */
-	@RequestMapping(value = "/api/admin/spaces/{spaceIdx}", method = RequestMethod.GET)
+	// ---- 첫 화면 (42) ----
+	/** {counts:{users, spaces, wikis, tags, groups}, visits:{total, today}, recentSpaces, recentWikis} */
+	@RequestMapping(value = "/api/admin/overview", method = RequestMethod.GET)
 	@ResponseBody
-	public Map<String, Object> space(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
-			@RequestParam(value = "attrId", required = false) String attrId) throws Throwable {
+	public Map<String, Object> overview(@LoginUser MemberSessionVo loginUser, HttpServletRequest request) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminSpaceService.getSpaceDetailInfo(spaceIdx, attrId == null ? "" : attrId));
+		return ApiResponses.ok(adminContentService.overview(request));
 	}
 
-	/** 공간 정보 수정. data: 바뀐 행 수 */
+	// ---- 공간 (42: 화면에 필요한 칸만. 옛 상세 API는 도메인 객체 배열이었다) ----
+	/** 공간 목록. scope=all이면 이름 목록(게시판 검색용), 아니면 q(이름)·adminIdx로 찾고 조건이 없으면 최근 30일 */
+	@RequestMapping(value = "/api/admin/spaces", method = RequestMethod.GET)
+	@ResponseBody
+	public Map<String, Object> spaces(@LoginUser MemberSessionVo loginUser, @RequestParam(value = "q", required = false) String q,
+			@RequestParam(value = "adminIdx", required = false) Integer adminIdx,
+			@RequestParam(value = "scope", required = false) String scope) {
+		ApiResponses.requireAdmin(loginUser);
+		return ApiResponses.ok("all".equals(scope) ? adminContentService.spaceNames() : adminContentService.spaces(q, adminIdx));
+	}
+
+	/** 공간 상세 + wikis */
+	@RequestMapping(value = "/api/admin/spaces/{spaceIdx}", method = RequestMethod.GET)
+	@ResponseBody
+	public Map<String, Object> space(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx) {
+		ApiResponses.requireAdmin(loginUser);
+		return ApiResponses.ok(adminContentService.space(spaceIdx));
+	}
+
 	@RequestMapping(value = "/api/admin/spaces/{spaceIdx}", method = RequestMethod.PUT)
 	@ResponseBody
 	public Map<String, Object> updateSpace(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@RequestBody SpaceRequest request) throws Throwable {
 		ApiResponses.requireAdmin(loginUser);
-		if (request.getName() == null || request.getName().trim().length() == 0 || request.getAdminIdx() == null) {
-			throw ApiException.badRequest("공간 이름과 공간 관리자를 입력하세요.");
-		}
-		return ApiResponses.ok(adminSpaceService.updateSpaceByAdmin(spaceIdx, request.getName(), request.getDesc(),
-				request.getAdminIdx(), request.getExposed(), loginUser.getWeUserIdx()));
+		adminContentService.updateSpace(spaceIdx, request.getName(), request.getDescription(), request.getAdminIdx(),
+				request.getExposed(), loginUser.getWeUserIdx());
+		return ApiResponses.message("저장했습니다.");
 	}
 
-	/** 공간 삭제(공간의 위키도 사용 안 함). data: [바뀐 행 수, 공간 번호] */
+	/** 공간 삭제(공간의 위키도 사용 안 함) */
 	@RequestMapping(value = "/api/admin/spaces/{spaceIdx}", method = RequestMethod.DELETE)
 	@ResponseBody
 	public Map<String, Object> deleteSpace(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx)
 			throws Throwable {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminSpaceService.deleteSpaceInfo(spaceIdx, loginUser.getWeUserIdx()));
+		adminContentService.deleteSpace(spaceIdx, loginUser.getWeUserIdx());
+		return ApiResponses.message("지웠습니다.");
 	}
 
 	// ---- 위키 ----
-
-	/** 위키 상세: [위키, 공간, attrId] */
-	@RequestMapping(value = "/api/admin/wikis/{wikiIdx}", method = RequestMethod.GET)
+	/** 위키 목록: author(작성자 닉네임)·title·text·space(공간 이름)·protect(보호 코드). 조건이 없으면 최근 30일 */
+	@RequestMapping(value = "/api/admin/wikis", method = RequestMethod.GET)
 	@ResponseBody
-	public Map<String, Object> wiki(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx,
-			@RequestParam(value = "attrId", required = false) String attrId) throws Throwable {
+	public Map<String, Object> wikis(@LoginUser MemberSessionVo loginUser,
+			@RequestParam(value = "author", required = false) String author, @RequestParam(value = "title", required = false) String title,
+			@RequestParam(value = "text", required = false) String text, @RequestParam(value = "space", required = false) String space,
+			@RequestParam(value = "protect", required = false) String protect) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminWikiService.getWikiDetailInfo(wikiIdx, attrId));
+		return ApiResponses.ok(adminContentService.wikis(author, title, text, space, protect));
 	}
 
-	/** 위키 여러 개 삭제. idxs: 쉼표로 구분한 위키 번호. data: 마지막 처리 결과(1 성공) */
+	/** 위키 여러 개 관리자 삭제. idxs: 쉼표로 구분한 위키 번호 */
 	@RequestMapping(value = "/api/admin/wikis", method = RequestMethod.DELETE)
 	@ResponseBody
 	public Map<String, Object> deleteWikis(@LoginUser MemberSessionVo loginUser, @RequestParam("idxs") String idxs)
 			throws Throwable {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminWikiService.arrayDeleteWiki(AdminApiSupport.idList(idxs), loginUser.getWeUserIdx()));
+		List<Integer> list = new ArrayList<Integer>();
+		for (String id : AdminApiSupport.idList(idxs).split(",")) {
+			list.add(Integer.valueOf(id));
+		}
+		adminContentService.deleteWikis(list, loginUser.getWeUserIdx());
+		return ApiResponses.message("지웠습니다.");
 	}
 
-	/** 위키 상태(잠금 코드) 변경. data: 바뀐 행 수 */
+	/** 위키 상태(보호 코드) 변경 */
 	@RequestMapping(value = "/api/admin/wikis/{wikiIdx}/status", method = RequestMethod.PUT)
 	@ResponseBody
 	public Map<String, Object> updateWikiStatus(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx,
 			@RequestBody StatusRequest request) throws Throwable {
 		ApiResponses.requireAdmin(loginUser);
-		if (request.getStatus() == null || request.getStatus().length() == 0) {
-			throw ApiException.badRequest("상태를 선택하세요.");
-		}
-		return ApiResponses.ok(adminWikiService.updateWikiStatus(wikiIdx, loginUser.getWeUserIdx(), request.getStatus()));
+		adminContentService.updateWikiStatus(wikiIdx, request.getStatus(), loginUser.getWeUserIdx());
+		return ApiResponses.message("바꿨습니다.");
 	}
 
 	// ---- 키워드 ----
-
-	/** 키워드 더 보기 (기존 화면의 startRow·endRow 방식 유지) */
+	/** {items:[{tagIdx, tag, wikiIdx, wikiTitle, revision, createdAt}], hasMore}, 20개씩 */
 	@RequestMapping(value = "/api/admin/keywords", method = RequestMethod.GET)
 	@ResponseBody
-	public Map<String, Object> keywords(@LoginUser MemberSessionVo loginUser, @RequestParam("startRow") Integer startRow,
-			@RequestParam("endRow") Integer endRow) throws Throwable {
+	public Map<String, Object> keywords(@LoginUser MemberSessionVo loginUser,
+			@RequestParam(value = "page", required = false, defaultValue = "0") Integer page) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminKeywordService.getMoreKeyword(startRow, endRow));
+		return ApiResponses.ok(adminContentService.keywords(page));
 	}
 
-	/** 키워드 삭제. data: 바뀐 행 수 */
 	@RequestMapping(value = "/api/admin/keywords/{tagIdx}", method = RequestMethod.DELETE)
 	@ResponseBody
 	public Map<String, Object> deleteKeyword(@LoginUser MemberSessionVo loginUser, @PathVariable("tagIdx") Integer tagIdx)
 			throws Throwable {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminKeywordService.deleteKeyword(tagIdx, loginUser.getWeUserIdx()));
+		adminContentService.deleteKeyword(tagIdx, loginUser.getWeUserIdx());
+		return ApiResponses.message("지웠습니다.");
+	}
+
+	// ---- 게시판 (42, 옛 /admin/board 대체) ----
+	@RequestMapping(value = "/api/admin/posts", method = RequestMethod.GET)
+	@ResponseBody
+	public Map<String, Object> posts(@LoginUser MemberSessionVo loginUser,
+			@RequestParam(value = "spaceIdx", required = false) Integer spaceIdx,
+			@RequestParam(value = "author", required = false) String author, @RequestParam(value = "title", required = false) String title,
+			@RequestParam(value = "text", required = false) String text) {
+		ApiResponses.requireAdmin(loginUser);
+		return ApiResponses.ok(adminContentService.posts(spaceIdx, author, title, text));
+	}
+
+	/** {postIdx, title, text}. 본문은 화면이 글자로 보인다 */
+	@RequestMapping(value = "/api/admin/posts/{postIdx}", method = RequestMethod.GET)
+	@ResponseBody
+	public Map<String, Object> post(@LoginUser MemberSessionVo loginUser, @PathVariable("postIdx") Integer postIdx) {
+		ApiResponses.requireAdmin(loginUser);
+		return ApiResponses.ok(adminContentService.post(postIdx));
 	}
 
 	public static class MenuRequest {
@@ -237,7 +269,7 @@ public class AdminContentApiController {
 
 	public static class SpaceRequest {
 		private String name;
-		private String desc;
+		private String description;
 		private Integer adminIdx;
 		private String exposed;
 
@@ -249,12 +281,12 @@ public class AdminContentApiController {
 			this.name = name;
 		}
 
-		public String getDesc() {
-			return desc;
+		public String getDescription() {
+			return description;
 		}
 
-		public void setDesc(String desc) {
-			this.desc = desc;
+		public void setDescription(String description) {
+			this.description = description;
 		}
 
 		public Integer getAdminIdx() {

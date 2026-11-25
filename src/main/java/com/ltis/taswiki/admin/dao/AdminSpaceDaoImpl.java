@@ -30,52 +30,11 @@ import org.springframework.stereotype.Repository;
 public class AdminSpaceDaoImpl extends AutowiredSqlSessionDaoSupport implements AdminSpaceDao {
 	
 	
-	@Override
-	public List<WeSpace> getSpaceListMonth(WeSpace space, Date month) throws Throwable {
-		Map<String, Object> mapper = new HashMap<String, Object>();
-		mapper.put("month", month);
-		mapper.put("space", space);
-		
-		List<WeSpace> list = null;
-		
-		list = getSqlSession().selectList("AdminManage.getSpaceListMonth", mapper);
-		return list;
-	}
-
-	@Override
-	public List<WeSpace> getSpaceSearchList(WeSpace weSpace) throws Throwable {
-		List<WeSpace> list = null;
-		
-		list = getSqlSession().selectList("AdminManage.getSpaceSearchList", weSpace);
-		return list;
-	}
-
 	
-	@Override
-	public WeSpace getSpaceDetailInfo(Integer weSpaceIdx) throws Throwable {
-		return (WeSpace) getSqlSession().selectOne("AdminManage.getSpaceDetailInfo" , weSpaceIdx);
-	}
-
-	@Override
-	public List<WeWiki> getWikiListInSpace(Integer weSpaceIdx) throws Throwable {
-		List<WeWiki> list = null;
-		
-		list = getSqlSession().selectList("AdminManage.getWikiListInSpace", weSpaceIdx);
-		return list;
-	}
-
 	@Override
 	public int updateSpaceByAdmin(WeSpace space) throws Throwable {
 		
 		return getSqlSession().update("AdminManage.updateSpaceByAdmin", space);
-	}
-
-	@Override
-	public List<WeBbs> getBbsSearchList(WeBbs weBbs) throws Throwable {
-		List<WeBbs> list = null;
-		
-		list = getSqlSession().selectList("AdminManage.getBbsSearchList", weBbs);
-		return list;
 	}
 
 	/* (non-Javadoc)

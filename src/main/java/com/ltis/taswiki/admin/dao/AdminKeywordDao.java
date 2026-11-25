@@ -23,12 +23,6 @@ import com.ltis.taswiki.web.vo.KeywordVo;
 public interface AdminKeywordDao {
 
 	/**
-	 * @param keyword
-	 * @return
-	 */
-	List<KeywordVo> getKeywordList(KeywordVo keyword) throws Throwable;
-	
-	/**
 	 * 위키번호, 위키리비전 정보를 가지고 위키태그(키워드)삭제
 	 * @param weWikiTag
 	 * @return

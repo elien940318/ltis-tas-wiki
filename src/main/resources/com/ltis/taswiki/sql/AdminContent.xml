@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+  관리자 첫 화면·콘텐츠 관리 조회 (42-admin-content-screens, R-019 9-4). 관리자(등급 9)만 부른다(컨트롤러가 확인).
+  화면에 필요한 칸만 camelCase 별칭으로 낸다(옛 관리자 API는 도메인 객체의 모든 칸을 냈다). 목록은 200건까지.
+-->
+<mapper namespace="AdminContent">
+
+	<select id="AdminContent.counts" resultType="java.util.LinkedHashMap">
+		SELECT (SELECT COUNT(*) FROM WE_PROFILE WHERE WE_AWAY_YN = 'N') AS userCount
+		     , (SELECT COUNT(*) FROM WE_SPACE WHERE WE_USE_YN = 'Y') AS spaceCount
+		     , (SELECT COUNT(*) FROM WE_WIKI WHERE WE_USE_YN = 'Y') AS wikiCount
+		     , (SELECT COUNT(*) FROM WE_WIKI_TAG WHERE WE_USE_YN = 'Y') AS tagCount
+		     , (SELECT COUNT(*) FROM WE_GROUP_INFO WHERE WE_USE_YN = 'Y') AS groupCount
+	</select>
+
+	<sql id="spaceColumns">
+		s.WE_SPACE_IDX AS spaceIdx
+		     , s.WE_SPACE_NAME AS name
+		     , s.WE_ADMIN_IDX AS adminIdx
+		     , u.WE_USER_NICK AS adminNick
+		     , s.WE_VIEW_PRIVACY AS viewPrivacy
+		     , s.WE_EDIT_PRIVACY AS editPrivacy
+		     , s.WE_SPACE_EXPOSED AS exposed
+		     , DATE_FORMAT(s.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		     , DATE_FORMAT(s.WE_UPD_DATE, '%Y-%m-%d %H:%i:%s') AS updatedAt
+	</sql>
+
+	<!-- recent: 최근 30일. q: 이름, adminIdx: 공간 관리자 -->
+	<select id="AdminContent.spaces" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="spaceColumns" />
+		  FROM WE_SPACE s
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = s.WE_ADMIN_IDX
+		 WHERE s.WE_USE_YN = 'Y'
+		<if test="recent">  AND s.WE_INS_DATE &gt;= DATE_SUB(NOW(), INTERVAL 30 DAY)</if>
+		<if test="q != null">  AND s.WE_SPACE_NAME LIKE CONCAT('%', #{q}, '%')</if>
+		<if test="adminIdx != null">  AND s.WE_ADMIN_IDX = #{adminIdx}</if>
+		 ORDER BY s.WE_SPACE_IDX DESC
+		 LIMIT 200
+	</select>
+
+	<!-- 게시판 검색의 공간 고르기 -->
+	<select id="AdminContent.spaceNames" resultType="java.util.LinkedHashMap">
+		SELECT WE_SPACE_IDX AS spaceIdx, WE_SPACE_NAME AS name FROM WE_SPACE WHERE WE_USE_YN = 'Y' ORDER BY WE_SPACE_NAME
+	</select>
+
+	<select id="AdminContent.space" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="spaceColumns" />
+		     , s.WE_SPACE_DESC AS description
+		  FROM WE_SPACE s
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = s.WE_ADMIN_IDX
+		 WHERE s.WE_USE_YN = 'Y' AND s.WE_SPACE_IDX = #{spaceIdx}
+	</select>
+
+	<sql id="wikiColumns">
+		w.WE_WIKI_IDX AS wikiIdx
+		     , w.WE_SPACE_IDX AS spaceIdx
+		     , s.WE_SPACE_NAME AS spaceName
+		     , w.WE_WIKI_TITLE AS title
+		     , u.WE_USER_NICK AS authorNick
+		     , w.WE_WIKI_PROTECT AS protect
+		     , w.WE_WIKI_VIEW_CNT AS viewCount
+		     , w.WE_WIKI_AGREE AS agree
+		     , w.WE_WIKI_REVISION AS revision
+		     , DATE_FORMAT(w.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		     , DATE_FORMAT(w.WE_UPD_DATE, '%Y-%m-%d %H:%i:%s') AS updatedAt
+	</sql>
+
+	<!-- recent: 최근 30일. author: 작성자 닉네임, title·text: 제목·본문, space: 공간 이름, spaceIdx, protect: 보호 코드 -->
+	<select id="AdminContent.wikis" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="wikiColumns" />
+		  FROM WE_WIKI w
+		  LEFT JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = w.WE_INS_USER
+		 WHERE w.WE_USE_YN = 'Y'
+		<if test="recent">  AND w.WE_INS_DATE &gt;= DATE_SUB(NOW(), INTERVAL 30 DAY)</if>
+		<if test="author != null">  AND u.WE_USER_NICK LIKE CONCAT('%', #{author}, '%')</if>
+		<if test="title != null">  AND w.WE_WIKI_TITLE LIKE CONCAT('%', #{title}, '%')</if>
+		<if test="text != null">  AND w.WE_WIKI_TEXT LIKE CONCAT('%', #{text}, '%')</if>
+		<if test="space != null">  AND s.WE_SPACE_NAME LIKE CONCAT('%', #{space}, '%')</if>
+		<if test="spaceIdx != null">  AND w.WE_SPACE_IDX = #{spaceIdx}</if>
+		<if test="protect != null">  AND w.WE_WIKI_PROTECT = #{protect}</if>
+		 ORDER BY w.WE_WIKI_IDX DESC
+		 LIMIT 200
+	</select>
+
+	<!-- 키워드: offset부터 limit개(화면은 한 개 더 읽어 더 있는지 본다) -->
+	<select id="AdminContent.keywords" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT t.WE_WIKI_TAG_IDX AS tagIdx
+		     , t.WE_TAG AS tag
+		     , t.WE_WIKI_IDX AS wikiIdx
+		     , w.WE_WIKI_TITLE AS wikiTitle
+		     , t.WE_WIKI_REVISION AS revision
+		     , DATE_FORMAT(t.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		  FROM WE_WIKI_TAG t
+		  JOIN WE_WIKI w ON w.WE_WIKI_IDX = t.WE_WIKI_IDX
+		 WHERE w.WE_USE_YN = 'Y' AND t.WE_USE_YN = 'Y'
+		 ORDER BY t.WE_WIKI_TAG_IDX DESC
+		 LIMIT #{offset}, #{limit}
+	</select>
+
+	<!-- 게시판 글: spaceIdx, author(작성자 이름), title, text -->
+	<select id="AdminContent.posts" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT b.WE_BBS_IDX AS postIdx
+		     , b.WE_SPACE_IDX AS spaceIdx
+		     , s.WE_SPACE_NAME AS spaceName
+		     , b.WE_BBS_TITLE AS title
+		     , IFNULL(u.WE_USER_NICK, b.WE_INS_NAME) AS authorName
+		     , b.WE_HIT_COUNT AS views
+		     , (SELECT COUNT(*) FROM WE_BBS_COMMENT c WHERE c.WE_BBS_IDX = b.WE_BBS_IDX AND c.WE_USE_YN = 'Y') AS comments
+		     , DATE_FORMAT(b.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		  FROM WE_BBS b
+		  LEFT JOIN WE_SPACE s ON s.WE_SPACE_IDX = b.WE_SPACE_IDX
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = b.WE_INS_USER
+		 WHERE b.WE_USE_YN = 'Y'
+		<if test="spaceIdx != null">  AND b.WE_SPACE_IDX = #{spaceIdx}</if>
+		<if test="author != null">  AND IFNULL(u.WE_USER_NICK, b.WE_INS_NAME) LIKE CONCAT('%', #{author}, '%')</if>
+		<if test="title != null">  AND b.WE_BBS_TITLE LIKE CONCAT('%', #{title}, '%')</if>
+		<if test="text != null">  AND b.WE_BBS_TEXT LIKE CONCAT('%', #{text}, '%')</if>
+		 ORDER BY b.WE_BBS_IDX DESC
+		 LIMIT 200
+	</select>
+
+	<select id="AdminContent.post" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT WE_BBS_IDX AS postIdx, WE_BBS_TITLE AS title, WE_BBS_TEXT AS text
+		  FROM WE_BBS WHERE WE_BBS_IDX = #{postIdx} AND WE_USE_YN = 'Y'
+	</select>
+
+	<select id="AdminContent.wikiExists" parameterType="int" resultType="int">
+		SELECT COUNT(*) FROM WE_WIKI WHERE WE_WIKI_IDX = #{wikiIdx} AND WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 공간 관리자로 고를 수 있는 회원(있고 탈퇴하지 않음) -->
+	<select id="AdminContent.activeUser" parameterType="int" resultType="int">
+		SELECT COUNT(*) FROM WE_USER WHERE WE_USER_IDX = #{userIdx} AND WE_USER_NICK != ''
+	</select>
+</mapper>

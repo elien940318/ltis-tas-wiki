@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-022 |
-| 이후 변경 | `16-default-deny`(보안 기본 거부), `22-csrf`(`/api/**` CSRF 토큰), `23-space-permission`(공간 권한 검사), `40-my-info-screens`(`/api/users`·`/api/groups` 삭제: 옛 인맥 화면만 썼다), `41-login-join-screens`(`/api/account/find-id` 응답을 `{maskedId}`로, 맞지 않으면 같은 404) |
+| 이후 변경 | `16-default-deny`(보안 기본 거부), `22-csrf`(`/api/**` CSRF 토큰), `23-space-permission`(공간 권한 검사), `40-my-info-screens`(`/api/users`·`/api/groups` 삭제: 옛 인맥 화면만 썼다), `41-login-join-screens`(`/api/account/find-id` 응답을 `{maskedId}`로, 맞지 않으면 같은 404), `42-admin-content-screens`(관리자 공간·위키·키워드 API를 전용 VO로 다시 만듦, 옛 상세 API 삭제) |
 | 계획 | `02_plan/05_api/15-remove-dwr.md` |
 | 검증 | `04_verify/05_api/15-remove-dwr.md` |
 | API 규칙 | `01_planning/05_api/api-conventions.md` |

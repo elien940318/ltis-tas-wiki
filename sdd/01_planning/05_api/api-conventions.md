@@ -145,14 +145,17 @@
 | POST | `/api/admin/menus` `{name, type, url, orderIdx, accessLevel}` | `AdminMenuService.insertMenuDWR` |
 | GET·PUT·DELETE | `/api/admin/menus/{menuIdx}` | `getMenuInfo`·`updateMenuDWR`·`deleteMenuInfoDWR` |
 | GET | `/api/admin/menus/{menuIdx}/children` | `AdminMenuService.getSubMenuListDWR` |
-| GET | `/api/admin/spaces/{spaceIdx}?attrId=` → `[공간, 위키 목록, attrId, 보기 권한, 수정 권한]` | `AdminSpaceService.getSpaceDetailInfo` |
-| PUT | `/api/admin/spaces/{spaceIdx}` `{name, desc, adminIdx, exposed}` | `AdminSpaceService.updateSpaceByAdmin` |
-| DELETE | `/api/admin/spaces/{spaceIdx}` → `[바뀐 행 수, 공간 번호]` | `AdminSpaceService.deleteSpaceInfo` |
-| GET | `/api/admin/wikis/{wikiIdx}?attrId=` → `[위키, 공간, attrId]` | `AdminWikiService.getWikiDetailInfo` |
-| DELETE | `/api/admin/wikis?idxs=1,2` | `AdminWikiService.arrayDeleteWiki` |
-| PUT | `/api/admin/wikis/{wikiIdx}/status` `{status}` | `AdminWikiService.updateWikiStatus` |
-| GET | `/api/admin/keywords?startRow=&endRow=` (기존 "더 보기" 방식) | `AdminKeywordService.getMoreKeyword` |
-| DELETE | `/api/admin/keywords/{tagIdx}` | `AdminKeywordService.deleteKeyword` |
+| GET | `/api/admin/overview` → `{counts:{users, spaces, wikis, tags, groups}, visits:{total, today}, recentSpaces[], recentWikis[]}`(최근 30일, 열 때 방문을 센다) | — (2026-11-26 새, 42. JSP `/admin/index` 대체) |
+| GET | `/api/admin/spaces?q=&adminIdx=` → `[{spaceIdx, name, adminIdx, adminNick, viewPrivacy, editPrivacy, exposed, createdAt, updatedAt}]`(조건이 없으면 최근 30일, 200건까지), `?scope=all` → `[{spaceIdx, name}]` | — (2026-11-26 새, 42. JSP `/admin/space` 대체) |
+| GET | `/api/admin/spaces/{spaceIdx}` → 공간 + `description` + `wikis[]` | — (2026-11-26 42에서 다시 만듦. 전에는 도메인 객체 배열 `[공간, 위키 목록, attrId, …]`) |
+| PUT | `/api/admin/spaces/{spaceIdx}` `{name(1~100자), description(800자), adminIdx(있는 회원), exposed(Y·N)}` → `{message}` | `AdminSpaceService.updateSpaceByAdmin`(42에서 입력 검사, 요청 이름 `desc` → `description`) |
+| DELETE | `/api/admin/spaces/{spaceIdx}` → `{message}`(공간의 위키도 사용 안 함, 42부터 한 트랜잭션) | `AdminSpaceService.deleteSpaceInfo` |
+| GET | `/api/admin/wikis?author=&title=&text=&space=&protect=` → `[{wikiIdx, spaceIdx, spaceName, title, authorNick, protect, viewCount, agree, revision, createdAt, updatedAt}]`(조건이 없으면 최근 30일, 200건까지, 본문·IP 없음) | — (2026-11-26 새, 42. JSP `/admin/wiki` 대체, 옛 상세 `GET /api/admin/wikis/{wikiIdx}` 삭제) |
+| DELETE | `/api/admin/wikis?idxs=1,2` → `{message}`(관리자 삭제, 보호 코드 9) | `AdminWikiService.arrayDeleteWiki` |
+| PUT | `/api/admin/wikis/{wikiIdx}/status` `{status}`(보호 코드 0·1·2·3·4·6·7·8·9만, 없는 위키 404) → `{message}` | `AdminWikiService.updateWikiStatus` |
+| GET | `/api/admin/keywords?page=` → `{items:[{tagIdx, tag, wikiIdx, wikiTitle, revision, createdAt}], hasMore}`(20개씩) | — (2026-11-26 42에서 다시 만듦. 전에는 `?startRow=&endRow=`) |
+| DELETE | `/api/admin/keywords/{tagIdx}` → `{message}` | `AdminKeywordService.deleteKeyword` |
+| GET | `/api/admin/posts?spaceIdx=&author=&title=&text=` → `[{postIdx, spaceIdx, spaceName, title, authorName, views, comments, createdAt}]`, `GET /api/admin/posts/{postIdx}` → `{postIdx, title, text}`(본문은 화면이 글자로) | — (2026-11-26 새, 42. JSP `/admin/board`·`/admin/board/preview` 대체) |
 
 - `attrId`는 결과를 그릴 화면 요소의 id다. 기존 콜백이 응답에서 꺼내 쓰기 때문에 그대로 돌려준다. React 전환 때 없앤다.
 - 배열(`[...]`)로 돌려주는 상세 API는 기존 DWR 반환 모양을 유지한 것이다. React 전환 때 이름 있는 객체로 바꾼다.

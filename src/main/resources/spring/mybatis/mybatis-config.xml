@@ -56,6 +56,7 @@
 		<mapper resource="com/ltis/taswiki/sql/Dashboard.xml" />
 		<mapper resource="com/ltis/taswiki/sql/MyInfo.xml" />
 		<mapper resource="com/ltis/taswiki/sql/Account.xml" />
+		<mapper resource="com/ltis/taswiki/sql/AdminContent.xml" />
 		<mapper resource="com/ltis/taswiki/sql/MarkdownWiki.xml" />
 		<mapper resource="com/ltis/taswiki/sql/WikiList.xml" />
 		<mapper resource="com/ltis/taswiki/sql/SpaceView.xml" />

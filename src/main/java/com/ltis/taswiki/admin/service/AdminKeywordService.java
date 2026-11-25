@@ -21,14 +21,6 @@ import com.ltis.taswiki.web.vo.KeywordVo;
 public interface AdminKeywordService {
 
 	/**
-	 * @param keyword
-	 * @return
-	 */
-	List<KeywordVo> getKeywordList(KeywordVo keyword) throws Throwable;
-	
-	List<KeywordVo> getMoreKeyword(Integer startRow, Integer endRow) throws Throwable;
-	
-	/**
 	 * 키워드(태그) 삭제( 위키태그정보를 가지고 삭제시 )
 	 * @param weWikiTagIdx
 	 * @param weUserIdx

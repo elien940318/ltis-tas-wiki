@@ -7,6 +7,7 @@
 | 상태 | 완료 (2026-11-26) |
 | 선행 작업 | `40-my-info-screens`, `39-dashboard-screen`, `27-bcrypt-account`(아이디 규칙·승인 대기), `18-guest-read-block`(비로그인 허용 경로), `29-react-foundation`(`/app` 구성) |
 | 작성일 | 2026-11-26 |
+| 이후 변경 | `42-admin-content-screens`(관리자 로그인 화면을 일반 로그인으로 합치고 성공·로그아웃 이동 파라미터 삭제) |
 | 구현 기록 | `03_build/02_screen/41-login-join-screens.md` |
 | 검증 기록 | `04_verify/02_screen/41-login-join-screens.md` |
 

@@ -106,7 +106,7 @@
 		HTMLFormElement.prototype.submit = submitWithCsrf;
 	}
 
-	// R-026: CSRF를 켜면 로그아웃은 POST /logout만 처리된다. redirect는 로그아웃 뒤 이동할 주소(없으면 첫 화면)
+	// R-026: CSRF를 켜면 로그아웃은 POST /logout만 처리된다. redirect는 42(2026-11-26)부터 서버가 읽지 않는다(로그아웃 뒤에는 늘 첫 화면)
 	GliderWiki.logout = function (redirect) {
 		var params = redirect ? { "spring-security-redirect" : redirect } : null;
 		$.form.post("/logout", params);

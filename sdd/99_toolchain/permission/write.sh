@@ -200,6 +200,28 @@ t guest    302 "로그인 실패 이동(바깥 주소 → /app/login?error=bad)"
 echo "     이동: $(pc $J/guest -o /dev/null -w '%{redirect_url}' -d "j_username=x&j_password=x&spring-security-fail-redirect=https://example.invalid/" $B/user/login)"
 t viewer   302 "로그인한 채 /app/login (→ 대시보드)" $B/app/login
 q "select concat('41 가입 ', u.we_user_id, ' 승인=', u.we_user_auth_yn, ' 이름=', u.we_user_name, ' 비밀번호 BCrypt=', u.we_user_pwd like '{bcrypt}%', ' 프로필 행=', (select count(*) from we_profile p where p.we_user_idx=u.we_user_idx), ' / r041 회원 수=', (select count(*) from we_user where we_user_id like 'r041%')) from we_user u where u.we_user_nick='r041nick'"
+echo "== 42 관리자 첫 화면·콘텐츠 API (관리자만, 일반 회원 403, 화면에 필요한 칸만)"
+for p in /api/admin/overview /api/admin/spaces /api/admin/spaces/2 /api/admin/wikis "/api/admin/keywords?page=0" /api/admin/posts /app/admin /app/admin/spaces; do t owner 403 "일반 회원 $p" $B$p; done
+t owner    403 "일반 회원 공간 수정 API" -X PUT -H "$JH" -d '{"name":"x","description":"","adminIdx":2,"exposed":"Y"}' $B/api/admin/spaces/2
+t owner    403 "일반 회원 위키 삭제 API" -X DELETE "$B/api/admin/wikis?idxs=$W"
+t admin    200 "첫 화면 API" $B/api/admin/overview
+t admin    200 "공간 목록 API(이름 찾기)" "$B/api/admin/spaces?q=r043"
+t admin    200 "공간 상세 API" $B/api/admin/spaces/2
+t admin    404 "공간 상세 API(없는 공간)" $B/api/admin/spaces/999
+t admin    400 "공간 수정 API(노출 값 틀림)" -X PUT -H "$JH" -d '{"name":"x","description":"","adminIdx":2,"exposed":"X"}' $B/api/admin/spaces/2
+t admin    400 "공간 수정 API(없는 회원을 관리자로)" -X PUT -H "$JH" -d '{"name":"x","description":"","adminIdx":999,"exposed":"Y"}' $B/api/admin/spaces/2
+t admin    200 "위키 목록 API(제목)" "$B/api/admin/wikis?title=r043"
+t admin    400 "위키 목록 API(모르는 상태)" "$B/api/admin/wikis?protect=5"
+t admin    400 "위키 상태 API(모르는 상태)" -X PUT -H "$JH" -d '{"status":"5"}' $B/api/admin/wikis/$W/status
+t admin    404 "위키 상태 API(없는 위키)" -X PUT -H "$JH" -d '{"status":"2"}' $B/api/admin/wikis/999999/status
+t admin    200 "키워드 API" "$B/api/admin/keywords?page=0"
+t admin    200 "게시판 API(공간)" "$B/api/admin/posts?spaceIdx=2"
+t admin    200 "게시글 API" $B/api/admin/posts/$BBS
+t admin    200 "관리자 화면 /app/admin" $B/app/admin
+t admin    302 "옛 관리자 첫 화면 /admin/index (→ /app/admin)" $B/admin/index
+t guest    302 "옛 관리자 로그인 /admin/wikiadminlogin (비로그인 허용 지움)" $B/admin/wikiadminlogin
+pc $J/admin -o $J/body $B/api/admin/wikis?title=r043; echo "     위키 목록 칸: $(head -c 400 $J/body | grep -o '"[a-zA-Z]*":' | sort -u | tr -d '":\n' | tr ':' ' ')"
+pc $J/admin -o $J/body $B/api/admin/spaces/2; echo "     본문·IP 칸 없음: $(grep -c 'we_wiki_text\|weWikiText\|we_user_ip\|"text"' $J/body)"
 echo "== DB 확인"
 q "select concat('위키', we_wiki_idx, ' 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision) from we_wiki where we_wiki_idx=$W"
 q "select concat('댓글', we_wiki_comment_idx, '=', we_bbs_text, ' 사용=', we_use_yn) from we_wiki_comment where we_wiki_comment_idx=${MC:-0}"
