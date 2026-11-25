@@ -10,15 +10,29 @@ t stranger 403 "공간 즐겨찾기(공개 공간 번호로 위장)" -d "favorit
 t stranger 403 "위키 즐겨찾기(위장)" -d "spaceIdx=1&wikiIdx=$W" $B/wiki/addFavorite
 t stranger 403 "위키 댓글 쓰기" -d "we_bbs_text=x&noSpam=1&randomKey=1" $B/wiki/$W/insertComment
 t viewer   302 "위키 댓글 쓰기" -d "we_bbs_text=r043viewercomment&we_ins_name=v&noSpam=1&randomKey=1" $B/wiki/$W/insertComment
-t stranger 403 "게시글 쓰기" -d "we_space_idx=2&we_bbs_title=x&we_bbs_text=x&noSpam=1&randomKey=1" $B/space/2/board/create
-t stranger 403 "게시글 쓰기(공개 공간 경로, 폼은 공간 2)" -d "we_space_idx=2&we_bbs_title=x&we_bbs_text=x&noSpam=1&randomKey=1" $B/space/1/board/create
-t viewer   302 "게시글 쓰기" -d "we_space_idx=2&we_bbs_title=r043viewerpost&we_bbs_text=x&noSpam=1&randomKey=1" $B/space/2/board/create
-t stranger 404 "게시판 댓글(다른 공간 경로)" -d "we_bbs_text=x&noSpam=1&randomKey=1" $B/space/1/board/$BBS/insertComment
+# 38: 게시판은 새 API(/api/spaces/{공간}/posts…). 글쓰기도 조회 권한(사용자 결정), 작성자 번호·이름은 세션
+JH='Content-Type: application/json'
+t stranger 403 "게시글 쓰기 API" -H "$JH" -d '{"title":"x","text":"x"}' $B/api/spaces/2/posts
+t viewer   200 "게시글 쓰기 API" -H "$JH" -d '{"title":"r043viewerpost","text":"x"}' $B/api/spaces/2/posts
+VP=$(q "select max(we_bbs_idx) from we_bbs where we_bbs_title='r043viewerpost'")
+t viewer   400 "게시글 쓰기 API(제목 공백)" -H "$JH" -d '{"title":"  ","text":"x"}' $B/api/spaces/2/posts
+t stranger 403 "게시판 댓글 API" -H "$JH" -d '{"text":"x"}' $B/api/spaces/2/posts/$BBS/comments
+t stranger 404 "게시판 댓글 API(다른 공간 경로)" -H "$JH" -d '{"text":"x"}' $B/api/spaces/1/posts/$BBS/comments
+t viewer   200 "게시판 댓글 API(이름 위장 값은 무시)" -H "$JH" -d '{"text":"r043viewerbcomment","authorNick":"owner","we_ins_name":"owner"}' $B/api/spaces/2/posts/$BBS/comments
+t stranger 403 "조회수 API" -X POST $B/api/spaces/2/posts/$BBS/views
+t viewer   200 "조회수 API" -X POST $B/api/spaces/2/posts/$BBS/views
 echo "== 작성자 (글·댓글 수정·삭제)"
-t viewer   403 "남의 글 수정(PUT)" -d "_method=PUT&we_bbs_idx=$BBS&we_space_idx=2&we_bbs_title=hacked&we_bbs_text=hacked&noSpam=1&randomKey=1" $B/space/2/board/create
-t viewer   403 "남의 글 삭제" -d "boardIdx=$BBS&spaceIdx=2" $B/space/2/board/delete
-t viewer   403 "남의 게시판 댓글 수정" -d "weBbsCommentIdx=$BC&weBbsText=hacked" $B/space/2/board/$BBS/updateComment
-t viewer   403 "남의 게시판 댓글 삭제(회원 번호 위장)" -d "weBbsCommentIdx=$BC&weUserIdx=3" $B/space/2/board/$BBS/deleteComment
+t viewer   403 "남의 글 수정 API" -X PUT -H "$JH" -d '{"title":"hacked","text":"hacked"}' $B/api/spaces/2/posts/$BBS
+t viewer   403 "남의 글 삭제 API" -X DELETE $B/api/spaces/2/posts/$BBS
+t viewer   403 "남의 게시판 댓글 수정 API" -X PUT -H "$JH" -d '{"text":"hacked"}' $B/api/spaces/2/posts/$BBS/comments/$BC
+t viewer   403 "남의 게시판 댓글 삭제 API" -X DELETE $B/api/spaces/2/posts/$BBS/comments/$BC
+t owner    404 "게시판 댓글 수정 API(다른 글 경로)" -X PUT -H "$JH" -d '{"text":"x"}' $B/api/spaces/2/posts/$VP/comments/$BC
+t owner    404 "게시글 API(다른 공간 경로)" -X PUT -H "$JH" -d '{"title":"x","text":"x"}' $B/api/spaces/1/posts/$BBS
+t owner    200 "남의 글 수정 API(공간 개설자)" -X PUT -H "$JH" -d '{"title":"r043viewerpost","text":"byowner"}' $B/api/spaces/2/posts/$VP
+t viewer   200 "자기 글 삭제 API" -X DELETE $B/api/spaces/2/posts/$VP
+t viewer   404 "지운 글 보기 API" $B/api/spaces/2/posts/$VP
+q "select concat('38 댓글 작성자=', we_ins_user, ' 이름=', we_ins_name) from we_bbs_comment where we_bbs_text='r043viewerbcomment'"
+q "select concat('38 글 ', we_bbs_idx, ' 조회수=', we_hit_count, ' / 지운 글 ', (select concat(we_use_yn, ' 본문=', we_bbs_text, ' 수정자=', we_upd_user) from we_bbs where we_bbs_idx=$VP)) from we_bbs where we_bbs_idx=$BBS"
 t viewer   403 "남의 위키 댓글 수정" -d "weWikiCommentIdx=$WC&weBbsText=hacked" $B/wiki/$W/updateComment
 t viewer   403 "남의 위키 댓글 삭제(회원 번호 위장)" -d "weWikiCommentIdx=$WC&weUserIdx=3" $B/wiki/$W/deleteComment
 t owner    200 "자기 위키 댓글 수정" -d "weWikiCommentIdx=$WC&weBbsText=r043edited" $B/wiki/$W/updateComment

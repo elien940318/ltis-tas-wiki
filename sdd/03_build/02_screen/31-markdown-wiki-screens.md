@@ -6,7 +6,7 @@
 | 선행 작업 | `30-markdown-engine`, `29-react-foundation` |
 | 계획 | `02_plan/02_screen/31-markdown-wiki-screens.md` |
 | 검증 | `04_verify/02_screen/31-markdown-wiki-screens.md` |
-| 이후 변경 | 32-markdown-wiki-extras(보기의 리비전 기록·인쇄 버튼을 React 리비전 화면·인쇄·PDF로, 하위 글 주소도 React 작성 화면으로, 작성·수정 요청에 첨부·부모), `35-space-view-screens`(보기·작성 화면의 공간 메인 링크·이동을 React 공간 메인으로) |
+| 이후 변경 | 32-markdown-wiki-extras(보기의 리비전 기록·인쇄 버튼을 React 리비전 화면·인쇄·PDF로, 하위 글 주소도 React 작성 화면으로, 작성·수정 요청에 첨부·부모), `35-space-view-screens`(보기·작성 화면의 공간 메인 링크·이동을 React 공간 메인으로), 38-space-board-screens(보기의 댓글 화면을 `components/CommentThread`·`api/comments.ts`로 빼서 게시판과 함께 씀) |
 | 날짜 | 2026-11-25 |
 
 ## 결과 요약

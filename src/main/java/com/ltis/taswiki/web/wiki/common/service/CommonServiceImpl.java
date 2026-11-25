@@ -17,7 +17,6 @@ import com.ltis.taswiki.framework.util.DateUtil;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.FavorityType;
 import com.ltis.taswiki.web.domain.WeAddFriend;
-import com.ltis.taswiki.web.domain.WeBbsComment;
 import com.ltis.taswiki.web.domain.WeFavorite;
 import com.ltis.taswiki.web.domain.WeFile;
 import com.ltis.taswiki.web.domain.WeGroupInfo;
@@ -387,15 +386,6 @@ public class CommonServiceImpl implements CommonService {
 	@Override
 	public List<WikiVo> getWikiSearchList(String wiki_text, Integer viewerIdx) throws Throwable {
 		return commonDao.getWikiSearchList(wiki_text, viewerIdx);
-	}
-
-	@Override
-	public WeBbsComment getWeBbsComment(String weBbsCommentIdx) throws Throwable {
-		WeBbsComment domain = new WeBbsComment();
-		domain.setWe_bbs_comment_idx(Integer.parseInt(weBbsCommentIdx));
-		domain.setWe_use_yn("Y");
-		
-		return (WeBbsComment) entityService.getRowEntity(domain);
 	}
 
 

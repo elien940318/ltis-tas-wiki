@@ -52,7 +52,7 @@
 		<mapper resource="com/ltis/taswiki/sql/SpaceManage.xml" />
 		<mapper resource="com/ltis/taswiki/sql/MainManage.xml" />
 		<mapper resource="com/ltis/taswiki/sql/WikiManage.xml" />
-		<mapper resource="com/ltis/taswiki/sql/BoardManage.xml" />
+		<mapper resource="com/ltis/taswiki/sql/SpaceBoard.xml" />
 		<mapper resource="com/ltis/taswiki/sql/MarkdownWiki.xml" />
 		<mapper resource="com/ltis/taswiki/sql/WikiList.xml" />
 		<mapper resource="com/ltis/taswiki/sql/SpaceView.xml" />

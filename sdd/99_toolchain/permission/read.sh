@@ -1,5 +1,5 @@
 # 조회 경로 권한 행렬. 기대: stranger 403, viewer 보기만, editor 보기+수정, owner·admin 모두
-# 2026-11-25(35): 공간 메인·정보는 React로 옮겨 새 API로 본다. 옛 주소는 이동(302). 36: 공간 설정·가입 관리도 새 API로, 옛 권한 목록 API 2개는 지움
+# 2026-11-25(35): 공간 메인·정보는 React로 옮겨 새 API로 본다. 옛 주소는 이동(302). 36: 공간 설정·가입 관리도 새 API로, 옛 권한 목록 API 2개는 지움. 38: 게시판도 새 API로, 옛 주소는 이동
 # 시험 데이터 번호(W 위키, BBS 글, WC·BC 댓글, WF 첨부)는 all.sh가 넘긴다. 없으면 처음 만든 기준 DB의 번호를 쓴다
 . "$(dirname "$0")/lib.sh"
 W=${W:-3}; BBS=${BBS:-1}; WC=${WC:-1}; BC=${BC:-1}; WF=${WF:-1}
@@ -18,12 +18,12 @@ row "댓글 조회 /wiki/W/getComment (조회)" "$B/wiki/$W/getComment?weWikiCom
 row "첨부 내려받기 /wiki/download (조회)" "$B/wiki/download?we_file_idx=$WF"
 row "PDF 내보내기 /wiki/export/pdf/W (조회)" $B/wiki/export/pdf/$W
 row "PDF 내보내기 /exp/pdf/W (조회)" $B/exp/pdf/$W
-row "게시판 /space/2/board (조회)" $B/space/2/board
-row "게시글 /space/2/board/BBS (조회)" $B/space/2/board/$BBS
-row "게시글 다른 공간 경로 /space/1/board/BBS (404)" $B/space/1/board/$BBS
-row "글쓰기 화면 /space/2/board/form (조회)" $B/space/2/board/form
-row "게시판 댓글 조회 (조회)" "$B/space/2/board/getComment?weBbsCommentIdx=$BC&weUserIdx=2&weBbsIdx=$BBS"
-row "글 수정 화면 /space/2/board/BBS/form (작성자)" $B/space/2/board/$BBS/form
+row "게시판 API /api/spaces/2/posts (조회)" $B/api/spaces/2/posts
+row "게시글 API /api/spaces/2/posts/BBS (조회)" $B/api/spaces/2/posts/$BBS
+row "게시글 API 다른 공간 경로 /api/spaces/1/posts/BBS (404)" $B/api/spaces/1/posts/$BBS
+row "게시판 댓글 API …/posts/BBS/comments (조회)" $B/api/spaces/2/posts/$BBS/comments
+row "옛 게시판 /space/2/board (이동 302)" $B/space/2/board
+row "옛 게시글 /space/2/board/BBS (이동 302)" $B/space/2/board/$BBS
 row "위키 작성 화면 /wiki/new/2 (수정)" $B/wiki/new/2
 row "에디터 /wiki/editor/2 (수정)" $B/wiki/editor/2
 row "하위 위키 화면 /wiki/new/2/W (수정)" $B/wiki/new/2/$W

@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -100,15 +100,7 @@ async function login(page, id) {
       const [res] = await Promise.all([waitRes(page, '/user/updateUserProfile'), page.click('#saveBtn')]);
       console.log('     updateUserProfile: ' + res.status() + ' ' + (await res.text()).slice(0, 100));
     });
-    await step('게시글 작성 (form:form, 네이티브 submit)', async () => {
-      await page.goto(B + '/space/1/board/form');
-      await page.fill('#we_bbs_title', 'r026 게시글');
-      await page.fill('#noSpam', await page.inputValue('#randomKey'));
-      await page.fill('#we_bbs_text', 'r026 게시글 본문');
-      const [res] = await Promise.all([waitRes(page, '/board/create'), page.click('button[type=submit]')]);
-      console.log('     board/create: ' + res.status());
-      await page.waitForLoadState();
-    });
+    // 2026-11-25(38): 옛 게시판 글쓰기 폼(/space/1/board/form)은 React로 옮겨 board 단계에서 본다
     // 2026-11-25(34): 옛 템플릿 화면(/template, /template/list)은 React로 옮겨 lists 단계에서 본다
     await step('인맥 추가 (GET → POST, default 레이아웃 함수)', async () => {
       await page.goto(B + '/user/connection');
@@ -695,6 +687,101 @@ async function login(page, id) {
     });
     // 403 안내는 일부러 낸 것이라 오류에서 뺀다
     for (let i = errors.length - 1; i >= 0; i--) if (errors[i].includes('status of 403')) errors.splice(i, 1);
+    await userCtx.close();
+  }
+
+  if (phase === 'board') {
+    // 38 (2026-11-25, R-019 9-2): 공간 게시판 React 화면(목록·보기·쓰기·수정·삭제·댓글), 조회수 POST, 옛 주소 이동.
+    // 관리자가 공간 1에 글과 댓글을 API로 남기고, 회원(글쓴이 아님·공간 관리자 아님)은 그 글에 수정·삭제 버튼이 없어야 한다
+    track(page, 'admin');
+    const api = (p, method, body) => page.evaluate(async ([p, method, body]) => {
+      const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+      const r = await fetch(p, { method, headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+      return { status: r.status, text: await r.text() };
+    }, [p, method, body]);
+    let adminPost = 0;
+    await step('관리자: 공간 1에 글·댓글 (API)', async () => {
+      await login(page, 'admin@taswiki.local');
+      await page.goto(B + '/app/spaces/1');
+      const r = await api('/api/spaces/1/posts', 'POST', { title: 'r038 관리자 글', text: 'r038 관리자 본문' });
+      adminPost = Number((r.text.match(/"postIdx":(\d+)/) || [])[1]);
+      const c = await api(`/api/spaces/1/posts/${adminPost}/comments`, 'POST', { text: 'r038 관리자 댓글' });
+      console.log('     POST ' + r.status + ', 글 ' + adminPost + ', 댓글 ' + c.status);
+      if (!adminPost) throw new Error('글을 만들지 못함');
+    });
+
+    const userCtx = await browser.newContext();
+    const user = await userCtx.newPage();
+    user.setDefaultTimeout(15000);
+    track(user, 'user');
+    let myPost = 0;
+    await step('회원: 헤더 메뉴 주소 /space/1/board → React 목록 → 글쓰기 (fetch POST)', async () => {
+      await login(user, 'user@taswiki.local');
+      await user.goto(B + '/space/1/board');
+      await user.waitForURL('**/app/spaces/1/board');
+      await user.getByRole('table', { name: '게시글 목록' }).getByRole('link', { name: 'r038 관리자 글' }).waitFor();
+      await user.getByRole('link', { name: '글쓰기' }).click();
+      await user.waitForURL('**/app/spaces/1/board/new');
+      await user.getByRole('textbox', { name: '제목' }).fill('r038 <b>회원 글</b>');
+      await user.getByRole('textbox', { name: '본문' }).fill('첫 줄\n<script>alert(1)</script>');
+      const [res] = await Promise.all([waitRes(user, '/api/spaces/1/posts'), user.getByRole('button', { name: '저장' }).click()]);
+      await user.waitForURL(/\/app\/spaces\/1\/board\/\d+$/);
+      myPost = Number(user.url().match(/board\/(\d+)$/)[1]);
+      console.log('     POST ' + res.status() + ', 글 ' + myPost);
+    });
+    await step('회원: 보기(본문은 글자, 조회수 POST, 내 글이라 수정·삭제 버튼)', async () => {
+      const article = user.getByRole('article', { name: '게시글' });
+      await article.getByText('<script>alert(1)</script>').waitFor();
+      await user.waitForResponse(r => r.url().endsWith(`/posts/${myPost}/views`)).catch(() => {});
+      if (await user.locator('article script').count()) throw new Error('본문의 script가 태그로 들어감');
+      await article.getByRole('link', { name: '수정' }).waitFor();
+      await article.getByRole('button', { name: '삭제' }).waitFor();
+    });
+    await step('회원: 댓글 쓰기 (fetch POST) → 수정 (PUT)', async () => {
+      await user.getByRole('textbox', { name: '댓글 쓰기' }).fill('r038 회원 댓글');
+      const [r1] = await Promise.all([waitRes(user, '/comments'), user.getByRole('button', { name: '댓글 등록' }).click()]);
+      const mine = user.getByLabel('댓글 사용자');
+      await mine.getByText('r038 회원 댓글').waitFor();
+      await mine.getByRole('button', { name: '수정' }).click();
+      await user.getByRole('textbox', { name: '댓글 수정' }).fill('r038 회원 댓글 고침');
+      const [r2] = await Promise.all([waitRes(user, '/comments/'), mine.getByRole('button', { name: '저장' }).click()]);
+      await mine.getByText('r038 회원 댓글 고침').waitFor();
+      console.log('     POST ' + r1.status() + ', PUT ' + r2.status());
+    });
+    await step('회원: 글 수정 (옛 주소 /space/1/board/{글}/form → React 수정, fetch PUT)', async () => {
+      await user.goto(B + `/space/1/board/${myPost}/form`);
+      await user.waitForURL(`**/app/spaces/1/board/${myPost}/edit`);
+      await user.getByRole('textbox', { name: '제목' }).fill('r038 회원 글 고침');
+      const [res] = await Promise.all([waitRes(user, `/api/spaces/1/posts/${myPost}`), user.getByRole('button', { name: '저장' }).click()]);
+      await user.waitForURL(`**/app/spaces/1/board/${myPost}`);
+      await user.getByRole('heading', { name: 'r038 회원 글 고침' }).waitFor();
+      console.log('     PUT ' + res.status());
+    });
+    await step('회원: 관리자 글(옛 주소 /space/1/board/{글}) → 수정·삭제 버튼 없음, 관리자 댓글도 수정 없음', async () => {
+      await user.goto(B + `/space/1/board/${adminPost}`);
+      await user.waitForURL(`**/app/spaces/1/board/${adminPost}`);
+      const article = user.getByRole('article', { name: '게시글' });
+      await article.getByText('r038 관리자 본문').waitFor();
+      await user.getByText('r038 관리자 댓글').waitFor();
+      if (await article.getByRole('link', { name: '수정' }).count()) throw new Error('남의 글에 수정 버튼');
+      if (await user.getByRole('region', { name: '댓글' }).getByRole('button', { name: '수정' }).count()) throw new Error('남의 댓글에 수정 버튼');
+    });
+    await step('회원: 내 글 삭제 (fetch DELETE) → 목록, 목록에서 사라짐', async () => {
+      await user.goto(B + `/app/spaces/1/board/${myPost}`);
+      await user.getByRole('article', { name: '게시글' }).getByRole('button', { name: '삭제' }).click();
+      const [res] = await Promise.all([waitRes(user, `/api/spaces/1/posts/${myPost}`), user.getByRole('button', { name: '지우기' }).click()]);
+      await user.waitForURL('**/app/spaces/1/board');
+      await user.getByRole('link', { name: 'r038 관리자 글' }).waitFor();
+      if (await user.getByRole('link', { name: 'r038 회원 글 고침' }).count()) throw new Error('지운 글이 목록에 있음');
+      console.log('     DELETE ' + res.status());
+    });
+    await step('회원: 공간 메인의 게시판 버튼(화면 안 이동), 옛 글쓰기 주소 → React 쓰기', async () => {
+      await user.goto(B + '/app/spaces/1');
+      await user.getByRole('link', { name: '게시판' }).click();
+      await user.waitForURL('**/app/spaces/1/board');
+      await user.goto(B + '/space/1/board/form');
+      await user.waitForURL('**/app/spaces/1/board/new');
+    });
     await userCtx.close();
   }
 

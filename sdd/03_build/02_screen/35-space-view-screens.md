@@ -6,7 +6,7 @@
 | 선행 작업 | `34-wiki-list-screens`, `29-react-foundation`, `23-space-permission` |
 | 계획 | `02_plan/02_screen/35-space-view-screens.md` |
 | 검증 | `04_verify/02_screen/35-space-view-screens.md` |
-| 이후 변경 | `36-space-manage-screens`(그룹 공개 공간도 회원 권한 행 인정(`SpaceView.granted`·`members`), 메인의 공간 설정·가입 관리·목록의 만들기 버튼을 React로, 브라우저 `spaces` 단계의 시험 공간을 새 만들기 API로) |
+| 이후 변경 | `36-space-manage-screens`(그룹 공개 공간도 회원 권한 행 인정(`SpaceView.granted`·`members`), 메인의 공간 설정·가입 관리·목록의 만들기 버튼을 React로, 브라우저 `spaces` 단계의 시험 공간을 새 만들기 API로), `38-space-board-screens`(메인의 게시판 버튼을 React 게시판으로) |
 | 날짜 | 2026-11-25 |
 
 ## 결과 요약

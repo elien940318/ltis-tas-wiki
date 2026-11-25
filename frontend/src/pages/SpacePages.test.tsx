@@ -149,7 +149,7 @@ describe('공간 화면', () => {
     expect(within(tree).getByRole('link', { name: '손자 문서' }).getAttribute('href')).toBe('/wikis/12');
     expect(document.querySelector('main i, main b')).toBeNull();
     expect(screen.getByRole('link', { name: '새 위키' }).getAttribute('href')).toBe('/spaces/7/wikis/new');
-    expect(screen.getByRole('link', { name: '게시판' }).getAttribute('href')).toBe('/space/7/board');
+    expect(screen.getByRole('link', { name: '게시판' }).getAttribute('href')).toBe('/spaces/7/board');
     expect(screen.queryByRole('link', { name: '공간 설정' })).toBeNull();
     expect(screen.queryByRole('button', { name: '가입 신청' })).toBeNull();
     expect((screen.getByRole('img', { name: '<b>개발</b> 로고' }) as HTMLImageElement).getAttribute('src')).toBe(

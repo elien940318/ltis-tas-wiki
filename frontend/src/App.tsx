@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Navigate, Route, Routes } from 'react-router';
 import { ApiError } from './api/client';
 import { AppLayout } from './layout/AppLayout';
+import { BoardEditPage, BoardListPage, BoardNewPage, BoardPostPage } from './pages/BoardPages';
 import { FavoritesPage } from './pages/FavoritesPage';
 import { MyWikisPage } from './pages/MyWikisPage';
 import { SearchPage } from './pages/SearchPage';
@@ -55,6 +56,10 @@ export function AppRoutes() {
         <Route path="spaces/:spaceIdx/info" element={<SpaceInfoPage />} />
         <Route path="spaces/:spaceIdx/settings" element={<SpaceSettingsPage />} />
         <Route path="spaces/:spaceIdx/members" element={<SpaceMembersPage />} />
+        <Route path="spaces/:spaceIdx/board" element={<BoardListPage />} />
+        <Route path="spaces/:spaceIdx/board/new" element={<BoardNewPage />} />
+        <Route path="spaces/:spaceIdx/board/:postIdx" element={<BoardPostPage />} />
+        <Route path="spaces/:spaceIdx/board/:postIdx/edit" element={<BoardEditPage />} />
         <Route path="spaces/:spaceIdx/wikis/new" element={<Suspense fallback={loading}><WikiNewPage /></Suspense>} />
         <Route path="my/wikis" element={<MyWikisPage />} />
         <Route path="search" element={<SearchPage />} />

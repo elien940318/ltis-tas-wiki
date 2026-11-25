@@ -12,7 +12,6 @@ package com.ltis.taswiki.web.wiki.common.service;
 import java.util.List;
 
 import com.ltis.taswiki.web.domain.FavorityType;
-import com.ltis.taswiki.web.domain.WeBbsComment;
 import com.ltis.taswiki.web.domain.WeFile;
 import com.ltis.taswiki.web.domain.WeGroupInfo;
 import com.ltis.taswiki.web.domain.WeMenu;
@@ -224,12 +223,6 @@ public interface CommonService {
 	 */
 	public List<WikiVo> getWikiSearchList(String wiki_text, Integer viewerIdx) throws Throwable;
 
-
-	/**
-	 * @param weBbsCommentIdx
-	 * @return
-	 */
-	public WeBbsComment getWeBbsComment(String weBbsCommentIdx) throws Throwable;
 
 
 	/**

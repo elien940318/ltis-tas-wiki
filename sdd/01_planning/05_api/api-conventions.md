@@ -1,6 +1,6 @@
 # REST API 규칙 (현재 기준)
 
-최종 갱신: 2026-11-25 (R-019 9-2 36: 공간 만들기·설정·로고·가입 관리·초대 API, 옛 공간 권한 목록 API 2개 삭제, 초대 수락 고침. 35: 공간 목록·정보·위키 트리·즐겨찾기·가입 신청 API(35). 그 전 R-019 9-1: 내 위키·검색·키워드 목록 API, 템플릿 목록에 작성일. 그 전 R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
+최종 갱신: 2026-11-25 (R-019 9-2 38: 공간 게시판 API(글·조회수·댓글), 옛 게시판 폼·AJAX 주소 삭제. R-019 9-2 36: 공간 만들기·설정·로고·가입 관리·초대 API, 옛 공간 권한 목록 API 2개 삭제, 초대 수락 고침. 35: 공간 목록·정보·위키 트리·즐겨찾기·가입 신청 API(35). 그 전 R-019 9-1: 내 위키·검색·키워드 목록 API, 템플릿 목록에 작성일. 그 전 R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
 
 화면(JSP + jQuery, 2026-11-24 7단계부터 옮긴 화면은 React)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 
@@ -92,6 +92,13 @@
 | GET | `/api/spaces/{spaceIdx}/joins` → `{requests:[{joinIdx, userIdx, nick, requestedAt}], invites:[{joinIdx, userIdx, nick, invitedAt, status}]}` | 공간 관리 | — (2026-11-25 새, 36. JSP `/space/joinManage/{idx}` 대체) |
 | PUT | `/api/spaces/{spaceIdx}/joins/{joinIdx}` `{action: approve\|reject}` (승인하면 회원 조회 권한 행. 다른 공간·초대 번호 404, 처리한 신청 409) | 공간 관리 | — (2026-11-25 새, 36. JSP `/space/entryApprove`·`entryReject` 대체·삭제) |
 | POST | `/api/spaces/{spaceIdx}/invites` `{userIdxs[]}` → `{invited, skipped}` (구성원·신청·초대 기록이 있는 회원은 건너뜀, 전체 공개 공간 409) | 공간 관리 | — (2026-11-25 새, 36. JSP `/space/inviteRequest` 대체·삭제) |
+| GET | `/api/spaces/{spaceIdx}/posts?page=` → `{page, pageSize(10), total, totalPages, items:[{postIdx, title, authorIdx, authorNick, createdAt, hitCount, commentCount}]}` (최근 글부터) | 공간 조회 | — (2026-11-25 새, 38. JSP `/space/{idx}/board` 대체·이동) |
+| POST | `/api/spaces/{spaceIdx}/posts` `{title(1~200자), text(1~20000자, 일반 글자)}` → `{postIdx}` (작성자 번호·이름은 세션) | 공간 조회(사용자 결정) | — (2026-11-25 새, 38. JSP `POST /space/{idx}/board/create` 삭제) |
+| GET | `/api/spaces/{spaceIdx}/posts/{postIdx}` → `{postIdx, spaceIdx, title, text(원문), authorIdx, authorNick, createdAt, updatedAt, hitCount, canEdit}` (다른 공간·지운 글 404) | 공간 조회 | — (2026-11-25 새, 38) |
+| PUT·DELETE | `/api/spaces/{spaceIdx}/posts/{postIdx}` `{title, text}` (삭제는 사용 N) | 작성자·공간 개설자·등급 9 | — (2026-11-25 새, 38. JSP `PUT /space/{idx}/board/create`·`POST …/delete` 삭제) |
+| POST | `/api/spaces/{spaceIdx}/posts/{postIdx}/views` (조회수 +1, 보기 화면이 한 번) | 공간 조회 | — (2026-11-25 새, 38. 옛 보기 GET이 올리던 것) |
+| GET·POST | `/api/spaces/{spaceIdx}/posts/{postIdx}/comments` → 위키 댓글 API와 같은 모양 / `{text}`(1,000자, 이름은 세션 닉네임) | 공간 조회 | — (2026-11-25 새, 38. JSP `/space/{idx}/board/{글}/insertComment`·`getComment` 삭제) |
+| PUT·DELETE | `/api/spaces/{spaceIdx}/posts/{postIdx}/comments/{commentIdx}` `{text}` (다른 글의 댓글 404) | 작성자·공간 개설자·등급 9 | — (2026-11-25 새, 38. JSP `…/updateComment`·`deleteComment` 삭제) |
 | GET | `/api/markdown/templates` → `[{templateIdx, name, authorIdx, authorNick, createdAt, canDelete}]` (형식 `MARKDOWN`만) | 로그인 | — (2026-11-25 새, 32) |
 | GET | `/api/markdown/templates/{templateIdx}` → `{templateIdx, name, markdown, authorIdx}` | 로그인 | — (2026-11-25 새, 32) |
 | POST | `/api/markdown/templates` `{name(100자), markdown}` → `{templateIdx}` | 로그인 | — (2026-11-25 새, 32) |

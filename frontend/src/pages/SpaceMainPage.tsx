@@ -75,7 +75,7 @@ function SpaceActions({ space }: { space: SpaceDetail }) {
       <Button component={Link} to={`/spaces/${id}/info`} size="sm" variant="default">
         공간 정보
       </Button>
-      <Button component="a" href={`/space/${id}/board`} size="sm" variant="default">
+      <Button component={Link} to={`/spaces/${id}/board`} size="sm" variant="default">
         게시판
       </Button>
       {space.canManage && (

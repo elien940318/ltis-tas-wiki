@@ -1,6 +1,7 @@
 // 위키 문서 (R-016 8단계, 31). 규칙: sdd/01_planning/05_api/api-conventions.md
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api } from './client';
+import { useCommentActions, useCommentList } from './comments';
 
 export interface Heading {
   level: number;
@@ -110,14 +111,7 @@ export interface RevisionDetail {
   html?: string;
 }
 
-export interface Comment {
-  commentIdx: number;
-  text: string;
-  authorIdx: number | null;
-  authorNick: string | null;
-  createdAt: string | null;
-  canEdit: boolean;
-}
+export type { Comment } from './comments';
 
 export const wikiKeys = {
   wiki: (idx: number) => ['wiki', idx] as const,
@@ -242,28 +236,9 @@ export function deleteWiki(wikiIdx: number, revision: number) {
 }
 
 export function useComments(wikiIdx: number) {
-  return useQuery({
-    queryKey: wikiKeys.comments(wikiIdx),
-    queryFn: () => api.get<Comment[]>(`/api/wikis/${wikiIdx}/comments`),
-  });
+  return useCommentList(`/api/wikis/${wikiIdx}`, wikiKeys.comments(wikiIdx));
 }
 
 export function useCommentMutations(wikiIdx: number) {
-  const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: wikiKeys.comments(wikiIdx) });
-  return {
-    create: useMutation({
-      mutationFn: (text: string) => api.post<null>(`/api/wikis/${wikiIdx}/comments`, { text }),
-      onSuccess: refresh,
-    }),
-    update: useMutation({
-      mutationFn: ({ commentIdx, text }: { commentIdx: number; text: string }) =>
-        api.put<null>(`/api/wikis/${wikiIdx}/comments/${commentIdx}`, { text }),
-      onSuccess: refresh,
-    }),
-    remove: useMutation({
-      mutationFn: (commentIdx: number) => api.del<null>(`/api/wikis/${wikiIdx}/comments/${commentIdx}`),
-      onSuccess: refresh,
-    }),
-  };
+  return useCommentActions(`/api/wikis/${wikiIdx}`, wikiKeys.comments(wikiIdx));
 }

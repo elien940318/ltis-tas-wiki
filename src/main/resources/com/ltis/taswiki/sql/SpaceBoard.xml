@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+  공간 게시판 API (38-space-board-screens, R-019 9-2). 권한 검사(조회, 작성자·공간 관리)는 컨트롤러가 먼저 한다(R-043).
+  글은 늘 공간 번호와 함께 찾는다(경로의 공간 것이 아니면 없는 글). 작성자 이름은 회원 닉네임(없으면 저장된 이름).
+-->
+<mapper namespace="SpaceBoard">
+
+	<select id="SpaceBoard.count" parameterType="int" resultType="int">
+		SELECT COUNT(*) FROM WE_BBS WHERE WE_SPACE_IDX = #{spaceIdx} AND WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 최근 글부터 한 쪽 -->
+	<select id="SpaceBoard.posts" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT b.WE_BBS_IDX   AS postIdx
+		     , b.WE_BBS_TITLE AS title
+		     , b.WE_INS_USER  AS authorIdx
+		     , IFNULL(u.WE_USER_NICK, b.WE_INS_NAME) AS authorNick
+		     , DATE_FORMAT(b.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		     , IFNULL(b.WE_HIT_COUNT, 0) AS hitCount
+		     , (SELECT COUNT(*) FROM WE_BBS_COMMENT c WHERE c.WE_BBS_IDX = b.WE_BBS_IDX AND c.WE_USE_YN = 'Y') AS commentCount
+		  FROM WE_BBS b
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = b.WE_INS_USER
+		 WHERE b.WE_SPACE_IDX = #{spaceIdx}
+		   AND b.WE_USE_YN = 'Y'
+		 ORDER BY b.WE_BBS_IDX DESC
+		 LIMIT #{offset}, #{size}
+	</select>
+
+	<!-- 이 공간의 사용 중인 글 하나 -->
+	<select id="SpaceBoard.post" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT b.WE_BBS_IDX   AS postIdx
+		     , b.WE_SPACE_IDX AS spaceIdx
+		     , b.WE_BBS_TITLE AS title
+		     , b.WE_BBS_TEXT  AS text
+		     , b.WE_INS_USER  AS authorIdx
+		     , IFNULL(u.WE_USER_NICK, b.WE_INS_NAME) AS authorNick
+		     , DATE_FORMAT(b.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		     , DATE_FORMAT(b.WE_UPD_DATE, '%Y-%m-%d %H:%i:%s') AS updatedAt
+		     , IFNULL(b.WE_HIT_COUNT, 0) AS hitCount
+		  FROM WE_BBS b
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = b.WE_INS_USER
+		 WHERE b.WE_BBS_IDX = #{postIdx}
+		   AND b.WE_SPACE_IDX = #{spaceIdx}
+		   AND b.WE_USE_YN = 'Y'
+	</select>
+
+	<insert id="SpaceBoard.insertPost" parameterType="java.util.HashMap" useGeneratedKeys="true" keyProperty="postIdx" keyColumn="WE_BBS_IDX">
+		INSERT INTO WE_BBS (WE_SPACE_IDX, WE_BBS_TITLE, WE_BBS_TEXT, WE_USER_IP, WE_USE_YN, WE_INS_USER, WE_INS_DATE, WE_INS_NAME, WE_HIT_COUNT)
+		VALUES (#{spaceIdx}, #{title}, #{text}, #{ip}, 'Y', #{userIdx}, NOW(), #{userName}, 0)
+	</insert>
+
+	<update id="SpaceBoard.updatePost" parameterType="java.util.HashMap">
+		UPDATE WE_BBS
+		   SET WE_BBS_TITLE = #{title}, WE_BBS_TEXT = #{text}, WE_UPD_USER = #{userIdx}, WE_UPD_DATE = NOW()
+		 WHERE WE_BBS_IDX = #{postIdx} AND WE_SPACE_IDX = #{spaceIdx} AND WE_USE_YN = 'Y'
+	</update>
+
+	<update id="SpaceBoard.deletePost" parameterType="java.util.HashMap">
+		UPDATE WE_BBS
+		   SET WE_USE_YN = 'N', WE_UPD_USER = #{userIdx}, WE_UPD_DATE = NOW()
+		 WHERE WE_BBS_IDX = #{postIdx} AND WE_SPACE_IDX = #{spaceIdx} AND WE_USE_YN = 'Y'
+	</update>
+
+	<update id="SpaceBoard.addHit" parameterType="java.util.HashMap">
+		UPDATE WE_BBS SET WE_HIT_COUNT = IFNULL(WE_HIT_COUNT, 0) + 1
+		 WHERE WE_BBS_IDX = #{postIdx} AND WE_SPACE_IDX = #{spaceIdx} AND WE_USE_YN = 'Y'
+	</update>
+
+	<!-- ===== 댓글 (위키 댓글 API와 같은 모양) ===== -->
+	<select id="SpaceBoard.comments" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT c.WE_BBS_COMMENT_IDX AS commentIdx
+		     , c.WE_BBS_TEXT        AS text
+		     , c.WE_INS_USER        AS authorIdx
+		     , IFNULL(u.WE_USER_NICK, c.WE_INS_NAME) AS authorNick
+		     , DATE_FORMAT(c.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		  FROM WE_BBS_COMMENT c
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = c.WE_INS_USER
+		 WHERE c.WE_BBS_IDX = #{postIdx}
+		   AND c.WE_USE_YN = 'Y'
+		 ORDER BY c.WE_BBS_COMMENT_IDX
+	</select>
+
+	<!-- 이 글의 사용 중인 댓글 하나(작성자 판정용) -->
+	<select id="SpaceBoard.comment" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT c.WE_BBS_COMMENT_IDX AS commentIdx
+		     , c.WE_INS_USER        AS authorIdx
+		  FROM WE_BBS_COMMENT c
+		 WHERE c.WE_BBS_COMMENT_IDX = #{commentIdx}
+		   AND c.WE_BBS_IDX = #{postIdx}
+		   AND c.WE_USE_YN = 'Y'
+	</select>
+
+	<insert id="SpaceBoard.insertComment" parameterType="java.util.HashMap">
+		INSERT INTO WE_BBS_COMMENT (WE_BBS_IDX, WE_USER_IP, WE_BBS_TEXT, WE_USE_YN, WE_INS_NAME, WE_INS_USER, WE_INS_DATE)
+		VALUES (#{postIdx}, #{ip}, #{text}, 'Y', #{userName}, #{userIdx}, NOW())
+	</insert>
+
+	<!-- 쓴 때는 그대로 둔다(옛 수정은 입력일을 수정한 때로 덮어썼다. 댓글 테이블에 수정일 칸이 없다) -->
+	<update id="SpaceBoard.updateComment" parameterType="java.util.HashMap">
+		UPDATE WE_BBS_COMMENT SET WE_BBS_TEXT = #{text}
+		 WHERE WE_BBS_COMMENT_IDX = #{commentIdx} AND WE_BBS_IDX = #{postIdx} AND WE_USE_YN = 'Y'
+	</update>
+
+	<update id="SpaceBoard.deleteComment" parameterType="java.util.HashMap">
+		UPDATE WE_BBS_COMMENT SET WE_USE_YN = 'N'
+		 WHERE WE_BBS_COMMENT_IDX = #{commentIdx} AND WE_BBS_IDX = #{postIdx} AND WE_USE_YN = 'Y'
+	</update>
+</mapper>

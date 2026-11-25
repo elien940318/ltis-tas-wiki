@@ -12,14 +12,12 @@ import {
   Paper,
   Stack,
   Text,
-  Textarea,
   Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { ApiError, navigation } from '../api/client';
 import { useMe } from '../api/me';
 import {
-  type Comment,
   type Wiki,
   addFriend,
   agreeWiki,
@@ -35,6 +33,7 @@ import {
   useWikiFiles,
   wikiKeys,
 } from '../api/wiki';
+import { CommentThread } from '../components/CommentThread';
 import { QueryError } from '../components/QueryError';
 import { useQueryClient } from '@tanstack/react-query';
 import { MarkdownView, scrollToHeading } from '../markdown/MarkdownView';
@@ -335,109 +334,5 @@ function Attachments({ wikiIdx, canEdit }: { wikiIdx: number; canEdit: boolean }
 }
 
 function Comments({ wikiIdx }: { wikiIdx: number }) {
-  const comments = useComments(wikiIdx);
-  const { create, update, remove } = useCommentMutations(wikiIdx);
-  const [text, setText] = useState('');
-  const [editing, setEditing] = useState<{ idx: number; text: string } | null>(null);
-  const [deleting, setDeleting] = useState<Comment | null>(null);
-
-  const fail = (error: unknown) => notifications.show({ color: 'red', title: '처리하지 못했습니다', message: errorMessage(error) });
-
-  return (
-    <Stack gap="sm" className="no-print" component="section" aria-label="댓글">
-      <Title order={3}>댓글 {comments.data ? comments.data.length : ''}</Title>
-      {comments.isError && <QueryError error={comments.error} onRetry={() => void comments.refetch()} />}
-      {comments.data?.map((c) => (
-        <Paper key={c.commentIdx} withBorder p="sm" aria-label={`댓글 ${c.authorNick ?? ''}`}>
-          <Group justify="space-between" mb={4}>
-            <Text size="sm" fw={600}>
-              {c.authorNick ?? '알 수 없음'}{' '}
-              <Text span size="xs" c="dimmed">
-                {c.createdAt}
-              </Text>
-            </Text>
-            {c.canEdit && editing?.idx !== c.commentIdx && (
-              <Group gap={4}>
-                <Button size="compact-xs" variant="subtle" onClick={() => setEditing({ idx: c.commentIdx, text: c.text })}>
-                  수정
-                </Button>
-                <Button size="compact-xs" variant="subtle" color="red" onClick={() => setDeleting(c)}>
-                  삭제
-                </Button>
-              </Group>
-            )}
-          </Group>
-          {editing?.idx === c.commentIdx ? (
-            <Stack gap={4}>
-              <Textarea
-                aria-label="댓글 수정"
-                autosize
-                minRows={2}
-                maxLength={1000}
-                value={editing.text}
-                onChange={(e) => setEditing({ idx: c.commentIdx, text: e.currentTarget.value })}
-              />
-              <Group gap={4} justify="flex-end">
-                <Button size="xs" variant="default" onClick={() => setEditing(null)}>
-                  취소
-                </Button>
-                <Button
-                  size="xs"
-                  loading={update.isPending}
-                  onClick={() =>
-                    update.mutate({ commentIdx: c.commentIdx, text: editing.text }, { onSuccess: () => setEditing(null), onError: fail })
-                  }
-                >
-                  저장
-                </Button>
-              </Group>
-            </Stack>
-          ) : (
-            <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
-              {c.text}
-            </Text>
-          )}
-        </Paper>
-      ))}
-      <Textarea
-        aria-label="댓글 쓰기"
-        placeholder="댓글을 쓰세요"
-        autosize
-        minRows={2}
-        maxLength={1000}
-        value={text}
-        onChange={(e) => setText(e.currentTarget.value)}
-      />
-      <Group justify="flex-end">
-        <Button
-          size="xs"
-          disabled={text.trim().length === 0}
-          loading={create.isPending}
-          onClick={() => create.mutate(text, { onSuccess: () => setText(''), onError: fail })}
-        >
-          댓글 등록
-        </Button>
-      </Group>
-      <Modal opened={deleting !== null} onClose={() => setDeleting(null)} title="댓글 삭제">
-        <Stack>
-          <Text size="sm">이 댓글을 지울까요?</Text>
-          <Group justify="flex-end">
-            <Button variant="default" onClick={() => setDeleting(null)}>
-              취소
-            </Button>
-            <Button
-              color="red"
-              onClick={() => {
-                const target = deleting;
-                setDeleting(null);
-                if (target) remove.mutate(target.commentIdx, { onError: fail });
-              }}
-            >
-              지우기
-            </Button>
-          </Group>
-        </Stack>
-      </Modal>
-    </Stack>
-  );
+  return <CommentThread className="no-print" comments={useComments(wikiIdx)} actions={useCommentMutations(wikiIdx)} />;
 }

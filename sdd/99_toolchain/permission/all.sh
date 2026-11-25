@@ -8,10 +8,10 @@ for p in "owner user@taswiki.local" "viewer r043u3@taswiki.test" "editor r043u4@
 pc $J/owner -o /dev/null -d 'we_space_idx=2&we_wiki_title=r043secret&we_wiki_text=secretbody&we_wiki_markup=secretbody&weTag=r043tag' $B/wiki/new
 W=$(q "select max(we_wiki_idx) from we_wiki where we_space_idx=2")
 pc $J/owner -o /dev/null -d "we_wiki_idx=$W&we_space_idx=2&we_ins_user=2&we_wiki_title=r043secret&we_wiki_text=secretbody2&we_wiki_markup=secretbody2&we_wiki_revision=1&weTag=r043tag&weEditText=r043" $B/wiki/edit
-pc $J/owner -o /dev/null -d 'we_space_idx=2&we_bbs_title=r043secretpost&we_bbs_text=secretpostbody&noSpam=1&randomKey=1' $B/space/2/board/create
+pc $J/owner -o /dev/null -H 'Content-Type: application/json' -d '{"title":"r043secretpost","text":"secretpostbody"}' $B/api/spaces/2/posts   # 38: 게시판은 새 API
 BBS=$(q "select max(we_bbs_idx) from we_bbs where we_space_idx=2")
 pc $J/owner -o /dev/null -d "we_bbs_text=r043wcomment&we_ins_name=tester&noSpam=1&randomKey=1" $B/wiki/$W/insertComment
-pc $J/owner -o /dev/null -d "we_bbs_text=r043bcomment&we_ins_name=tester&noSpam=1&randomKey=1" $B/space/2/board/$BBS/insertComment
+pc $J/owner -o /dev/null -H 'Content-Type: application/json' -d '{"text":"r043bcomment"}' $B/api/spaces/2/posts/$BBS/comments
 # 시험 데이터의 번호는 DB에 이미 있던 행 수에 따라 달라지므로 조회해서 read.sh·write.sh에 넘긴다(2026-11-24)
 WC=$(q "select max(we_wiki_comment_idx) from we_wiki_comment where we_wiki_idx=$W")
 BC=$(q "select max(we_bbs_comment_idx) from we_bbs_comment where we_bbs_idx=$BBS")
