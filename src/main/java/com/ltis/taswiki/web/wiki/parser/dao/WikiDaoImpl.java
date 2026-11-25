@@ -29,11 +29,6 @@ import com.google.common.collect.Maps;
 public class WikiDaoImpl extends AutowiredSqlSessionDaoSupport implements WikiDao {
 
 	
-	@Override
-	public List<WeWiki> getWikiList(WeWiki searchWiki) throws Throwable {
-		return getSqlSession().selectList("WikiManage.getWikiList", searchWiki);
-	}
-
 	
 	@Override
 	public int delWeWikiFile(Integer weFileIdx) throws Throwable {

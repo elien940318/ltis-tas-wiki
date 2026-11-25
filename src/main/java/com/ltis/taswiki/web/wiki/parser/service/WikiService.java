@@ -76,8 +76,6 @@ public interface WikiService {
 
 	public int enableWikiEditor(WeWiki wiki) throws Throwable;
 
-	public List<WeWiki> getWikiList(int spaceIdx) throws Throwable;
-
 	/**
 	 * @param weFileIdx
 	 */

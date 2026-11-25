@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+  공간 보기 API (35-space-view-screens, R-019 9-2). 파라미터 viewerIdx는 로그인 세션의 회원 번호다.
+  목록에는 SpaceManage.viewableSpace를 넣는다(R-043). 공간 하나를 읽는 쿼리는 컨트롤러가 먼저 requireView로 검사한다
+  (가입 신청 상태만 예외: 볼 권한이 없어도 부른다. 공간 내용은 읽지 않는다).
+  WE_WIKI_FORMAT은 읽기만 한다(엔티티에 넣지 않는 컬럼, MarkdownWiki.xml 참고).
+-->
+<mapper namespace="SpaceView">
+
+	<!-- 공간의 회원·그룹 권한 행으로 볼 수 있거나 수정할 수 있다(viewableSpace와 같은 조건, 관리자·등급 9·전체 공개는 뺌) -->
+	<sql id="SpaceView.granted">
+		( (s.WE_VIEW_PRIVACY = 'USER' AND EXISTS (SELECT 1 FROM WE_SPACE_USER gu WHERE gu.WE_SPACE_IDX = s.WE_SPACE_IDX AND gu.WE_USER_IDX = #{viewerIdx} AND gu.WE_VIEW_PERMIT = '1'))
+		  OR (s.WE_EDIT_PRIVACY = 'USER' AND EXISTS (SELECT 1 FROM WE_SPACE_USER gu WHERE gu.WE_SPACE_IDX = s.WE_SPACE_IDX AND gu.WE_USER_IDX = #{viewerIdx} AND gu.WE_EDIT_PERMIT = '1'))
+		  OR (s.WE_VIEW_PRIVACY = 'GROUP' AND EXISTS (SELECT 1 FROM WE_SPACE_GROUP gg INNER JOIN WE_GROUP_USER ggu ON gg.WE_GROUP_IDX = ggu.WE_GROUP_IDX WHERE gg.WE_SPACE_IDX = s.WE_SPACE_IDX AND ggu.WE_USER_IDX = #{viewerIdx} AND gg.WE_VIEW_PERMIT = 1))
+		  OR (s.WE_EDIT_PRIVACY = 'GROUP' AND EXISTS (SELECT 1 FROM WE_SPACE_GROUP gg INNER JOIN WE_GROUP_USER ggu ON gg.WE_GROUP_IDX = ggu.WE_GROUP_IDX WHERE gg.WE_SPACE_IDX = s.WE_SPACE_IDX AND ggu.WE_USER_IDX = #{viewerIdx} AND gg.WE_EDIT_PERMIT = 1)) )
+	</sql>
+
+	<!-- 공간 목록. scope: all(볼 수 있는 공간) | owned(내가 관리자) | joined(권한 행으로 들어간 남의 공간) -->
+	<select id="SpaceView.spaces" parameterType="java.util.HashMap" resultType="com.ltis.taswiki.api.SpaceListItemVo">
+		SELECT s.WE_SPACE_IDX     AS spaceIdx
+		     , s.WE_SPACE_NAME    AS name
+		     , s.WE_VIEW_PRIVACY  AS viewPrivacy
+		     , s.WE_EDIT_PRIVACY  AS editPrivacy
+		     , u.WE_USER_NICK     AS adminNick
+		     , DATE_FORMAT(s.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		     , (SELECT COUNT(*) FROM WE_WIKI w WHERE w.WE_SPACE_IDX = s.WE_SPACE_IDX AND w.WE_USE_YN = 'Y') AS wikiCount
+		     , EXISTS (SELECT 1 FROM WE_FAVORITE f WHERE f.WE_USER_IDX = #{viewerIdx} AND f.WE_FAVORITE_TYPE = 'SPACE'
+		                  AND f.WE_SPACE_IDX = s.WE_SPACE_IDX AND f.WE_USE_YN = 'Y') AS favorited
+		  FROM WE_SPACE s
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = s.WE_ADMIN_IDX
+		 WHERE s.WE_USE_YN = 'Y'
+		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="s.WE_SPACE_IDX"/></include>
+		<if test="scope == 'owned'">
+		   AND s.WE_ADMIN_IDX = #{viewerIdx}
+		</if>
+		<if test="scope == 'joined'">
+		   AND s.WE_ADMIN_IDX != #{viewerIdx}
+		   AND <include refid="SpaceView.granted"/>
+		</if>
+		 ORDER BY s.WE_INS_DATE DESC, s.WE_SPACE_IDX DESC
+	</select>
+
+	<!-- 공간 하나(사용 중인 공간만). 로고는 이미지 행이 없을 수 있어 LEFT JOIN -->
+	<select id="SpaceView.space" parameterType="java.util.HashMap" resultType="java.util.HashMap">
+		SELECT s.WE_SPACE_IDX     AS spaceIdx
+		     , s.WE_SPACE_NAME    AS name
+		     , s.WE_SPACE_DESC    AS description
+		     , s.WE_SPACE_EXPOSED AS exposed
+		     , s.WE_VIEW_PRIVACY  AS viewPrivacy
+		     , s.WE_EDIT_PRIVACY  AS editPrivacy
+		     , s.WE_ADMIN_IDX     AS adminIdx
+		     , u.WE_USER_NICK     AS adminNick
+		     , (SELECT i.WE_IMG_PATH FROM WE_SPACE_IMAGE i WHERE i.WE_SPACE_IDX = s.WE_SPACE_IDX ORDER BY i.WE_SPACE_IMAGE_IDX DESC LIMIT 1) AS imgPath
+		     , (SELECT i.WE_IMG_NAME FROM WE_SPACE_IMAGE i WHERE i.WE_SPACE_IDX = s.WE_SPACE_IDX ORDER BY i.WE_SPACE_IMAGE_IDX DESC LIMIT 1) AS imgName
+		     , EXISTS (SELECT 1 FROM WE_FAVORITE f WHERE f.WE_USER_IDX = #{viewerIdx} AND f.WE_FAVORITE_TYPE = 'SPACE'
+		                  AND f.WE_SPACE_IDX = s.WE_SPACE_IDX AND f.WE_USE_YN = 'Y') AS favorited
+		  FROM WE_SPACE s
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = s.WE_ADMIN_IDX
+		 WHERE s.WE_SPACE_IDX = #{spaceIdx}
+		   AND s.WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 볼 수 있는·수정할 수 있는 그룹과 회원. kind: view | edit. 공간의 공개 범위(GROUP·USER)에 맞는 행만 -->
+	<select id="SpaceView.members" parameterType="java.util.HashMap" resultType="java.util.HashMap">
+		SELECT 'GROUP' AS type, g.WE_GROUP_NAME AS name
+		  FROM WE_SPACE s
+		  JOIN WE_SPACE_GROUP sg ON sg.WE_SPACE_IDX = s.WE_SPACE_IDX
+		  JOIN WE_GROUP_INFO g ON g.WE_GROUP_IDX = sg.WE_GROUP_IDX
+		 WHERE s.WE_SPACE_IDX = #{spaceIdx}
+		<choose>
+		<when test="kind == 'view'">   AND s.WE_VIEW_PRIVACY = 'GROUP' AND sg.WE_VIEW_PERMIT = 1</when>
+		<otherwise>   AND s.WE_EDIT_PRIVACY = 'GROUP' AND sg.WE_EDIT_PERMIT = 1</otherwise>
+		</choose>
+		UNION ALL
+		SELECT 'USER' AS type, u.WE_USER_NICK AS name
+		  FROM WE_SPACE s
+		  JOIN WE_SPACE_USER su ON su.WE_SPACE_IDX = s.WE_SPACE_IDX
+		  JOIN WE_USER u ON u.WE_USER_IDX = su.WE_USER_IDX
+		 WHERE s.WE_SPACE_IDX = #{spaceIdx}
+		<choose>
+		<when test="kind == 'view'">   AND s.WE_VIEW_PRIVACY = 'USER' AND su.WE_VIEW_PERMIT = '1'</when>
+		<otherwise>   AND s.WE_EDIT_PRIVACY = 'USER' AND su.WE_EDIT_PERMIT = '1'</otherwise>
+		</choose>
+		 ORDER BY type, name
+	</select>
+
+	<!-- 가입 상태 판단 값: 권한 행이 있는지, 가입 신청·초대 기록(가장 최근 것) -->
+	<select id="SpaceView.joinState" parameterType="java.util.HashMap" resultType="java.util.HashMap">
+		SELECT s.WE_SPACE_IDX    AS spaceIdx
+		     , s.WE_VIEW_PRIVACY AS viewPrivacy
+		     , s.WE_EDIT_PRIVACY AS editPrivacy
+		     , s.WE_ADMIN_IDX    AS adminIdx
+		     , <include refid="SpaceView.granted"/> AS granted
+		     , (SELECT j.WE_JOIN_TYPE FROM WE_SPACE_JOIN j WHERE j.WE_SPACE_IDX = s.WE_SPACE_IDX AND j.WE_USER_IDX = #{viewerIdx}
+		         ORDER BY j.WE_SPACE_JOIN_IDX DESC LIMIT 1) AS joinType
+		     , (SELECT j.WE_JOIN_STATUS FROM WE_SPACE_JOIN j WHERE j.WE_SPACE_IDX = s.WE_SPACE_IDX AND j.WE_USER_IDX = #{viewerIdx}
+		         ORDER BY j.WE_SPACE_JOIN_IDX DESC LIMIT 1) AS joinStatus
+		  FROM WE_SPACE s
+		 WHERE s.WE_SPACE_IDX = #{spaceIdx}
+		   AND s.WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 공간의 사용 중인 위키 전부. parentIdx는 글타래 번호, orderIdx는 글타래 안 순서, depthIdx는 깊이(트리는 WikiTree가 묶는다) -->
+	<select id="SpaceView.wikiTreeRows" parameterType="java.util.HashMap" resultType="com.ltis.taswiki.api.WikiTreeNodeVo">
+		SELECT w.WE_WIKI_IDX        AS wikiIdx
+		     , w.WE_WIKI_PARENT_IDX AS parentIdx
+		     , w.WE_WIKI_ORDER_IDX  AS orderIdx
+		     , w.WE_WIKI_DEPTH_IDX  AS depthIdx
+		     , w.WE_WIKI_TITLE      AS title
+		     , w.WE_WIKI_FORMAT     AS format
+		     , u.WE_USER_NICK       AS authorNick
+		     , DATE_FORMAT(COALESCE(w.WE_UPD_DATE, w.WE_INS_DATE), '%Y-%m-%d %H:%i:%s') AS updatedAt
+		     , (SELECT COUNT(*) FROM WE_WIKI_COMMENT c WHERE c.WE_WIKI_IDX = w.WE_WIKI_IDX AND c.WE_USE_YN = 'Y') AS commentCount
+		  FROM WE_WIKI w
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = w.WE_INS_USER
+		 WHERE w.WE_SPACE_IDX = #{spaceIdx}
+		   AND w.WE_USE_YN = 'Y'
+	</select>
+
+</mapper>

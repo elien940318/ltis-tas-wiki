@@ -22,6 +22,9 @@ export function AppLayout() {
                 <Anchor href="/dashboard" size="sm">
                   대시보드
                 </Anchor>
+                <Anchor component={NavLink} to="/spaces" size="sm">
+                  공간
+                </Anchor>
                 <Anchor component={NavLink} to="/my/wikis" size="sm">
                   내 위키
                 </Anchor>

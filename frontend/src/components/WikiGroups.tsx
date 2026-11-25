@@ -4,7 +4,7 @@ import { groupBySpace, type WikiListItem } from '../api/lists';
 
 // 공간별로 묶은 위키 목록 (내 위키·검색·키워드 화면 공통, 34).
 // 위키는 화면 안 보기(/wikis/{번호})로 연다. 옛 형식 문서는 보기 화면이 JSP로 보낸다.
-// 공간 메인은 아직 JSP(9-2)라 일반 링크다. 제목·이름은 글자로만 그린다.
+// 공간 이름은 공간 메인(/spaces/{번호}, 35)으로 연다. 제목·이름은 글자로만 그린다.
 
 export function WikiGroups({
   items,
@@ -23,7 +23,7 @@ export function WikiGroups({
       {groupBySpace(items).map((group) => (
         <Paper key={group.spaceIdx} withBorder p="md" component="section" aria-label={`공간 ${group.spaceName}`}>
           <Title order={4} mb="sm">
-            <Anchor href={`/space/main/${group.spaceIdx}`} inherit>
+            <Anchor component={Link} to={`/spaces/${group.spaceIdx}`} inherit>
               {group.spaceName}
             </Anchor>
           </Title>

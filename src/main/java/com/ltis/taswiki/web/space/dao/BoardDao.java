@@ -38,16 +38,5 @@ public class BoardDao extends AutowiredSqlSessionDaoSupport {
 		return list;
 	}
 
-	@SuppressWarnings("unchecked")
-	public List<WeBbs> getRecentList(int spaceIdx) {
-		List<WeBbs> list = null;
-		Map<String, Object> mapper = Maps.newHashMap();
-		mapper.put("listType", "recent");
-		mapper.put("spaceIdx", spaceIdx);
-		list = getSqlSession().selectList("BoardManage.getList", mapper);
-
-		return list;
-	}
-
 
 }

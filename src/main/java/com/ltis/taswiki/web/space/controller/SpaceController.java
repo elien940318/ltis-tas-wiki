@@ -14,7 +14,6 @@ import java.util.Map;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.web.domain.AuthorityType;
@@ -24,9 +23,7 @@ import com.ltis.taswiki.web.domain.WeGroupInfo;
 import com.ltis.taswiki.web.domain.WeSpace;
 import com.ltis.taswiki.web.domain.WeSpaceJoin;
 import com.ltis.taswiki.web.domain.WeSpaceUser;
-import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WebConstant;
-import com.ltis.taswiki.web.space.service.BoardService;
 import com.ltis.taswiki.web.space.service.SpaceService;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
@@ -34,7 +31,6 @@ import com.ltis.taswiki.web.vo.GroupUserVo;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.SpaceInfoVo;
 import com.ltis.taswiki.web.wiki.common.service.CommonService;
-import com.ltis.taswiki.web.wiki.parser.service.WikiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -66,78 +62,36 @@ public class SpaceController {
 	@Resource(name = "commonService")
 	private CommonService commonService;
 
-	@Resource(name = "wikiRegistService")
-	private WikiService wikiService;
-
-	@Resource(name = "boardService")
-	private BoardService boardService;
-
 	// R-043: 공간 권한의 서버 판정
 	@Resource(name = "spacePermissionService")
 	private SpacePermissionService spacePermissionService;
 
 
+	// 35-space-view-screens: 공간 목록·메인·정보는 React 화면(/app/spaces/...)으로 옮겼다.
+	// 메뉴(we_menu)·JSP 링크·위키 저장 뒤 이동 주소가 옛 주소를 쓰므로 옮긴 화면으로 보낸다.
 	@RequestMapping(value = "", method = RequestMethod.GET)
-	public ModelAndView list(@LoginUser MemberSessionVo loginUser,  HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) throws Throwable {
-		List<Map<String, String>> list = spaceService.getAllSpaceList(loginUser.getWeUserIdx(), loginUser.getWeGrade());
-		logger.debug("생성된 리스트 객체 사이즈 : {}", list.size());
-
-		modelAndView.addObject("list", list);
-		modelAndView.addObject("listType", "all");
-		modelAndView.setViewName("/space/list");
-		return modelAndView;
-		
+	public String list() {
+		return "redirect:/app/spaces";
 	}
 
 	@RequestMapping(value = "/main/{spaceIdx}", method = RequestMethod.GET)
-	public String main(@PathVariable("spaceIdx") int spaceIdx, @LoginUser MemberSessionVo loginUser, ModelMap model)
-			throws Throwable {
-		spacePermissionService.requireView(loginUser, spaceIdx);
-		SpaceInfoVo spaceInfoVo = spaceService.getSpaceInfo(spaceIdx);
-		List<WeWiki> wikiList = wikiService.getWikiList(spaceInfoVo.getSpaceIdx());
-
-		model.addAttribute("spaceInfo", spaceInfoVo);
-		model.addAttribute("wikiList", wikiList);
-		model.addAttribute("boardList", boardService.getRecentList(spaceIdx));
-		model.addAttribute("updatedList", spaceService.getUpdatedList(spaceIdx, loginUser.getWeUserIdx(), 0, 5));
-		model.addAttribute("fileList", spaceService.getRecentFileList(spaceIdx));
-
-		return "/space/main";
+	public String main(@PathVariable("spaceIdx") int spaceIdx) {
+		return "redirect:/app/spaces/" + spaceIdx;
 	}
 
 	@RequestMapping(value = "/entryList", method = RequestMethod.GET)
-	public String entryList(@LoginUser MemberSessionVo loginUser, ModelMap model) throws Throwable {
-		// 내가 가입한 공간 가져오기
-		List<Map<String, String>> myEntryList = spaceService.getMyEntryList(loginUser.getWeUserIdx());
-
-		model.addAttribute("list", myEntryList);
-		model.addAttribute("listType", "entry");
-
-		return "/space/list";
+	public String entryList() {
+		return "redirect:/app/spaces?scope=joined";
 	}
 
 	@RequestMapping(value = "/openList", method = RequestMethod.GET)
-	public String openList(@LoginUser MemberSessionVo loginUser, ModelMap model) throws Throwable {
-		// 내가 개설한 공간 가져오기
-		List<Map<String, String>> mySpaceList = spaceService.getMySpaceList(loginUser.getWeUserIdx());
-
-		model.addAttribute("list", mySpaceList);
-		model.addAttribute("listType", "open");
-
-		return "/space/list";
+	public String openList() {
+		return "redirect:/app/spaces?scope=owned";
 	}
 
 	@RequestMapping(value = "/{spaceIdx}", method = RequestMethod.GET)
-	public String show(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") int spaceIdx, ModelMap model)
-			throws Throwable {
-		spacePermissionService.requireView(loginUser, spaceIdx);
-		SpaceInfoVo spaceInfoVo = spaceService.getSpaceInfo(spaceIdx);
-
-		model.addAttribute("we_space_idx", spaceIdx);
-		model.addAttribute("spaceInfo", spaceInfoVo);
-		model.addAttribute("adminName", commonService.getUserInfo(spaceInfoVo.getAdminUserIdx()).getWe_user_nick());
-
-		return "/space/show";
+	public String show(@PathVariable("spaceIdx") int spaceIdx) {
+		return "redirect:/app/spaces/" + spaceIdx + "/info";
 	}
 
 	@RequestMapping(value = "/form", method = RequestMethod.GET)
@@ -281,15 +235,6 @@ public class SpaceController {
 		}
 		spacePermissionService.requireView(loginUser, spaceIdx);
 		int result = commonService.addFavorite(loginUser.getWeUserIdx(), type, spaceIdx, wikiIdx);
-
-		return result;
-	}
-
-	@RequestMapping(value = "/joinRequest", method = RequestMethod.POST)
-	@ResponseBody
-	public int joinRequest(@LoginUser MemberSessionVo loginUser, @RequestParam(value = "spaceIdx") int spaceIdx)
-			throws Throwable {
-		int result = spaceService.joinRequest(loginUser.getWeUserIdx(), spaceIdx);
 
 		return result;
 	}

@@ -6,7 +6,7 @@ import { type FavoriteType, useDeleteFavorite, useFavorites } from '../api/me';
 import { QueryError } from '../components/QueryError';
 
 // 내 즐겨찾기 (R-019 7단계 첫 화면, 전에는 JSP /user/favorite).
-// 제목은 아직 JSP인 공간·위키 화면으로 연결한다. 목록은 지금 볼 수 있는 공간의 것만 온다(서버, R-043).
+// 공간은 React 공간 메인(/app/spaces, 35), 위키는 옛 주소(/wiki/{번호}, 형식에 따라 이동)로 연결한다. 목록은 지금 볼 수 있는 공간의 것만 온다(서버, R-043).
 
 interface Target {
   type: FavoriteType;
@@ -53,7 +53,7 @@ export function FavoritesPage() {
 
   const spaces: Row[] = favorites.data.spaces.map((s) => ({
     key: `space-${s.spaceIdx}`,
-    href: `/space/${s.spaceIdx}`,
+    href: `/app/spaces/${s.spaceIdx}`,
     label: s.name,
     addedAt: s.addedAt,
     target: { type: 'SPACE', idx: s.spaceIdx, label: s.name },

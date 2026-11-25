@@ -1,6 +1,6 @@
 # REST API 규칙 (현재 기준)
 
-최종 갱신: 2026-11-25 (R-019 9-1: 내 위키·검색·키워드 목록 API, 템플릿 목록에 작성일. 그 전 R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
+최종 갱신: 2026-11-25 (R-019 9-2: 공간 목록·정보·위키 트리·즐겨찾기·가입 신청 API(35). 그 전 R-019 9-1: 내 위키·검색·키워드 목록 API, 템플릿 목록에 작성일. 그 전 R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
 
 화면(JSP + jQuery, 2026-11-24 7단계부터 옮긴 화면은 React)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 
@@ -79,6 +79,11 @@
 | GET | `/api/search/wikis?q=` → `{query, items:[위와 같은 항목], truncated}` (제목 또는 본문, 볼 수 있는 공간만, 제목에 있는 것 먼저, 최대 200건. 검색어는 앞뒤 공백을 빼고 1~100자, 아니면 400. `%`·`_`·`\`는 글자 그대로) | 로그인 | — (2026-11-25 새, 34. JSP `/search` 대체) |
 | GET | `/api/tags` → `[{tag, wikiCount}]` (지금 리비전에 붙은 태그, 볼 수 있는 공간의 사용 중인 위키만 셈, 많은 순 100개) | 로그인 | — (2026-11-25 새, 34. JSP `/space/tag` 대체) |
 | GET | `/api/tags/wikis?tag=` → `{query, items, truncated}` (태그가 지금 리비전에 붙은 위키, 최대 200건, 태그 1~100자) | 로그인 | — (2026-11-25 새, 34. JSP `/space/tag/{태그}` 대체) |
+| GET | `/api/spaces?scope=all\|joined\|owned` → `[{spaceIdx, name, viewPrivacy, editPrivacy, adminNick, createdAt, wikiCount, favorited}]` (`all` 볼 수 있는 공간, `owned` 내가 관리자, `joined` 권한 행으로 들어간 남의 공간. 다른 값 400) | 로그인 | — (2026-11-25 새, 35. JSP `/space`·`/space/entryList`·`/space/openList` 대체) |
+| GET | `/api/spaces/{spaceIdx}` → `{spaceIdx, name, description(원문), exposed, viewPrivacy, editPrivacy, adminIdx, adminNick, logoUrl(없으면 null), viewMembers·editMembers:[{type: GROUP\|USER, name}], favorited, canEdit, canManage, joinStatus(MEMBER\|REQUESTED\|INVITED\|ENDED\|NONE), canRequestJoin}` (사용 중이 아니면 404) | 공간 조회 | — (2026-11-25 새, 35. JSP `/space/main/{idx}`·`/space/{idx}` 대체) |
+| GET | `/api/spaces/{spaceIdx}/wiki-tree?page=` → `{page, pageSize(10), totalRoots, totalPages, items:[{wikiIdx, title, format, authorNick, updatedAt, commentCount, children:[…]}]}` (글타래로 묶어 맨 위 문서 10개 단위, 묶음 안 최근 변경 순) | 공간 조회 | — (2026-11-25 새, 35) |
+| POST | `/api/spaces/{spaceIdx}/favorite` → `{added}` (지우기는 `DELETE /api/favorites/SPACE/{idx}`) | 공간 조회 | — (2026-11-25 새, 35. JSP `POST /space/addFavorite`와 같은 저장) |
+| POST | `/api/spaces/{spaceIdx}/join-requests` → `{message}` (볼 권한 없이 받는다. 전체 공개·관리자·구성원·이전 신청·초대 기록이 있으면 409, 없는 공간 404. 응답에 공간 내용 없음) | 로그인 | — (2026-11-25 새, 35. JSP `POST /space/joinRequest` 대체·삭제) |
 | GET | `/api/markdown/templates` → `[{templateIdx, name, authorIdx, authorNick, createdAt, canDelete}]` (형식 `MARKDOWN`만) | 로그인 | — (2026-11-25 새, 32) |
 | GET | `/api/markdown/templates/{templateIdx}` → `{templateIdx, name, markdown, authorIdx}` | 로그인 | — (2026-11-25 새, 32) |
 | POST | `/api/markdown/templates` `{name(100자), markdown}` → `{templateIdx}` | 로그인 | — (2026-11-25 새, 32) |

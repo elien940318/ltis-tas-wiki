@@ -95,44 +95,6 @@
 
 
 
-	<select id="WikiManage.getWikiList"  parameterType="weWiki" resultType="weWiki">
-		SELECT /* WikiManage.getWikiList - 공간 메인 전체 위키 조회 */
-		        a.we_wiki_idx,
-		        a.we_space_idx,
-		        a.we_wiki_parent_idx,
-		        a.we_wiki_order_idx,
-		        a.we_wiki_depth_idx,
-		        CONCAT(LPAD(' ' , (CASE a.WE_WIKI_DEPTH_IDX WHEN 0 THEN 0
-               	ELSE a.WE_WIKI_DEPTH_IDX * 2 END) ,' ') , a.WE_WIKI_TITLE) we_wiki_title,
-		        a.we_wiki_text,
-		        a.we_wiki_markup,
-		        a.we_wiki_revision,
-		        a.we_wiki_status,
-		        a.we_wiki_quota,
-		        a.we_wiki_url,
-		        a.we_wiki_agree,
-		        a.we_wiki_view_cnt,
-		        a.we_wiki_prev,
-		        a.we_wiki_next,
-		        a.we_user_ip,
-		        a.we_wiki_protect,
-		        a.we_edit_text,
-		        a.we_use_yn,
-		        a.we_edit_yn,
-		        a.we_ins_user,
-		        a.we_ins_date,
-		        a.we_upd_user,
-		        a.we_upd_date,
-		        b.we_user_nick,
-		        (select count(*) from we_wiki_comment c where we_use_yn = 'Y' and a.we_wiki_idx = c.we_wiki_idx) as row_num
-		FROM    WE_WIKI a
-		INNER   JOIN WE_USER b
-		ON      a.we_ins_user = b.we_user_idx
-		WHERE   we_space_idx = #{we_space_idx}
-		AND     we_use_yn = #{we_use_yn}
-		ORDER BY we_wiki_parent_idx, we_wiki_order_idx 
-	</select>
-
 	<insert id="WikiManage.insertArrayFileList" parameterType="java.util.HashMap">
 		INSERT INTO we_wiki_file(  /* WikiManage.insertArrayFileList - 임시저장된 파일을 실제 위키 파일 테이블로 저장  */
 				we_wiki_idx

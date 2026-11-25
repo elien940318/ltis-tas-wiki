@@ -65,41 +65,6 @@ public class SpaceDao extends AutowiredSqlSessionDaoSupport {
 	}
 
 	@SuppressWarnings("unchecked")
-	public List<Map<String, String>> getMySpaceList(int userIdx) {
-		List<Map<String, String>> userList = null;
-		userList = getSqlSession().selectList("SpaceManage.getMySpaceList", userIdx);
-
-		return userList;
-	}
-
-	@SuppressWarnings("unchecked")
-	public List<Map<String, String>> getMyEntryList(int userIdx) {
-		List<Map<String, String>> userList = null;
-		userList = getSqlSession().selectList("SpaceManage.getMyEntryList", userIdx);
-
-		return userList;
-	}
-
-	/**
-	 * 내가 조회할 수 있는 모든 공간을 조회한다. (20건식)
-	 * @param userIdx
-	 * @return
-	 */
-	@SuppressWarnings("unchecked")
-	public List<Map<String, String>> getAllSpaceList(int userIdx, int weGrade) {
-		List<Map<String, String>> userList = null;
-		
-		if(weGrade < 9) {
-			userList = getSqlSession().selectList("SpaceManage.getAllSpaceList", userIdx);
-		} else {
-			userList = getSqlSession().selectList("SpaceManage.getAllSpaceListByAdmin", userIdx);
-		}
-		
-
-		return userList;
-	}
-
-	@SuppressWarnings("unchecked")
 	public List<Map<String, String>> getRecentSpaceList(int userIdx, Integer startRow, Integer endRow) {
 		List<Map<String, String>> userList = null;
 		Map<String, Object> mapper = Maps.newHashMap();
@@ -165,27 +130,6 @@ public class SpaceDao extends AutowiredSqlSessionDaoSupport {
 		checkUser = (Integer) getSqlSession().selectOne("SpaceManage.checkUserIntoMe", mapper);
 
 		return checkUser;
-	}
-
-	public List<Map<String, String>> getUpdatedList(int spaceIdx, Integer viewerIdx, Integer startRow, Integer endRow) {
-		List<Map<String, String>> list;
-		Map<String, Object> mapper = Maps.newHashMap();
-		mapper.put("spaceIdx", spaceIdx);
-		mapper.put("viewerIdx", viewerIdx);	// R-043
-		mapper.put("startRow", startRow);
-		mapper.put("endRow", endRow);
-		
-		
-		list = getSqlSession().selectList("MainManage.getUpdatedList", mapper);
-
-		return list;
-	}
-
-	public List<Map<String, String>> getRecentFileList(int spaceIdx) {
-		List<Map<String, String>> list;
-		list = getSqlSession().selectList("SpaceManage.getRecentFile", spaceIdx);
-
-		return list;
 	}
 
 	public List<Map<String, String>> getMyInviteList(int spaceIdx) {

@@ -449,17 +449,6 @@ public class WikiServiceImpl implements WikiService {
 		return entityService.updateEntity(wiki);
 	}
 
-	@Override
-	public List<WeWiki> getWikiList(int spaceIdx) throws Throwable {
-		WeWiki searchWiki = new WeWiki();
-		searchWiki.setWe_use_yn("Y");
-		searchWiki.setWe_space_idx(spaceIdx);
-
-		List<WeWiki> wikiList = (List<WeWiki>) wikiDao.getWikiList(searchWiki);
-
-		return wikiList;
-	}
-
 	/**
 	 * wiki tags insert
 	 *

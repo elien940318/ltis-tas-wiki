@@ -84,10 +84,6 @@ public class SpaceService {
 	@Resource(name = "apacheFileUtilService")
 	private FileService fileService;
 
-	public List<Map<String, String>> getAllSpaceList(Integer weUserIdx, Integer weGrade) throws Throwable {
-		return spaceDao.getAllSpaceList(weUserIdx, weGrade);
-	}
-
 	public List<Map<String, String>> getRecentSpaceList(Integer weUserIdx, Integer startRow, Integer endRow) throws Throwable {
 		return spaceDao.getRecentSpaceList(weUserIdx, startRow, endRow);
 	}
@@ -330,14 +326,6 @@ public class SpaceService {
 		return entityService.deleteEntity(weSpaceGroup);
 	}
 
-	public List<Map<String, String>> getMySpaceList(int userIdx) {
-		return spaceDao.getMySpaceList(userIdx);
-	}
-
-	public List<Map<String, String>> getMyEntryList(int userIdx) {
-		return spaceDao.getMyEntryList(userIdx);
-	}
-
 	public List<WeFavorite> getMyFavoriteList(int userIdx) throws Throwable {
 		WeFavorite weFavorite = new WeFavorite();
 		weFavorite.setWe_user_idx(userIdx);
@@ -368,38 +356,6 @@ public class SpaceService {
 
 	public List<GroupUserVo> getGroupUserList(int groupIdx) {
 		return spaceDao.getGroupUserList(groupIdx);
-	}
-
-	/**
-	 * 공간에 가입신청 받기, 중복가입신청 체크 필요!
-	 *
-	 * @param weUserIdx
-	 * @param spaceIdx
-	 * @return
-	 * @throws Throwable
-	 */
-	@Transactional(readOnly = false)
-	public int joinRequest(Integer userIdx, int spaceIdx) throws Throwable {
-		int result = 0;
-
-		// 기존에 가입신청한게 있는지 먼저 체크함
-		if (checkDuplicateJoinUser(spaceIdx, userIdx)) {
-			WeSpaceJoin weSpaceJoin = new WeSpaceJoin(spaceIdx, JoinType.REQUEST, userIdx, JoinStatus.REQUEST, null);
-			result = entityService.insertEntity(weSpaceJoin);
-		}
-
-		return result;
-	}
-
-	@Transactional(readOnly = false)
-	private boolean checkDuplicateJoinUser(int spaceIdx, int userIdx) throws Throwable {
-		WeSpaceJoin checkDuplication = new WeSpaceJoin();
-		checkDuplication.setWe_space_idx(spaceIdx);
-		checkDuplication.setWe_user_idx(userIdx);
-
-		Object searchResult = entityService.getRowEntity(checkDuplication);
-
-		return isEmptyObject(searchResult);
 	}
 
 	/**
@@ -524,14 +480,6 @@ public class SpaceService {
 		}
 
 		return result;
-	}
-
-	public List<Map<String, String>> getUpdatedList(int spaceIdx, Integer viewerIdx, Integer startRow, Integer endRow) {
-		return spaceDao.getUpdatedList(spaceIdx, viewerIdx, startRow, endRow);
-	}
-
-	public List<Map<String, String>> getRecentFileList(int spaceIdx) {
-		return spaceDao.getRecentFileList(spaceIdx);
 	}
 
 	private void makePolicyData(Map<String, String> result, AuthorityType selectedType, Integer spaceIdx, String policy) {

@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -524,6 +524,110 @@ async function login(page, id) {
       console.log('     templates DELETE: ' + res.status());
       await page.getByRole('link', { name: 'r034 브라우저 템플릿' }).waitFor({ state: 'detached' });
     });
+  }
+
+  if (phase === 'spaces') {
+    // 35 (2026-11-25, R-019 9-2): 공간 목록·메인·정보 React 화면, 위키 트리 10개 단위 페이지, 403 화면의 가입 신청, 옛 주소 이동
+    // 관리자가 비공개 공간(옛 JSP 공간 만들기 POST, 구성원은 관리자 자신. 구성원을 비워 보내면 옛 저장 코드가 NPE, 36에서 정리)과 공간 1의 시험 위키(맨 위 11개 + 하위 1개, API)를 만든다
+    track(page, 'admin');
+    const api = (p, method, body, form) => page.evaluate(async ([p, method, body, form]) => {
+      const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+      const headers = { 'X-XSRF-TOKEN': token, 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' };
+      const r = await fetch(p, { method, headers, body: form ? body : JSON.stringify(body), redirect: 'manual' });
+      return { status: r.status, text: await r.text() };
+    }, [p, method, body, form]);
+    let privateIdx = 0;
+    let firstRoot = 0;
+    await step('관리자: 비공개 공간 만들기 (옛 공간 만들기 POST /space/create)', async () => {
+      await login(page, 'admin@taswiki.local');
+      const r = await api('/space/create', 'POST', 'we_space_name=r035+%EB%B9%84%EA%B3%B5%EA%B0%9C&we_space_desc=r035&we_space_exposed=N&we_view_privacy=USER&we_edit_privacy=USER&we_view_data=1&we_edit_data=1', true);
+      const owned = JSON.parse((await api('/api/spaces?scope=owned', 'GET')).text).data;
+      privateIdx = (owned.find(s => s.name === 'r035 비공개') || {}).spaceIdx || 0;
+      console.log('     create ' + r.status + ', 비공개 공간 ' + privateIdx);
+      if (!privateIdx) throw new Error('비공개 공간을 만들지 못함');
+    });
+    await step('관리자: 공간 1에 시험 위키 맨 위 11개 + 하위 1개 (API)', async () => {
+      for (let i = 1; i <= 11; i++) {
+        const r = await api('/api/spaces/1/wikis', 'POST', { title: `r035 문서 ${String(i).padStart(2, '0')}`, markdown: 'r035', tags: [] });
+        if (i === 1) firstRoot = Number((r.text.match(/"wikiIdx":(\d+)/) || [])[1]);
+      }
+      // 하위 문서를 1초 넘게 뒤에 만들어 그 글타래가 가장 최근에 바뀐 묶음(1페이지 맨 위)이 되게 한다(같은 초면 번호 순)
+      await page.waitForTimeout(1100);
+      const c = await api('/api/spaces/1/wikis', 'POST', { title: 'r035 하위 문서', markdown: 'r035', tags: [], parentIdx: firstRoot });
+      console.log('     첫 문서 ' + firstRoot + ', 하위 ' + c.status);
+    });
+    await step('관리자: /space/main/{비공개} → React 메인, 관리 버튼(공간 설정·가입 관리)', async () => {
+      await page.goto(B + '/space/main/' + privateIdx);
+      await page.waitForURL('**/app/spaces/' + privateIdx);
+      await page.getByRole('heading', { name: 'r035 비공개' }).waitFor();
+      await page.getByRole('link', { name: '공간 설정' }).waitFor();
+      await page.getByRole('link', { name: '가입 관리' }).waitFor();
+      await page.getByText('등록된 위키가 없습니다.').waitFor();
+    });
+
+    const userCtx = await browser.newContext();
+    const user = await userCtx.newPage();
+    user.setDefaultTimeout(15000);
+    track(user, 'user');
+    await step('회원: 메뉴 주소 /space → React 공간 목록, 탭 바꾸기(가입한·개설한)', async () => {
+      await login(user, 'user@taswiki.local');
+      await user.goto(B + '/space');
+      await user.waitForURL('**/app/spaces');
+      await user.getByRole('link', { name: '기본공간' }).waitFor();
+      if (await user.getByRole('link', { name: 'r035 비공개' }).count()) throw new Error('볼 수 없는 공간이 목록에 있음');
+      await user.getByRole('tab', { name: '개설한 공간' }).click();
+      await user.getByText('개설한 공간이 없습니다.').waitFor();
+      await user.getByRole('tab', { name: '전체 공간' }).click();
+    });
+    await step('회원: 즐겨찾기 별 (fetch POST + X-XSRF-TOKEN) → 해제 (DELETE)', async () => {
+      const [r1] = await Promise.all([waitRes(user, '/api/spaces/1/favorite'), user.getByRole('button', { name: '기본공간 즐겨찾기 추가' }).click()]);
+      await user.getByRole('button', { name: '기본공간 즐겨찾기 해제' }).waitFor();
+      const [r2] = await Promise.all([waitRes(user, '/api/favorites/SPACE/1'), user.getByRole('button', { name: '기본공간 즐겨찾기 해제' }).click()]);
+      await user.getByRole('button', { name: '기본공간 즐겨찾기 추가' }).waitFor();
+      console.log('     POST ' + r1.status() + ', DELETE ' + r2.status());
+    });
+    await step('회원: 공간 메인 → 위키 트리(맨 위 10개, 하위 문서) → 2페이지', async () => {
+      await user.getByRole('link', { name: '기본공간' }).click();
+      await user.waitForURL('**/app/spaces/1');
+      const tree = user.getByRole('list', { name: '위키 트리' });
+      await tree.getByRole('link', { name: 'r035 하위 문서' }).waitFor();
+      const first = await tree.getByRole('link').allTextContents();
+      await user.getByRole('button', { name: '2페이지' }).click();
+      await tree.getByRole('link', { name: 'r035 문서 02' }).waitFor({ state: 'detached' }).catch(() => {});
+      const second = await tree.getByRole('link').allTextContents();
+      console.log('     1페이지 ' + first.length + '개(하위 포함), 2페이지 ' + JSON.stringify(second));
+      if (first.filter(t => /^r035 문서/.test(t)).length !== 10) throw new Error('1페이지 맨 위 문서가 10개가 아님');
+    });
+    await step('회원: 트리의 위키 → React 보기 → 공간 링크로 메인 복귀(화면 안 이동)', async () => {
+      await user.getByRole('button', { name: '1페이지' }).click();
+      await user.getByRole('link', { name: 'r035 하위 문서' }).click();
+      await user.waitForURL(/\/app\/wikis\/\d+$/);
+      await user.getByRole('link', { name: '기본공간' }).first().click();
+      await user.waitForURL('**/app/spaces/1');
+    });
+    await step('회원: 공간 정보 (/space/1 → /app/spaces/1/info)', async () => {
+      await user.goto(B + '/space/1');
+      await user.waitForURL('**/app/spaces/1/info');
+      await user.getByText('위키를 볼 수 있는 사람').waitFor();
+    });
+    await step('회원: 옛 주소 /space/entryList·/space/openList → 탭', async () => {
+      await user.goto(B + '/space/entryList');
+      await user.waitForURL('**/app/spaces?scope=joined');
+      await user.goto(B + '/space/openList');
+      await user.waitForURL('**/app/spaces?scope=owned');
+    });
+    await step('회원: 볼 수 없는 공간 → 403 안내 → 가입 신청 (fetch POST)', async () => {
+      await user.goto(B + '/space/main/' + privateIdx);
+      await user.waitForURL('**/app/spaces/' + privateIdx);
+      await user.getByText('이 공간을 볼 권한이 없습니다').waitFor();
+      if (await user.getByText('r035 비공개').count()) throw new Error('볼 수 없는 공간 이름이 보임');
+      const [r] = await Promise.all([waitRes(user, '/join-requests'), user.getByRole('button', { name: '가입 신청' }).click()]);
+      await user.getByText('가입 신청을 보냈습니다.').waitFor();
+      console.log('     join-requests ' + r.status());
+    });
+    // 403 화면은 일부러 낸 것이라 오류에서 뺀다(브라우저가 실패한 자원으로 기록한다)
+    for (let i = errors.length - 1; i >= 0; i--) if (errors[i].includes('status of 403')) errors.splice(i, 1);
+    await userCtx.close();
   }
 
   if (phase === 'markdown') {

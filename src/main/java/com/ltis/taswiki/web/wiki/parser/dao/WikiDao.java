@@ -24,12 +24,6 @@ import com.ltis.taswiki.web.domain.WeWikiLog;
 public interface WikiDao {
 
 	/**
-	 * @param searchWiki
-	 * @return
-	 */
-	public List<WeWiki> getWikiList(WeWiki searchWiki) throws Throwable;
-
-	/**
 	 * @param weFileIdx
 	 * @return
 	 */

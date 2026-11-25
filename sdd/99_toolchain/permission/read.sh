@@ -1,12 +1,14 @@
 # 조회 경로 권한 행렬. 기대: stranger 403, viewer 보기만, editor 보기+수정, owner·admin 모두
+# 2026-11-25(35): 공간 메인·정보는 React로 옮겨 새 API로 본다. 옛 주소는 이동(302)
 # 시험 데이터 번호(W 위키, BBS 글, WC·BC 댓글, WF 첨부)는 all.sh가 넘긴다. 없으면 처음 만든 기준 DB의 번호를 쓴다
 . "$(dirname "$0")/lib.sh"
 W=${W:-3}; BBS=${BBS:-1}; WC=${WC:-1}; BC=${BC:-1}; WF=${WF:-1}
 printf "%-48s %8s %8s %8s %8s %8s\n" "경로(기준)" stranger viewer editor owner admin
 row(){ label=$1; shift; out=""; for r in stranger viewer editor owner admin; do c=$(curl -s -b $J/$r -o /dev/null -w '%{http_code}' "$@"); out="$out $(printf '%8s' $c)"; done; printf "%-48s%s\n" "$label" "$out"; }
 rowp(){ label=$1; shift; out=""; for r in stranger viewer editor owner admin; do c=$(pc $J/$r -o $J/body -w '%{http_code}' "$@"); out="$out $(printf '%8s' "$c:$(head -c 7 $J/body)")"; done; printf "%-48s%s\n" "$label" "$out"; }
-row "공간 메인 /space/main/2 (조회)" $B/space/main/2
-row "공간 정보 /space/2 (조회)" $B/space/2
+row "공간 정보 API /api/spaces/2 (조회)" $B/api/spaces/2
+row "위키 트리 API /api/spaces/2/wiki-tree (조회)" $B/api/spaces/2/wiki-tree
+row "옛 공간 메인 /space/main/2 (이동 302)" $B/space/main/2
 row "위키 보기 /wiki/W (조회)" $B/wiki/$W
 row "위키 PDF 화면 /wiki/pdf/W (조회)" $B/wiki/pdf/$W
 row "전체 화면 /wiki/fullscreen/W (조회)" $B/wiki/fullscreen/$W

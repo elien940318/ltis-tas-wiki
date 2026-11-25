@@ -317,7 +317,7 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
               ? navigate(`/wikis/${wikiIdx}`)
               : parent
                 ? navigate(`/wikis/${parent.wikiIdx}`)
-                : navigation.assign(`/space/main/${spaceIdx}`)
+                : navigate(`/spaces/${spaceIdx}`)
           }
         >
           취소

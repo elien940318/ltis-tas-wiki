@@ -60,7 +60,7 @@ describe('내 즐겨찾기 화면', () => {
     renderPage();
 
     const space = await screen.findByRole('link', { name: '<b>공간</b>' });
-    expect(space.getAttribute('href')).toBe('/space/1');
+    expect(space.getAttribute('href')).toBe('/app/spaces/1');
     expect(screen.getByRole('link', { name: '첫 위키' }).getAttribute('href')).toBe('/wiki/21');
     expect(await screen.findByTestId('me-nick')).toHaveProperty('textContent', '사용자');
     expect(screen.queryByRole('link', { name: '관리자' })).toBeNull();

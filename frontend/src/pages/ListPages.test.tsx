@@ -109,7 +109,7 @@ describe('위키 목록 화면', () => {
     const dev = await screen.findByRole('region', { name: '공간 <b>개발</b>' });
     expect(within(dev).getByRole('link', { name: '<i>설계</i>' }).getAttribute('href')).toBe('/wikis/21');
     expect(within(dev).getByText('옛 형식')).toBeTruthy();
-    expect(within(dev).getByRole('link', { name: '<b>개발</b>' }).getAttribute('href')).toBe('/space/main/1');
+    expect(within(dev).getByRole('link', { name: '<b>개발</b>' }).getAttribute('href')).toBe('/spaces/1');
     expect(within(dev).getByText(/rev\.3/)).toBeTruthy();
     expect(screen.getByRole('region', { name: '공간 운영' })).toBeTruthy();
     expect(document.querySelector('main i, main b')).toBeNull();

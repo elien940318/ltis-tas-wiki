@@ -50,14 +50,6 @@ public class BoardService {
 		}
 	}
 
-	public List<WeBbs> getRecentList(int spaceIdx) {
-		try {
-			return boardDao.getRecentList(spaceIdx);
-		} catch (Throwable e) {
-			throw new GliderwikiException("공간메인 게시판리스트 데이터 가져오는 도중 에러발생!", e);
-		}
-	}
-
 	public int getArticleTotalCount(int spaceIdx) {
 		try {
 			return entityService.getCountEntity(new WeBbs(spaceIdx));

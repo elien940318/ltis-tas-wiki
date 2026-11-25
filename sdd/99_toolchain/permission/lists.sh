@@ -1,9 +1,10 @@
 # 목록 실측: 비공개 공간(2)의 이름·제목·태그가 권한 없는 회원(stranger)에게 보이는지. viewer는 비교용
 # 2026-11-25(34): 옛 목록 화면(/search, /space/tag, /wiki/mywiki, /template/list)은 React로 옮겨 새 API로 본다.
+# 2026-11-25(35): 옛 공간 목록(/space, /space/entryList, /space/openList)도 새 API(/api/spaces?scope=…)로 본다. /api/spaces/2·wiki-tree는 stranger에게 403 본문만
 #   r043mdwiki·r043mdtag는 all.sh가 마크다운 API로 만든 비공개 공간 위키와 태그, 작성자를 stranger로 바꿔 둔다(권한을 잃은 내 글)
 . "$(dirname "$0")/lib.sh"
 PAT='r043비공개공간|r043secret|r043editorwiki|r043viewerpost|r043private|r043mdwiki|r043mdtag'
-for p in /dashboard /index /space /space/entryList /space/openList \
+for p in /dashboard /index "/api/spaces?scope=all" "/api/spaces?scope=joined" "/api/spaces?scope=owned" /api/spaces/2 /api/spaces/2/wiki-tree \
   /api/me/wikis "/api/search/wikis?q=r043" "/api/search/wikis?q=secret" /api/tags "/api/tags/wikis?tag=r043mdtag" "/api/tags/wikis?tag=r043tag" \
   /user/action /user/favorite /user/connection /user/myspace /api/markdown/templates \
   "/moreitem/recent?userIdx=2&startRow=0&endRow=50" "/moreitem/all?userIdx=2&startRow=0&endRow=50" "/moreitem/space?userIdx=2&startRow=0&endRow=50" "/moreitem/update?userIdx=2&startRow=0&endRow=50" "/moreitem/notice?userIdx=2&startRow=0&endRow=50" \

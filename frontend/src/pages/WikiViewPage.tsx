@@ -117,7 +117,7 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
       try {
         const r = await deleteWiki(wiki.wikiIdx, wiki.revision);
         if (r && r.flag && r.flag !== 'success') throw new ApiError(500, 'INTERNAL_ERROR', r.msg ?? '지우지 못했습니다.');
-        navigation.assign(`/space/main/${wiki.spaceIdx}`);
+        navigation.assign(`/app/spaces/${wiki.spaceIdx}`);
       } catch (error) {
         notifications.show({ color: 'red', title: '지우지 못했습니다', message: errorMessage(error) });
       }
@@ -128,7 +128,7 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
     <Stack gap="md">
       <Stack gap={4}>
         <Group gap="xs">
-          <Anchor href={`/space/main/${wiki.spaceIdx}`} size="sm">
+          <Anchor component={Link} to={`/spaces/${wiki.spaceIdx}`} size="sm">
             {wiki.spaceName ?? `공간 ${wiki.spaceIdx}`}
           </Anchor>
           {wiki.locked && (

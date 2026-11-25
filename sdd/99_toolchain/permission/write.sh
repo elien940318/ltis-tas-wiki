@@ -90,6 +90,19 @@ t viewer   403 "남의 템플릿 지우기 API" -X DELETE $B/api/markdown/templa
 t editor   200 "자기 템플릿 지우기 API" -X DELETE $B/api/markdown/templates/$MT
 t admin    200 "잠금 API(등급 9)" -X PUT $B/api/wikis/$MW/protect
 t editor   403 "잠긴 문서 수정 API(등급 1)" -X PUT -H "$JH" -d '{"title":"locked","markdown":"locked","baseRevision":2}' $B/api/wikis/$MW
+echo "== 35 공간 보기 API (즐겨찾기·가입 신청)"
+t stranger 403 "공간 즐겨찾기 API" -X POST $B/api/spaces/2/favorite
+t viewer   200 "공간 즐겨찾기 API" -X POST $B/api/spaces/2/favorite
+t stranger 409 "가입 신청 API(이미 신청함)" -X POST $B/api/spaces/2/join-requests
+t viewer   409 "가입 신청 API(이미 구성원)" -X POST $B/api/spaces/2/join-requests
+t stranger 409 "가입 신청 API(전체 공개 공간)" -X POST $B/api/spaces/1/join-requests
+t stranger 404 "가입 신청 API(없는 공간)" -X POST $B/api/spaces/999/join-requests
+# 신청 기록이 없는 상태를 만들려고 setup.sql의 신청 행을 잠시 다른 회원(0)으로 돌려놓는다. 볼 권한 없이 신청이 되고, 두 번째는 409
+q "update we_space_join set we_user_idx=0 where we_space_join_idx=$SJ"
+t stranger 200 "가입 신청 API(볼 권한 없이)" -X POST $B/api/spaces/2/join-requests
+t stranger 409 "가입 신청 API(두 번째)" -X POST $B/api/spaces/2/join-requests
+q "select concat('35 새 가입 신청 수=', count(*), ' 종류=', min(we_join_type), ' 상태=', min(we_join_status), ' 신청자=', min(we_ins_user)) from we_space_join where we_space_idx=2 and we_user_idx=5"
+q "delete from we_space_join where we_space_idx=2 and we_user_idx=5; update we_space_join set we_user_idx=5 where we_space_join_idx=$SJ"
 echo "== 관리 권한 (공간)"
 t editor   403 "공간 설정 변경(PUT)" -d "_method=PUT&we_space_idx=2&we_space_name=hacked&we_space_desc=x&we_space_exposed=Y&we_view_privacy=ALLGROUP&we_edit_privacy=ALLGROUP" $B/space/create
 t stranger 403 "초대" -d "spaceIdx=2&arrUserIdx=5" $B/space/inviteRequest

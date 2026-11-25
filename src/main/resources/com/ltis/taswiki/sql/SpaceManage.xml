@@ -100,99 +100,6 @@
 		</choose>
 	</select>
 
-	<select id="SpaceManage.getMySpaceList" parameterType="int" resultType="java.util.HashMap">
-		SELECT /* SpaceManage.getMySpaceList -  내가 개설한 공간리스트를 가져온다. */
-				 a.we_space_idx
-			   , a.we_space_name
-			   , a.we_ins_date
-	           , a.we_view_privacy
-	           , IFNULL(c.we_space_idx, 0) AS favorited
-	           , IFNULL(b.cnt,0) AS wikiCnt
-	           , d.we_user_nick
-		FROM we_space a
-		LEFT JOIN (SELECT we_space_idx, COUNT(we_wiki_idx) AS cnt FROM we_wiki GROUP BY we_space_idx) b
-		ON a.we_space_idx = b.we_space_idx
-		LEFT JOIN (SELECT we_space_idx FROM we_favorite WHERE we_user_idx=#{userIdx,jdbcType=NUMERIC} AND we_favorite_type='SPACE' AND we_use_yn='Y') c
-		ON a.we_space_idx = c.we_space_idx
-		INNER JOIN we_user d
-		ON a.we_ins_user=d.we_user_idx
-		WHERE a.we_ins_user = #{userIdx}
-		AND   a.we_use_yn = 'Y'
-		order by we_ins_date desc
-	</select>
-
-	<select id="SpaceManage.getMyEntryList" parameterType="int" resultType="java.util.HashMap">
-	SELECT /* SpaceManage.getMyEntryList -  내가 가입한 공간리스트를 가져온다. */
-			we_space_idx
-		  , we_space_name
-		  , we_ins_date
-		  , we_view_privacy
-		  , favorited
-          , wikiCnt
-          , we_user_nick
-    FROM (
-			(
-				SELECT g.we_space_idx
-					 , g.we_space_name
-					 , g.we_ins_date
-					 , g.we_view_privacy
-					 , IFNULL(e.we_space_idx, 0) AS favorited
-					 , IFNULL(d.wikiCnt,0) AS wikiCnt
-					 , g.we_user_nick
-			   FROM
-			       (SELECT	a.we_space_idx
-						  , a.we_space_name
-					  	  , a.we_ins_date
-					  	  , a.we_view_privacy
-			      		  , f.we_user_nick
-				 FROM we_space a
-				 INNER JOIN we_user f
-				 ON a.we_ins_user=f.we_user_idx
-				 INNER JOIN we_space_group b
-				 ON a.we_space_idx = b.we_space_idx
-				 INNER JOIN we_group_user c
-				 ON b.we_group_idx = c.we_group_idx
-				 WHERE c.we_user_idx=#{userIdx}
-			     AND b.we_view_permit = 1
-			     AND a.we_ins_user !=#{userIdx}) g
-			     LEFT JOIN (SELECT we_space_idx, COUNT(we_wiki_idx) AS wikiCnt FROM we_wiki WHERE we_use_yn='Y' GROUP BY we_space_idx) d
-				 ON g.we_space_idx = d.we_space_idx
-				 LEFT JOIN (SELECT we_space_idx FROM we_favorite WHERE we_user_idx=#{userIdx}) e
-				 ON g.we_space_idx = e.we_space_idx
-		 	)
-			UNION
-			(
-				SELECT f.we_space_idx
-				 , f.we_space_name
-				 , f.we_ins_date
-				 , f.we_view_privacy
-				 , IFNULL(d.we_space_idx, 0) AS favorited
-				 , IFNULL(c.wikiCnt,0) AS wikiCnt
-				 , f.we_user_nick
-				FROM (
-					SELECT	a.we_space_idx
-						  , a.we_space_name
-						  , a.we_ins_date
-						  , a.we_view_privacy
-						  , e.we_user_nick
-					FROM we_space a INNER JOIN we_space_user b
-					ON a.we_space_idx = b.we_space_idx
-					INNER JOIN we_user e
-					ON a.we_ins_user=e.we_user_idx
-					WHERE a.we_ins_user !=#{userIdx}
-					AND b.we_view_permit = 1
-					AND b.we_user_idx=#{userIdx}
-				)  f
-				LEFT JOIN (SELECT we_space_idx, COUNT(we_wiki_idx) AS wikiCnt FROM we_wiki WHERE we_use_yn='Y' GROUP BY we_space_idx) c
-				ON f.we_space_idx = c.we_space_idx
-				LEFT JOIN (SELECT we_space_idx FROM we_favorite WHERE we_user_idx=#{userIdx}) d
-				ON f.we_space_idx = d.we_space_idx
-			)
-		) A
-	ORDER BY we_ins_date DESC
-	</select>
-
-
 	<select id="SpaceManage.getMyUserAuthorityList" parameterType="int" resultType="java.util.HashMap">
 	SELECT c.we_user_idx
          , c.we_group_name
@@ -225,83 +132,6 @@
 	GROUP BY we_group_idx, we_group_name, we_group_type, we_group_owner, we_ins_date, we_user_nick
 	</select>
 	
-
-	<!-- 파생 테이블(a) 컬럼은 별칭을 꼭 붙인다. MySQL 5.7+의 derived_merge가 켜져 있으면 별칭이 없을 때
-	     결과 컬럼 이름이 테이블 정의의 대문자(WE_SPACE_NAME)가 되어 HashMap 키가 JSP와 맞지 않는다. -->
-	<select id="SpaceManage.getAllSpaceList" parameterType="int" resultType="java.util.HashMap">
-	SELECT /* SpaceManage.getAllSpaceList - 전체 공간을 조회한다.  */
-		   a.we_space_idx    AS we_space_idx
-         , a.we_space_name   AS we_space_name
-         , a.we_ins_date     AS we_ins_date
-         , a.we_view_privacy AS we_view_privacy
-         , IFNULL(c.we_space_idx, 0) AS favorited
-         , d.we_user_nick
-         , a.we_ins_user     AS we_ins_user
-         , (select IFNULL(count(t.we_wiki_idx), 0) from we_wiki t where t.we_space_idx = a.we_space_idx and t.we_use_yn ='Y') AS wikiCnt
-      FROM
-	  (
-       SELECT t.* 
-	    FROM we_space t 
-        , (
-        SELECT * FROM       
-        (
-         SELECT we_space_idx FROM
-	       (
-	         SELECT we_group_idx 
-	           FROM we_group_user
-	          WHERE we_user_idx = #{userIdx,jdbcType=NUMERIC}
-	            and we_use_yn = 'Y'
-	       ) t1 ,we_space_group  t2
-	      WHERE t1.we_group_idx  = t2.we_group_idx
-	        AND t2.we_view_permit =1
-          UNION ALL
-         SELECT T3.WE_SPACE_IDX  
-         FROM 
-         (
-         SELECT we_space_idx
-	       FROM we_space_user
-	      WHERE we_user_idx = #{userIdx,jdbcType=NUMERIC}
-	        AND we_view_permit =1
-          ) T3
-          UNION ALL
-         SELECT we_space_idx FROM WE_SPACE
-           WHERE WE_VIEW_PRIVACY = 'ALLGROUP' 
-             AND we_use_yn = 'Y' ) T2
-         ) T2
-        WHERE t.WE_SPACE_IDX = T2.WE_SPACE_IDX         
-	    AND t.we_use_yn = 'Y'
-	) a
-	LEFT JOIN (SELECT we_space_idx FROM we_favorite WHERE we_user_idx=#{userIdx,jdbcType=NUMERIC} AND we_favorite_type='SPACE' AND we_use_yn='Y') c
-		 ON a.we_space_idx = c.we_space_idx
-		 INNER JOIN we_user d
-		 ON a.we_admin_idx=d.we_user_idx
-	ORDER BY we_ins_date DESC
-	</select>
-	
-		
-
-	<select id="SpaceManage.getAllSpaceListByAdmin" parameterType="int" resultType="java.util.HashMap">
-	SELECT /* SpaceManage.getAllSpaceListByAdmin - 관리자가 전체 공간을 조회한다.  */
-		   a.we_space_idx    AS we_space_idx
-         , a.we_space_name   AS we_space_name
-         , a.we_ins_date     AS we_ins_date
-         , a.we_view_privacy AS we_view_privacy
-         , IFNULL(c.we_space_idx, 0) AS favorited
-         , d.we_user_nick
-         , a.we_ins_user     AS we_ins_user
-         , (select IFNULL(count(t.we_wiki_idx), 0) from we_wiki t where t.we_space_idx = a.we_space_idx and t.we_use_yn ='Y') AS wikiCnt
-      FROM
-	  (
-       SELECT t.* 
-	    FROM we_space t 
-        WHERE t.we_use_yn = 'Y'        
-	   ) a
-	LEFT JOIN (SELECT we_space_idx FROM we_favorite WHERE we_user_idx=#{userIdx,jdbcType=NUMERIC} AND we_favorite_type='SPACE' AND we_use_yn='Y') c
-		 ON a.we_space_idx = c.we_space_idx
-		 INNER JOIN we_user d
-		 ON a.we_admin_idx=d.we_user_idx
-	ORDER BY we_ins_date DESC
-	</select>
 
 	<select id="SpaceManage.getRecentSpaceList" resultType="java.util.HashMap">
 	SELECT /* SpaceManage.getRecentSpaceList -  최근 생성된 공간을 조회한다 (대시보드)  */
@@ -400,22 +230,6 @@
 	</choose>
 	</select>
 
-
-	<select id="SpaceManage.getRecentFile" parameterType="int" resultType="java.util.HashMap" >
-	SELECT a.we_file_idx
-	     , a.we_file_real_name
-         , a.we_file_type
-         , b.we_ins_date
-         , a.we_file_down
-         , (select c.we_user_nick FROM we_user c WHERE c.we_user_idx = b.we_ins_user) AS we_user_nick
-	FROM we_wiki_file a
-	INNER JOIN we_wiki b
-	ON a.we_wiki_idx = b.we_wiki_idx
-	WHERE b.we_space_idx=#{spaceIdx}
-	AND   a.we_use_yn = 'Y'
-	order by we_file_idx desc
-	limit 0, 5;
-	</select>
 
 	<select id="SpaceManage.getMyInviteList" parameterType="int" resultType="java.util.HashMap" >
 	SELECT a.we_user_idx
