@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-015 (4단계 몫) |
-| 이후 변경 | `22-csrf`(CSRF 다시 켬), `24-spring-boot`(Spring Boot) |
+| 이후 변경 | `22-csrf`(CSRF 다시 켬), `24-spring-boot`(Spring Boot), `37-commons-io-upgrade`(commons-io 1.4 → 2.11.0, fileupload 1.5와 맞춤) |
 | 계획 | `02_plan/03_architecture/21-spring5-java11.md` |
 | 검증 | `04_verify/03_architecture/21-spring5-java11.md` |
 | 구현일 | 2026-11-23 |

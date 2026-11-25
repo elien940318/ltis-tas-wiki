@@ -127,6 +127,30 @@ public class SpaceSettingsTest {
 		assertLogoRejected("big.png", new byte[(int) SpaceSettingsService.LOGO_MAX_BYTES + 1]);
 	}
 
+	/**
+	 * 메모리 한도(기본 10KB)를 넘어 디스크에 쓰인 업로드도 바이트로 읽힌다(37).
+	 * commons-io가 commons-fileupload 1.5와 맞지 않으면(1.4) 여기서 NoSuchMethodError가 난다.
+	 */
+	@Test
+	public void 디스크에_쓰인_큰_업로드도_바이트로_읽힌다() throws Exception {
+		java.io.File dir = java.nio.file.Files.createTempDirectory("upload37").toFile();
+		try {
+			org.apache.commons.fileupload.disk.DiskFileItem item = new org.apache.commons.fileupload.disk.DiskFileItem(
+					"file", "image/png", false, "logo.png", 0, dir);
+			byte[] body = new byte[20 * 1024];
+			Arrays.fill(body, (byte) 7);
+			try (java.io.OutputStream out = item.getOutputStream()) {
+				out.write(body);
+			}
+			assertTrue("디스크에 써야 한다", !item.isInMemory());
+			byte[] read = new org.springframework.web.multipart.commons.CommonsMultipartFile(item).getBytes();
+			assertTrue(Arrays.equals(body, read));
+			item.delete();
+		} finally {
+			dir.delete();
+		}
+	}
+
 	@Test
 	public void 로고_주소와_검색_패턴() {
 		assertNull(SpaceSettingsService.logoUrl(null, null));

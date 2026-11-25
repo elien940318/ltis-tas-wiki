@@ -67,7 +67,7 @@
       <dependency><groupId>commons-collections</groupId><artifactId>commons-collections</artifactId><version>3.2</version></dependency>
       <dependency><groupId>commons-beanutils</groupId><artifactId>commons-beanutils</artifactId><version>1.6</version></dependency>
       <dependency><groupId>commons-codec</groupId><artifactId>commons-codec</artifactId><version>1.6</version></dependency>
-      <dependency><groupId>commons-io</groupId><artifactId>commons-io</artifactId><version>1.4</version></dependency>
+      <dependency><groupId>commons-io</groupId><artifactId>commons-io</artifactId><version>2.11.0</version></dependency><!-- commons-fileupload 1.5가 요구하는 버전(37, 1.4면 큰 업로드의 getBytes가 NoSuchMethodError) -->
       <dependency><groupId>aopalliance</groupId><artifactId>aopalliance</artifactId><version>1.0</version></dependency>
       <dependency><groupId>javax.activation</groupId><artifactId>activation</artifactId><version>1.1.1</version></dependency>
       <!-- BOM: 먼저 둔 것이 이긴다. Spring·Security·Jackson은 4단계 버전, 나머지는 Spring Boot 2.7.18 -->

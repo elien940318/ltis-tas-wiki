@@ -4,7 +4,7 @@
 |---|---|
 | 요구사항 | R-011 (`01_planning/01_feature/requirements.md`) |
 | 상태 | 완료 (2026-11-22) |
-| 이후 변경 | `21-spring5-java11`(라이브러리 버전, Tomcat 9), `24-spring-boot`(실행형 WAR), `29-react-foundation`(`pom.xml`에 React 화면 빌드 `frontend-maven-plugin`·WAR `webResources`, 앱 이미지에 `libatomic1`) |
+| 이후 변경 | `21-spring5-java11`(라이브러리 버전, Tomcat 9), `24-spring-boot`(실행형 WAR), `29-react-foundation`(`pom.xml`에 React 화면 빌드 `frontend-maven-plugin`·WAR `webResources`, 앱 이미지에 `libatomic1`), `37-commons-io-upgrade`(commons-io 2.11.0) |
 | 작성일 | 2026-11-22 |
 | 로드맵 | `06-refactoring-roadmap.md` 1단계 |
 | 기획 문서 | `01_planning/03_architecture/runtime-architecture.md`, `01_planning/06_iac/local-dev-environment.md` |

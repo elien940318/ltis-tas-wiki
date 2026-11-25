@@ -119,6 +119,9 @@ t editor   403 "로고 API" -F "file=@$(cygpath -m $J/r032.png);type=image/png" 
 printf '<html><script>alert(1)</script></html>' > $J/fake.png
 t owner    400 "로고 API(그림이 아님)" -F "file=@$(cygpath -m $J/fake.png);type=image/png" $B/api/spaces/2/logo
 t owner    200 "로고 API" -F "file=@$(cygpath -m $J/r032.png);type=image/png" $B/api/spaces/2/logo
+# 37: 메모리 한도(10KB)를 넘는 그림은 디스크에 쓰인 뒤 읽힌다(옛 commons-io 1.4에서는 500). PNG 끝(IEND) 뒤의 바이트는 그림 판독에 쓰이지 않는다
+{ cat $J/r032.png; head -c 20480 /dev/zero; } > $J/big.png
+t owner    200 "로고 API(10KB 넘는 그림)" -F "file=@$(cygpath -m $J/big.png);type=image/png" $B/api/spaces/2/logo
 echo "== 36 그룹 공개 공간의 가입 승인 (사용자 결정: 회원 행도 인정)"
 t owner    200 "공간 설정 API(그룹 공개, 그룹 없음, 회원 3)" -X PUT -H "$JH" --data-binary @$(cygpath -m $J/g2.json) $B/api/spaces/2
 t viewer   200 "그룹 공개 공간 보기(회원 행)" $B/api/spaces/2

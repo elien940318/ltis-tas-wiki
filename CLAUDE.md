@@ -34,7 +34,7 @@
 - 개발 계정(로컬 전용): `admin@taswiki.local`(관리자), `user@taswiki.local`, 비밀번호 `taswiki1234`
 - 코드 변경 반영: `docker compose restart app` (컨테이너 안에서 Maven으로 다시 빌드한 뒤 `java -jar`). 빌드에 실패하면 앱이 뜨지 않으니 `docker compose logs app`을 확인한다. `docker/app/Dockerfile`을 바꿨으면 `docker compose --profile app build app`.
 - 로컬에 JDK·Maven이 없어도 된다. 빌드와 테스트는 앱 컨테이너 이미지(Tomcat 9 + JDK 11 + Maven)로 한다: `docker compose --profile app run --rm --no-deps -T app mvn -B -f /src/pom.xml -Dbuild.dir=/tmp/target test` (검증 문서의 B1, B2, B4).
-- 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-25 36: 자바 106건·화면 59건 실행, 실패 0). 테스트가 실패하면 `mvn test`·`mvn package`가 실패한다. 실패를 무시하는 설정을 넣지 않는다.
+- 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-25 37: 자바 107건·화면 59건 실행, 실패 0). 테스트가 실패하면 `mvn test`·`mvn package`가 실패한다. 실패를 무시하는 설정을 넣지 않는다.
 - 옛 문서 변환기(`converter/`)는 앱 `mvn test`에 들어 있지 않다. 빌드·단위 테스트는 `bash sdd/99_toolchain/converter/run.sh build`(2026-11-25: `GliderToMarkdownTest` 13건), DB 확인은 같은 폴더의 `check.sh`(F20). V5보다 앞의 DB 백업을 V5 뒤에 되돌리지 않는다(`WE_GLIDER_BACKUP`이 남아 V5가 다시 실패한다).
 - React 화면 빌드는 `mvn package`에 들어 있다(`frontend-maven-plugin`, 처음에는 Node·npm 패키지를 내려받아 몇 분). 자바만 고칠 때는 `.env`에 `TASWIKI_SKIP_FRONTEND=true`(`-Dskip.frontend=true`, `/app`은 404). 화면 개발은 PC의 Vite 개발 서버(`frontend/`에서 `npm ci` 뒤 `npm run dev`, http://localhost:5173/app/, 앱 컨테이너가 떠 있어야 함). Windows에서 `npm test`는 대문자 드라이브 경로(`C:\…`)에서 실행한다.
 - UI 개발 도구(R-048): 저장소 `.mcp.json`의 Context7(라이브러리 최신 문서, 원격)과 Playwright MCP(PC의 Edge로 화면 조작). PC에 Node LTS가 필요하고 처음 한 번 승인한다. 설정과 이유는 `sdd/01_planning/06_iac/local-dev-environment.md` "UI 개발 도구". 빌드·테스트·검증은 Node 없이 Docker로만 한다.

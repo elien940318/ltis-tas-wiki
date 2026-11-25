@@ -5,7 +5,7 @@
 | 요구사항 | R-015 (4단계 몫) (`01_planning/01_feature/requirements.md`) |
 | 로드맵 | 4단계 두 번째 작업. 앞: R-042(원격 패치 기능 제거), 다음: R-026(CSRF) |
 | 상태 | 완료 (2026-11-23) |
-| 이후 변경 | `22-csrf`(CSRF 다시 켬), `24-spring-boot`(Spring Boot) |
+| 이후 변경 | `22-csrf`(CSRF 다시 켬), `24-spring-boot`(Spring Boot), `37-commons-io-upgrade`(commons-io 1.4 → 2.11.0, fileupload 1.5와 맞춤) |
 | 작성일 | 2026-11-23 |
 | 구현 기록 | `03_build/03_architecture/21-spring5-java11.md` |
 | 검증 기록 | `04_verify/03_architecture/21-spring5-java11.md` |

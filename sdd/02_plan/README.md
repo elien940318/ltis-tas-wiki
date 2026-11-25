@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **37**
+- 다음 작업 번호: **38**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -15,7 +15,7 @@
 | 04 | 06_iac | VS Code에서 실행·디버깅 | R-005 | 완료 | 07, 21, 24 | [계획](06_iac/04-vscode-run.md) · [구현](../03_build/06_iac/04-vscode-run.md) · [검증](../04_verify/06_iac/04-vscode-run.md) |
 | 05 | 01_feature | 전체공간 보기에서 공간 제목이 나오지 않는 문제 | R-006 | 완료 | — | [계획](01_feature/05-fix-space-list-title.md) · [구현](../03_build/01_feature/05-fix-space-list-title.md) · [검증](../04_verify/01_feature/05-fix-space-list-title.md) |
 | 06 | 03_architecture | 리팩토링 로드맵 (개정) | R-010~R-035 | 기준 문서 | — | [계획](03_architecture/06-refactoring-roadmap.md) |
-| 07 | 03_architecture | Maven 도입 | R-011 | 완료 | 21, 24, 29 | [계획](03_architecture/07-maven.md) · [구현](../03_build/03_architecture/07-maven.md) · [검증](../04_verify/03_architecture/07-maven.md) |
+| 07 | 03_architecture | Maven 도입 | R-011 | 완료 | 21, 24, 29, 37 | [계획](03_architecture/07-maven.md) · [구현](../03_build/03_architecture/07-maven.md) · [검증](../04_verify/03_architecture/07-maven.md) |
 | 08 | 03_architecture | 패키지 이름 변경 | R-012 | 완료 | — | [계획](03_architecture/08-rename-package.md) · [구현](../03_build/03_architecture/08-rename-package.md) · [검증](../04_verify/03_architecture/08-rename-package.md) |
 | 09 | 10_test | 단위 테스트 정리 | R-013 | 완료 | — | [계획](10_test/09-test-cleanup.md) · [구현](../03_build/10_test/09-test-cleanup.md) · [검증](../04_verify/10_test/09-test-cleanup.md) |
 | 10 | 09_security | 보안 정리 (로그의 비밀번호, 매퍼 `${}`, 메일 설정 쓰기) | R-024 | 완료 | 11 | [계획](09_security/10-security-cleanup.md) · [구현](../03_build/09_security/10-security-cleanup.md) · [검증](../04_verify/09_security/10-security-cleanup.md) |
@@ -29,7 +29,7 @@
 | 18 | 09_security | 비로그인 조회 차단 (로그인·가입·아이디 찾기만 허용) | R-041 | 완료 | 20 | [계획](09_security/18-guest-read-block.md) · [구현](../03_build/09_security/18-guest-read-block.md) · [검증](../04_verify/09_security/18-guest-read-block.md) |
 | 19 | 09_security | XSS 최소 조치 (사용자가 입력한 짧은 문자열의 출력 이스케이프) | R-025 | 완료 | — | [계획](09_security/19-xss-minimum.md) · [구현](../03_build/09_security/19-xss-minimum.md) · [검증](../04_verify/09_security/19-xss-minimum.md) |
 | 20 | 01_feature | 원격 패치·확장 기능, 업체 서버용 REST, REST 예제 제거 | R-042 | 완료 | — | [계획](01_feature/20-remove-remote-patch.md) · [구현](../03_build/01_feature/20-remove-remote-patch.md) · [검증](../04_verify/01_feature/20-remove-remote-patch.md) |
-| 21 | 03_architecture | Java 11 + Spring 5.3 / Security 5.7 (XML 설정 유지, Tomcat 9) | R-015 | 완료 | 22, 24 | [계획](03_architecture/21-spring5-java11.md) · [구현](../03_build/03_architecture/21-spring5-java11.md) · [검증](../04_verify/03_architecture/21-spring5-java11.md) |
+| 21 | 03_architecture | Java 11 + Spring 5.3 / Security 5.7 (XML 설정 유지, Tomcat 9) | R-015 | 완료 | 22, 24, 37 | [계획](03_architecture/21-spring5-java11.md) · [구현](../03_build/03_architecture/21-spring5-java11.md) · [검증](../04_verify/03_architecture/21-spring5-java11.md) |
 | 22 | 09_security | CSRF 보호 | R-026 | 완료 | 24, 34 | [계획](09_security/22-csrf.md) · [구현](../03_build/09_security/22-csrf.md) · [검증](../04_verify/09_security/22-csrf.md) |
 | 23 | 09_security | 공간 권한의 서버 검사 | R-043 | 완료 | 24, 27, 29, 34, 35, 36 | [계획](09_security/23-space-permission.md) · [구현](../03_build/09_security/23-space-permission.md) · [검증](../04_verify/09_security/23-space-permission.md) |
 | 24 | 03_architecture | Spring Boot 2.7.18 전환 (5단계) | R-015, R-030, R-039, R-020, R-044 | 완료 | 27, 29 | [계획](03_architecture/24-spring-boot.md) · [구현](../03_build/03_architecture/24-spring-boot.md) · [검증](../04_verify/03_architecture/24-spring-boot.md) |
@@ -45,3 +45,4 @@
 | 34 | 02_screen | 위키 목록 화면 React 전환과 원본 홍보 자료 제거 (9단계 9-1) | R-019, R-049, R-045, R-043 | 완료 | 35 | [계획](02_screen/34-wiki-list-screens.md) · [구현](../03_build/02_screen/34-wiki-list-screens.md) · [검증](../04_verify/02_screen/34-wiki-list-screens.md) |
 | 35 | 02_screen | 공간 보기 화면 React 전환 (9단계 9-2, 1/3) | R-019, R-043 | 완료 | 36 | [계획](02_screen/35-space-view-screens.md) · [구현](../03_build/02_screen/35-space-view-screens.md) · [검증](../04_verify/02_screen/35-space-view-screens.md) |
 | 36 | 02_screen | 공간 관리 화면 React 전환 (9단계 9-2, 2/3) | R-019, R-043 | 완료 | — | [계획](02_screen/36-space-manage-screens.md) · [구현](../03_build/02_screen/36-space-manage-screens.md) · [검증](../04_verify/02_screen/36-space-manage-screens.md) |
+| 37 | 03_architecture | commons-io를 commons-fileupload 1.5에 맞춤 (공간 로고 업로드 500) | R-050 | 완료 | — | [계획](03_architecture/37-commons-io-upgrade.md) · [구현](../03_build/03_architecture/37-commons-io-upgrade.md) · [검증](../04_verify/03_architecture/37-commons-io-upgrade.md) |
