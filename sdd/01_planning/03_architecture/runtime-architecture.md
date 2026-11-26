@@ -6,14 +6,14 @@
 | 항목 | 버전·구성 | 근거 |
 |---|---|---|
 | 언어 | Java 11 (`maven.compiler.release=11`, 빌드·실행 JDK 11) | `pom.xml` |
-| 실행 | **Spring Boot 2.7.18 실행형 WAR**(`java -jar ltis-tas-wiki.war`), 내장 Tomcat 9(JSP 없음, 2026-11-26 48에서 `tomcat-embed-jasper`와 함께 지움). 시작 클래스 `TasWikiApplication`. `SpringBootServletInitializer`를 상속해 외장 Tomcat에도 배포할 수 있다. `web.xml`은 없다 | `pom.xml`, `TasWikiApplication.java` |
+| 실행 | **Spring Boot 2.7.18 실행형 WAR**(`java -jar ltis-tas-wiki.war`), 내장 Tomcat 9(JSP 없음, 2026-11-26 48에서 `tomcat-embed-jasper`와 함께 지움). 시작 클래스 `TasWikiApplication`. `SpringBootServletInitializer`를 상속해 **외장 Tomcat에도 배포할 수 있다**(`webapps/ROOT.war`. 2026-11-26 49 사용자 결정으로 유지, 확인은 `99_toolchain/war/external-tomcat.sh`). `web.xml`도 `src/main/webapp` 폴더도 없다(49) | `pom.xml`, `TasWikiApplication.java` |
 | 프레임워크 | Spring 5.3.39, Spring Security 5.7.14, MyBatis 3.5.16 + mybatis-spring 2.1.2, Jackson 2.15.4(SiteMesh 2.4는 48에서 지움). Boot BOM보다 높은 4단계 버전을 BOM import 순서로 유지. **설정은 XML**(`classpath:spring/**`)을 `@ImportResource`로 가져온다. DWR은 2026-11-23 삭제(R-022) | `pom.xml`, `src/main/resources/spring` |
 | 설정 값 | `application.yml`(프로필 `local` 기본·`prod`). DB 접속은 환경 변수 `DB_HOST`·`DB_PORT`·`DB_NAME`·`DB_USERNAME`·`DB_PASSWORD`, 데이터 폴더는 `TASWIKI_DATA_DIR`. 앱 설정 `config.properties`(`we.active.key` 등)는 classpath에 남아 있다(분리는 10단계 R-028) | `src/main/resources/application.yml` |
 | DB 연결 | HikariCP(Boot) + MySQL 커넥터 8(`com.mysql:mysql-connector-j`). 접속 주소에 `useSSL=false`(JDK 11이 MySQL 5.7의 TLS를 거부), `sendFractionalSeconds=false`(밀리초를 보내면 저장 직후 같은 값으로 다시 조회하지 못함), `zeroDateTimeBehavior=CONVERT_TO_NULL`, `serverTimezone=Asia/Seoul` | `application.yml` |
 | 스키마 | Flyway 7.15.0(MySQL 5.7을 지원하는 마지막 Community 버전). 앱이 기동할 때 `classpath:db/migration`의 `V<N>__*.sql`을 적용한다. 기준선 `V1__baseline.sql`(테이블 43개 + 기본 데이터), 이력 테이블이 없는 기존 DB는 V1로 표시(`baseline-on-migrate`), `clean-disabled`. 규칙은 `01_planning/04_data/schema-management.md` | `application.yml` `spring.flyway` |
 | 로그 | logback(Boot 기본) + slf4j, 콘솔 출력. log4j 1.x·log4jdbc는 없다 | `application.yml` `logging.level` |
 | 헬스 체크 | actuator `/actuator/health`(DB 포함)만 연다. 비로그인 GET 허용. 그 밖의 actuator 끝점은 꺼져 있다 | `application.yml`, 보안 XML |
-| 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`, `spring-boot-maven-plugin` repackage). 의존성은 모두 Maven Central에서 받는다(저장소 안 `lib/repo`의 flexjson은 48에서 쓰는 곳이 없어져 지움). React 화면은 같은 `mvn package` 안에서 `frontend-maven-plugin`이 Node 26.13.1로 빌드해 WAR의 `/app/`에 넣는다(아래 "프런트엔드") | `pom.xml` |
+| 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`, `spring-boot-maven-plugin` repackage). 의존성은 모두 Maven Central에서 받는다(저장소 안 `lib/repo`의 flexjson은 48에서 쓰는 곳이 없어져 지움). React 화면은 같은 `mvn package` 안에서 `frontend-maven-plugin`이 Node 26.13.1로 빌드해 클래스패스 `app/`(WAR 안 `WEB-INF/classes/app/`, 49. 전에는 WAR 루트 `/app/`)에 넣는다(아래 "프런트엔드"). 패키징을 JAR로 바꿀 때는 pom만 고치면 된다 | `pom.xml` |
 | 화면 | **React 19**(주소 `/app/**`, 2026-11-24 R-019 7단계부터 옮김. JSP·jQuery·SiteMesh는 2026-11-26 48에서 모두 지움): Vite 8, TypeScript 5.9, React Router 7, TanStack Query 5, Mantine 9. 버전은 정확한 값으로 고정 | `frontend/package.json`, `package-lock.json` |
 | 마크다운 | flexmark 0.64.8(GFM 확장·각주) + OWASP Java HTML Sanitizer 20261107.1. 문서 형식 `GLIDER`/`MARKDOWN`(2026-11-25 R-016, 아래 "마크다운 위키") | `pom.xml`, `web/wiki/markdown` |
 | Java 패키지 | `com.ltis.taswiki` (원본 `org.gliderwiki`에서 변경). 클래스 이름의 `Gliderwiki*`, DB 이름 `glider`는 원본 그대로 | `src/main/java/com/ltis/taswiki` |
@@ -89,7 +89,7 @@
   - 화면 요청은 요청 방식과 상관없이 요청 속성 `message`에 안내 문구를 넣고 `sendError(상태)` → 오류 화면(`/error`, 48). 전에는 GET이면 레이아웃 안의 JSP, 그 밖은 레이아웃 없는 JSP였다.
   - 화면에는 메시지 코드의 안내 문구만 이스케이프해서 보인다. 예외 메시지·원인·스택은 앱 로그에만 남는다.
 - **날짜 타입**: 커넥터 8은 DATETIME을 `LocalDateTime`으로 돌려준다. 옛 JSP의 `fmt:formatDate`가 HashMap 결과의 날짜를 처리하지 못해(500) 넣은 `LegacyDateTimeTypeHandler`(`mybatis-config.xml`)가 `Timestamp`로 바꾼다. VO의 `Date` 필드는 그대로 동작한다.
-- **웹앱 폴더 경로**: 실행형 WAR에서는 `ServletContext.getRealPath`가 null이다. 파일 경로는 `TasWikiPaths`(데이터 폴더)로, WAR 안의 파일(React 시작 파일 `/app/index.html`)은 `getResourceAsStream`으로 읽는다. 새 코드에서 `getRealPath`를 쓰지 않는다.
+- **웹앱 폴더 경로**: 실행형 WAR에서는 `ServletContext.getRealPath`가 null이다. 파일 경로는 `TasWikiPaths`(데이터 폴더)로, 앱에 묶인 파일(React 시작 파일 `app/index.html`)은 클래스패스에서 읽는다(49). 기본 서블릿(`register-default-servlet`)은 끄고, WAR 루트에 내려 줄 파일이 없다. 새 코드에서 `getRealPath`를 쓰지 않는다.
 
 ## Spring 5 전환 메모 (2026-11-23, R-015 4단계 몫)
 바뀐 기본값을 설정으로 Spring 3.0 때 동작에 맞췄다. 새 코드를 쓸 때 알아야 할 것:
@@ -126,7 +126,7 @@
 
 ## 프런트엔드 (React, 2026-11-24 R-019 7단계)
 - **별도 서버 없이 Spring Boot 앱에 묶는다**(사용자 결정). 같은 주소·포트라 CORS 설정이 없고, 세션 쿠키·CSRF 쿠키 토큰·보안 규칙(기본 거부)을 그대로 쓴다. 컨테이너는 앱 하나다.
-- 주소: React 화면은 `/app/**`(React Router `basename="/app"`). `/app/assets/**`(해시 이름의 JS·CSS)는 `TasWikiWebConfig`의 리소스 핸들러(WAR 안 `/app/assets/`, 1년 캐시), 그 밖의 `GET /app`·`/app/**`는 `FrontendController`가 `index.html`을 돌려준다(`getResourceAsStream`, `Cache-Control: no-cache`, 빌드 결과가 없으면 404와 WARN). SiteMesh는 `/app/*`를 꾸미지 않는다(`decorators.xml`).
+- 주소: React 화면은 `/app/**`(React Router `basename="/app"`). `/app/assets/**`(해시 이름의 JS·CSS)는 `TasWikiWebConfig`의 리소스 핸들러(`classpath:/app/assets/`, 1년 캐시. 실행 어댑터 `HttpRequestHandlerAdapter`는 `applicationContext-servlet.xml`에 명시, 49), 그 밖의 `GET /app`·`/app/**`는 `FrontendController`가 클래스패스 `app/index.html`을 돌려준다(`Cache-Control: no-cache`, 빌드 결과가 없으면 404와 WARN).
 - 보안: 비로그인에게 여는 것은 `/app/login`·`/app/join`과 화면 파일 `/app/assets/**`뿐이다(2026-11-26 41, 사용자 결정). 관리자 화면 `/app/admin`·`/app/admin/**`는 등급 9(2026-11-26 42, 그 밖의 회원은 403 오류 화면). 그 밖의 `/app/**`는 맨 끝 `/**` 규칙(로그인 필요)이라 비로그인은 로그인 화면으로 가고, 로그인 뒤 저장된 요청으로 원래 화면에 돌아온다. 관리자가 비밀번호를 초기화한 회원은 `PasswordChangeRequiredInterceptor`가 `/app` 화면을 `/app/my/password`로, `/api/**`를 403 `PASSWORD_CHANGE_REQUIRED`로 막는다.
 - 옮긴 화면의 옛 주소는 남기고 `/app/...`로 이동시킨다(메뉴 `we_menu`·북마크·문서 안 링크가 옛 주소를 쓴다). 2026-11-26 48부터 JSP 화면은 없다.
 
@@ -166,7 +166,7 @@
 - 내 정보(40)는 `MyInfoApiController` → `MyInfoService` → `MyInfo.xml`. 회원 번호를 받지 않고 모두 세션 회원에게 한다(옛 프로필 저장은 폼의 회원 번호로 남의 프로필을 고칠 수 있었다). 닉네임은 다른 회원과 겹치면 409, 저장하면 세션의 이름·닉네임도 바꾼다. 사진은 공간 로고와 같은 검사(`api/UploadedImage`: png·jpg·jpeg·gif, 2MB, 실제 그림)를 거쳐 데이터 폴더 `real/profile/{회원}/`에 새 이름으로 두고 프로필의 원본·작은 그림 칸을 그 파일로. 탈퇴는 비밀번호 확인 뒤 옛 처리(`updateAwayUser`)와 로그아웃(세션·자동 로그인 쿠키)
 - 대시보드(39)는 `DashboardApiController` → `DashboardService` → `Dashboard.xml`. 공간이 있는 목록·수는 모두 `viewableSpace`로 거른다(옛 공지사항 쿼리는 공개 범위별 UNION이었고 수는 전체를 셌다). 공지사항은 대시보드 공개(`WE_SPACE_EXPOSED`) 공간의 게시판 새 글. 활동포인트 랭킹만 공간과 무관. 목록은 5건씩(`useInfiniteQuery` 더 보기·접기). 회원 이름은 `components/UserNameMenu`(인맥 추가)
 - 큰 라이브러리는 그 화면에서만 불러온다: 작성·수정 화면·새 템플릿 화면(CodeMirror, `React.lazy`), Mermaid(다이어그램이 있는 본문에서 `import()`). 첫 화면 묶음 JS 약 524KB(2026-11-25).
-- 빌드(`pom.xml`): `frontend/`를 빌드 폴더로 복사(`initialize`, 컨테이너의 소스 마운트가 읽기 전용) → Node 설치·`npm ci`·`npm run build`(`generate-resources`, 출력 `${build.dir}/frontend-dist`, Node·npm 캐시는 Maven 로컬 저장소 = 볼륨 `m2-cache`) → `npm test`(`test`) → WAR `webResources`로 `app/`. `-Dskip.frontend=true`(앱 컨테이너는 `TASWIKI_SKIP_FRONTEND=true`)면 모두 건너뛰고 `/app`은 404. `-DskipTests`면 화면 테스트도 건너뛴다. Node 26은 `libatomic`이 필요해 앱 이미지에 넣었다.
+- 빌드(`pom.xml`): `frontend/`를 빌드 폴더로 복사(`initialize`, 컨테이너의 소스 마운트가 읽기 전용) → Node 설치·`npm ci`·`npm run build`(`generate-resources`, 출력 `${build.dir}/frontend-dist`, Node·npm 캐시는 Maven 로컬 저장소 = 볼륨 `m2-cache`) → `npm test`(`test`) → `maven-resources-plugin`(`copy-frontend-dist`, `process-resources`)이 클래스패스 `app/`로 복사(49. 전에는 WAR `webResources`로 WAR 루트 `/app/`). `-Dskip.frontend=true`(앱 컨테이너는 `TASWIKI_SKIP_FRONTEND=true`)면 모두 건너뛰고 `/app`은 404. `-DskipTests`면 화면 테스트도 건너뛴다. Node 26은 `libatomic`이 필요해 앱 이미지에 넣었다.
 - 개발: PC의 Vite 개발 서버(`frontend/`에서 `npm run dev`, `http://localhost:5173/app/`). `/app` 밖의 요청은 모두 앱(8080)으로 넘기고 Host를 바꾸지 않아 로그인 뒤 이동도 5173에 머문다. 사용법은 `01_planning/06_iac/local-dev-environment.md`.
 - 테스트: Vitest + jsdom + Testing Library(`frontend/src/**/*.test.ts(x)`). `mvn test`(B4)에 들어간다.
 

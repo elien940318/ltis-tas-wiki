@@ -42,8 +42,8 @@ server:
     session:
       # 주소에 ;jsessionid가 붙지 않게(R-015 4단계와 같음)
       tracking-modes: cookie
-    # JSP·정적 파일(webapp)을 내장 Tomcat의 기본 서블릿이 내려준다
-    register-default-servlet: true
+    # 기본 서블릿을 쓰지 않는다(49). JSP·WAR 루트의 정적 파일은 48·49에서 없어졌고, 화면 파일은 클래스패스에서 내려 준다
+    register-default-servlet: false
 
 taswiki:
   # 업로드·임시 파일·방문 기록을 두는 데이터 폴더(R-030). Docker는 볼륨을 붙인다

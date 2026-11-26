@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import javax.servlet.Filter;
-import javax.servlet.ServletContext;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
@@ -23,10 +22,10 @@ import org.springframework.boot.web.servlet.filter.OrderedHiddenHttpMethodFilter
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
-import org.springframework.web.context.support.ServletContextResource;
 import org.springframework.web.servlet.handler.SimpleUrlHandlerMapping;
 import org.springframework.web.servlet.resource.ResourceHttpRequestHandler;
 
@@ -97,13 +96,13 @@ public class TasWikiWebConfig {
 	}
 
 	/**
-	 * React 화면의 JS·CSS (주소 /app/assets/**, R-019 7단계). WAR 안의 /app/assets/(frontend/ Vite 빌드 결과).
+	 * React 화면의 JS·CSS (주소 /app/assets/**, R-019 7단계). 클래스패스 app/assets/(frontend/ Vite 빌드 결과, WAR 안 WEB-INF/classes/app/assets/, 49).
 	 * 파일 이름에 내용 해시가 들어가므로 1년 캐시한다. 시작 파일 index.html은 FrontendController가 캐시 없이 내려 준다.
 	 */
 	@Bean
-	public ResourceHttpRequestHandler frontendAssetResourceHandler(ServletContext servletContext) {
+	public ResourceHttpRequestHandler frontendAssetResourceHandler() {
 		ResourceHttpRequestHandler handler = new ResourceHttpRequestHandler();
-		handler.setLocations(Collections.<Resource>singletonList(new ServletContextResource(servletContext, "/app/assets/")));
+		handler.setLocations(Collections.<Resource>singletonList(new ClassPathResource("app/assets/")));
 		handler.setCacheControl(CacheControl.maxAge(365, TimeUnit.DAYS).cachePublic());
 		return handler;
 	}
@@ -114,11 +113,11 @@ public class TasWikiWebConfig {
 	 * React 화면의 자산(/app/assets/**)도 여기서 내려 준다. 그 밖의 /app/**는 FrontendController(컨트롤러 매핑).
 	 */
 	@Bean
-	public SimpleUrlHandlerMapping uploadResourceHandlerMapping(TasWikiPaths paths, ServletContext servletContext) {
+	public SimpleUrlHandlerMapping uploadResourceHandlerMapping(TasWikiPaths paths) {
 		Map<String, Object> urlMap = new LinkedHashMap<String, Object>();
 		urlMap.put("/resource/real/**", uploadRealResourceHandler(paths));
 		urlMap.put("/resource/temp/**", uploadTempResourceHandler(paths));
-		urlMap.put("/app/assets/**", frontendAssetResourceHandler(servletContext));
+		urlMap.put("/app/assets/**", frontendAssetResourceHandler());
 		SimpleUrlHandlerMapping mapping = new SimpleUrlHandlerMapping(urlMap);
 		mapping.setOrder(0);
 		return mapping;

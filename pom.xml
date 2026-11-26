@@ -31,7 +31,7 @@
     <!-- 마크다운 렌더링 (2026-11-25 8단계, R-016). 0.64.8은 Java 11 바이트코드 -->
     <flexmark.version>0.64.8</flexmark.version>
 
-    <!-- React 화면 (2026-11-24 7단계, R-019). frontend/를 빌드 폴더에 복사해 Node로 빌드하고 WAR의 /app/에 넣는다.
+    <!-- React 화면 (2026-11-24 7단계, R-019). frontend/를 빌드 폴더에 복사해 Node로 빌드하고 클래스패스 app/에 넣는다(49, 전에는 WAR의 /app/).
          Node는 PC 개발용(Vite 개발 서버)과 같은 버전으로 고정한다(frontend/package.json engines).
          -Dskip.frontend=true: 화면 빌드 전체를 건너뜀(자바만 고칠 때, /app은 404). -DskipTests: 화면 테스트도 건너뜀 -->
     <frontend.node.version>v26.13.1</frontend.node.version>
@@ -196,6 +196,18 @@
               </resources>
             </configuration>
           </execution>
+          <!-- React 빌드 결과를 클래스패스 app/(WAR 안 WEB-INF/classes/app/)로 (FrontendController, /app/assets/**).
+               49 전에는 WAR 루트 /app/(webResources)라 외장 Tomcat의 기본 서블릿이 내려 줄 수 있었다 -->
+          <execution>
+            <id>copy-frontend-dist</id>
+            <phase>process-resources</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <skip>${frontend.skip}</skip>
+              <outputDirectory>${project.build.outputDirectory}/app</outputDirectory>
+              <resources><resource><directory>${frontend.dist.dir}</directory></resource></resources>
+            </configuration>
+          </execution>
         </executions>
       </plugin>
       <!-- React 화면 빌드 (R-019 7단계). Node는 빌드 폴더에 설치하고, 내려받은 파일은 Maven 로컬 저장소에 캐시한다
@@ -256,15 +268,8 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-war-plugin</artifactId>
         <version>3.4.0</version>
-        <configuration>
-          <!-- React 화면 빌드 결과를 WAR의 /app/에 (FrontendController, /app/assets/**, R-019) -->
-          <webResources>
-            <resource>
-              <directory>${frontend.dist.dir}</directory>
-              <targetPath>app</targetPath>
-            </resource>
-          </webResources>
-        </configuration>
+        <!-- web.xml도 webapp 폴더도 없다(49). 화면 파일은 클래스패스 app/(아래 copy-frontend-dist) -->
+        <configuration><failOnMissingWebXml>false</failOnMissingWebXml></configuration>
       </plugin>
       <!-- 실행형 WAR (java -jar). 5단계 -->
       <plugin>

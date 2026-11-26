@@ -49,7 +49,7 @@ public class TasWikiApplication extends SpringBootServletInitializer {
 		SpringApplication.run(TasWikiApplication.class, args);
 	}
 
-	/** 외장 Tomcat에 WAR로 배포할 때(지금은 쓰지 않지만 실행형 WAR와 함께 유지) */
+	/** 외장 Tomcat에 WAR로 배포할 때. 실행형 WAR와 함께 유지한다(2026-11-26 49 사용자 결정, 확인은 sdd/99_toolchain/war) */
 	@Override
 	protected SpringApplicationBuilder configure(SpringApplicationBuilder builder) {
 		return builder.sources(TasWikiApplication.class);

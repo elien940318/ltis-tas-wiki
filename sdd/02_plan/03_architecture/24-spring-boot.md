@@ -8,7 +8,7 @@
 | 작성일 | 2026-11-24 |
 | 구현 기록 | `03_build/03_architecture/24-spring-boot.md` |
 | 검증 기록 | `04_verify/03_architecture/24-spring-boot.md` |
-| 이후 변경 | `27-bcrypt-account`(Flyway V2 자바 마이그레이션 추가, 개발 시드 `R__dev_seed.sql`을 BCrypt 값으로, 보안 XML의 remember-me 키, `application.yml`에 `taswiki.security.remember-me-key`), `29-react-foundation`(`TasWikiWebConfig`에 `/app/assets/**` 리소스 핸들러, `decorators.xml` 제외 `/app/*`, `run.sh`의 `TASWIKI_SKIP_FRONTEND`, 앱 이미지에 `libatomic1`), `45-admin-member-screens`(엑셀 양식 내려받기 `/common/download` 삭제), `48-jsp-sitemesh-removal`(SiteMesh 필터·JSP 오류 페이지·`tomcat-embed-jasper`·뷰 리졸버 삭제, 오류는 `ErrorPageController`) |
+| 이후 변경 | `27-bcrypt-account`(Flyway V2 자바 마이그레이션 추가, 개발 시드 `R__dev_seed.sql`을 BCrypt 값으로, 보안 XML의 remember-me 키, `application.yml`에 `taswiki.security.remember-me-key`), `29-react-foundation`(`TasWikiWebConfig`에 `/app/assets/**` 리소스 핸들러, `decorators.xml` 제외 `/app/*`, `run.sh`의 `TASWIKI_SKIP_FRONTEND`, 앱 이미지에 `libatomic1`), `45-admin-member-screens`(엑셀 양식 내려받기 `/common/download` 삭제), `48-jsp-sitemesh-removal`(SiteMesh 필터·JSP 오류 페이지·`tomcat-embed-jasper`·뷰 리졸버 삭제, 오류는 `ErrorPageController`), `49-war-webapp-cleanup`(화면 파일을 클래스패스로, 기본 서블릿 끔, `src/main/webapp` 삭제, 외장 Tomcat 확인 도구) |
 
 ## 배경
 4단계에서 Java 11·Spring 5.3·Security 5.7로 올렸지만 외장 Tomcat 9에 펼친 WAR를 복사하는 구조와 XML 설정은 그대로다. 5단계는 Boot로 실행형 WAR(`java -jar`)를 만들고, Docker 운영에 필요한 설정 외부화·스키마 관리·헬스 체크를 넣는다. 로드맵 7장 "미결 사항"에 5단계 항목은 없다.
