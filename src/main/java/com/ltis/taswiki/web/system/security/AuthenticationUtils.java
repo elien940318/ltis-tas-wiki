@@ -42,11 +42,11 @@ public class AuthenticationUtils {
 		return getAuthentication().getAuthorities();
 	}
 
-	public static boolean hasRole(GliderAuthorityType authorityType) {
+	public static boolean hasRole(MetanetAuthorityType authorityType) {
 		return getAuthorities().contains(new SimpleGrantedAuthority(authorityType.name()));
 	}
 
-	public static MemberSessionVo getGliderwikiUser() {
+	public static MemberSessionVo getMetanetUser() {
 		return getUser(getAuthentication());
 	}
 
@@ -61,8 +61,8 @@ public class AuthenticationUtils {
 			throw new NullPointerException("Principal should not null!");
 		}
 
-		if (principal instanceof GliderwikiUserDetails) {
-			GliderwikiUserDetails userDetails = (GliderwikiUserDetails) principal;
+		if (principal instanceof MetanetUserDetails) {
+			MetanetUserDetails userDetails = (MetanetUserDetails) principal;
 			MemberSessionVo account = userDetails.getMemberSessionVo();
 			return account;
 		} else {
@@ -71,12 +71,12 @@ public class AuthenticationUtils {
 	}
 
 	public static String getCurrentUserId() {
-		if (getGliderwikiUser() == null) {
+		if (getMetanetUser() == null) {
 			MemberSessionVo account = MemberSessionVo.GUEST_USER.getGuestUser();
 			return account.getWeUserId();
 		}
 
-		return getGliderwikiUser().getWeUserId();
+		return getMetanetUser().getWeUserId();
 	}
 
 	public static boolean isAuthenticated() {

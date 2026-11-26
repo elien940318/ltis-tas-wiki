@@ -1,5 +1,5 @@
 /**
- * @FileName  : GliderwikiAuthenticationProvider.java
+ * @FileName  : MetanetAuthenticationProvider.java
  * @Project   : NightHawk
  * @Date      : 2012. 7. 30.
  * @작성자      : @author bluepoet
@@ -10,7 +10,7 @@
 package com.ltis.taswiki.web.system.security;
 
 import com.ltis.taswiki.framework.exception.AuthenticationNotException;
-import com.ltis.taswiki.framework.exception.GliderwikiException;
+import com.ltis.taswiki.framework.exception.MetanetException;
 import com.ltis.taswiki.framework.exception.PasswordMismatchException;
 import com.ltis.taswiki.framework.exception.UserNotFoundException;
 import com.ltis.taswiki.web.space.controller.SpaceController;
@@ -33,8 +33,8 @@ import org.springframework.util.Assert;
  * @author bluepoet
  *
  */
-public class GliderwikiAuthenticationProvider implements AuthenticationProvider, InitializingBean {
-	Logger logger = LoggerFactory.getLogger(GliderwikiAuthenticationProvider.class);
+public class MetanetAuthenticationProvider implements AuthenticationProvider, InitializingBean {
+	Logger logger = LoggerFactory.getLogger(MetanetAuthenticationProvider.class);
 
 	private AuthenticationService authenticationService;
 	private UserDetailsService userDetailsService;
@@ -86,7 +86,7 @@ public class GliderwikiAuthenticationProvider implements AuthenticationProvider,
 			logger.debug("#### AuthenticationNotException : " + e.getMessage());
 			throw new DisabledException(e.getMessage(), e);
 		} catch (Throwable e) {
-			throw new GliderwikiException("사용자정보 조회중 오류", e);
+			throw new MetanetException("사용자정보 조회중 오류", e);
 		}
 	}
 }

@@ -1,5 +1,5 @@
 /**
- * @FileName  : GliderwikiUserDetailService.java
+ * @FileName  : MetanetUserDetailService.java
  * @Project   : NightHawk
  * @Date      : 2012. 7. 30.
  * @작성자      : @author bluepoet
@@ -12,7 +12,7 @@ package com.ltis.taswiki.web.system.security;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import com.ltis.taswiki.framework.exception.GliderwikiException;
+import com.ltis.taswiki.framework.exception.MetanetException;
 import com.ltis.taswiki.web.domain.AuthorityType;
 import com.ltis.taswiki.web.login.service.LoginService;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
@@ -28,7 +28,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
  * @author bluepoet
  *
  */
-public class GliderwikiUserDetailService implements UserDetailsService {
+public class MetanetUserDetailService implements UserDetailsService {
 	private LoginService loginService;
 
 	public void setLoginService(LoginService loginService) {
@@ -46,14 +46,14 @@ public class GliderwikiUserDetailService implements UserDetailsService {
 			// 전에는 모든 회원이 상수 "PASSWORD"라 키만 알면 쿠키를 위조할 수 있었다. 로그인 뒤 세션의 인증 객체에서는 Spring Security가 지운다
 			storedPassword = (result == null) ? null : loginService.getLoginPassword(result.getWeUserId());
 		} catch (Throwable e) {
-			throw new GliderwikiException("로그인한 회원정보 가져오는 도중 오류발생!", e);
+			throw new MetanetException("로그인한 회원정보 가져오는 도중 오류발생!", e);
 		}
 
 		if(result != null) {
 			//최종방문일 업데이트 추가
 			loginService.updateLastVisitDate(result.getWeUserIdx());
 
-			return new GliderwikiUserDetails(result.getWeUserId(), storedPassword == null ? "" : storedPassword,
+			return new MetanetUserDetails(result.getWeUserId(), storedPassword == null ? "" : storedPassword,
 					true, true, true, true, createAuthorities(result), result);
 		}
 
@@ -71,21 +71,21 @@ public class GliderwikiUserDetailService implements UserDetailsService {
 		Collection<GrantedAuthority> authorities = new ArrayList<GrantedAuthority>();
 
 		//로그인한 경우에 ROLE_USER권한 기본적으로 부여
-		authorities.add(new SimpleGrantedAuthority(GliderAuthorityType.ROLE_USER.name()));
+		authorities.add(new SimpleGrantedAuthority(MetanetAuthorityType.ROLE_USER.name()));
 
 		//공간관리자 권한 부여
 		if(loginUser.getWeGrade() == 3) {
-			authorities.add(new SimpleGrantedAuthority(GliderAuthorityType.ROLE_SPACE_ADMIN.name()));
+			authorities.add(new SimpleGrantedAuthority(MetanetAuthorityType.ROLE_SPACE_ADMIN.name()));
 		}
 
 		//운영관리자 권한 부여
 		if(loginUser.getWeGrade() == 8) {
-			authorities.add(new SimpleGrantedAuthority(GliderAuthorityType.ROLE_MANAGER.name()));
+			authorities.add(new SimpleGrantedAuthority(MetanetAuthorityType.ROLE_MANAGER.name()));
 		}
 
 		//슈퍼관리자 권한 부여
 		if(loginUser.getWeGrade() == 9) {
-			authorities.add(new SimpleGrantedAuthority(GliderAuthorityType.ROLE_SUPER_ADMIN.name()));
+			authorities.add(new SimpleGrantedAuthority(MetanetAuthorityType.ROLE_SUPER_ADMIN.name()));
 		}
 
 		return authorities;

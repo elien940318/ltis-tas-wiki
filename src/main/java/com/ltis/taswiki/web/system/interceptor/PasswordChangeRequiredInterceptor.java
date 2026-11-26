@@ -26,7 +26,7 @@ public class PasswordChangeRequiredInterceptor implements HandlerInterceptor {
 
 	@Override
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws IOException {
-		MemberSessionVo loginUser = AuthenticationUtils.getGliderwikiUser();
+		MemberSessionVo loginUser = AuthenticationUtils.getMetanetUser();
 		if (loginUser == null || !loginUser.isPasswordChangeRequired()) {
 			return true;
 		}

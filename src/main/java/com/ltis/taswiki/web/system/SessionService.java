@@ -10,7 +10,7 @@
 package com.ltis.taswiki.web.system;
 
 import com.ltis.taswiki.web.system.security.AuthenticationUtils;
-import com.ltis.taswiki.web.system.security.GliderAuthorityType;
+import com.ltis.taswiki.web.system.security.MetanetAuthorityType;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
@@ -33,7 +33,7 @@ public class SessionService {
 	 * @return
 	 */
 	public MemberSessionVo getLoginUser() {
-		return AuthenticationUtils.getGliderwikiUser();
+		return AuthenticationUtils.getMetanetUser();
 	}
 
 	/**
@@ -42,7 +42,7 @@ public class SessionService {
 	 * @param authorityType
 	 * @return
 	 */
-	public boolean hasRole(GliderAuthorityType authorityType) {
+	public boolean hasRole(MetanetAuthorityType authorityType) {
 		return AuthenticationUtils.hasRole(authorityType);
 	}
 }

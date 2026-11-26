@@ -27,7 +27,7 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
-import com.ltis.taswiki.framework.exception.GliderwikiException;
+import com.ltis.taswiki.framework.exception.MetanetException;
 
 import com.google.common.collect.Maps;
 
@@ -104,7 +104,7 @@ public class VisitCounter {
 			this.pastVisitDate = reader.readLine();
 			this.pastVisitCount = Integer.parseInt(reader.readLine());
 		} catch (IOException e) {
-			throw new GliderwikiException("방문자 캐시파일 읽는 도중 오류발생!", e);
+			throw new MetanetException("방문자 캐시파일 읽는 도중 오류발생!", e);
 		} finally {
 			IOUtils.closeQuietly(reader);
 		}
@@ -163,7 +163,7 @@ public class VisitCounter {
 			writer.println(pastVistCount);
 			writer.close();
 		} catch (IOException e) {
-			throw new GliderwikiException("방문자 캐시파일 만드는 도중 오류 발생!", e);
+			throw new MetanetException("방문자 캐시파일 만드는 도중 오류 발생!", e);
 		} finally {
 			IOUtils.closeQuietly(writer);
 		}
@@ -177,7 +177,7 @@ public class VisitCounter {
 		try {
 			return df.parse(strDate);
 		} catch (ParseException e) {
-			throw new GliderwikiException("String을 Date로 parsing하는 도중 오류 발생!", e);
+			throw new MetanetException("String을 Date로 parsing하는 도중 오류 발생!", e);
 		}
 	}
 }

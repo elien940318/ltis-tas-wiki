@@ -72,12 +72,12 @@
 			authentication-failure-handler-ref="authenticationFailureHandler" />
 
 		<!-- R-018 (2026-11-24): 키는 rememberMeKey 빈(환경 변수 TASWIKI_REMEMBER_ME_KEY). 쿠키 서명에는 회원의 비밀번호 저장 값이 들어간다
-		     (GliderwikiUserDetailService). 전에는 키 "gliderWikiUser" 하드코딩 + 모든 회원 같은 상수라 쿠키를 위조할 수 있었다 -->
+		     (MetanetUserDetailService). 전에는 키 "gliderWikiUser" 하드코딩 + 모든 회원 같은 상수라 쿠키를 위조할 수 있었다 -->
 		<remember-me key="#{rememberMeKey.value}"
 			remember-me-parameter="_spring_security_remember_me"
 			remember-me-cookie="SPRING_SECURITY_REMEMBER_ME_COOKIE" />
 
-		<logout logout-url="/logout" success-handler-ref="gliderwikiLogoutHandler" />
+		<logout logout-url="/logout" success-handler-ref="metanetLogoutHandler" />
 
 		<!-- leastLevel(n) 표현식. JSP의 sec:authorize도 이 처리기를 쓴다 -->
 		<expression-handler ref="expressionHandler" />

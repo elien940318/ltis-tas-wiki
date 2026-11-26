@@ -31,12 +31,12 @@
 		class="com.ltis.taswiki.web.system.security.UserAuthenticationFailureHandler">
 	</bean>
 
-	<bean id="gliderwikiLogoutHandler" class="com.ltis.taswiki.web.system.security.GliderwikiLogoutHandler">
+	<bean id="metanetLogoutHandler" class="com.ltis.taswiki.web.system.security.MetanetLogoutHandler">
 		<!-- 로그아웃 뒤에는 늘 첫 화면(/ → /app/login). 42에서 관리자 로그인 화면으로 보내던 이동 파라미터를 뺐다 -->
 	</bean>
 
 	<!-- 인증관련 모듈 -->
-	<bean id="authenticationProvider" class="com.ltis.taswiki.web.system.security.GliderwikiAuthenticationProvider"
+	<bean id="authenticationProvider" class="com.ltis.taswiki.web.system.security.MetanetAuthenticationProvider"
 		p:authenticationService-ref="authenticationService"
 		p:userDetailsService-ref="userDetailsService" />
 
@@ -46,7 +46,7 @@
 	</security:authentication-manager>
 
 
-	<bean id="userDetailsService" class="com.ltis.taswiki.web.system.security.GliderwikiUserDetailService">
+	<bean id="userDetailsService" class="com.ltis.taswiki.web.system.security.MetanetUserDetailService">
 		<property name="loginService" ref="loginService" />
 	</bean>
 
@@ -60,7 +60,7 @@
 	<bean id="rememberMeKey" class="com.ltis.taswiki.web.system.security.RememberMeKey" />
 
 	<!-- 권한부여 결정사항 -->
-	<bean id="expressionHandler" class="com.ltis.taswiki.web.system.security.GliderwikiWebSecurityExpressionHandler">
+	<bean id="expressionHandler" class="com.ltis.taswiki.web.system.security.MetanetWebSecurityExpressionHandler">
 		<property name="sessionService" ref="sessionService" />
 	</bean>
 
@@ -76,5 +76,5 @@
 	</bean>
 
 	<!-- 화면 요청의 403은 오류 화면(/error, 48), /api/**는 403 JSON -->
-	<bean id="accessDeniedHandler" class="com.ltis.taswiki.web.system.security.GliderwikiAccessDeniedHandler" />
+	<bean id="accessDeniedHandler" class="com.ltis.taswiki.web.system.security.MetanetAccessDeniedHandler" />
 </beans>

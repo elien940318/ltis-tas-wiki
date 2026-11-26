@@ -1,5 +1,5 @@
 /**
- * @FileName  : GliderwikiAccessDeniedHandler.java
+ * @FileName  : MetanetAccessDeniedHandler.java
  * @Project   : NightHawk
  * @Date      : 2012. 10. 24.
  * @작성자      : @author bluepoet
@@ -25,7 +25,7 @@ import com.ltis.taswiki.api.ApiResponses;
  * @author bluepoet
  *
  */
-public class GliderwikiAccessDeniedHandler implements AccessDeniedHandler {
+public class MetanetAccessDeniedHandler implements AccessDeniedHandler {
 	@Override
 	public void handle(HttpServletRequest request, HttpServletResponse response,
 			AccessDeniedException accessDeniedException) throws IOException, ServletException {

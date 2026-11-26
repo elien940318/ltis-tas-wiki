@@ -8,7 +8,7 @@ import org.junit.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import com.ltis.taswiki.framework.exception.GliderwikiHandlerExceptionResolver;
+import com.ltis.taswiki.framework.exception.MetanetHandlerExceptionResolver;
 
 /**
  * 48: JSP 오류 화면을 대신하는 /error. 화면 요청은 HTML, /api/**는 JSON, 문구는 이스케이프한다.
@@ -31,7 +31,7 @@ public class ErrorPageControllerTest {
 	@Test
 	public void 예외_처리기의_안내_문구를_이스케이프해서_보인다() throws Exception {
 		MockHttpServletRequest request = errorRequest("POST", "/space/1", 403);
-		request.setAttribute(GliderwikiHandlerExceptionResolver.ERROR_MESSAGE_ATTRIBUTE, "<script>x</script> 권한");
+		request.setAttribute(MetanetHandlerExceptionResolver.ERROR_MESSAGE_ATTRIBUTE, "<script>x</script> 권한");
 		String body = run(request).getContentAsString();
 
 		assertTrue(body.contains("&lt;script&gt;x&lt;/script&gt; 권한"));

@@ -1,5 +1,5 @@
 /**
- * @FileName  : GliderwikiLogoutHandler.java
+ * @FileName  : MetanetLogoutHandler.java
  * @Project   : NightHawk
  * @Date      : 2012. 8. 1.
  * @작성자      : @author bluepoet
@@ -25,8 +25,8 @@ import org.springframework.security.web.authentication.logout.SimpleUrlLogoutSuc
  * @author bluepoet
  *
  */
-public class GliderwikiLogoutHandler extends SimpleUrlLogoutSuccessHandler {
-	Logger logger = LoggerFactory.getLogger(GliderwikiLogoutHandler.class);
+public class MetanetLogoutHandler extends SimpleUrlLogoutSuccessHandler {
+	Logger logger = LoggerFactory.getLogger(MetanetLogoutHandler.class);
 
 	@Override
 	public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication)

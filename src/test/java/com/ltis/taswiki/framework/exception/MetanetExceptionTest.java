@@ -1,5 +1,5 @@
 /**
- * @FileName  : GliderwikiExceptionTest.java
+ * @FileName  : MetanetExceptionTest.java
  * @Project   : NightHawk
  * @Date      : 2012. 7. 5.
  * @작성자      : @author bluepoet
@@ -12,8 +12,8 @@ package com.ltis.taswiki.framework.exception;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
 
-import com.ltis.taswiki.framework.exception.GliderwikiException;
-import com.ltis.taswiki.framework.exception.GliderwikiException.LogLevel;
+import com.ltis.taswiki.framework.exception.MetanetException;
+import com.ltis.taswiki.framework.exception.MetanetException.LogLevel;
 import org.junit.Test;
 import org.springframework.web.multipart.MultipartException;
 
@@ -22,13 +22,13 @@ import org.springframework.web.multipart.MultipartException;
  * @author bluepoet
  *
  */
-public class GliderwikiExceptionTest {
+public class MetanetExceptionTest {
 
 	@Test
 	public void causeLogLevel_지정시() {
 		MultipartException exception = new MultipartException("예외상황발생!");
 
-		GliderwikiException ae = new GliderwikiException(exception);
+		MetanetException ae = new MetanetException(exception);
 
 		assertThat(ae.getLogLevel(), is(LogLevel.WARN));
 	}
@@ -37,8 +37,8 @@ public class GliderwikiExceptionTest {
 	public void causeLogLevel_미지정시() {
 		NullPointerException exception = new NullPointerException();
 
-		GliderwikiException ae = new GliderwikiException(exception);
+		MetanetException ae = new MetanetException(exception);
 
-		assertThat(ae.getLogLevel(), is(GliderwikiException.DEFAULT_LOGLEVEL));
+		assertThat(ae.getLogLevel(), is(MetanetException.DEFAULT_LOGLEVEL));
 	}
 }

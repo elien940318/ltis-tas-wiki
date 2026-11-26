@@ -40,7 +40,7 @@ public class LoginUserWebArgumentResolver implements HandlerMethodArgumentResolv
 	public Object resolveArgument(MethodParameter param, ModelAndViewContainer mavContainer, NativeWebRequest req,
 			WebDataBinderFactory binderFactory) throws Exception {
 		// 48: 전에는 JSP용 인터셉터(GlobalRequestAttributesInterceptor)가 요청 속성에 넣은 값을 읽었다
-		MemberSessionVo loginUser = AuthenticationUtils.getGliderwikiUser();
+		MemberSessionVo loginUser = AuthenticationUtils.getMetanetUser();
 		logger.debug("LoginUserWebArgumentResolver : {}", loginUser);
 
 		if (loginUser == null) {

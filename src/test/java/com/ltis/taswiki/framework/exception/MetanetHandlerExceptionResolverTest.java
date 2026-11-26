@@ -16,19 +16,19 @@ import org.springframework.web.servlet.ModelAndView;
 /**
  * R-044: 화면 예외의 상태 코드와 안내 문구. 48부터 화면 요청은 요청 방식과 상관없이 sendError로 오류 화면(/error)에 맡긴다.
  */
-public class GliderwikiHandlerExceptionResolverTest {
+public class MetanetHandlerExceptionResolverTest {
 
-	private GliderwikiHandlerExceptionResolver resolver;
+	private MetanetHandlerExceptionResolver resolver;
 
 	@Before
 	public void setUp() {
 		StaticMessageSource messages = new StaticMessageSource();
-		messages.addMessage(GliderwikiException.DEFAULT_MESSAGE_CODE, Locale.getDefault(), "기본 안내");
+		messages.addMessage(MetanetException.DEFAULT_MESSAGE_CODE, Locale.getDefault(), "기본 안내");
 		messages.addMessage("exception.resource_not_found.message", Locale.getDefault(), "{0} 없음");
 		messages.addMessage("exception.space_access_denied.message", Locale.getDefault(), "권한 없음");
 
 
-		resolver = new GliderwikiHandlerExceptionResolver();
+		resolver = new MetanetHandlerExceptionResolver();
 		resolver.setMessageSourceAccessor(new MessageSourceAccessor(messages, Locale.getDefault()));
 	}
 
@@ -41,7 +41,7 @@ public class GliderwikiHandlerExceptionResolverTest {
 		assertTrue("화면을 그리지 않는다", mav.isEmpty());
 		assertEquals(500, response.getStatus());
 		assertTrue("sendError로 오류 화면에 맡긴다", response.isCommitted());
-		assertEquals("기본 안내", request.getAttribute(GliderwikiHandlerExceptionResolver.ERROR_MESSAGE_ATTRIBUTE));
+		assertEquals("기본 안내", request.getAttribute(MetanetHandlerExceptionResolver.ERROR_MESSAGE_ATTRIBUTE));
 		assertNull("예외 메시지를 내보내지 않는다", response.getErrorMessage());
 	}
 
@@ -54,13 +54,13 @@ public class GliderwikiHandlerExceptionResolverTest {
 	}
 
 	@Test
-	public void GliderwikiException은_자기_상태를_쓴다() {
+	public void MetanetException은_자기_상태를_쓴다() {
 		MockHttpServletRequest request = get("/space/1");
 		MockHttpServletResponse response = new MockHttpServletResponse();
 		resolver.resolveException(request, response, null, new SpaceAccessDeniedException("x"));
 
 		assertEquals(403, response.getStatus());
-		assertEquals("권한 없음", request.getAttribute(GliderwikiHandlerExceptionResolver.ERROR_MESSAGE_ATTRIBUTE));
+		assertEquals("권한 없음", request.getAttribute(MetanetHandlerExceptionResolver.ERROR_MESSAGE_ATTRIBUTE));
 	}
 
 	@Test

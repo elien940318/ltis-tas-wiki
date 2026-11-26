@@ -15,7 +15,7 @@ import javax.inject.Inject;
 
 
 import com.ltis.taswiki.framework.exception.DBHandleException;
-import com.ltis.taswiki.framework.exception.GliderwikiException;
+import com.ltis.taswiki.framework.exception.MetanetException;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeGroupUser;
 import com.ltis.taswiki.web.domain.WeProfile;
@@ -97,7 +97,7 @@ public class LoginServiceImpl implements LoginService {
 			if(result != 1) {
 				logger.info("회원가입 Error - WE_USER 테이블 저장 실패  (result=" + result + ")");
 				tx.rollback(status);
-				throw new GliderwikiException("DB 저장 실패");
+				throw new MetanetException("DB 저장 실패");
 			}
 
 			WeUser currentUser = (WeUser)entityService.getRowEntity(weUser);
@@ -117,7 +117,7 @@ public class LoginServiceImpl implements LoginService {
 			if(result != 1) {
 				logger.info("회원가입 Error - WE_PROFILE 테이블 저장 실패  (result=" + result + ")");
 				tx.rollback(status);
-				throw new GliderwikiException("회원 프로필 저장 실패");
+				throw new MetanetException("회원 프로필 저장 실패");
 			}
 
 			tx.commit(status);
@@ -126,7 +126,7 @@ public class LoginServiceImpl implements LoginService {
 			if(!status.isCompleted()) {
 				tx.rollback(status);
 			}
-			throw new GliderwikiException("회원 DB 저장 실패");
+			throw new MetanetException("회원 DB 저장 실패");
 		} catch (Throwable e) {
 			// 아이디 중복(고유 제약) 등 DB 오류와 위에서 던진 예외. 끝나지 않은 트랜잭션은 롤백한다.
 			if(!status.isCompleted()) {
@@ -186,7 +186,7 @@ public class LoginServiceImpl implements LoginService {
 
 			entityService.updateEntity(user);
 		} catch (Throwable e) {
-			new GliderwikiException("최종방문날짜 업데이트 중 오류발생", e);
+			new MetanetException("최종방문날짜 업데이트 중 오류발생", e);
 		}
 	}
 }

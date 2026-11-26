@@ -16,7 +16,7 @@
 | 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`, `spring-boot-maven-plugin` repackage). 의존성은 모두 Maven Central에서 받는다(저장소 안 `lib/repo`의 flexjson은 48에서 쓰는 곳이 없어져 지움). React 화면은 같은 `mvn package` 안에서 `frontend-maven-plugin`이 Node 26.13.1로 빌드해 클래스패스 `app/`(WAR 안 `WEB-INF/classes/app/`, 49. 전에는 WAR 루트 `/app/`)에 넣는다(아래 "프런트엔드"). 패키징을 JAR로 바꿀 때는 pom만 고치면 된다 | `pom.xml` |
 | 화면 | **React 19**(주소 `/app/**`, 2026-11-24 R-019 7단계부터 옮김. JSP·jQuery·SiteMesh는 2026-11-26 48에서 모두 지움): Vite 8, TypeScript 5.9, React Router 7, TanStack Query 5, Mantine 9. 버전은 정확한 값으로 고정 | `frontend/package.json`, `package-lock.json` |
 | 마크다운 | flexmark 0.64.8(GFM 확장·각주) + OWASP Java HTML Sanitizer 20261107.1. 문서 형식 `GLIDER`/`MARKDOWN`(2026-11-25 R-016, 아래 "마크다운 위키") | `pom.xml`, `web/wiki/markdown` |
-| Java 패키지 | `com.ltis.taswiki` (원본 `org.gliderwiki`에서 변경). 클래스 이름의 `Gliderwiki*`, DB 이름 `glider`는 원본 그대로 | `src/main/java/com/ltis/taswiki` |
+| Java 패키지 | `com.ltis.taswiki` (원본 `org.gliderwiki`에서 변경). 원본 이름이 붙은 클래스는 2026-11-26 53에서 `Metanet*`으로 바꿨다(사용자 요구, R-032). DB 이름 `glider`, 옛 위키 문법을 가리키는 값(`GLIDER`, `WE_GLIDER_BACKUP`, 변환기 `GliderToMarkdown`)은 원본 그대로(사용자 결정) | `src/main/java/com/ltis/taswiki` |
 | 컨텍스트 경로 | `/`(ROOT). React 화면은 `/app/`, 업로드 파일은 `/resource/real`·`/resource/temp` 절대 경로를 쓴다 | `application.yml` |
 
 > 2026-11-23 4단계(R-015)에서 Java 1.6·Spring 3.0.5·Tomcat 7에서 올렸다. 바뀐 프레임워크 기본값은 설정으로 기존 동작에 맞췄다(아래 "Spring 5 전환 메모"). 2026-11-24 5단계에서 외장 Tomcat에 펼친 WAR를 복사하던 구조를 Boot 실행형 WAR로 바꿨다(아래 "Spring Boot 구성").
@@ -49,7 +49,7 @@
 ## 회원 가입과 로그인 (2026-11-23, R-033)
 - **메일 기능이 없다.** 가입 인증 메일, 비밀번호 찾기, 관리자 메일 설정, Active Key 다운로드를 모두 제거했다(사내 내부망 전용). `javax.mail` 의존성도 없다.
 - 가입(React `/app/join` → `POST /api/account/join`, 2026-11-26 41. 서버가 아이디 규칙·이름·닉네임 1~30자·아이디와 닉네임 중복(409)을 검사)하면 `WE_USER_AUTH_YN = 'N'`(승인 대기)으로 저장된다. 관리자가 회원 관리 화면의 회원 상세에서 "승인"을 누르면 `POST /admin/user/approve`가 `'Y'`로 바꾸고, 같은 트랜잭션에서 기본 그룹(1번)에 넣는다(보안 설정 `leastLevel(9)`과 컨트롤러의 등급 확인. 그룹 가입은 2026-11-23 R-038에서 추가).
-- 승인 대기 계정이 로그인하면 `GliderwikiAuthenticationProvider`가 `DisabledException`으로 알리고, 첫 화면이 "관리자 승인을 기다리는 계정입니다"를 보여 준다.
+- 승인 대기 계정이 로그인하면 `MetanetAuthenticationProvider`가 `DisabledException`으로 알리고, 첫 화면이 "관리자 승인을 기다리는 계정입니다"를 보여 준다.
 - 비밀번호를 잊은 사용자는 관리자가 초기화한다(아래 "비밀번호와 계정"). 아이디 찾기(`POST /api/account/find-id`, 닉네임 + 비밀번호 → 가린 아이디 `{maskedId}`. 닉네임이 없을 때와 비밀번호가 틀릴 때 같은 404, 41)는 로그인 화면의 창에 남아 있다.
 - `CommonService.getUserInfo`는 승인된 회원만 조회한다. 승인 대기 회원을 다뤄야 하는 곳(관리자 회원 상세)은 `entityService`로 직접 조회한다.
 - 로그인 계정은 나중에 다른 프로젝트의 계정과 연동한다(R-035, 방식 미정).
@@ -84,8 +84,8 @@
 - **끈 자동 설정**: Security·UserDetailsService·ManagementWebSecurity(XML이 보안 정의), WebMvc(XML이 핸들러 매핑·어댑터 선언), Multipart(XML의 `CommonsMultipartResolver`), ErrorMvc(자체 오류 화면 `ErrorPageController`, 48. 전에는 JSP), Transaction(XML 트랜잭션 빈과 이름 충돌), Gson(앱의 gson 2.1). DataSource는 Boot 것(HikariCP)을 쓴다.
 - **필터·리스너**(`TasWikiWebConfig`, 옛 `web.xml`): 트랜잭션 안전망(맨 앞) → 인코딩(Boot, `force`) → `_method`(`OrderedHiddenHttpMethodFilter`) → 보안 체인(Boot `DelegatingFilterProxy`, -100, REQUEST만). SiteMesh 필터는 48에서 지웠다. `RequestContextListener`. **`Filter` 빈은 Boot가 서블릿 필터로 자동 등록한다** → 보안 필터 빈과 `ipFilter`는 `BeanFactoryPostProcessor`로 자동 등록을 끈다(켜져 있으면 보안 체인 밖에서 한 번 더 돌아 보안 필터 밖으로 연 정적 파일이 500이었다). 새 `Filter` 빈을 만들 때 이 점을 확인한다.
 - **오류 화면**(2026-11-26 48, 전에는 JSP `WEB-INF/views/error/*.jsp`): `ErrorPageRegistrar`가 모든 오류 상태를 `/error`(`ErrorPageController`, 모든 요청 방식)로 보낸다. 원래 주소(`javax.servlet.error.request_uri`)가 `/api/**`이면 JSON 오류(`{"error":{code,message}}`, 처리기가 없는 API 주소의 404 등), 그 밖은 서버가 만든 HTML 한 장(상태·제목·안내 문구·"처음으로" 링크, 외부 자원 없음). 오류 디스패치에는 보안 체인이 없다(REQUEST만). 비밀번호 강제 변경 인터셉터는 `/error`를 막지 않는다. 뷰 리졸버(JSP·`json_`·`ajax_`)와 기본 서블릿(`mvc:default-servlet-handler`)은 없다. 없는 주소는 DispatcherServlet이 404로 오류 화면에 넘긴다.
-- **화면 예외 처리**(R-044, 2026-11-24): `/api/**`가 아닌 요청의 예외는 `GliderwikiHandlerExceptionResolver`가 처리한다.
-  - 상태: `GliderwikiException`(하위 포함)은 자기 값(기본 400, 권한 403, 대상 없음 404), 감싼 예외는 요청 오류(타입 변환·필수 파라미터·바인딩·`IllegalArgumentException`) 400, 지원하지 않는 방식 405, 그 밖은 500.
+- **화면 예외 처리**(R-044, 2026-11-24): `/api/**`가 아닌 요청의 예외는 `MetanetHandlerExceptionResolver`가 처리한다.
+  - 상태: `MetanetException`(하위 포함)은 자기 값(기본 400, 권한 403, 대상 없음 404), 감싼 예외는 요청 오류(타입 변환·필수 파라미터·바인딩·`IllegalArgumentException`) 400, 지원하지 않는 방식 405, 그 밖은 500.
   - 화면 요청은 요청 방식과 상관없이 요청 속성 `message`에 안내 문구를 넣고 `sendError(상태)` → 오류 화면(`/error`, 48). 전에는 GET이면 레이아웃 안의 JSP, 그 밖은 레이아웃 없는 JSP였다.
   - 화면에는 메시지 코드의 안내 문구만 이스케이프해서 보인다. 예외 메시지·원인·스택은 앱 로그에만 남는다.
 - **날짜 타입**: 커넥터 8은 DATETIME을 `LocalDateTime`으로 돌려준다. 옛 JSP의 `fmt:formatDate`가 HashMap 결과의 날짜를 처리하지 못해(500) 넣은 `LegacyDateTimeTypeHandler`(`mybatis-config.xml`)가 `Timestamp`로 바꾼다. VO의 `Date` 필드는 그대로 동작한다.
@@ -93,10 +93,10 @@
 
 ## Spring 5 전환 메모 (2026-11-23, R-015 4단계 몫)
 바뀐 기본값을 설정으로 Spring 3.0 때 동작에 맞췄다. 새 코드를 쓸 때 알아야 할 것:
-- **MVC**: `<mvc:annotation-driven>`을 쓰지 않고 `RequestMappingHandlerMapping`·`RequestMappingHandlerAdapter`를 직접 선언한다(`applicationContext-servlet.xml`). 예외 처리기는 자체 `GliderwikiHandlerExceptionResolver` 하나다. `@LoginUser`는 `HandlerMethodArgumentResolver`. 접미사 패턴(`/x` = `/x.*`)은 켜 둔다.
+- **MVC**: `<mvc:annotation-driven>`을 쓰지 않고 `RequestMappingHandlerMapping`·`RequestMappingHandlerAdapter`를 직접 선언한다(`applicationContext-servlet.xml`). 예외 처리기는 자체 `MetanetHandlerExceptionResolver` 하나다. `@LoginUser`는 `HandlerMethodArgumentResolver`. 접미사 패턴(`/x` = `/x.*`)은 켜 둔다.
 - **DAO**: `AutowiredSqlSessionDaoSupport`를 상속한다(mybatis-spring 2는 `SqlSessionFactory`를 스스로 주입하지 않는다). `selectList`는 제네릭이라 `(List<X>)` 형변환이 필요 없다.
 - **MyBatis 3.5 동적 SQL**: `Date` 값을 `''`와 비교하면 예외다. 날짜는 `!= null`만 확인한다.
-- **Security 5.7**: 폼 파라미터는 `j_username`·`j_password`·`_spring_security_remember_me`(3.0 이름을 설정으로 유지), `spring-security-redirect`는 성공·로그아웃 처리기의 `targetUrlParameter`. 보안 헤더 기본값(`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, 보호된 응답의 `Cache-Control: no-store`). `leastLevel(n)`은 `GliderwikiWebSecurityExpressionHandler`(`<expression-handler>`, JSP `sec:authorize`도 사용). CSRF는 아래 "CSRF" 절(R-026에서 켬).
+- **Security 5.7**: 폼 파라미터는 `j_username`·`j_password`·`_spring_security_remember_me`(3.0 이름을 설정으로 유지), `spring-security-redirect`는 성공·로그아웃 처리기의 `targetUrlParameter`. 보안 헤더 기본값(`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, 보호된 응답의 `Cache-Control: no-store`). `leastLevel(n)`은 `MetanetWebSecurityExpressionHandler`(`<expression-handler>`, JSP `sec:authorize`도 사용). CSRF는 아래 "CSRF" 절(R-026에서 켬).
 - **방화벽(`StrictHttpFirewall`)**: 주소에 `//`, `;`, `%2F`, `..` 등이 있으면 요청을 거부한다(500 화면). 화면에서 주소를 이어 붙일 때 `/`가 겹치지 않게 한다(경로 값 `thumbPath` 등은 `/`로 시작한다. 2026-11-23 프로필 사진 미리보기가 `//`로 깨진 것을 R-026 검증 중 고침).
 - **`_method` 파라미터**: Spring 5의 `HiddenHttpMethodFilter`는 PUT·DELETE·PATCH만 바꾼다(3.0은 GET도 바꿨다). POST 폼에 `_method=get`을 넣지 않는다(옛 화면의 `$.form.get`은 48에서 `wiki.js`와 함께 지움).
 - **세션**: 쿠키로만 추적한다(`application.yml` `server.servlet.session.tracking-modes`, 4단계에는 `web.xml`). 주소에 `;jsessionid=`가 붙지 않고, 붙은 주소는 `StrictHttpFirewall`이 거부한다.

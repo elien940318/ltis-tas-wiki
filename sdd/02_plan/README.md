@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **53**
+- 다음 작업 번호: **54**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -61,3 +61,4 @@
 | 50 | 02_screen | 헤더·메뉴·로그인 화면을 옛 JSP 화면 구조로 | R-052 | 완료 | — | [계획](02_screen/50-legacy-look-header.md) · [구현](../03_build/02_screen/50-legacy-look-header.md) · [검증](../04_verify/02_screen/50-legacy-look-header.md) |
 | 51 | 06_iac | 운영용 Docker 이미지와 시크릿 분리 (10단계) | R-020, R-028 | 완료 | — | [계획](06_iac/51-production-image.md) · [구현](../03_build/06_iac/51-production-image.md) · [검증](../04_verify/06_iac/51-production-image.md) |
 | 52 | 04_data | 쓰지 않는 테이블 삭제 (11단계 일부) | R-029 | 완료 | — | [계획](04_data/52-drop-unused-tables.md) · [구현](../03_build/04_data/52-drop-unused-tables.md) · [검증](../04_verify/04_data/52-drop-unused-tables.md) |
+| 53 | 03_architecture | 원본 이름(GLiDER)을 metanet으로 바꾸기 | R-032 | 완료 | — | [계획](03_architecture/53-metanet-naming.md) · [구현](../03_build/03_architecture/53-metanet-naming.md) · [검증](../04_verify/03_architecture/53-metanet-naming.md) |

@@ -12,7 +12,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import com.ltis.taswiki.web.system.security.GliderwikiUserDetails;
+import com.ltis.taswiki.web.system.security.MetanetUserDetails;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
@@ -87,7 +87,7 @@ public class PasswordChangeRequiredInterceptorTest {
 	private static void login(String resetYn) {
 		MemberSessionVo vo = new MemberSessionVo(2, "user@taswiki.local", "user");
 		vo.setWeUserPwdResetYn(resetYn);
-		GliderwikiUserDetails details = new GliderwikiUserDetails("user@taswiki.local", "", true, true, true, true,
+		MetanetUserDetails details = new MetanetUserDetails("user@taswiki.local", "", true, true, true, true,
 				Collections.<GrantedAuthority> emptyList(), vo);
 		SecurityContextHolder.getContext()
 				.setAuthentication(new UsernamePasswordAuthenticationToken(details, null, details.getAuthorities()));

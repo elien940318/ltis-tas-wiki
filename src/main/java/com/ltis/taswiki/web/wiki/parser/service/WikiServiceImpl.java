@@ -12,7 +12,7 @@ package com.ltis.taswiki.web.wiki.parser.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.ltis.taswiki.framework.exception.GliderwikiException;
+import com.ltis.taswiki.framework.exception.MetanetException;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.FavorityType;
 import com.ltis.taswiki.web.domain.WeFavorite;
@@ -42,7 +42,7 @@ public class WikiServiceImpl implements WikiService {
 			}
 			return commonService.addFavorite(loginUserIdx, FavorityType.WIKI, spaceIdx, wikiIdx);
 		} catch (Throwable e) {
-			throw new GliderwikiException(e);
+			throw new MetanetException(e);
 		}
 	}
 }

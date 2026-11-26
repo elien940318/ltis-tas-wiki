@@ -1,5 +1,5 @@
 /**
- * @FileName  : GliderwikiSecurityExpressionRoot.java
+ * @FileName  : MetanetSecurityExpressionRoot.java
  * @Project   : NightHawk
  * @Date      : 2012. 7. 30.
  * @작성자      : @author bluepoet
@@ -20,7 +20,7 @@ import org.springframework.security.web.access.expression.WebSecurityExpressionR
  * @author bluepoet
  *
  */
-public class GliderwikiSecurityExpressionRoot extends WebSecurityExpressionRoot {
+public class MetanetSecurityExpressionRoot extends WebSecurityExpressionRoot {
 
 	private SessionService sessionService;
 
@@ -28,7 +28,7 @@ public class GliderwikiSecurityExpressionRoot extends WebSecurityExpressionRoot 
 	 * @param a
 	 * @param fi
 	 */
-	public GliderwikiSecurityExpressionRoot(Authentication a, FilterInvocation fi, SessionService sessionService) {
+	public MetanetSecurityExpressionRoot(Authentication a, FilterInvocation fi, SessionService sessionService) {
 		super(a, fi);
 		this.sessionService = sessionService;
 	}

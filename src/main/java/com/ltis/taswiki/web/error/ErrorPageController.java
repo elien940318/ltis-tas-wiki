@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.util.HtmlUtils;
 
 import com.ltis.taswiki.api.ApiResponses;
-import com.ltis.taswiki.framework.exception.GliderwikiHandlerExceptionResolver;
+import com.ltis.taswiki.framework.exception.MetanetHandlerExceptionResolver;
 
 /**
  * 오류 화면 (48, R-044). 전에는 JSP(WEB-INF/views/error/*.jsp)였다.
@@ -38,7 +38,7 @@ public class ErrorPageController {
 			return;
 		}
 
-		Object attr = request.getAttribute(GliderwikiHandlerExceptionResolver.ERROR_MESSAGE_ATTRIBUTE);
+		Object attr = request.getAttribute(MetanetHandlerExceptionResolver.ERROR_MESSAGE_ATTRIBUTE);
 		String message = attr instanceof String && !((String) attr).isEmpty() ? (String) attr : defaultMessage(status);
 
 		response.setStatus(status);

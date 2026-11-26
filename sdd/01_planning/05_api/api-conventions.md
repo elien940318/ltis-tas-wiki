@@ -50,7 +50,7 @@
 ## 서버 구현
 - 컨트롤러는 `com.ltis.taswiki.api`(관리자는 `com.ltis.taswiki.api.admin`)에 둔다. `@Controller` + `@ResponseBody`, 반환은 `ApiResponses.ok(...)`.
 - 검사: `ApiResponses.requireLogin`, `requireAdmin`(등급 9), `requireGrade(등급...)`. 실패는 `ApiException`을 던진다.
-- `/api/**` 예외는 `GliderwikiHandlerExceptionResolver`가 JSON 오류로 바꾼다. 인증 진입점(`ApiAwareAuthenticationEntryPoint`)은 401, 접근 거부 처리기(`GliderwikiAccessDeniedHandler`)는 403 JSON.
+- `/api/**` 예외는 `MetanetHandlerExceptionResolver`가 JSON 오류로 바꾼다. 인증 진입점(`ApiAwareAuthenticationEntryPoint`)은 401, 접근 거부 처리기(`MetanetAccessDeniedHandler`)는 403 JSON.
 - 보안 설정: `/api/admin/**`는 등급 9, `/api/**`는 로그인. 로그인 없이 부르는 API는 그 앞에 `permitAll`로 메서드까지 따로 적는다(지금은 `POST /api/account/find-id`, `GET /api/account/home`, `POST /api/account/join`, 2026-11-26 41).
 - 처리기가 없는 `/api/**`(없는 주소)의 오류는 `ErrorPageController`(`/error`)가 JSON으로 쓴다(48). SiteMesh는 48에서 지웠다.
 

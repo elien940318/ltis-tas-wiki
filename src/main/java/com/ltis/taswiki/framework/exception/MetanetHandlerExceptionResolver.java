@@ -1,5 +1,5 @@
 /**
- * @FileName  : GliderwikiHandlerExceptionResolver.java
+ * @FileName  : MetanetHandlerExceptionResolver.java
  * @Project   : NightHawk
  * @Date      : 2012. 7. 5.
  * @작성자      : @author bluepoet
@@ -34,12 +34,12 @@ import com.ltis.taswiki.api.ApiResponses;
  * @author bluepoet
  *
  */
-public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResolver {
+public class MetanetHandlerExceptionResolver implements HandlerExceptionResolver {
 
 	/** 오류 화면에 보일 안내 문구의 요청 속성 이름(ErrorPageController가 읽는다) */
 	public static final String ERROR_MESSAGE_ATTRIBUTE = "message";
 
-	Logger log = LoggerFactory.getLogger(GliderwikiHandlerExceptionResolver.class);
+	Logger log = LoggerFactory.getLogger(MetanetHandlerExceptionResolver.class);
 
 	private MessageSourceAccessor messageSourceAccessor;
 
@@ -54,13 +54,13 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 			return resolveApiException(response, ex);
 		}
 
-		GliderwikiException gliderwikiException = refineException(ex);
-		logException(gliderwikiException);
-		int status = httpStatusOf(ex, gliderwikiException);
+		MetanetException metanetException = refineException(ex);
+		logException(metanetException);
+		int status = httpStatusOf(ex, metanetException);
 
 		// 화면 요청은 요청 방식과 상관없이 오류 화면(ErrorPageController, /error)에 맡긴다(48. 전에는 GET이면 JSP 오류 화면).
 		// 안내 문구만 요청 속성으로 넘기고, 예외의 메시지·원인은 내보내지 않는다(R-044)
-		request.setAttribute(ERROR_MESSAGE_ATTRIBUTE, messageOf(gliderwikiException));
+		request.setAttribute(ERROR_MESSAGE_ATTRIBUTE, messageOf(metanetException));
 		try {
 			response.sendError(status);
 		} catch (IOException e) {
@@ -70,12 +70,12 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 	}
 
 	/**
-	 * 화면 오류의 상태 코드 (R-044). GliderwikiException(하위 클래스 포함)은 자기 값, 감싼 예외는 요청 오류 400·
-	 * 지원하지 않는 방식 405·그 밖은 500. 전에는 감싼 예외도 GliderwikiException 기본값 400이었다.
+	 * 화면 오류의 상태 코드 (R-044). MetanetException(하위 클래스 포함)은 자기 값, 감싼 예외는 요청 오류 400·
+	 * 지원하지 않는 방식 405·그 밖은 500. 전에는 감싼 예외도 MetanetException 기본값 400이었다.
 	 */
-	protected int httpStatusOf(Exception ex, GliderwikiException gliderwikiException) {
-		if (ex instanceof GliderwikiException) {
-			return gliderwikiException.getHttpStatusCode();
+	protected int httpStatusOf(Exception ex, MetanetException metanetException) {
+		if (ex instanceof MetanetException) {
+			return metanetException.getHttpStatusCode();
 		}
 		if (isBadRequest(ex)) {
 			return HttpServletResponse.SC_BAD_REQUEST;
@@ -142,15 +142,15 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 		return new ModelAndView();
 	}
 
-	protected GliderwikiException refineException(Exception ex) {
-		if (ex instanceof GliderwikiException) {
-			return (GliderwikiException) ex;
+	protected MetanetException refineException(Exception ex) {
+		if (ex instanceof MetanetException) {
+			return (MetanetException) ex;
 		}
 
-		return new GliderwikiException(ex.getMessage(), ex);
+		return new MetanetException(ex.getMessage(), ex);
 	}
 
-	protected void logException(GliderwikiException ex) {
+	protected void logException(MetanetException ex) {
 		if (ex instanceof SpaceAccessDeniedException) {
 			// R-043: 권한 거부는 정상 흐름이라 스택 없이 한 줄만 남긴다
 			log.info(ex.getMessage());
@@ -176,9 +176,9 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 	}
 
 	/** 화면에 보일 안내 문구(메시지 코드). 예외 자체의 메시지·원인은 화면에 내보내지 않는다 */
-	protected String messageOf(GliderwikiException gliderwikiException) {
-		return messageSourceAccessor.getMessage(gliderwikiException.getMessageCode(),
-				gliderwikiException.getMessageArgs());
+	protected String messageOf(MetanetException metanetException) {
+		return messageSourceAccessor.getMessage(metanetException.getMessageCode(),
+				metanetException.getMessageArgs());
 	}
 
 }

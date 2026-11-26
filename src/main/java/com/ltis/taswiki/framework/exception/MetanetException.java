@@ -1,5 +1,5 @@
 /**
- * @FileName  : GliderwikiException.java
+ * @FileName  : MetanetException.java
  * @Project   : NightHawk
  * @Date      : 2012. 7. 5.
  * @작성자      : @author bluepoet
@@ -19,11 +19,11 @@ import com.google.common.collect.Maps;
 
 /**
  * 프로젝트 전반적으로 쓰는 체크예외 Exception을 정의한다.
- * 모든 예외는 GliderwikiException로 변환되어 처리된다.
+ * 모든 예외는 MetanetException로 변환되어 처리된다.
  * @author bluepoet
  *
  */
-public class GliderwikiException extends RuntimeException {
+public class MetanetException extends RuntimeException {
 
 	private static final long serialVersionUID = 1L;
 
@@ -52,19 +52,19 @@ public class GliderwikiException extends RuntimeException {
 	 */
 	private LogLevel logLevel = DEFAULT_LOGLEVEL;
 
-	public GliderwikiException() {
+	public MetanetException() {
 		this(null, null);
 	}
 
-	public GliderwikiException(String message) {
+	public MetanetException(String message) {
 		this(message, null);
 	}
 
-	public GliderwikiException(Throwable cause) {
+	public MetanetException(Throwable cause) {
 		this(cause.getMessage(), cause);
 	}
 
-	public GliderwikiException(String message, Throwable cause) {
+	public MetanetException(String message, Throwable cause) {
 		super(message, cause);
 
 		distinguishCauseLogLevel(cause);

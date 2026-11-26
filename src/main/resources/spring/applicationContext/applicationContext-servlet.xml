@@ -73,7 +73,7 @@
 
 	<!-- Exception Resolver: /api/**는 JSON, 화면 요청은 sendError로 오류 화면(/error, ErrorPageController)에 맡긴다(48) -->
 	<beans:bean id="exceptionResolver"
-		class="com.ltis.taswiki.framework.exception.GliderwikiHandlerExceptionResolver">
+		class="com.ltis.taswiki.framework.exception.MetanetHandlerExceptionResolver">
 		<beans:property name="messageSourceAccessor" ref="messageSourceAccessor" />
 	</beans:bean>
 

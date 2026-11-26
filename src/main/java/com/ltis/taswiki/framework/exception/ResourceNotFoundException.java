@@ -21,7 +21,7 @@ import com.google.common.base.Objects;
  * @author bluepoet
  *
  */
-public class ResourceNotFoundException extends GliderwikiException {
+public class ResourceNotFoundException extends MetanetException {
 
 	private static final long serialVersionUID = 1L;
 

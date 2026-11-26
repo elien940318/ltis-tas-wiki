@@ -1,6 +1,6 @@
 /**
  * @FileName  : SessionUtil.java
- * @Project   : GLider Wiki
+ * @Project   : metanet Wiki
  * @Date      : 2012-04-02
  * @작성자      : @author Yion
 

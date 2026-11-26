@@ -1,5 +1,5 @@
 /**
- * @FileName  : GliderAuthorityType.java
+ * @FileName  : MetanetAuthorityType.java
  * @Project   : NightHawk
  * @Date      : 2012. 7. 30.
  * @작성자      : @author bluepoet
@@ -13,7 +13,7 @@ package com.ltis.taswiki.web.system.security;
  * @author bluepoet
  *
  */
-public enum GliderAuthorityType {
+public enum MetanetAuthorityType {
 	ROLE_USER("로그인사용자"),
 	ROLE_SPACE_ADMIN("공간개설권한자"),
 	ROLE_MANAGER("운영관리자"),
@@ -21,7 +21,7 @@ public enum GliderAuthorityType {
 
 	private String description;
 
-	GliderAuthorityType(String description) {
+	MetanetAuthorityType(String description) {
 		this.description = description;
 	}
 

@@ -45,7 +45,7 @@
 | R-035 | 다른 프로젝트에서 관리하는 로그인 계정을 이 위키에 연동 | 기능·아키텍처 | 🟠 | 사용자 | 접수 | 6-1 (잠정) | 연동 방식(DB 공유·API·LDAP/AD·SSO), 시점, 기존 계정과의 매칭 기준 | — |
 | R-029 | MySQL 8 전환, 쓰지 않는 테이블 정리 | 운영 | 🟡 | 파생(R-021) | 진행 (쓰지 않는 테이블 13개 삭제 완료(52, 알림 관련은 남김), MySQL 8 전환은 나중에 검토) | 11 | MySQL 8 전환 시점·방식, `WE_USER_AUTH` 컬럼 | `*/04_data/52-drop-unused-tables.md` |
 | R-031 | Java 17 + Spring Boot 3 전환 검토 | 아키텍처 | 🟡 | 파생(R-015) | 접수 | 12 | 운영 전에 전환할지 | — |
-| R-032 | 클래스 이름(`Gliderwiki*`)·DB 이름(`glider`) 변경 | 품질 | 🟡 | 파생(R-012) | 접수 | — | 할지 여부와 새 이름 | — |
+| R-032 | 클래스 이름(`Gliderwiki*`)·DB 이름(`glider`) 변경 | 품질 | 🟡 | 파생(R-012) | 진행 (53: 원본 이름 표기를 metanet으로, 클래스 `Metanet*`·기본 문구 V13 완료. DB 이름·옛 형식 값은 사용자 결정으로 그대로) | — | DB 이름을 바꿀지(지금은 그대로) | `*/03_architecture/53-metanet-naming.md` |
 
 ## 2. 완료
 완료 순서대로 적는다. 날짜는 커밋 날짜다.
@@ -191,6 +191,7 @@
 - Boot 2.x는 모두 지원이 끝났다. JSP·SiteMesh가 사라진 뒤(9단계)에는 전환 부담이 작다. 운영 전에 사용자가 결정한다.
 
 **R-032 클래스·DB 이름 변경** (파생: 패키지 이름 변경에서 제외한 부분)
+- **2026-11-26 사용자 요구·결정(53)**: 원본 이름 "GLiDER" 표기를 **metanet**으로 바꾼다(카멜 표기 `Metanet`). 범위는 현재 코드·설정·문서(끝난 작업 기록·커밋한 Flyway·git 이력 제외). 옛 위키 문법을 가리키는 값(`GLIDER`, `WE_GLIDER_BACKUP`, `GliderToMarkdown`)과 DB 이름 `glider`, 원본 출처 표기(`license.txt` 원 저작권 고지, `org.gliderwiki` 기록, 원본 참고 ERD)는 그대로 둔다. 클래스 12개를 `Metanet*`으로, 기본 공간·그룹 설명을 V13으로 바꿨다.
 - R-012는 Java 패키지만 바꿨다. 클래스 이름(`GliderwikiAuthenticationProvider` 등), TLD 파일 이름, DB 이름 `glider`는 원본 그대로다. 사용자가 원할 때 진행한다.
 
 ### 완료 (요약)
@@ -354,3 +355,4 @@
 | 2026-11-26 | R-020, R-028 | 완료(51, 10단계). 운영 이미지 `docker/prod`(JRE 11 + 실행형 WAR, 루트 아님, 헬스 체크, `/data` 볼륨), `build.sh`(밖에서 빌드한 WAR 복사), 운영 compose(앱만), `ProdConfigCheck`·prod 프로필 필수 환경 변수, `we.active.key`·`activekey.txt` 삭제. 확인 도구 `99_toolchain/prod/smoke.sh` | `51-production-image` |
 | 2026-11-26 | R-029 | 결정(사용자): 알림 관련 테이블은 남기고 나머지 쓰지 않는 테이블은 삭제, MySQL 8 전환은 나중. 52 완료: V12로 13개 삭제(`we_send_mail`·`we_license`·`we_patch`·`we_banner`·`we_function`·`we_markup_tag`·`we_log`·`we_user_job`·`we_user_position`·`we_install_user`·`we_bbs_attachment`·`we_wiki_viewer`·`we_wiki_graph`), 쓰지 않는 엔티티 4개와 차트 정리 쿼리 삭제. 상태 진행(MySQL 8 남음) | `52-drop-unused-tables` |
 | 2026-11-26 | R-016, R-017, R-019, R-025 | 대장 최신화: 끝났는데 1장에 남아 있던 4건을 2장 완료 표로 옮김(R-025·R-016은 9단계 몫이 47·48에서 끝남, R-017·R-019는 이미 완료). 2장의 빈 커밋 칸(R-045·R-048~R-052·R-020·R-028)을 채움 | 정리 |
+| 2026-11-26 | R-032 | 사용자 요구: 원본 이름 GLiDER 표기를 metanet으로. 결정(사용자): 현재 코드·설정·문서만, 옛 형식 값·DB 이름·원본 출처 표기는 그대로. 53: 클래스 12개 `Metanet*`(빈 이름·`getMetanetUser` 포함), V13 기본 공간·그룹 설명. 상태 진행(DB 이름은 그대로 둠) | `53-metanet-naming` |
