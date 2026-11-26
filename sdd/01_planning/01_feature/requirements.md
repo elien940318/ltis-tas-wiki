@@ -47,8 +47,6 @@
 | R-019 | 프런트엔드를 React로 전환 | 아키텍처 | 🟠 | 사용자 | 완료 (2026-11-26. 7단계 완료, 9단계 완료: 9-1 위키 나머지 완료(34) → 9-2 공간 완료(35 공간 보기 → 36 공간 관리 → 37 commons-io 업로드 버그 수정(R-050) → 38 게시판) → 9-3 사용자 완료(39 대시보드 → 40 내 정보 → 41 로그인·가입) → 9-4 관리자 완료(42 기반·콘텐츠 → 45 회원·그룹 → 46 시스템·메뉴 기반 React 헤더. 43·44는 R-051) → 9-5 JSP 제거 완료(47 옛 위키 화면·파서 제거 → 48 JSP·SiteMesh·jQuery·오류 화면 → 49 실행형 WAR 유지·webapp 정리, 외장 Tomcat 배포 유지)) | 7, 9 | 화면 편집 보조 모드를 둘지 (사용자 반응을 보고) | `*/03_architecture/29-react-foundation.md`, `*/02_screen/34-wiki-list-screens.md`, `*/02_screen/35-space-view-screens.md`, `*/02_screen/36-space-manage-screens.md`, `*/02_screen/38-space-board-screens.md`, `*/02_screen/39-dashboard-screen.md`, `*/02_screen/40-my-info-screens.md`, `*/02_screen/41-login-join-screens.md`, `*/02_screen/42-admin-content-screens.md`, `*/02_screen/45-admin-member-screens.md`, `*/02_screen/46-admin-system-screens.md`, `*/02_screen/47-legacy-wiki-removal.md`, `*/02_screen/48-jsp-sitemesh-removal.md`, `*/03_architecture/49-war-webapp-cleanup.md` |
 | R-016 | 자체 위키 태그를 없애고 마크다운으로 위키 작성 | 기능 | 🟠 | 사용자 | 진행 (8단계 완료: 30 엔진·API, 31 화면, 32 첨부·템플릿·내보내기·하위 글·리비전, 33 변환기(R-017). 남은 것: 옛 태그 파서·JSP 편집기·옛 저장 경로 삭제(9단계)) | 8 | — (2026-11-25 내보내기의 Mermaid는 그림으로, 템플릿은 마크다운 템플릿 새로 결정) | `*/01_feature/30-markdown-engine.md` |
 | R-017 | 기존 위키 문서를 마크다운으로 변환 (다른 환경의 문서도) | 기능 | 🟠 | 사용자 | 완료 (2026-11-25, 변환기 `converter/`. 사내 데이터 변환은 구축 때 `report` → `convert`) | 8-1 | — (2026-11-25 기존 DB에 연결해 그 DB에서 변환, 첨부 주소 그대로, GRAPH는 Mermaid, 별도 Maven 모듈 jar 결정) | `*/01_feature/33-glider-converter.md` |
-| R-020 | Docker 기반 운영 | 운영 | 🔴 | 사용자 | 진행 (5단계 완료, 10단계 남음) | 5, 10 | — | `*/03_architecture/24-spring-boot.md` |
-| R-028 | 시크릿 분리와 키 교체 | 보안 | 🔴 | 파생(R-021) | 확정 | 10 | — | — |
 | R-029 | MySQL 8 전환, 쓰지 않는 테이블 정리 | 운영 | 🟡 | 파생(R-021) | 확정 | 11 | — | — |
 | R-031 | Java 17 + Spring Boot 3 전환 검토 | 아키텍처 | 🟡 | 파생(R-015) | 접수 | 12 | 운영 전에 전환할지 | — |
 | R-032 | 클래스 이름(`Gliderwiki*`)·DB 이름(`glider`) 변경 | 품질 | 🟡 | 파생(R-012) | 접수 | — | 할지 여부와 새 이름 | — |
@@ -99,6 +97,8 @@
 | R-050 | 10KB가 넘는 업로드를 바이트로 읽으면 500(commons-io 1.4가 commons-fileupload 1.5와 맞지 않음, 공간 로고 업로드) | 버그 | 사용자 | 2026-11-25 | (이 기록을 추가한 커밋) | `*/03_architecture/37-commons-io-upgrade.md` |
 | R-051 | 일반 회원이 본인이 작성한 위키를 삭제(처음 쓴 사람 + 공간 수정 권한, 하위 글 확인 창, 삭제 플래그 V7로 행을 남기고 조회에서 뺌) | 기능 | 사용자 | 2026-11-26 | (이 기록을 추가한 커밋) | `*/01_feature/43-author-wiki-delete.md`, `*/04_data/44-wiki-delete-columns.md` |
 | R-052 | React 화면의 헤더·메뉴·로그인 화면을 옛 JSP 화면 구조에 맞춤(파란 2단 헤더·말풍선 메뉴, 옛 메뉴 이름 V11, 로그인 옛 배치) | UI | 사용자 | 2026-11-26 | (이 기록을 추가한 커밋) | `*/02_screen/50-legacy-look-header.md` |
+| R-020 | Docker 기반 운영 (운영 이미지: JRE 11 + 실행형 WAR, 앱만·DB는 밖, WAR는 밖에서 빌드해 복사, 헬스 체크, 데이터 볼륨) | 운영 | 사용자 | 2026-11-26 | (이 기록을 추가한 커밋) | `*/03_architecture/24-spring-boot.md`, `*/06_iac/51-production-image.md` |
+| R-028 | 시크릿 분리와 키 교체 (쓰지 않던 키 삭제, 운영 시크릿은 저장소 밖 `.env`, prod는 빠지거나 빈 값이면 기동 거부, git 이력은 다시 쓰지 않고 무효 기록) | 보안 | 파생(R-021) | 2026-11-26 | (이 기록을 추가한 커밋) | `*/06_iac/51-production-image.md` |
 
 ## 3. 보류·폐기·대체
 | ID | 요구사항 | 상태 | 날짜 | 이유·다시 꺼낼 조건 |
@@ -151,6 +151,7 @@
 
 **R-020 Docker 기반 운영** (사용자, 프로젝트 최종 목표)
 - 같은 결과라면 Docker 운영에 유리한 쪽을 고른다(`CLAUDE.md`). 운영 이미지는 실행형 JAR 하나, 컨테이너 1개를 목표로 한다.
+- **2026-11-26 10단계 결정(사용자)**: 운영 이미지는 **JRE 11 이미지 + 실행형 WAR(`java -jar`)**(49에서 WAR 유지), 컨테이너 1개. **WAR는 밖(인터넷이 되는 PC)에서 빌드해 이미지에 복사**한다(사내망에서 Maven·npm 접속이 막혀도 WAR 파일만 가져가 이미지를 만들 수 있게). 운영 compose에는 **앱만** 두고 DB는 밖(사내 MySQL)에 환경 변수로 붙인다.
 - 완료 조건: 운영용 이미지, 설정·시크릿·업로드가 이미지 밖(R-028, R-030), health check.
 
 **R-041 비로그인 조회 차단** (사용자, 2026-11-23)
@@ -174,6 +175,7 @@
 **R-028 시크릿 분리와 키 교체** (파생)
 - 메일 비밀번호, `we.active.key`, `activekey.txt`, 삭제한 테스트 파일에 있던 계정 정보가 git 이력에 있다. 환경변수·secret으로 옮기고 이력에 노출된 값은 교체한다.
 - 2026-11-23: 메일 비밀번호는 R-033에서 `mail.properties`와 함께 지운다. 옮길 대상에서는 빠지지만 git 이력에 남은 Gmail 계정 비밀번호는 원본 프로젝트의 것이라 교체할 수 없다. 그 계정을 쓰지 않는다는 것만 확인한다.
+- **2026-11-26 10단계 결정(사용자)**: git 이력은 다시 쓰지 않는다. 이력에 남은 값은 모두 효력이 없음을 확인해 기록한다(`we.active.key`·`activekey.txt`는 앱이 쓰지 않는 원본 설치 마법사 흔적, 옛 자동 로그인 키는 회원별 저장 값이 서명에 들어가 무효, Gmail 비밀번호는 원본 프로젝트 계정). 쓰지 않는 키는 지우고, 운영 시크릿(DB 접속·자동 로그인 키·초기 관리자)은 저장소 밖 환경 변수 파일로 넘긴다.
 - 2026-11-24 (R-018): 하드코딩돼 있던 자동 로그인 키(`gliderWikiUser`)는 환경 변수 `TASWIKI_REMEMBER_ME_KEY`(`RememberMeKey`)로 옮겼다. 옛 키는 git 이력에 남지만 서명에 회원별 저장 값이 들어가서 더는 쿠키를 만들 수 없다. 운영에서 이 키를 넘기는 방법(secret)은 여기서 정한다.
 
 **R-029 MySQL 8 전환** (파생)
@@ -345,3 +347,5 @@
 | 2026-11-26 | R-015, R-019 | 49 완료(9-5 3/3, 9-5 끝). React 화면을 클래스패스 `app/`에서 내려 주고(WAR 루트 `/app/` 없음), 기본 서블릿 끔, `src/main/webapp` 삭제(옛 DB 파일은 `sdd/01_planning/04_data/legacy-db`), 지운 `<resources>` 태그가 몰래 등록하던 `HttpRequestHandlerAdapter`를 명시. 외장 Tomcat 9 확인 도구 추가(`99_toolchain/war`) | 사용자 |
 | 2026-11-26 | R-052 | 등록(사용자 요구): React 화면의 헤더·메뉴·로그인 화면을 옛 JSP 화면 구조와 최대한 비슷하게. 결정 4가지(헤더·메뉴만, 옛 메뉴 이름, 둘째 줄은 로그아웃만, 로그인은 옛 배치). 상태 진행(50) | 사용자 |
 | 2026-11-26 | R-052 | 완료(50). 파란 2단 헤더·말풍선 펼침 메뉴, 메뉴 옛 이름·순서(V11, 관리자 계정 비교에서 옛 화면과 같음), 둘째 줄 닉네임·관리자·로그아웃, 로그인 옛 배치. 비교 도구 `99_toolchain/browser/look.sh` | `50-legacy-look-header` |
+| 2026-11-26 | R-020, R-028 | 10단계 시작 결정(사용자): JRE 11 + 실행형 WAR, WAR는 밖에서 빌드해 복사, 운영 compose는 앱만(DB는 밖), git 이력은 다시 쓰지 않고 무효화 기록. 상태 진행(51) | 사용자 |
+| 2026-11-26 | R-020, R-028 | 완료(51, 10단계). 운영 이미지 `docker/prod`(JRE 11 + 실행형 WAR, 루트 아님, 헬스 체크, `/data` 볼륨), `build.sh`(밖에서 빌드한 WAR 복사), 운영 compose(앱만), `ProdConfigCheck`·prod 프로필 필수 환경 변수, `we.active.key`·`activekey.txt` 삭제. 확인 도구 `99_toolchain/prod/smoke.sh` | `51-production-image` |

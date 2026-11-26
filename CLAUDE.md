@@ -30,11 +30,12 @@
 - 작업이 끝나면 커밋하고 푸시한다.
 
 ## 실행·검증
+- 운영 이미지(R-020): `bash docker/prod/build.sh`(WAR를 밖에서 빌드해 JRE 이미지에 복사), 실행은 `docker/prod/docker-compose.yml`(앱만, DB는 밖), 확인은 `bash sdd/99_toolchain/prod/smoke.sh`. 규칙은 `sdd/01_planning/06_iac/production-image.md`.
 - 실행: `docker compose --profile app up -d` → 로그 `Started TasWikiApplication`, `/actuator/health` UP → http://localhost:8080 (관리자 화면 `/app/admin`)
 - 개발 계정(로컬 전용): `admin@taswiki.local`(관리자), `user@taswiki.local`, 비밀번호 `taswiki1234`
 - 코드 변경 반영: `docker compose restart app` (컨테이너 안에서 Maven으로 다시 빌드한 뒤 `java -jar`). 빌드에 실패하면 앱이 뜨지 않으니 `docker compose logs app`을 확인한다. `docker/app/Dockerfile`을 바꿨으면 `docker compose --profile app build app`.
 - 로컬에 JDK·Maven이 없어도 된다. 빌드와 테스트는 앱 컨테이너 이미지(Tomcat 9 + JDK 11 + Maven)로 한다: `docker compose --profile app run --rm --no-deps -T app mvn -B -f /src/pom.xml -Dbuild.dir=/tmp/target test` (검증 문서의 B1, B2, B4).
-- 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-26 49: 자바 150건·화면 95건 실행, 실패 0). 테스트가 실패하면 `mvn test`·`mvn package`가 실패한다. 실패를 무시하는 설정을 넣지 않는다.
+- 단위 테스트 기준선은 `sdd/04_verify/10_test/README.md`의 B4 판정 기준을 따른다(2026-11-26 51: 자바 153건·화면 95건 실행, 실패 0). 테스트가 실패하면 `mvn test`·`mvn package`가 실패한다. 실패를 무시하는 설정을 넣지 않는다.
 - 옛 문서 변환기(`converter/`)는 앱 `mvn test`에 들어 있지 않다. 빌드·단위 테스트는 `bash sdd/99_toolchain/converter/run.sh build`(2026-11-25: `GliderToMarkdownTest` 13건), DB 확인은 같은 폴더의 `check.sh`(F20). V5보다 앞의 DB 백업을 V5 뒤에 되돌리지 않는다(`WE_GLIDER_BACKUP`이 남아 V5가 다시 실패한다).
 - React 화면 빌드는 `mvn package`에 들어 있다(`frontend-maven-plugin`, 처음에는 Node·npm 패키지를 내려받아 몇 분). 자바만 고칠 때는 `.env`에 `TASWIKI_SKIP_FRONTEND=true`(`-Dskip.frontend=true`, `/app`은 404). 화면 개발은 PC의 Vite 개발 서버(`frontend/`에서 `npm ci` 뒤 `npm run dev`, http://localhost:5173/app/, 앱 컨테이너가 떠 있어야 함). Windows에서 `npm test`는 대문자 드라이브 경로(`C:\…`)에서 실행한다.
 - UI 개발 도구(R-048): 저장소 `.mcp.json`의 Context7(라이브러리 최신 문서, 원격)과 Playwright MCP(PC의 Edge로 화면 조작). PC에 Node LTS가 필요하고 처음 한 번 승인한다. 설정과 이유는 `sdd/01_planning/06_iac/local-dev-environment.md` "UI 개발 도구". 빌드·테스트·검증은 Node 없이 Docker로만 한다.
@@ -54,7 +55,7 @@
 - **결과를 HashMap으로 받는 MyBatis 쿼리는 파생 테이블 컬럼에 별칭을 붙인다**(`a.col AS col`). MySQL 5.7의 `derived_merge` 때문에 키가 대문자가 되어 응답의 값이 비어 보인다(옛 JSP에서 겪음).
 - curl로 한글을 보낼 때는 UTF-8로 퍼센트 인코딩한 본문을 `--data-binary @file`로 보낸다. Windows 명령줄 인자는 CP949로 넘어간다.
 - 검증 명령은 `docker compose`로 실행해서 OS와 셸에 관계없이 같다. 시나리오의 curl 명령만 Git Bash 기준이다.
-- 시크릿(`we.active.key`, `activekey.txt`, git 이력의 메일 비밀번호)이 저장소에 있다. 새로 추가하지 말고, 외부 서비스로 보내지 않는다. 메일 기능은 없다(R-033). 다시 넣지 않는다.
+- **시크릿을 저장소·이미지에 넣지 않는다(R-028).** 운영 값은 `docker/prod/.env`(git 제외, 예시 `.env.example`)로 넘기고, `prod` 프로필은 빠지거나 빈 값이면 기동하지 않는다. git 이력의 옛 값(`we.active.key`·`activekey.txt`·메일 비밀번호)은 효력이 없어 이력을 다시 쓰지 않는다(2026-11-26 사용자 결정). 외부 서비스로 보내지 않는다. 메일 기능은 없다(R-033). 다시 넣지 않는다.
 - **MCP 사용 규칙(R-048).** Context7에는 라이브러리 이름과 주제만 보낸다(소스 코드·시크릿·사내 주소·개인 정보를 질의에 넣지 않는다. 외부 서비스다). API 키는 저장소에 넣지 않는다. Playwright MCP는 로컬 주소(`--allowed-origins`)와 개발 계정에만 쓰고, 결과(스크린샷 등, `.playwright-mcp/`)는 개발 중 진단용이다. **검증 기록(04_verify)의 증거는 다시 실행할 수 있는 `99_toolchain` 스크립트로 남긴다.** MCP 패키지 버전은 고정하고 올릴 때도 공개 후 2주 넘은 버전을 쓴다.
 - **React 화면(R-019).** 서버 호출은 `frontend/src/api/client.ts`(`api.get/post/put/del`)로만 한다(CSRF 헤더, 401·`PASSWORD_CHANGE_REQUIRED` 이동, `ApiError`). 새 API는 camelCase 이름의 전용 VO로 내보낸다. `dangerouslySetInnerHTML`은 `frontend/src/markdown/MarkdownView.tsx`에서 서버가 새니타이즈한 `html`에만 쓴다(2026-11-25 R-016, 그 밖에는 쓰지 않는다. 응답의 원문 `markdown`은 글자로만). 큰 라이브러리(CodeMirror·mermaid)는 그 화면에서만 불러온다(`React.lazy`·`import()`). 옛 주소는 남겨 `/app/...`로 이동시킨다(메뉴 `we_menu`·북마크가 옛 주소를 쓴다). npm 패키지는 정확한 버전으로 고정하고 공개 후 2주 넘은 버전만 쓰며 `package-lock.json`을 커밋한다. 보안 규칙의 `/app` 허용은 로그인 전 화면(`/app/login`·`/app/join`)과 화면 파일(`/app/assets/**`)뿐이다(2026-11-26 41 사용자 결정. 다른 화면은 로그인 필요가 기본). 로그인 전 화면은 공통 레이아웃(`/api/me`) 밖에 두고, 로그인은 서버 폼 처리(`POST /user/login`)로 보낸다.
 - **마크다운 위키(R-016).** 화면에 넣는 위키 HTML은 `MarkdownRenderer`가 새니타이저(`MarkdownHtmlPolicy`, 허용 목록)를 거쳐 만든 값뿐이다. 허용 목록을 넓히면 `MarkdownRendererTest`의 XSS 사례도 늘린다. 마크다운 원문(`WE_WIKI_TEXT`)은 서버가 고치지 않고 저장한다(원문 보존). **문서 형식 컬럼 `WE_WIKI_FORMAT`과 지운 회원·시각 `WE_DEL_USER`·`WE_DEL_DATE`(V7, R-051. 삭제 자체는 원래의 `WE_USE_YN='N'` + 보호 코드 9)는 자체 ORM 엔티티(`WeWiki`)에 넣지 않는다**(ORM이 모든 컬럼을 INSERT·UPDATE해 옛 경로가 덮어씀). `MarkdownWiki.xml`에서만 다룬다(템플릿 형식 `WE_TEMPLATE_FORMAT`도 같다, V4. 읽기만 하는 목록 쿼리 `WikiList.xml`은 예외, 2026-11-25 34). **첨부 주소는 `/api/files/{저장 이름}` 하나**다(저장 전 올린 사람만, 저장 뒤 그 위키 조회 권한). 이미지 말고는(허용 확장자에 HTML·SWF가 있다) 화면에 바로 보이게 내려 주지 않는다(`application/octet-stream` + `attachment` + `sandbox`). 규칙은 `runtime-architecture.md` "마크다운 위키".

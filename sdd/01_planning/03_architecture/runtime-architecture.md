@@ -8,7 +8,7 @@
 | 언어 | Java 11 (`maven.compiler.release=11`, 빌드·실행 JDK 11) | `pom.xml` |
 | 실행 | **Spring Boot 2.7.18 실행형 WAR**(`java -jar ltis-tas-wiki.war`), 내장 Tomcat 9(JSP 없음, 2026-11-26 48에서 `tomcat-embed-jasper`와 함께 지움). 시작 클래스 `TasWikiApplication`. `SpringBootServletInitializer`를 상속해 **외장 Tomcat에도 배포할 수 있다**(`webapps/ROOT.war`. 2026-11-26 49 사용자 결정으로 유지, 확인은 `99_toolchain/war/external-tomcat.sh`). `web.xml`도 `src/main/webapp` 폴더도 없다(49) | `pom.xml`, `TasWikiApplication.java` |
 | 프레임워크 | Spring 5.3.39, Spring Security 5.7.14, MyBatis 3.5.16 + mybatis-spring 2.1.2, Jackson 2.15.4(SiteMesh 2.4는 48에서 지움). Boot BOM보다 높은 4단계 버전을 BOM import 순서로 유지. **설정은 XML**(`classpath:spring/**`)을 `@ImportResource`로 가져온다. DWR은 2026-11-23 삭제(R-022) | `pom.xml`, `src/main/resources/spring` |
-| 설정 값 | `application.yml`(프로필 `local` 기본·`prod`). DB 접속은 환경 변수 `DB_HOST`·`DB_PORT`·`DB_NAME`·`DB_USERNAME`·`DB_PASSWORD`, 데이터 폴더는 `TASWIKI_DATA_DIR`. 앱 설정 `config.properties`(`we.active.key` 등)는 classpath에 남아 있다(분리는 10단계 R-028) | `src/main/resources/application.yml` |
+| 설정 값 | `application.yml`(프로필 `local` 기본·`prod`). DB 접속은 환경 변수 `DB_HOST`·`DB_PORT`·`DB_NAME`·`DB_USERNAME`·`DB_PASSWORD`, 데이터 폴더는 `TASWIKI_DATA_DIR`. 앱 설정 `config.properties`는 첨부 크기(`file.maxSize`)만 남았다(쓰지 않던 `we.active.key` 등은 2026-11-26 51에서 지움). **`prod` 프로필은 개발 기본값을 쓰지 않는다**: `DB_HOST`·`DB_USERNAME`·`DB_PASSWORD`·`TASWIKI_REMEMBER_ME_KEY`가 없거나 비면 기동하지 않는다(자리 표시자 + `ProdConfigCheck`, R-028). 운영 이미지·환경 변수는 `01_planning/06_iac/production-image.md` | `src/main/resources/application.yml` |
 | DB 연결 | HikariCP(Boot) + MySQL 커넥터 8(`com.mysql:mysql-connector-j`). 접속 주소에 `useSSL=false`(JDK 11이 MySQL 5.7의 TLS를 거부), `sendFractionalSeconds=false`(밀리초를 보내면 저장 직후 같은 값으로 다시 조회하지 못함), `zeroDateTimeBehavior=CONVERT_TO_NULL`, `serverTimezone=Asia/Seoul` | `application.yml` |
 | 스키마 | Flyway 7.15.0(MySQL 5.7을 지원하는 마지막 Community 버전). 앱이 기동할 때 `classpath:db/migration`의 `V<N>__*.sql`을 적용한다. 기준선 `V1__baseline.sql`(테이블 43개 + 기본 데이터), 이력 테이블이 없는 기존 DB는 V1로 표시(`baseline-on-migrate`), `clean-disabled`. 규칙은 `01_planning/04_data/schema-management.md` | `application.yml` `spring.flyway` |
 | 로그 | logback(Boot 기본) + slf4j, 콘솔 출력. log4j 1.x·log4jdbc는 없다 | `application.yml` `logging.level` |
@@ -214,10 +214,13 @@
 - 비밀번호(평문·저장 값), 임시 비밀번호, 자동 로그인 키, 메일 키, `activeKey`, 회원 인증 코드, 메일 본문을 로그에 남기지 않는다. debug 레벨도 마찬가지다. BCrypt 저장 값도 남기지 않는다(유출되면 오프라인 대입 공격 대상이 된다. R-018 전에는 키로 복호화할 수 있어서 암호문과 키를 평문과 같게 취급했다).
 - SQL·파라미터 값을 로그에 남기지 않는다. 5단계에서 log4jdbc를 지웠다(그 전에는 `jdbc.*` 로거를 off로 두었다. 2026-11-23 R-033, 가입 실패 시 비밀번호 키가 남았음). SQL 오류는 MyBatis·Spring 예외로 앱 로그에 남는다. MyBatis 매퍼 로거(`com.ltis.taswiki` 아래 debug)를 켜면 파라미터가 찍히므로 로컬에서만 켜고 커밋하지 않는다.
 
+## 운영 이미지 (2026-11-26, R-020·R-028 10단계)
+- 운영은 앱 컨테이너 하나(JRE 11 + 실행형 WAR, `docker/prod`)와 밖의 MySQL이다. WAR는 밖에서 빌드해 복사한다. 자세한 내용은 `01_planning/06_iac/production-image.md`.
+
 ## 로컬 개발 환경
 - `docker-compose.yml`로 MySQL(과 선택적으로 앱)을 띄운다. 앱 컨테이너는 `mvn clean package`로 실행형 WAR를 빌드해 `java -jar`로 실행한다(DB 호스트는 환경 변수 `DB_HOST=mysql`). 자세한 내용은 `01_planning/06_iac/local-dev-environment.md`를 참고한다. React 화면은 같은 빌드에 들어가고, 화면 개발은 PC의 Vite 개발 서버로 한다(R-019).
 
 ## 알려진 기술 부채
 - `<task:annotation-driven/>`이 없어서 `@Async`를 붙여도 동기로 실행된다. 지금은 `@Async`를 쓰는 코드가 없지만, 새로 쓸 때는 설정부터 추가해야 한다.
-- `we.active.key`(`config.properties`)와 로컬 DB 접속 기본값(`application.yml`) 같은 시크릿이 저장소에 커밋되어 있다. 메일 비밀번호는 `mail.properties`와 함께 지웠지만 git 이력에는 남아 있다(원본 GLiDER 계정, R-028).
+- 로컬 DB 접속 기본값(`application.yml` 기본 프로필, 개발 compose)은 로컬 전용으로 저장소에 있다. 운영 `prod` 프로필은 쓰지 않는다(2026-11-26 51). git 이력의 옛 값(`we.active.key`·`activekey.txt`·옛 자동 로그인 키·원본 Gmail 비밀번호)은 모두 효력이 없어 이력을 다시 쓰지 않는다(사용자 결정, `production-image.md` "시크릿").
 - 쓰지 않는 알림 테이블 3개와 `WE_NOTI_CHECKED` 컬럼이 DDL과 DB에 남아 있다. (위키나 공간 정보가 없는 알림이 NOT NULL 제약 때문에 저장되지 않던 버그는 알림 코드를 제거하면서 사라졌다.)

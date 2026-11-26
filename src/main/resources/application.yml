@@ -69,10 +69,20 @@ logging:
     org.springframework.web: info
 
 ---
+# 운영(R-020·R-028, 2026-11-26 51): 개발 기본값을 쓰지 않는다. 아래 환경 변수가 없으면 기동하지 않는다(자리 표시자에 기본값 없음).
+# 운영 이미지(docker/prod)는 SPRING_PROFILES_ACTIVE=prod로 실행한다. 값은 저장소 밖 환경 변수 파일(docker/prod/.env)로 넘긴다
 spring:
   config:
     activate:
       on-profile: prod
+  datasource:
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT:3306}/${DB_NAME:glider}?zeroDateTimeBehavior=CONVERT_TO_NULL&useSSL=false&sendFractionalSeconds=false&characterEncoding=UTF-8&serverTimezone=Asia/Seoul
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+taswiki:
+  security:
+    # 없으면 기동하지 않는다(재시작할 때마다 자동 로그인이 풀리지 않게). 32자 이상
+    remember-me-key: ${TASWIKI_REMEMBER_ME_KEY}
 logging:
   level:
     com.ltis.taswiki: warn

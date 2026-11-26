@@ -31,3 +31,7 @@ sdd/99_toolchain/dashboard/out/
 # React 화면(frontend/, R-019) 패키지·직접 빌드 결과. Maven 빌드는 빌드 폴더(${build.dir})에 만든다
 frontend/node_modules/
 frontend/dist/
+
+# 운영 환경 변수 파일과 운영 이미지용 WAR (R-028, docker/prod. 예시는 .env.example)
+docker/prod/.env
+docker/prod/*.war

@@ -1,0 +1,25 @@
+# 운영 실행 (R-020, 2026-11-26 sdd 51-production-image). 사용자 결정: 앱 컨테이너만 두고 DB는 밖(사내 MySQL)에 붙인다.
+# 이 폴더에서:
+#   cp .env.example .env   # 값을 채운다(저장소에 올리지 않음)
+#   docker compose up -d
+#   docker compose ps            # app이 healthy면 뜬 것(prod 앱 로그는 WARN 이상만)
+# 이미지는 build.sh로 만들거나 docker load로 가져온다. 태그는 TASWIKI_IMAGE(.env)로 고른다.
+name: taswiki-prod
+services:
+  app:
+    image: "${TASWIKI_IMAGE:-ltis-tas-wiki:latest}"
+    env_file: .env
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - taswiki-data:/data   # 업로드·임시 파일·방문 기록. 백업 대상
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+
+volumes:
+  taswiki-data:
