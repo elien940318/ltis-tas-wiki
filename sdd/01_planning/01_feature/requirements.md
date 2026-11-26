@@ -99,6 +99,7 @@
 | R-016 | 자체 위키 태그를 없애고 마크다운으로 위키 작성 (8단계 엔진·화면·첨부·템플릿·리비전, 9단계 47에서 옛 태그 파서·JSP 편집기·옛 저장 경로 삭제) | 기능 | 사용자 | 2026-11-26 | `a2d3409` | `*/01_feature/30-markdown-engine.md` |
 | R-017 | 기존 위키 문서를 마크다운으로 변환 (변환기 `converter/`, 사내 데이터 변환은 구축 때 `report` → `convert`) | 기능 | 사용자 | 2026-11-25 | `93a2d35` | `*/01_feature/33-glider-converter.md` |
 | R-019 | 프런트엔드를 React로 전환 (7단계 기반, 9단계 9-1~9-5 모든 화면 전환과 JSP·SiteMesh·jQuery 제거) | 아키텍처 | 사용자 | 2026-11-26 | `c1b4d6b` | `*/03_architecture/29-react-foundation.md`, `*/02_screen/34-wiki-list-screens.md`, `*/02_screen/35-space-view-screens.md`, `*/02_screen/36-space-manage-screens.md`, `*/02_screen/38-space-board-screens.md`, `*/02_screen/39-dashboard-screen.md`, `*/02_screen/40-my-info-screens.md`, `*/02_screen/41-login-join-screens.md`, `*/02_screen/42-admin-content-screens.md`, `*/02_screen/45-admin-member-screens.md`, `*/02_screen/46-admin-system-screens.md`, `*/02_screen/47-legacy-wiki-removal.md`, `*/02_screen/48-jsp-sitemesh-removal.md`, `*/03_architecture/49-war-webapp-cleanup.md` |
+| R-053 | 화면·성능 시험용 대량 시험 데이터 도구(`99_toolchain/testdata`, API로 공간 20개·위키 700개·게시글 300개·댓글 200개, 개발 DB에 실행) | 개발환경 | 사용자 | 2026-11-27 | (이 커밋) | `*/10_test/54-bulk-test-data.md` |
 
 ## 3. 보류·폐기·대체
 | ID | 요구사항 | 상태 | 날짜 | 이유·다시 꺼낼 조건 |
@@ -356,3 +357,5 @@
 | 2026-11-26 | R-029 | 결정(사용자): 알림 관련 테이블은 남기고 나머지 쓰지 않는 테이블은 삭제, MySQL 8 전환은 나중. 52 완료: V12로 13개 삭제(`we_send_mail`·`we_license`·`we_patch`·`we_banner`·`we_function`·`we_markup_tag`·`we_log`·`we_user_job`·`we_user_position`·`we_install_user`·`we_bbs_attachment`·`we_wiki_viewer`·`we_wiki_graph`), 쓰지 않는 엔티티 4개와 차트 정리 쿼리 삭제. 상태 진행(MySQL 8 남음) | `52-drop-unused-tables` |
 | 2026-11-26 | R-016, R-017, R-019, R-025 | 대장 최신화: 끝났는데 1장에 남아 있던 4건을 2장 완료 표로 옮김(R-025·R-016은 9단계 몫이 47·48에서 끝남, R-017·R-019는 이미 완료). 2장의 빈 커밋 칸(R-045·R-048~R-052·R-020·R-028)을 채움 | 정리 |
 | 2026-11-26 | R-032 | 사용자 요구: 원본 이름 GLiDER 표기를 metanet으로. 결정(사용자): 현재 코드·설정·문서만, 옛 형식 값·DB 이름·원본 출처 표기는 그대로. 53: 클래스 12개 `Metanet*`(빈 이름·`getMetanetUser` 포함), V13 기본 공간·그룹 설명. 상태 진행(DB 이름은 그대로 둠) | `53-metanet-naming` |
+| 2026-11-27 | R-053 | 등록(사용자 요구): 시험을 위해 공간 20개와 공간마다 데이터 약 50개를 만든다. 상태 진행(54) | 사용자 |
+| 2026-11-27 | R-053 | 완료(54). 도구 `sdd/99_toolchain/testdata`(화면과 같은 API로 만듦, 공개 범위를 섞음, 같은 씨앗이면 같은 내용). 개발 DB에 공간 20·위키 700(하위 글 200)·게시글 300·댓글 200, 실패 0 | `54-bulk-test-data` |
