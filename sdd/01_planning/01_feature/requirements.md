@@ -1,6 +1,6 @@
 # 요구사항 대장
 
-최종 갱신: 2026-11-25
+최종 갱신: 2026-11-26
 
 이 프로젝트의 요구사항을 한곳에 모은 문서다. **새 요구사항은 작업을 시작하기 전에 여기에 먼저 등록하고**, 로드맵 단계와 작업 문서(`02_plan`·`03_build`·`04_verify`)는 요구사항 ID로 이 문서를 참조한다.
 요구사항이 왜 그 순서로 처리되는지(단계 설계, 버전 판단 근거)는 `02_plan/03_architecture/06-refactoring-roadmap.md`에 있다.
@@ -42,11 +42,7 @@
 
 | ID | 요구사항 | 분류 | 우선 | 출처 | 상태 | 로드맵 | 결정할 것 | 작업 문서 |
 |---|---|---|---|---|---|---|---|---|
-| R-025 | XSS 대응 | 보안 | 🔴 | 파생(R-021) | 진행 (3단계 완료, 8단계 완료: 위키 본문은 마크다운 새니타이저(30), 9단계 남음: 옛 태그 문서·JSP 제거) | 3, 8, 9 | — | `*/09_security/19-xss-minimum.md` |
 | R-035 | 다른 프로젝트에서 관리하는 로그인 계정을 이 위키에 연동 | 기능·아키텍처 | 🟠 | 사용자 | 접수 | 6-1 (잠정) | 연동 방식(DB 공유·API·LDAP/AD·SSO), 시점, 기존 계정과의 매칭 기준 | — |
-| R-019 | 프런트엔드를 React로 전환 | 아키텍처 | 🟠 | 사용자 | 완료 (2026-11-26. 7단계 완료, 9단계 완료: 9-1 위키 나머지 완료(34) → 9-2 공간 완료(35 공간 보기 → 36 공간 관리 → 37 commons-io 업로드 버그 수정(R-050) → 38 게시판) → 9-3 사용자 완료(39 대시보드 → 40 내 정보 → 41 로그인·가입) → 9-4 관리자 완료(42 기반·콘텐츠 → 45 회원·그룹 → 46 시스템·메뉴 기반 React 헤더. 43·44는 R-051) → 9-5 JSP 제거 완료(47 옛 위키 화면·파서 제거 → 48 JSP·SiteMesh·jQuery·오류 화면 → 49 실행형 WAR 유지·webapp 정리, 외장 Tomcat 배포 유지)) | 7, 9 | 화면 편집 보조 모드를 둘지 (사용자 반응을 보고) | `*/03_architecture/29-react-foundation.md`, `*/02_screen/34-wiki-list-screens.md`, `*/02_screen/35-space-view-screens.md`, `*/02_screen/36-space-manage-screens.md`, `*/02_screen/38-space-board-screens.md`, `*/02_screen/39-dashboard-screen.md`, `*/02_screen/40-my-info-screens.md`, `*/02_screen/41-login-join-screens.md`, `*/02_screen/42-admin-content-screens.md`, `*/02_screen/45-admin-member-screens.md`, `*/02_screen/46-admin-system-screens.md`, `*/02_screen/47-legacy-wiki-removal.md`, `*/02_screen/48-jsp-sitemesh-removal.md`, `*/03_architecture/49-war-webapp-cleanup.md` |
-| R-016 | 자체 위키 태그를 없애고 마크다운으로 위키 작성 | 기능 | 🟠 | 사용자 | 진행 (8단계 완료: 30 엔진·API, 31 화면, 32 첨부·템플릿·내보내기·하위 글·리비전, 33 변환기(R-017). 남은 것: 옛 태그 파서·JSP 편집기·옛 저장 경로 삭제(9단계)) | 8 | — (2026-11-25 내보내기의 Mermaid는 그림으로, 템플릿은 마크다운 템플릿 새로 결정) | `*/01_feature/30-markdown-engine.md` |
-| R-017 | 기존 위키 문서를 마크다운으로 변환 (다른 환경의 문서도) | 기능 | 🟠 | 사용자 | 완료 (2026-11-25, 변환기 `converter/`. 사내 데이터 변환은 구축 때 `report` → `convert`) | 8-1 | — (2026-11-25 기존 DB에 연결해 그 DB에서 변환, 첨부 주소 그대로, GRAPH는 Mermaid, 별도 Maven 모듈 jar 결정) | `*/01_feature/33-glider-converter.md` |
 | R-029 | MySQL 8 전환, 쓰지 않는 테이블 정리 | 운영 | 🟡 | 파생(R-021) | 진행 (쓰지 않는 테이블 13개 삭제 완료(52, 알림 관련은 남김), MySQL 8 전환은 나중에 검토) | 11 | MySQL 8 전환 시점·방식, `WE_USER_AUTH` 컬럼 | `*/04_data/52-drop-unused-tables.md` |
 | R-031 | Java 17 + Spring Boot 3 전환 검토 | 아키텍처 | 🟡 | 파생(R-015) | 접수 | 12 | 운영 전에 전환할지 | — |
 | R-032 | 클래스 이름(`Gliderwiki*`)·DB 이름(`glider`) 변경 | 품질 | 🟡 | 파생(R-012) | 접수 | — | 할지 여부와 새 이름 | — |
@@ -91,14 +87,18 @@
 | R-015 | Java 11 + Spring Boot 전환 (4단계 Spring 5.3·Security 5.7, 5단계 Boot 2.7.18 실행형 WAR) | 아키텍처 | 사용자 | 2026-11-24 | `c15b4ac`·`0ad379e`(4단계), `9902d12`, `689e709`, `76e8219` | `*/03_architecture/21-spring5-java11.md`, `*/03_architecture/24-spring-boot.md` |
 | R-018 | 계정 비밀번호 단방향 암호화 (BCrypt, 기존 비밀번호 일괄 변환 Flyway V2, 자동 로그인 쿠키 위조 차단) | 보안 | 사용자 | 2026-11-24 | `ec8cf67` | `*/09_security/27-bcrypt-account.md` |
 | R-034 | 자체 ID/PW 계정: 아이디 형식 강제 해제(허용 문자·길이), 관리자 비밀번호 초기화, 첫 로그인 때 변경 강제 | 기능·보안 | 사용자 | 2026-11-24 | `ec8cf67` | `*/09_security/27-bcrypt-account.md` |
-| R-048 | UI 개발용 MCP(Context7 원격, Playwright MCP)와 화면 개발용 로컬 Node | 개발환경 | 사용자 | 2026-11-24 | (이 기록을 추가한 커밋) | `*/06_iac/28-ui-dev-mcp.md` |
-| R-045 | 위키 태그가 저장될 때 사용 안 함(`N`)으로 남아 태그 구름·태그 결과가 비어 있음 | 기능 | 파생(R-043) | 2026-11-25 | (이 기록을 추가한 커밋) | `*/02_screen/34-wiki-list-screens.md` |
-| R-049 | 원본(GLiDER)의 홍보 자료·원본 표시와 개발·시험용 주소 제거 | 품질·보안 | 사용자 | 2026-11-25 | (이 기록을 추가한 커밋) | `*/02_screen/34-wiki-list-screens.md` |
-| R-050 | 10KB가 넘는 업로드를 바이트로 읽으면 500(commons-io 1.4가 commons-fileupload 1.5와 맞지 않음, 공간 로고 업로드) | 버그 | 사용자 | 2026-11-25 | (이 기록을 추가한 커밋) | `*/03_architecture/37-commons-io-upgrade.md` |
-| R-051 | 일반 회원이 본인이 작성한 위키를 삭제(처음 쓴 사람 + 공간 수정 권한, 하위 글 확인 창, 삭제 플래그 V7로 행을 남기고 조회에서 뺌) | 기능 | 사용자 | 2026-11-26 | (이 기록을 추가한 커밋) | `*/01_feature/43-author-wiki-delete.md`, `*/04_data/44-wiki-delete-columns.md` |
-| R-052 | React 화면의 헤더·메뉴·로그인 화면을 옛 JSP 화면 구조에 맞춤(파란 2단 헤더·말풍선 메뉴, 옛 메뉴 이름 V11, 로그인 옛 배치) | UI | 사용자 | 2026-11-26 | (이 기록을 추가한 커밋) | `*/02_screen/50-legacy-look-header.md` |
-| R-020 | Docker 기반 운영 (운영 이미지: JRE 11 + 실행형 WAR, 앱만·DB는 밖, WAR는 밖에서 빌드해 복사, 헬스 체크, 데이터 볼륨) | 운영 | 사용자 | 2026-11-26 | (이 기록을 추가한 커밋) | `*/03_architecture/24-spring-boot.md`, `*/06_iac/51-production-image.md` |
-| R-028 | 시크릿 분리와 키 교체 (쓰지 않던 키 삭제, 운영 시크릿은 저장소 밖 `.env`, prod는 빠지거나 빈 값이면 기동 거부, git 이력은 다시 쓰지 않고 무효 기록) | 보안 | 파생(R-021) | 2026-11-26 | (이 기록을 추가한 커밋) | `*/06_iac/51-production-image.md` |
+| R-048 | UI 개발용 MCP(Context7 원격, Playwright MCP)와 화면 개발용 로컬 Node | 개발환경 | 사용자 | 2026-11-24 | `d7c23f9` | `*/06_iac/28-ui-dev-mcp.md` |
+| R-045 | 위키 태그가 저장될 때 사용 안 함(`N`)으로 남아 태그 구름·태그 결과가 비어 있음 | 기능 | 파생(R-043) | 2026-11-25 | `ba13324` | `*/02_screen/34-wiki-list-screens.md` |
+| R-049 | 원본(GLiDER)의 홍보 자료·원본 표시와 개발·시험용 주소 제거 | 품질·보안 | 사용자 | 2026-11-25 | `ba13324` | `*/02_screen/34-wiki-list-screens.md` |
+| R-050 | 10KB가 넘는 업로드를 바이트로 읽으면 500(commons-io 1.4가 commons-fileupload 1.5와 맞지 않음, 공간 로고 업로드) | 버그 | 사용자 | 2026-11-25 | `61603dc` | `*/03_architecture/37-commons-io-upgrade.md` |
+| R-051 | 일반 회원이 본인이 작성한 위키를 삭제(처음 쓴 사람 + 공간 수정 권한, 하위 글 확인 창, 삭제 플래그 V7로 행을 남기고 조회에서 뺌) | 기능 | 사용자 | 2026-11-26 | `79b6b63` | `*/01_feature/43-author-wiki-delete.md`, `*/04_data/44-wiki-delete-columns.md` |
+| R-052 | React 화면의 헤더·메뉴·로그인 화면을 옛 JSP 화면 구조에 맞춤(파란 2단 헤더·말풍선 메뉴, 옛 메뉴 이름 V11, 로그인 옛 배치) | UI | 사용자 | 2026-11-26 | `367b83d` | `*/02_screen/50-legacy-look-header.md` |
+| R-020 | Docker 기반 운영 (운영 이미지: JRE 11 + 실행형 WAR, 앱만·DB는 밖, WAR는 밖에서 빌드해 복사, 헬스 체크, 데이터 볼륨) | 운영 | 사용자 | 2026-11-26 | `798f7c1` | `*/03_architecture/24-spring-boot.md`, `*/06_iac/51-production-image.md` |
+| R-028 | 시크릿 분리와 키 교체 (쓰지 않던 키 삭제, 운영 시크릿은 저장소 밖 `.env`, prod는 빠지거나 빈 값이면 기동 거부, git 이력은 다시 쓰지 않고 무효 기록) | 보안 | 파생(R-021) | 2026-11-26 | `798f7c1` | `*/06_iac/51-production-image.md` |
+| R-025 | XSS 대응 (3단계 출력 이스케이프, 8단계 마크다운 새니타이저, 9단계 JSP·옛 태그 문서 화면 제거로 화면은 React·서버 새니타이즈 HTML만) | 보안 | 파생(R-021) | 2026-11-26 | `acd3429` | `*/09_security/19-xss-minimum.md` |
+| R-016 | 자체 위키 태그를 없애고 마크다운으로 위키 작성 (8단계 엔진·화면·첨부·템플릿·리비전, 9단계 47에서 옛 태그 파서·JSP 편집기·옛 저장 경로 삭제) | 기능 | 사용자 | 2026-11-26 | `a2d3409` | `*/01_feature/30-markdown-engine.md` |
+| R-017 | 기존 위키 문서를 마크다운으로 변환 (변환기 `converter/`, 사내 데이터 변환은 구축 때 `report` → `convert`) | 기능 | 사용자 | 2026-11-25 | `93a2d35` | `*/01_feature/33-glider-converter.md` |
+| R-019 | 프런트엔드를 React로 전환 (7단계 기반, 9단계 9-1~9-5 모든 화면 전환과 JSP·SiteMesh·jQuery 제거) | 아키텍처 | 사용자 | 2026-11-26 | `c1b4d6b` | `*/03_architecture/29-react-foundation.md`, `*/02_screen/34-wiki-list-screens.md`, `*/02_screen/35-space-view-screens.md`, `*/02_screen/36-space-manage-screens.md`, `*/02_screen/38-space-board-screens.md`, `*/02_screen/39-dashboard-screen.md`, `*/02_screen/40-my-info-screens.md`, `*/02_screen/41-login-join-screens.md`, `*/02_screen/42-admin-content-screens.md`, `*/02_screen/45-admin-member-screens.md`, `*/02_screen/46-admin-system-screens.md`, `*/02_screen/47-legacy-wiki-removal.md`, `*/02_screen/48-jsp-sitemesh-removal.md`, `*/03_architecture/49-war-webapp-cleanup.md` |
 
 ## 3. 보류·폐기·대체
 | ID | 요구사항 | 상태 | 날짜 | 이유·다시 꺼낼 조건 |
@@ -121,6 +121,7 @@
   - 로그인 화면은 **옛 배치로**(안내 상자·LOGIN 영역·베스트/최신 Wiki 자리·아이콘 통계). 원본 홍보 문구·저작권 줄은 넣지 않는다(R-049).
 
 **R-016 마크다운 위키 작성** (사용자)
+- **완료(2026-11-26)**: 남아 있던 9단계 몫(옛 태그 파서·JSP 편집기·옛 저장 경로 삭제, 47)이 끝났다. 2장 완료 표로 옮김.
 - 자체 위키 태그를 없애고 마크다운으로 쓰고 보여 준다. 에디터와 뷰어는 React 컴포넌트로 만든다(R-019 다음). 서버 렌더링은 flexmark-java, 출력은 HTML 새니타이저를 거친다.
 - 완료 조건: 새 문서를 마크다운으로 작성·수정·조회, 미리보기·내보내기·템플릿이 마크다운으로 동작, 링크·각주·목차 등 파생 데이터 추출, GFM 문법과 Mermaid 다이어그램이 보기·미리보기에서 표시(2026-11-24 추가).
 - ~~결정할 것: 마크다운에 대응 문법이 없는 태그의 처리(로드맵 5장 기준안).~~ → **결정(2026-11-25, 사용자): 무시한다.** COLOR·BACKGROUND·FONT·FONTSIZE·FONTALIGN·INDENT·LINE은 서식을 버리고 안의 텍스트만 남긴다(텍스트는 지우지 않는다). 변환기(R-017)의 dry-run 보고서에는 어떤 문서에서 몇 건을 무시했는지 남긴다. 새 문서에서도 이 서식을 위한 확장 문법·허용 HTML을 만들지 않는다.
@@ -169,6 +170,7 @@
 - 2026-11-24 (6단계 뒤): 자체 로그인의 비밀번호 비교는 `UserIdPasswordAuthenticationService`(→ `PasswordService.matches`) 한곳이고, 아이디는 소문자로 저장·조회한다(R-034). 연동 인증은 이 옆에 공급자를 추가하는 방식이 된다. 관리자 비밀번호 초기화·첫 로그인 변경 강제는 자체 계정에만 해당한다.
 
 **R-025 XSS 대응** (파생: 개선 검토)
+- **완료(2026-11-26)**: 남아 있던 9단계 몫(JSP·옛 태그 문서 화면 제거, 48)이 끝났다. 2장 완료 표로 옮김.
 - JSP의 이스케이프 없는 출력 약 392곳, 위키 본문을 그대로 출력. 3단계는 최소 조치(제목·닉네임 등), 8단계는 새니타이저, 9단계(React 전환)에서 근본 해결.
 - 3단계 몫 완료(2026-11-23, `*/09_security/19-xss-minimum.md`): 출력할 때 이스케이프(HTML은 `fn:escapeXml`, JS 문자열은 `gf:js`, JS 조립은 `GliderWiki.Utils.escapeHtml`). 저장 값은 원문. 남은 것: 위키 본문·목차 제목·미리보기·비교(8단계), 관리자 전용 JS, CSP(8단계 검토).
 
@@ -351,3 +353,4 @@
 | 2026-11-26 | R-020, R-028 | 10단계 시작 결정(사용자): JRE 11 + 실행형 WAR, WAR는 밖에서 빌드해 복사, 운영 compose는 앱만(DB는 밖), git 이력은 다시 쓰지 않고 무효화 기록. 상태 진행(51) | 사용자 |
 | 2026-11-26 | R-020, R-028 | 완료(51, 10단계). 운영 이미지 `docker/prod`(JRE 11 + 실행형 WAR, 루트 아님, 헬스 체크, `/data` 볼륨), `build.sh`(밖에서 빌드한 WAR 복사), 운영 compose(앱만), `ProdConfigCheck`·prod 프로필 필수 환경 변수, `we.active.key`·`activekey.txt` 삭제. 확인 도구 `99_toolchain/prod/smoke.sh` | `51-production-image` |
 | 2026-11-26 | R-029 | 결정(사용자): 알림 관련 테이블은 남기고 나머지 쓰지 않는 테이블은 삭제, MySQL 8 전환은 나중. 52 완료: V12로 13개 삭제(`we_send_mail`·`we_license`·`we_patch`·`we_banner`·`we_function`·`we_markup_tag`·`we_log`·`we_user_job`·`we_user_position`·`we_install_user`·`we_bbs_attachment`·`we_wiki_viewer`·`we_wiki_graph`), 쓰지 않는 엔티티 4개와 차트 정리 쿼리 삭제. 상태 진행(MySQL 8 남음) | `52-drop-unused-tables` |
+| 2026-11-26 | R-016, R-017, R-019, R-025 | 대장 최신화: 끝났는데 1장에 남아 있던 4건을 2장 완료 표로 옮김(R-025·R-016은 9단계 몫이 47·48에서 끝남, R-017·R-019는 이미 완료). 2장의 빈 커밋 칸(R-045·R-048~R-052·R-020·R-028)을 채움 | 정리 |
