@@ -117,7 +117,8 @@ describe('로그인 전 화면', () => {
   it('아이디 찾기: 맞으면 가린 아이디, 아니면 안내', async () => {
     const user = userEvent.setup();
     renderAt('/login');
-    await user.click(screen.getByRole('button', { name: '아이디 찾기' }));
+    // 50: 옛 화면처럼 "로그인이 안되나요?"가 아이디 찾기 창을 연다
+    await user.click(screen.getByRole('button', { name: '로그인이 안되나요?' }));
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText(/닉네임/), '사용자');
     const pw = dialog.querySelector('input[type=password]') as HTMLInputElement;

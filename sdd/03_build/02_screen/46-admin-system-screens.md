@@ -7,6 +7,7 @@
 | 계획 | `02_plan/02_screen/46-admin-system-screens.md` |
 | 검증 | `04_verify/02_screen/46-admin-system-screens.md` |
 | 날짜 | 2026-11-26 |
+| 이후 변경 | `50-legacy-look-header`(헤더를 옛 파란 2단·말풍선 메뉴로, 기본 메뉴를 옛 이름·순서로 V11, 관리자 링크는 둘째 줄) |
 
 ## 결과 요약
 React 헤더의 주 메뉴를 메뉴 데이터(`WE_MENU`)로 그린다(사용자 결정). 기본 메뉴는 V9로 React 주소에 맞췄다. 메뉴 관리와 접근 제어(IP 차단)는 React 관리 화면(`/app/admin/menus`·`/app/admin/access`)으로 옮겼다. 이로써 관리자 JSP 화면은 모두 없어졌고 9-4가 끝났다.

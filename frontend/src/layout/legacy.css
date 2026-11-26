@@ -1,0 +1,86 @@
+/*
+ * 옛 JSP 화면의 헤더·로그인 화면 모양 (R-052, 2026-11-26 사용자 결정: 헤더·메뉴·로그인은 옛 화면처럼).
+ * 색·크기는 옛 common.css·main.css 값이다(git 이력 e7be682 src/main/webapp/resource/glider/front/css). 본문은 Mantine 그대로.
+ */
+.tw-header { position: relative; z-index: 100; box-shadow: 0 0 16px rgba(0, 0, 0, 0.4); color: #fff;
+  font-family: "맑은 고딕", "Malgun Gothic", "나눔고딕", NanumGothic, "돋움", Dotum, sans-serif; font-size: 12px; line-height: 1.5; }
+.tw-header a, .tw-header button { color: #fff; text-decoration: none; font-family: inherit; }
+.tw-wrap { margin: 0 auto; width: 980px; max-width: 100%; box-sizing: border-box; }
+.tw-wrap.tw-narrow { width: 920px; }
+
+/* 윗줄 */
+.tw-main { height: 80px; background-color: #47a4d7; }
+.tw-main .tw-wrap { display: flex; align-items: flex-start; height: 80px; }
+.tw-logo { margin: 26px 0 0; font-size: 25px; font-weight: bold; letter-spacing: -1px; line-height: 1.2; }
+.tw-logo a { color: #fff; }
+.tw-spacer { flex: 1; }
+.tw-navi { display: flex; align-items: center; list-style: none; margin: 0 24px 0 0; padding: 30px 0 0; font-weight: bold; }
+.tw-navi .tw-item { display: inline-block; width: 110px; height: 30px; line-height: 30px; text-align: center; border: 0; padding: 0;
+  background: transparent; font-size: 12px; font-weight: bold; cursor: pointer; border-radius: 8px; }
+.tw-navi .tw-item:hover, .tw-navi .tw-item[data-expanded], .tw-navi .tw-item.active, .tw-navi .tw-item:focus-visible { background-color: #1f7cae; }
+.tw-navi .tw-bar { padding: 0 7px; }
+.tw-search { display: flex; margin-top: 34px; }
+.tw-search input { width: 135px; height: 23px; padding: 4px; border-width: 0 1px; border-style: solid; border-color: #52acdc; color: #fff;
+  background-color: #77c4ee; box-sizing: border-box; font-family: inherit; font-size: 12px; outline-offset: 0; }
+.tw-search button { width: 43px; height: 23px; border: 0 none; color: #fff; font-weight: bold; background-color: #2062a5; cursor: pointer; font-size: 12px; }
+
+/* 아랫줄(오른쪽 정렬) */
+.tw-sub { min-height: 10px; background-color: #157eb7; }
+.tw-sub .tw-wrap { display: flex; justify-content: flex-end; }
+.tw-sub .tw-navi { margin: 0; padding: 10px 0; }
+.tw-sub .tw-navi a, .tw-sub .tw-navi button, .tw-sub .tw-navi span { font-weight: bold; font-size: 12px; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.tw-sub .tw-navi a:hover, .tw-sub .tw-navi button:hover { color: #bae8fe; }
+.tw-sub .tw-navi span { cursor: default; }
+.tw-sub .tw-navi .tw-bar { padding: 0 25px; }
+
+/* 말풍선 펼침 메뉴(Mantine Menu의 classNames) */
+.tw-layer { padding: 12px 15px 12px 10px !important; border: 3px solid #4991b9 !important; border-radius: 10px !important;
+  box-shadow: 0 10px 20px -8px rgba(0, 0, 0, 0.3) !important; background-color: #fff; min-width: 135px; }
+.tw-layer-arrow { border: 3px solid #4991b9 !important; }
+.tw-layer-item { padding: 0 0 0 14px !important; line-height: 22px; font-size: 12px !important; color: #666 !important; background: url(../assets/legacy/dot.gif) no-repeat 2px 50% !important;
+  border-radius: 0 !important; font-family: "맑은 고딕", "Malgun Gothic", sans-serif; }
+.tw-layer-item:hover, .tw-layer-item[data-hovered] { font-weight: bold; color: #f2265a !important; }
+
+/* 로그인 화면 */
+.tw-guest { min-height: 100vh; background-color: #fff; color: #222; font-family: "맑은 고딕", "Malgun Gothic", "나눔고딕", NanumGothic, "돋움", Dotum, sans-serif; font-size: 12px; line-height: 1.5; }
+.tw-guest-body { padding: 40px 0 30px; }
+.tw-box-top { position: relative; min-height: 330px; border: 1px solid #d7d7d7; background-color: #f4f4f4; }
+.tw-about { margin: 20px; width: 500px; max-width: calc(100% - 40px); }
+.tw-about h2 { background-color: #47a4d7; margin: 0 0 20px; padding: 5px 10px; border-radius: 5px; font-size: 14px; color: #fff; }
+.tw-about p { padding: 0 10px; margin: 0 0 8px; color: #555; }
+/* 옛 값은 width 300 + padding-left 50(content-box). Mantine 전역 border-box라 합친 350으로 둔다 */
+.tw-login { position: absolute; right: 0; top: 0; width: 350px; padding: 0 0 30px 50px; }
+.tw-login-art { height: 100px; margin: 0 0 20px -50px; background: url(../assets/legacy/img-top.gif) no-repeat 100% 0; border-bottom: 1px solid #47a4d7; }
+.tw-login .tw-chk { display: flex; gap: 14px; margin-bottom: 6px; }
+.tw-login .tw-row { margin-bottom: 5px; }
+.tw-login .tw-util { margin: 4px 0 10px; }
+.tw-login .tw-util button, .tw-login .tw-util a { display: inline-block; margin-right: 10px; color: #666; background: none; border: 0; padding: 0; cursor: pointer;
+  font-size: 12px; font-family: inherit; text-decoration: none; }
+.tw-login .tw-util button:hover, .tw-login .tw-util a:hover { text-decoration: underline; }
+.tw-login .tw-util button::before, .tw-login .tw-util a::before { content: ''; display: inline-block; width: 2px; height: 2px; margin: 0 4px; background: #666; vertical-align: middle; }
+.tw-login-btn { width: 118px; height: 40px; border: 0; border-radius: 3px; color: #fff; font-weight: bold; font-size: 12px; cursor: pointer;
+  background: linear-gradient(#3f6fa0, #1f4f80); font-family: inherit; }
+.tw-wrap-box { display: flex; justify-content: space-between; gap: 30px; margin-top: 40px; }
+.tw-wrap-box h2 { margin: 0; padding: 6px 0 7px 25px; border-bottom: 1px solid #d8d8d8; background: url(../assets/legacy/ico-bullet.png) no-repeat 10px 49%; font-size: 12px; }
+.tw-left { width: 465px; }
+.tw-left .tw-list { margin: 10px 0 20px; min-height: 96px; color: #555; }
+.tw-right { width: 425px; }
+.tw-count { border-top: 2px solid #515151; }
+.tw-box-count { display: flex; padding-top: 98px; margin-left: 25px; background: url(../assets/legacy/img-count.jpg) no-repeat; }
+.tw-box-count > div { text-align: center; font-weight: bold; }
+.tw-box-count h3 { margin: 0 0 6px; font-size: 12px; }
+.tw-box-count .tw-visit { width: 104px; margin-right: 13px; }
+.tw-box-count .tw-wiki { width: 140px; }
+.tw-box-count .tw-tag { width: 125px; }
+
+@media (max-width: 1000px) {
+  .tw-wrap, .tw-wrap.tw-narrow { width: 100%; padding: 0 16px; }
+  .tw-navi .tw-item { width: auto; padding: 0 10px; }
+  .tw-navi .tw-bar { padding: 0 2px; }
+  .tw-main { height: auto; }
+  .tw-main .tw-wrap { height: auto; flex-wrap: wrap; padding-bottom: 10px; }
+  .tw-login { position: static; width: auto; padding: 0 20px 20px; }
+  .tw-login-art { margin-left: -20px; }
+  .tw-wrap-box { flex-direction: column; }
+  .tw-left, .tw-right { width: auto; }
+}

@@ -127,7 +127,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       console.log('     이동: ' + page.url().replace(B, ''));
     });
     await step('아이디 찾기 (fetch POST /api/account/find-id)', async () => {
-      await page.getByRole('button', { name: '아이디 찾기' }).click();
+      await page.getByRole('button', { name: '로그인이 안되나요?' }).click(); // 50: 옛 화면의 링크 이름
       const dialog = page.getByRole('dialog');
       await dialog.getByLabel(/닉네임/).fill(process.env.FIND_NICK || '사용자');
       await dialog.locator('input[type=password]').fill('taswiki1234');
@@ -328,9 +328,9 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await page.goto(B + '/app/no-such-page');
       await page.getByRole('heading', { name: '화면을 찾을 수 없습니다' }).waitFor();
       await page.evaluate(() => { window.__noReload = true; });
-      // 46: 헤더는 메뉴 데이터로 그린다(V9: 내 정보 › 즐겨찾기)
+      // 46: 헤더는 메뉴 데이터로 그린다(50·V11: 내 정보 › 즐겨찾기목록조회)
       await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('button', { name: '내 정보' }).click();
-      await page.getByRole('menuitem', { name: '즐겨찾기' }).click();
+      await page.getByRole('menuitem', { name: '즐겨찾기목록조회' }).click();
       await page.getByRole('heading', { name: '즐겨찾기 목록' }).waitFor();
       console.log('     ' + page.url().replace(B, '') + ', 새로고침 없음 ' + (await page.evaluate(() => window.__noReload === true)));
     });
@@ -1185,27 +1185,32 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     // 46 (2026-11-26, R-019 9-4): 헤더 메뉴는 메뉴 데이터로(사용자 결정), 메뉴 관리·접근 제어는 React. V9 뒤 시드에서 실행한다
     track(page, 'admin');
     const nav = () => page.getByRole('navigation', { name: '주 메뉴' });
-    await step('로그인 → 헤더: V9 기본 메뉴(대시보드 링크, 공간 펼침 → 전체 공간 화면 안 이동)', async () => {
+    // 50 (R-052): 메뉴는 옛 이름·순서(V11). 대시보드는 로고, 관리자 링크는 헤더 둘째 줄
+    await step('로그인 → 헤더: 옛 메뉴(공간생성하기 링크, 공간정보 펼침 → 전체공간보기 화면 안 이동), 둘째 줄 관리자 링크', async () => {
       await login(page, 'admin@taswiki.local');
-      await nav().getByRole('link', { name: '대시보드' }).waitFor();
-      await nav().getByRole('button', { name: '공간' }).click();
+      await nav().getByRole('button', { name: '공간정보' }).waitFor(); // 메뉴(/api/menus)를 불러온 뒤에 읽는다
+      const top = await nav().getByRole('link').allInnerTexts();
+      const buttons = await nav().getByRole('button').allInnerTexts();
+      const adminLink = await page.getByRole('navigation', { name: '사용자 메뉴' }).getByRole('link', { name: '관리자' }).count();
+      await nav().getByRole('button', { name: '공간정보' }).click();
       await page.getByRole('menu').getByRole('menuitem').first().waitFor();
       const items = await page.getByRole('menu').getByRole('menuitem').allInnerTexts();
-      await page.getByRole('menuitem', { name: '전체 공간' }).click();
+      await page.getByRole('menuitem', { name: '전체공간보기' }).click();
       await page.waitForURL('**/app/spaces');
-      console.log('     공간 하위 ' + JSON.stringify(items) + ', 이동 ' + page.url().replace(B, ''));
+      console.log('     맨 위 링크 ' + JSON.stringify(top) + ', 펼침 ' + JSON.stringify(buttons) + ', 둘째 줄 관리자 ' + adminLink + ', 공간정보 하위 ' + JSON.stringify(items) + ', 이동 ' + page.url().replace(B, ''));
+      if (JSON.stringify(buttons) !== JSON.stringify(['공간정보', '위키관리', '내 정보']) || !top.includes('공간생성하기') || adminLink !== 1) throw new Error('옛 메뉴 구조가 아님');
     });
     await step('메뉴 관리: /admin/menu → 위키 하위 메뉴 만들기 (fetch POST) → 헤더에 보임 → 이동', async () => {
       await page.goto(B + '/admin/menu');
       await page.waitForURL('**/app/admin/menus');
-      await page.getByRole('button', { name: '위키 하위 메뉴 만들기' }).click();
+      await page.getByRole('button', { name: '위키관리 하위 메뉴 만들기' }).click();
       const dialog = page.getByRole('dialog', { name: '메뉴 만들기' });
       await dialog.getByLabel(/^메뉴 이름/).fill('r046 메뉴');
       await dialog.getByLabel(/^주소/).fill('/app/tags');
       await dialog.getByLabel('순서').fill('9');
       const [res] = await Promise.all([waitRes(page, '/api/admin/menus'), dialog.getByRole('button', { name: '저장' }).click()]);
       await page.getByRole('button', { name: 'r046 메뉴 고치기' }).waitFor();
-      await nav().getByRole('button', { name: '위키' }).click();
+      await nav().getByRole('button', { name: '위키관리' }).click();
       await page.getByRole('menuitem', { name: 'r046 메뉴' }).click();
       await page.waitForURL('**/app/tags');
       console.log('     POST ' + res.status() + ', 헤더 메뉴로 이동 ' + page.url().replace(B, ''));
@@ -1217,7 +1222,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await dialog.getByLabel('헤더에 보이기').selectOption('N');
       const [res] = await Promise.all([waitRes(page, '/api/admin/menus/'), dialog.getByRole('button', { name: '저장' }).click()]);
       await dialog.waitFor({ state: 'detached' });
-      await nav().getByRole('button', { name: '위키' }).click();
+      await nav().getByRole('button', { name: '위키관리' }).click();
       await page.getByRole('menu').getByRole('menuitem').first().waitFor();
       const shown = await page.getByRole('menuitem', { name: 'r046 메뉴' }).count();
       await page.keyboard.press('Escape');
@@ -1228,7 +1233,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await page.getByRole('button', { name: 'r046 메뉴 지우기' }).click();
       const [res] = await Promise.all([waitRes(page, '/api/admin/menus/'), page.getByRole('dialog', { name: '메뉴 삭제' }).getByRole('button', { name: '지우기' }).click()]);
       await page.getByRole('button', { name: 'r046 메뉴 고치기' }).waitFor({ state: 'detached' });
-      await page.getByRole('button', { name: '위키 지우기', exact: true }).click();
+      await page.getByRole('button', { name: '위키관리 지우기', exact: true }).click();
       const [bad] = await Promise.all([waitRes(page, '/api/admin/menus/'), page.getByRole('dialog', { name: '메뉴 삭제' }).getByRole('button', { name: '지우기' }).click()]);
       await page.getByText('하위 메뉴를 먼저 지우세요.').waitFor();
       console.log('     DELETE ' + res.status() + ', 하위가 있는 메뉴 ' + bad.status());
@@ -1239,16 +1244,17 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     const user = await ctx2.newPage();
     user.setDefaultTimeout(15000);
     track(user, 'user');
-    await step('일반 회원 헤더: 등급 3 메뉴(공간 만들기)·관리자 링크 없음, 메뉴 관리 API 403', async () => {
+    await step('일반 회원 헤더: 등급 3 메뉴(공간생성하기·내가개설한공간)·관리자 링크 없음, 메뉴 관리 API 403', async () => {
       await login(user, 'user@taswiki.local');
       const n = user.getByRole('navigation', { name: '주 메뉴' });
-      await n.getByRole('button', { name: '공간' }).click();
+      await n.getByRole('button', { name: '공간정보' }).click();
       await user.getByRole('menu').getByRole('menuitem').first().waitFor();
       const items = await user.getByRole('menu').getByRole('menuitem').allInnerTexts();
-      const admin = await n.getByRole('link', { name: '관리자' }).count();
+      const create = await n.getByRole('link', { name: '공간생성하기' }).count();
+      const admin = await user.getByRole('banner').getByRole('link', { name: '관리자' }).count();
       const api = await user.evaluate(async () => (await fetch('/api/admin/menus')).status);
-      console.log('     공간 하위 ' + JSON.stringify(items) + ', 관리자 링크 ' + admin + ', /api/admin/menus ' + api);
-      if (items.includes('공간 만들기') || admin !== 0 || api !== 403) throw new Error('일반 회원에게 보이면 안 되는 메뉴');
+      console.log('     공간정보 하위 ' + JSON.stringify(items) + ', 공간생성하기 ' + create + ', 관리자 링크 ' + admin + ', /api/admin/menus ' + api);
+      if (items.includes('내가개설한공간') || create !== 0 || admin !== 0 || api !== 403) throw new Error('일반 회원에게 보이면 안 되는 메뉴');
       for (let i = errors.length - 1; i >= 0; i--) if (errors[i].startsWith('user ') && errors[i].includes('status of 403')) errors.splice(i, 1);
     });
   }

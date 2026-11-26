@@ -1,17 +1,17 @@
 // 로그인 전 화면 (41-login-join-screens): 로그인(통계·아이디 찾기)과 가입. 공통 레이아웃(/api/me)을 쓰지 않는다
+// 50 (R-052, 사용자 결정): 옛 JSP 첫 화면 배치(파란 헤더, 회색 상자의 안내·LOGIN 영역, 베스트·최신 Wiki 자리, 아이콘 통계).
+// 원본 홍보 문구·저작권 줄은 넣지 않는다(R-049)
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import {
   Alert,
   Anchor,
   Button,
-  Center,
   Checkbox,
   Group,
   Modal,
   Paper,
   PasswordInput,
-  SimpleGrid,
   Stack,
   Text,
   TextInput,
@@ -29,21 +29,28 @@ import {
   savedUserId,
   useHomeStats,
 } from '../api/account';
+import '../layout/legacy.css';
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : '다시 시도하세요.';
 }
 
+/** 옛 비로그인 헤더(파란 윗줄에 로고만, 빈 아랫줄)와 본문 폭 920px */
 function GuestLayout({ children }: { children: ReactNode }) {
   return (
-    <Center mih="100vh" p="md" bg="gray.0">
-      <Stack w="100%" maw={420}>
-        <Title order={1} ta="center">
-          TAS Wiki
-        </Title>
-        {children}
-      </Stack>
-    </Center>
+    <div className="tw-guest">
+      <header className="tw-header" role="banner">
+        <div className="tw-main">
+          <div className="tw-wrap tw-narrow">
+            <h1 className="tw-logo">
+              <a href="/">TAS Wiki</a>
+            </h1>
+          </div>
+        </div>
+        <div className="tw-sub" />
+      </header>
+      <div className="tw-wrap tw-narrow tw-guest-body">{children}</div>
+    </div>
   );
 }
 
@@ -52,26 +59,28 @@ const loginErrors: Record<string, string> = {
   disabled: '관리자 승인을 기다리는 계정입니다. 승인된 뒤 로그인할 수 있습니다.',
 };
 
-/** 통계(사용자 결정 2026-11-26: 옛 첫 화면 그대로). 읽지 못해도 로그인은 쓸 수 있게 조용히 숨긴다 */
+/** 통계(사용자 결정 2026-11-26: 옛 첫 화면 그대로, 50부터 옛 아이콘 그림). 읽지 못하면 숫자 자리를 비운다(로그인은 그대로) */
 function HomeStatsPanel() {
   const stats = useHomeStats();
-  if (!stats.data) return null;
-  const items = [
-    { label: '방문 (전체 / 오늘)', value: `${stats.data.totalVisits} / ${stats.data.todayVisits}` },
-    { label: '개설된 위키', value: String(stats.data.wikiCount) },
-    { label: '총 태그', value: String(stats.data.tagCount) },
-  ];
+  const d = stats.data;
   return (
-    <SimpleGrid cols={3} aria-label="통계">
-      {items.map((item) => (
-        <Paper key={item.label} withBorder p="xs" ta="center">
-          <Text size="xs" c="dimmed">
-            {item.label}
-          </Text>
-          <Text fw={700}>{item.value}</Text>
-        </Paper>
-      ))}
-    </SimpleGrid>
+    <div className="tw-count" role="region" aria-label="통계">
+      <h2>통계</h2>
+      <div className="tw-box-count">
+        <div className="tw-visit">
+          <h3>방문</h3>
+          <div>{d ? `${d.totalVisits} / ${d.todayVisits}` : '-'}</div>
+        </div>
+        <div className="tw-wiki">
+          <h3>개설된 Wiki</h3>
+          <div>{d ? String(d.wikiCount) : '-'}</div>
+        </div>
+        <div className="tw-tag">
+          <h3>총태그</h3>
+          <div>{d ? String(d.tagCount) : '-'}</div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -151,42 +160,60 @@ export function LoginPage() {
   const error = invalid ?? serverError;
   return (
     <GuestLayout>
-      <Paper withBorder p="lg" component="form" ref={formRef} method="post" action="/user/login" aria-label="로그인" onSubmit={submit}>
-        <input type="hidden" name="_csrf" defaultValue="" />
-        {/* 실패하면 서버가 이 화면으로 돌려보내며 이유를 붙인다(error=bad|disabled) */}
-        <input type="hidden" name="spring-security-fail-redirect" value="/app/login" />
-        <Stack>
+      <div className="tw-box-top">
+        <div className="tw-about">
+          <h2>TAS Wiki</h2>
+          <p>함께 쓰고 나누는 사내 위키입니다. 계정이 없으면 가입 신청 뒤 관리자 승인을 받아 쓸 수 있습니다.</p>
+        </div>
+        <form className="tw-login" ref={formRef} method="post" action="/user/login" aria-label="로그인" onSubmit={submit}>
+          <div className="tw-login-art" aria-hidden />
+          <input type="hidden" name="_csrf" defaultValue="" />
+          {/* 실패하면 서버가 이 화면으로 돌려보내며 이유를 붙인다(error=bad|disabled) */}
+          <input type="hidden" name="spring-security-fail-redirect" value="/app/login" />
           {error && (
-            <Alert color="red" role="alert">
+            <Alert color="red" role="alert" p="xs" mb="xs" maw={256}>
               {error}
             </Alert>
           )}
-          <TextInput label="아이디" name="j_username" autoComplete="username" value={userId} onChange={(e) => setUserId(e.currentTarget.value)} />
-          <PasswordInput label="비밀번호" name="j_password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.currentTarget.value)} />
-          <Group>
-            <Checkbox label="아이디 저장" checked={saveId} onChange={(e) => setSaveId(e.currentTarget.checked)} />
+          <div className="tw-chk">
+            <Checkbox size="xs" label="아이디 저장" checked={saveId} onChange={(e) => setSaveId(e.currentTarget.checked)} />
             <Checkbox
+              size="xs"
               label="자동 로그인"
               name="_spring_security_remember_me"
               value="true"
               checked={remember}
               onChange={(e) => setRemember(e.currentTarget.checked)}
             />
-          </Group>
-          <Button type="submit" fullWidth>
+          </div>
+          <div className="tw-row">
+            <TextInput size="xs" w={256} aria-label="아이디" title="아이디입력" name="j_username" autoComplete="username" value={userId} onChange={(e) => setUserId(e.currentTarget.value)} />
+          </div>
+          <div className="tw-row">
+            <PasswordInput size="xs" w={256} aria-label="비밀번호" title="비밀번호입력" name="j_password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.currentTarget.value)} />
+          </div>
+          <div className="tw-util">
+            <button type="button" onClick={() => setFindOpen(true)}>
+              로그인이 안되나요?
+            </button>
+            <Link to="/join">계정이 없으신가요?</Link>
+          </div>
+          <button type="submit" className="tw-login-btn">
             로그인
-          </Button>
-          <Group justify="space-between">
-            <Anchor component="button" type="button" size="sm" onClick={() => setFindOpen(true)}>
-              아이디 찾기
-            </Anchor>
-            <Anchor component={Link} to="/join" size="sm">
-              가입하기
-            </Anchor>
-          </Group>
-        </Stack>
-      </Paper>
-      <HomeStatsPanel />
+          </button>
+        </form>
+      </div>
+      <div className="tw-wrap-box">
+        <div className="tw-left">
+          <h2>베스트 Wiki</h2>
+          <div className="tw-list">로그인하면 볼 수 있습니다.</div>
+          <h2>최신 Wiki</h2>
+          <div className="tw-list">로그인하면 볼 수 있습니다.</div>
+        </div>
+        <div className="tw-right">
+          <HomeStatsPanel />
+        </div>
+      </div>
       <FindIdModal opened={findOpen} onClose={() => setFindOpen(false)} />
     </GuestLayout>
   );
@@ -221,19 +248,21 @@ export function JoinPage() {
   if (done) {
     return (
       <GuestLayout>
-        <Alert color="teal" title="가입했습니다" role="status">
-          관리자가 승인하면 로그인할 수 있습니다.
-        </Alert>
-        <Button component={Link} to="/login">
-          로그인 화면으로
-        </Button>
+        <Stack maw={420} mx="auto">
+          <Alert color="teal" title="가입했습니다" role="status">
+            관리자가 승인하면 로그인할 수 있습니다.
+          </Alert>
+          <Button component={Link} to="/login">
+            로그인 화면으로
+          </Button>
+        </Stack>
       </GuestLayout>
     );
   }
 
   return (
     <GuestLayout>
-      <Paper withBorder p="lg" component="form" aria-label="가입" onSubmit={(e: FormEvent) => void submit(e)}>
+      <Paper withBorder p="lg" maw={420} mx="auto" component="form" aria-label="가입" onSubmit={(e: FormEvent) => void submit(e)}>
         <Stack>
           <Title order={2} size="h4">
             가입

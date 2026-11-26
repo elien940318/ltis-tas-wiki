@@ -7,6 +7,7 @@
 | 상태 | 완료 (2026-11-26) |
 | 선행 작업 | `42-admin-content-screens`, `45-admin-member-screens`, `29-react-foundation`(공통 레이아웃), `34-wiki-list-screens`(V6 메뉴 정리) |
 | 작성일 | 2026-11-26 |
+| 이후 변경 | `50-legacy-look-header`(헤더를 옛 파란 2단·말풍선 메뉴로, 기본 메뉴를 옛 이름·순서로 V11, 관리자 링크는 둘째 줄) |
 | 구현 기록 | `03_build/02_screen/46-admin-system-screens.md` |
 | 검증 기록 | `04_verify/02_screen/46-admin-system-screens.md` |
 

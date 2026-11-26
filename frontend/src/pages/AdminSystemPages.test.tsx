@@ -104,7 +104,10 @@ describe('헤더 메뉴·관리자 시스템 화면', () => {
     renderAt('/admin/access');
     const nav = await screen.findByRole('navigation', { name: '주 메뉴' });
     expect((await within(nav).findByRole('link', { name: '대시보드' })).getAttribute('href')).toBe('/dashboard');
-    expect(within(nav).getByRole('link', { name: '관리자' })).toBeTruthy();
+    // 50: 관리자 링크는 헤더 둘째 줄(사용자 메뉴)에. 로고는 대시보드
+    expect(within(screen.getByRole('navigation', { name: '사용자 메뉴' })).getByRole('link', { name: '관리자' })).toBeTruthy();
+    expect(within(nav).queryByRole('link', { name: '관리자' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'TAS Wiki' }).getAttribute('href')).toBe('/dashboard');
     await user.click(within(nav).getByRole('button', { name: '공간' }));
     const menu = await screen.findByRole('menu');
     expect(within(menu).getByRole('menuitem', { name: '전체 공간' }).getAttribute('href')).toBe('/spaces');
