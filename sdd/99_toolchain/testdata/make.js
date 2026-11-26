@@ -2,6 +2,8 @@
 // 화면과 같은 API로 만든다(위키 트리·태그·리비전·대시보드 수 같은 파생 데이터가 실제와 같게).
 // 공간 SPACES개(기본 20), 공간마다 위키 WIKIS개(기본 35, 그중 CHILDREN개는 하위 글) + 게시글 POSTS개(기본 15), 위키 댓글 COMMENTS개(기본 10).
 // 같은 SEED면 같은 내용이다. 이미 [시험] 공간이 있으면 멈춘다(FORCE=1이면 그래도 더 만든다).
+// 다양한 경우(cases.js: 여러 Mermaid, 긴 문서, 특수문자, 첨부·이미지)도 공간에 나눠 넣는다(CASES=0이면 뺌).
+// MODE=cases면 기본 데이터는 만들지 않고, 이미 있는 [시험] 공간에 다양한 경우만 더한다.
 const BASE = process.env.BASE || 'http://app:8080';
 const N = { spaces: +(process.env.SPACES || 20), wikis: +(process.env.WIKIS || 35), children: +(process.env.CHILDREN || 10),
   posts: +(process.env.POSTS || 15), comments: +(process.env.COMMENTS || 10) };
@@ -28,6 +30,15 @@ class Session {
     const me = await this.api('GET', '/api/me');
     if (!me.ok) throw new Error('로그인 실패 ' + this.id + ' ' + me.status);
     this.me = me.data; return this;
+  }
+  /** 첨부 올리기(POST /api/uploads, multipart). 결과는 { url, name, image, saveName } */
+  async upload(file) {
+    const form = new FormData();
+    form.append('file', new Blob([file.data()], { type: file.type }), file.name);
+    const res = await fetch(BASE + '/api/uploads', { method: 'POST', body: form, headers: { cookie: this.cookie(), 'X-XSRF-TOKEN': this.token(), accept: 'application/json' } });
+    this.keep(res);
+    const text = await res.text(); let json = null; try { json = JSON.parse(text); } catch (e) { /* 본문 없음 */ }
+    return { ok: res.ok, status: res.status, data: json && json.data, error: json && json.error, text };
   }
   async api(method, path, body) {
     const headers = { cookie: this.cookie(), accept: 'application/json' };
@@ -75,10 +86,21 @@ function body(space, title, n) {
   if (!admin) throw new Error('관리자 로그인이 필요합니다');
   const existing = await admin.api('GET', '/api/spaces?scope=all');
   const already = (existing.data || []).filter((s) => String(s.name || '').startsWith('[시험]')).length;
+  const count = { spaces: 0, wikis: 0, children: 0, posts: 0, comments: 0, cases: 0, uploads: 0, fail: 0 };
+  const fail = (what, r) => { count.fail++; console.log(`!! ${what} ${r.status} ${(r.error && r.error.message) || r.text.slice(0, 80)}`); };
+  const made = [];
+  if (process.env.MODE === 'cases') {
+    // 이미 있는 [시험] 공간에 다양한 경우만 더한다. 이름의 번호로 공개 범위를 안다(17·18 관리자만 수정, 19·20 관리자만 보기)
+    for (const s of (existing.data || []).filter((x) => String(x.name || '').startsWith('[시험]'))) {
+      const no = +(String(s.name).match(/\[시험\] (\d+)/) || [0, 0])[1];
+      made.push({ idx: s.spaceIdx, name: s.name, writers: no >= 17 ? [admin] : sessions, viewers: no >= 19 ? [admin] : sessions });
+    }
+    made.sort((a, b) => a.idx - b.idx);
+    await addCases(made, sessions, admin, count, fail);
+    report(count);
+  }
   if (already && process.env.FORCE !== '1') { console.log(`이미 [시험] 공간 ${already}개가 있어 멈춥니다(FORCE=1이면 더 만듦)`); process.exit(2); }
 
-  const count = { spaces: 0, wikis: 0, children: 0, posts: 0, comments: 0, fail: 0 };
-  const fail = (what, r) => { count.fail++; console.log(`!! ${what} ${r.status} ${(r.error && r.error.message) || r.text.slice(0, 80)}`); };
   for (let i = 0; i < N.spaces; i++) {
     const [theme, desc] = THEMES[i % THEMES.length];
     // 공개 범위: 0~15 모두 보기·수정, 16·17 모두 보기·관리자만 수정, 18·19 관리자만 보기
@@ -92,6 +114,7 @@ function body(space, title, n) {
     const spaceIdx = sp.data.spaceIdx;
     const writers = restrictedEdit || privateView ? [admin] : sessions;
     const viewers = privateView ? [admin] : sessions;
+    made.push({ idx: spaceIdx, name: form.name, writers, viewers });
     const tops = [];
     for (let w = 0; w < N.wikis; w++) {
       const child = w >= N.wikis - N.children && tops.length > 0;
@@ -114,6 +137,42 @@ function body(space, title, n) {
     }
     console.log(`     ${form.name}: 공간 ${spaceIdx}, 보기 ${form.viewPrivacy}·수정 ${form.editPrivacy}`);
   }
-  console.log(`합계 공간 ${count.spaces}, 위키 ${count.wikis}(하위 글 ${count.children}), 게시글 ${count.posts}, 댓글 ${count.comments}, 실패 ${count.fail}`);
-  process.exit(count.fail ? 1 : 0);
+  if (process.env.CASES !== '0') await addCases(made, sessions, admin, count, fail);
+  report(count);
 })().catch((e) => { console.error('!! ' + e.message); process.exit(1); });
+
+/** 다양한 경우(cases.js)를 공간에 차례로 나눠 넣는다. 첨부는 글쓴이가 올려야 붙일 수 있다 */
+async function addCases(spaces, sessions, admin, count, fail) {
+  const { wikiCases, postCases, commentCases } = require('./cases.js');
+  if (!spaces.length) return;
+  const caseWikis = [];
+  for (let k = 0; k < wikiCases.length; k++) {
+    const c = wikiCases[k], sp = spaces[k % spaces.length], author = sp.writers[k % sp.writers.length];
+    const up = [];
+    for (const f of c.files || []) {
+      const r = await author.upload(f);
+      if (!r.ok) { fail('첨부 ' + f.name, r); continue; }
+      count.uploads++; up.push({ url: r.data.url, name: f.name, image: r.data.image, saveName: r.data.saveName });
+    }
+    if ((c.files || []).length !== up.length) continue;
+    const r = await author.api('POST', `/api/spaces/${sp.idx}/wikis`, { title: c.title, markdown: c.markdown(up), tags: c.tags, uploads: up.map((u) => u.saveName) });
+    if (!r.ok) { fail('경우 위키 ' + c.title.slice(0, 40), r); continue; }
+    count.cases++; caseWikis.push({ idx: r.data.wikiIdx, sp });
+    console.log(`     경우 ${k + 1}: ${sp.name} ← ${c.title.slice(0, 50)}${up.length ? ' (첨부 ' + up.length + ')' : ''}`);
+  }
+  for (let k = 0; k < commentCases.length && k < caseWikis.length; k++) {
+    const w = caseWikis[k];
+    const r = await w.sp.viewers[k % w.sp.viewers.length].api('POST', `/api/wikis/${w.idx}/comments`, { text: commentCases[k] });
+    if (r.ok) count.comments++; else fail('경우 댓글', r);
+  }
+  for (let k = 0; k < postCases.length; k++) {
+    const sp = spaces[k % spaces.length];
+    const r = await sp.viewers[k % sp.viewers.length].api('POST', `/api/spaces/${sp.idx}/posts`, { title: postCases[k].title, text: postCases[k].text() });
+    if (r.ok) { count.posts++; count.cases++; } else fail('경우 게시글', r);
+  }
+}
+
+function report(count) {
+  console.log(`합계 공간 ${count.spaces}, 위키 ${count.wikis}(하위 글 ${count.children}), 게시글 ${count.posts}, 댓글 ${count.comments}, 다양한 경우 ${count.cases}(첨부 ${count.uploads}), 실패 ${count.fail}`);
+  process.exit(count.fail ? 1 : 0);
+}
