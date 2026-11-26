@@ -97,17 +97,6 @@ public class WikiDaoImpl extends AutowiredSqlSessionDaoSupport implements WikiDa
 	}
 
 
-	@Override
-	public int delWeWikiGraph(Integer weWikiIdx, int weWikiRevision, String weUseYn) throws Throwable {
-		Map<String, Object> mapper = Maps.newHashMap();
-		mapper.put("weWikiIdx", weWikiIdx);
-		mapper.put("weWikiRevision", weWikiRevision);
-		mapper.put("weUseYn", weUseYn);
-
-		int result = getSqlSession().update("WikiManage.delWeWikiGraph", mapper);
-		return result;
-	}
-
 
 	@Override
 	public int insertWikiLog(WeWikiLog wikiLog) throws Throwable {

@@ -22,7 +22,6 @@ import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WeWikiComment;
 import com.ltis.taswiki.web.domain.WeWikiFile;
-import com.ltis.taswiki.web.domain.WeWikiGraph;
 import com.ltis.taswiki.web.domain.WeWikiLink;
 import com.ltis.taswiki.web.domain.WeWikiNote;
 import com.ltis.taswiki.web.domain.WeWikiSummary;
@@ -139,12 +138,6 @@ public interface CommonService {
 	 */
 	public List<WeWikiSummary> getWeWikiSummaryList(Integer weWikiIdx, Integer weWikiRevision) throws Throwable;
 
-	/**
-	 * @param weWikiIdx
-	 * @return
-	 */
-	public WeWikiGraph getWeWikiGraph(Integer weWikiIdx, Integer weWikiRevision) throws Throwable;
-	
 	/**
 	 * @param weFile
 	 * @return

@@ -97,15 +97,6 @@
 	]]>
 	</update>
 
-	<update id="WikiManage.delWeWikiGraph" parameterType="java.util.HashMap">
-	<![CDATA[
-		UPDATE we_wiki_graph /* WikiManage.delWeWikiGraph - 기존 그래프들을 삭제한다. */
-		SET    we_use_yn =  #{weUseYn}
-	    WHERE  we_wiki_idx = #{weWikiIdx}
-	    AND    we_wiki_revision = #{weWikiRevision}
-	]]>
-	</update>
-
 	<update id="WikiManage.insertWeAgree" parameterType="weWikiAgree">
 	<![CDATA[
 		INSERT INTO WE_WIKI_AGREE ( we_user_idx,we_wiki_idx,we_view_date )

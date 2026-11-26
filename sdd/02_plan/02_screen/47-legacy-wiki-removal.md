@@ -7,6 +7,7 @@
 | 상태 | 완료 (2026-11-26) |
 | 선행 작업 | `31-markdown-wiki-screens`, `32-markdown-wiki-extras`, `33-glider-converter`(변환기), `34-wiki-list-screens` |
 | 작성일 | 2026-11-26 |
+| 이후 변경 | `52-drop-unused-tables`(남아 있던 차트 정리 쿼리와 `WE_WIKI_GRAPH` 삭제) |
 | 구현 기록 | `03_build/02_screen/47-legacy-wiki-removal.md` |
 | 검증 기록 | `04_verify/02_screen/47-legacy-wiki-removal.md` |
 

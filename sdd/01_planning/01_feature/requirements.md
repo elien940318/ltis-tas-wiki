@@ -47,7 +47,7 @@
 | R-019 | 프런트엔드를 React로 전환 | 아키텍처 | 🟠 | 사용자 | 완료 (2026-11-26. 7단계 완료, 9단계 완료: 9-1 위키 나머지 완료(34) → 9-2 공간 완료(35 공간 보기 → 36 공간 관리 → 37 commons-io 업로드 버그 수정(R-050) → 38 게시판) → 9-3 사용자 완료(39 대시보드 → 40 내 정보 → 41 로그인·가입) → 9-4 관리자 완료(42 기반·콘텐츠 → 45 회원·그룹 → 46 시스템·메뉴 기반 React 헤더. 43·44는 R-051) → 9-5 JSP 제거 완료(47 옛 위키 화면·파서 제거 → 48 JSP·SiteMesh·jQuery·오류 화면 → 49 실행형 WAR 유지·webapp 정리, 외장 Tomcat 배포 유지)) | 7, 9 | 화면 편집 보조 모드를 둘지 (사용자 반응을 보고) | `*/03_architecture/29-react-foundation.md`, `*/02_screen/34-wiki-list-screens.md`, `*/02_screen/35-space-view-screens.md`, `*/02_screen/36-space-manage-screens.md`, `*/02_screen/38-space-board-screens.md`, `*/02_screen/39-dashboard-screen.md`, `*/02_screen/40-my-info-screens.md`, `*/02_screen/41-login-join-screens.md`, `*/02_screen/42-admin-content-screens.md`, `*/02_screen/45-admin-member-screens.md`, `*/02_screen/46-admin-system-screens.md`, `*/02_screen/47-legacy-wiki-removal.md`, `*/02_screen/48-jsp-sitemesh-removal.md`, `*/03_architecture/49-war-webapp-cleanup.md` |
 | R-016 | 자체 위키 태그를 없애고 마크다운으로 위키 작성 | 기능 | 🟠 | 사용자 | 진행 (8단계 완료: 30 엔진·API, 31 화면, 32 첨부·템플릿·내보내기·하위 글·리비전, 33 변환기(R-017). 남은 것: 옛 태그 파서·JSP 편집기·옛 저장 경로 삭제(9단계)) | 8 | — (2026-11-25 내보내기의 Mermaid는 그림으로, 템플릿은 마크다운 템플릿 새로 결정) | `*/01_feature/30-markdown-engine.md` |
 | R-017 | 기존 위키 문서를 마크다운으로 변환 (다른 환경의 문서도) | 기능 | 🟠 | 사용자 | 완료 (2026-11-25, 변환기 `converter/`. 사내 데이터 변환은 구축 때 `report` → `convert`) | 8-1 | — (2026-11-25 기존 DB에 연결해 그 DB에서 변환, 첨부 주소 그대로, GRAPH는 Mermaid, 별도 Maven 모듈 jar 결정) | `*/01_feature/33-glider-converter.md` |
-| R-029 | MySQL 8 전환, 쓰지 않는 테이블 정리 | 운영 | 🟡 | 파생(R-021) | 확정 | 11 | — | — |
+| R-029 | MySQL 8 전환, 쓰지 않는 테이블 정리 | 운영 | 🟡 | 파생(R-021) | 진행 (쓰지 않는 테이블 13개 삭제 완료(52, 알림 관련은 남김), MySQL 8 전환은 나중에 검토) | 11 | MySQL 8 전환 시점·방식, `WE_USER_AUTH` 컬럼 | `*/04_data/52-drop-unused-tables.md` |
 | R-031 | Java 17 + Spring Boot 3 전환 검토 | 아키텍처 | 🟡 | 파생(R-015) | 접수 | 12 | 운영 전에 전환할지 | — |
 | R-032 | 클래스 이름(`Gliderwiki*`)·DB 이름(`glider`) 변경 | 품질 | 🟡 | 파생(R-012) | 접수 | — | 할지 여부와 새 이름 | — |
 
@@ -179,6 +179,7 @@
 - 2026-11-24 (R-018): 하드코딩돼 있던 자동 로그인 키(`gliderWikiUser`)는 환경 변수 `TASWIKI_REMEMBER_ME_KEY`(`RememberMeKey`)로 옮겼다. 옛 키는 git 이력에 남지만 서명에 회원별 저장 값이 들어가서 더는 쿠키를 만들 수 없다. 운영에서 이 키를 넘기는 방법(secret)은 여기서 정한다.
 
 **R-029 MySQL 8 전환** (파생)
+- **2026-11-26 사용자 결정(52)**: 쓰지 않는 테이블 중 **사용자 알림 관련(`WE_ALARM_INFO`·`WE_USER_ALARM`·`WE_META_INFO`, `WE_NOTI_CHECKED`)은 남기고 나머지 13개는 지운다**(V12, 원본 이력 백업 없음). 변환기의 `WE_GLIDER_BACKUP`은 남긴다. **MySQL 8 전환은 그 뒤에 생각한다.** `WE_USER_AUTH` 컬럼은 이번 범위가 아니라 남김.
 - 5.7은 2023-10에 지원이 끝났다. utf8mb4, 쓰지 않는 알림 테이블 3개와 `WE_NOTI_CHECKED` 제거.
 - 2026-11-23: R-033 뒤에 쓰지 않게 되는 `we_send_mail` 테이블도 지운다. `WE_USER_AUTH`(인증 코드) 컬럼은 R-034에서 계정 승인 방식을 정한 뒤 판단한다.
 - 2026-11-24 (R-034 뒤): 가입 계정은 관리자 승인(`WE_USER_AUTH_YN`)으로 활성화한다. `WE_USER_AUTH`(인증 코드)는 탈퇴 때 빈 값으로 바꾸는 것(`MemberManage.updateAwayUser`) 말고는 읽고 쓰는 곳이 없다 → 지울 대상에 넣는다(`WeUser.we_user_auth`, 메일용으로 남은 `MailSendUserVo`도 함께 확인).
@@ -349,3 +350,4 @@
 | 2026-11-26 | R-052 | 완료(50). 파란 2단 헤더·말풍선 펼침 메뉴, 메뉴 옛 이름·순서(V11, 관리자 계정 비교에서 옛 화면과 같음), 둘째 줄 닉네임·관리자·로그아웃, 로그인 옛 배치. 비교 도구 `99_toolchain/browser/look.sh` | `50-legacy-look-header` |
 | 2026-11-26 | R-020, R-028 | 10단계 시작 결정(사용자): JRE 11 + 실행형 WAR, WAR는 밖에서 빌드해 복사, 운영 compose는 앱만(DB는 밖), git 이력은 다시 쓰지 않고 무효화 기록. 상태 진행(51) | 사용자 |
 | 2026-11-26 | R-020, R-028 | 완료(51, 10단계). 운영 이미지 `docker/prod`(JRE 11 + 실행형 WAR, 루트 아님, 헬스 체크, `/data` 볼륨), `build.sh`(밖에서 빌드한 WAR 복사), 운영 compose(앱만), `ProdConfigCheck`·prod 프로필 필수 환경 변수, `we.active.key`·`activekey.txt` 삭제. 확인 도구 `99_toolchain/prod/smoke.sh` | `51-production-image` |
+| 2026-11-26 | R-029 | 결정(사용자): 알림 관련 테이블은 남기고 나머지 쓰지 않는 테이블은 삭제, MySQL 8 전환은 나중. 52 완료: V12로 13개 삭제(`we_send_mail`·`we_license`·`we_patch`·`we_banner`·`we_function`·`we_markup_tag`·`we_log`·`we_user_job`·`we_user_position`·`we_install_user`·`we_bbs_attachment`·`we_wiki_viewer`·`we_wiki_graph`), 쓰지 않는 엔티티 4개와 차트 정리 쿼리 삭제. 상태 진행(MySQL 8 남음) | `52-drop-unused-tables` |

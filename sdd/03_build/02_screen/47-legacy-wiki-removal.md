@@ -7,6 +7,7 @@
 | 계획 | `02_plan/02_screen/47-legacy-wiki-removal.md` |
 | 검증 | `04_verify/02_screen/47-legacy-wiki-removal.md` |
 | 날짜 | 2026-11-26 |
+| 이후 변경 | `52-drop-unused-tables`(남아 있던 차트 정리 쿼리와 `WE_WIKI_GRAPH` 삭제) |
 
 ## 결과 요약
 옛 JSP 위키 화면, 리비전 비교 화면, 옛 저장 경로, 옛 태그 파서(GLIDER)를 지웠다. 옛 주소는 모두 React 화면으로 이동한다.

@@ -83,15 +83,6 @@ public interface WikiDao {
 	public int updateWikiFile(Integer weWikiIdx, int weWikiRevision, String weUseYn) throws Throwable;
 	
 	/**
-	 * 위키 수정시 기존 그래프들을 제거한다.
-	 * @param weWikiIdx
-	 * @param weWikiRevision
-	 * @return
-	 * @throws Throwable
-	 */
-	public int delWeWikiGraph(Integer weWikiIdx, int weWikiRevision, String weUseYn) throws Throwable;
-
-	/**
 	 * @param wikiLog
 	 * @return
 	 */

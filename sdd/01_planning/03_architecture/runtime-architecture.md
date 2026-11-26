@@ -223,4 +223,4 @@
 ## 알려진 기술 부채
 - `<task:annotation-driven/>`이 없어서 `@Async`를 붙여도 동기로 실행된다. 지금은 `@Async`를 쓰는 코드가 없지만, 새로 쓸 때는 설정부터 추가해야 한다.
 - 로컬 DB 접속 기본값(`application.yml` 기본 프로필, 개발 compose)은 로컬 전용으로 저장소에 있다. 운영 `prod` 프로필은 쓰지 않는다(2026-11-26 51). git 이력의 옛 값(`we.active.key`·`activekey.txt`·옛 자동 로그인 키·원본 Gmail 비밀번호)은 모두 효력이 없어 이력을 다시 쓰지 않는다(사용자 결정, `production-image.md` "시크릿").
-- 쓰지 않는 알림 테이블 3개와 `WE_NOTI_CHECKED` 컬럼이 DDL과 DB에 남아 있다. (위키나 공간 정보가 없는 알림이 NOT NULL 제약 때문에 저장되지 않던 버그는 알림 코드를 제거하면서 사라졌다.)
+- 쓰지 않는 알림 테이블 3개(`WE_ALARM_INFO`·`WE_USER_ALARM`·`WE_META_INFO`)와 `WE_NOTI_CHECKED` 컬럼이 남아 있다(2026-11-26 52 사용자 결정으로 남김. 그 밖의 쓰지 않는 테이블 13개는 V12에서 지움). (위키나 공간 정보가 없는 알림이 NOT NULL 제약 때문에 저장되지 않던 버그는 알림 코드를 제거하면서 사라졌다.)

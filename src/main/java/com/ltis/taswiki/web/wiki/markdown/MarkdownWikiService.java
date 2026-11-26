@@ -156,7 +156,6 @@ public class MarkdownWikiService {
 		wikiDao.delWeWikiSummary(wikiIdx, revision, "N");
 		wikiDao.delWeWikiNote(wikiIdx, revision, "N");
 		wikiDao.delWeWikiTag(wikiIdx, revision, "N");
-		wikiDao.delWeWikiGraph(wikiIdx, revision, "N");
 		wikiDao.updateWikiFile(wikiIdx, next, "Y");
 		markdownFileService.attach(user, wikiIdx, next, uploads);
 

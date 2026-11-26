@@ -28,7 +28,6 @@ import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WeWikiComment;
 import com.ltis.taswiki.web.domain.WeWikiFile;
-import com.ltis.taswiki.web.domain.WeWikiGraph;
 import com.ltis.taswiki.web.domain.WeWikiLink;
 import com.ltis.taswiki.web.domain.WeWikiNote;
 import com.ltis.taswiki.web.domain.WeWikiSummary;
@@ -252,17 +251,6 @@ public class CommonServiceImpl implements CommonService {
 		domain.setWe_wiki_revision(weWikiRevision);
 
 		return entityService.getListEntityOrdered(domain, "WE_SUMMARY_IDX");
-	}
-
-	@Override
-	public WeWikiGraph getWeWikiGraph(Integer weWikiIdx, Integer weWikiRevision) throws Throwable {
-		// TODO Auto-generated method stub
-		WeWikiGraph domain = new WeWikiGraph();
-		domain.setWe_wiki_idx(weWikiIdx);
-		domain.setWe_wiki_revision(weWikiRevision);
-		domain.setWe_use_yn("Y");
-
-		return (WeWikiGraph) entityService.getRowEntity(domain);
 	}
 
 	@Override
