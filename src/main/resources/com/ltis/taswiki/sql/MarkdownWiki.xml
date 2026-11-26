@@ -7,11 +7,6 @@
 -->
 <mapper namespace="MarkdownWiki">
 
-	<!-- 위키 형식(GLIDER/MARKDOWN). 없는 위키는 null -->
-	<select id="MarkdownWiki.getFormat" parameterType="int" resultType="string">
-		SELECT WE_WIKI_FORMAT FROM WE_WIKI WHERE WE_WIKI_IDX = #{wikiIdx}
-	</select>
-
 	<!-- 화면용 조회(사용 중인 위키). 공간 이름·작성자 닉네임 -->
 	<select id="MarkdownWiki.getWiki" parameterType="int" resultType="java.util.HashMap">
 		SELECT w.WE_WIKI_IDX       AS wikiIdx
@@ -69,7 +64,8 @@
 		UPDATE WE_WIKI SET WE_WIKI_PARENT_IDX = WE_WIKI_IDX WHERE WE_WIKI_IDX = #{wikiIdx}
 	</update>
 
-	<!-- 수정: 리비전을 올린다(이전 본은 먼저 WikiManage.insertSelectedWikiBak으로 복사) -->
+	<!-- 수정: 리비전을 올린다(이전 본은 먼저 WikiManage.insertSelectedWikiBak으로 복사).
+	     47: 옛 형식(GLIDER) 문서도 저장하면 마크다운 문서가 된다(사용자 결정. 옛 본은 리비전 백업에 형식과 함께 남는다) -->
 	<update id="MarkdownWiki.updateWiki" parameterType="com.ltis.taswiki.web.domain.WeWiki">
 		UPDATE WE_WIKI
 		   SET WE_WIKI_TITLE    = #{we_wiki_title}
@@ -80,8 +76,8 @@
 		     , WE_USER_IP       = #{we_user_ip}
 		     , WE_UPD_USER      = #{we_upd_user}
 		     , WE_UPD_DATE      = NOW()
+		     , WE_WIKI_FORMAT   = 'MARKDOWN'
 		 WHERE WE_WIKI_IDX = #{we_wiki_idx}
-		   AND WE_WIKI_FORMAT = 'MARKDOWN'
 	</update>
 
 	<!-- 조회수 +1 (React 보기 화면이 열릴 때 한 번, 31) -->

@@ -20,7 +20,7 @@ import {
 import { useDebouncedValue, useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
-import { ApiError, navigation } from '../api/client';
+import { ApiError } from '../api/client';
 import {
   createTemplate,
   createWiki,
@@ -91,14 +91,8 @@ export function WikiEditPage() {
   const idx = Number(wikiIdx);
   const wiki = useWiki(idx);
 
-  useEffect(() => {
-    // 옛 형식 문서는 옛 편집기로(변환 전까지)
-    if (wiki.data?.format === 'GLIDER') navigation.assign(`/wiki/edit/${idx}`);
-  }, [wiki.data, idx]);
-
   if (wiki.isPending) return <Loader aria-label="불러오는 중" />;
   if (wiki.isError) return <QueryError error={wiki.error} onRetry={() => void wiki.refetch()} />;
-  if (wiki.data.format !== 'MARKDOWN') return <Loader aria-label="옛 편집기로 이동하는 중" />;
   if (!wiki.data.canEdit) {
     return (
       <Alert color="yellow" title="수정할 수 없습니다" role="alert">
@@ -107,7 +101,9 @@ export function WikiEditPage() {
       </Alert>
     );
   }
-  return (
+  // 47: 옛 형식(GLIDER) 문서는 원문을 편집기에 넣는다. 저장하면 마크다운 문서가 된다(사용자 결정)
+  const glider = wiki.data.format === 'GLIDER';
+  const form = (
     <WikiForm
       key={`${idx}-${wiki.data.revision}`}
       mode="edit"
@@ -115,8 +111,18 @@ export function WikiEditPage() {
       wikiIdx={idx}
       baseRevision={wiki.data.revision}
       spaceName={wiki.data.spaceName}
-      initial={{ title: wiki.data.title, markdown: wiki.data.markdown ?? '', tags: wiki.data.tags }}
+      initial={{ title: wiki.data.title, markdown: (glider ? wiki.data.source : wiki.data.markdown) ?? '', tags: wiki.data.tags }}
     />
+  );
+  if (!glider) return form;
+  return (
+    <Stack>
+      <Alert color="yellow" title="옛 형식 문서를 마크다운으로 바꿉니다" role="status">
+        원문을 그대로 편집기에 넣었습니다. 저장하면 마크다운 문서가 되고, 옛 본은 리비전 기록에 남습니다. 옛 태그 서식은 깨질 수 있으니 확인한 뒤
+        저장하세요.
+      </Alert>
+      {form}
+    </Stack>
   );
 }
 

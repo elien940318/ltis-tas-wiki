@@ -182,12 +182,24 @@ describe('위키 화면', () => {
     expect(calls.filter((c) => c.method === 'DELETE').map((c) => c.url)).toEqual(['/api/wikis/7?revision=3']);
   });
 
-  it('보기: 옛 형식 문서는 기존 화면으로 보낸다', async () => {
-    current = wiki({ format: 'GLIDER', html: undefined, markdown: undefined });
-    const assign = vi.spyOn(navigation, 'assign').mockImplementation(() => {});
+  it('보기: 옛 형식 문서는 변환 안내와 원문(글자)을 보여 준다(47)', async () => {
+    current = wiki({ format: 'GLIDER', html: undefined, markdown: undefined, source: '[b]굵게[/b] <script>alert(1)</script>' });
     renderAt('/wikis/7');
-    await waitFor(() => expect(assign).toHaveBeenCalledWith('/wiki/7'));
-    expect(calls.some((c) => c.url === '/api/wikis/7/views')).toBe(false);
+    expect(await screen.findByText('변환이 필요한 문서입니다')).toBeTruthy();
+    const source = screen.getByLabelText('옛 형식 원문');
+    expect(source.textContent).toBe('[b]굵게[/b] <script>alert(1)</script>');
+    expect(document.querySelector('script')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'HTML 저장' })).toBeNull();
+    expect(screen.getByRole('link', { name: '수정' })).toBeTruthy();
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/wikis/7/views')).toBe(true));
+  });
+
+  it('수정: 옛 형식 문서는 원문을 편집기에 넣고 마크다운으로 저장한다는 안내(47)', async () => {
+    current = wiki({ format: 'GLIDER', html: undefined, markdown: undefined, source: '[b]굵게[/b]' });
+    renderAt('/wikis/7/edit');
+    expect(await screen.findByText('옛 형식 문서를 마크다운으로 바꿉니다')).toBeTruthy();
+    const box = await screen.findByRole('textbox', { name: '본문(마크다운)' });
+    expect((box as HTMLTextAreaElement).value).toBe('[b]굵게[/b]');
   });
 
   it('수정: 원문을 고쳐 baseRevision과 함께 저장하고 보기로 간다', async () => {

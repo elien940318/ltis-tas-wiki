@@ -55,12 +55,6 @@ public class MarkdownWikiService {
 	@Resource(name = "markdownFileService")
 	private MarkdownFileService markdownFileService;
 
-	/** 위키 형식. 없는 위키는 null */
-	@Transactional(readOnly = true)
-	public String getFormat(int wikiIdx) {
-		return markdownWikiDao.getFormat(wikiIdx);
-	}
-
 	/** 화면용 조회 값(사용 중인 위키만). 없으면 null */
 	@Transactional(readOnly = true)
 	public Map<String, Object> getWiki(int wikiIdx) {
@@ -116,15 +110,15 @@ public class MarkdownWikiService {
 		return update(user, wikiIdx, draft, java.util.Collections.<String>emptyList(), baseRevision, ip);
 	}
 
-	/** 수정. uploads는 이번에 본문에 넣은 임시 첨부(새 리비전에 붙는다) */
+	/**
+	 * 수정. uploads는 이번에 본문에 넣은 임시 첨부(새 리비전에 붙는다).
+	 * 47: 옛 형식(GLIDER) 문서도 받는다. 저장하면 마크다운 문서가 되고 옛 본은 리비전 백업에 남는다(사용자 결정, 옛 태그 파서는 지웠다)
+	 */
 	public int update(MemberSessionVo user, int wikiIdx, WikiDraft draft, List<String> uploads, int baseRevision, String ip)
 			throws Throwable {
 		Map<String, Object> current = markdownWikiDao.lockWiki(wikiIdx);
 		if (current == null) {
 			throw ApiException.notFound("위키를 찾을 수 없습니다.");
-		}
-		if (!FORMAT_MARKDOWN.equals(current.get("format"))) {
-			throw ApiException.badRequest("마크다운 문서가 아닙니다. 기존 편집기로 수정하세요.");
 		}
 		if (isProtected(current.get("protect")) && !canEditProtected(user)) {
 			// 31: 옛 화면은 잠긴 문서의 수정을 화면 JS로만 막았다. 서버에서 막는다

@@ -5,12 +5,13 @@ D="$(dirname "$0")"; . "$D/lib.sh"
 MSYS_NO_PATHCONV=1 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < "$(cygpath -w "$1" 2>/dev/null || echo "$1")" 2>/dev/null
 MSYS_NO_PATHCONV=1 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < "$(cygpath -w "$D/setup.sql" 2>/dev/null || echo "$D/setup.sql")" 2>/dev/null
 for p in "owner user@taswiki.local" "viewer r043u3@taswiki.test" "editor r043u4@taswiki.test" "stranger r043u5@taswiki.test" "admin admin@taswiki.local"; do login $p; done
-pc $J/owner -o /dev/null -d 'we_space_idx=2&we_wiki_title=r043secret&we_wiki_text=secretbody&we_wiki_markup=secretbody&weTag=r043tag' $B/wiki/new
-W=$(q "select max(we_wiki_idx) from we_wiki where we_space_idx=2")
-pc $J/owner -o /dev/null -d "we_wiki_idx=$W&we_space_idx=2&we_ins_user=2&we_wiki_title=r043secret&we_wiki_text=secretbody2&we_wiki_markup=secretbody2&we_wiki_revision=1&weTag=r043tag&weEditText=r043" $B/wiki/edit
+# 47: 옛 위키 저장 경로는 지웠다. 시험 위키·리비전·댓글·템플릿·즐겨찾기는 API로 만든다
+pc $J/owner -o $J/body -H 'Content-Type: application/json' -d '{"title":"r043secret","markdown":"secretbody","tags":["r043tag"]}' $B/api/spaces/2/wikis
+W=$(sed -n 's/.*"wikiIdx":\([0-9]*\).*/\1/p' $J/body)
+pc $J/owner -o /dev/null -X PUT -H 'Content-Type: application/json' -d '{"title":"r043secret","markdown":"secretbody2","tags":["r043tag"],"editReason":"r043","baseRevision":1}' $B/api/wikis/$W
 pc $J/owner -o /dev/null -H 'Content-Type: application/json' -d '{"title":"r043secretpost","text":"secretpostbody"}' $B/api/spaces/2/posts   # 38: 게시판은 새 API
 BBS=$(q "select max(we_bbs_idx) from we_bbs where we_space_idx=2")
-pc $J/owner -o /dev/null -d "we_bbs_text=r043wcomment&we_ins_name=tester&noSpam=1&randomKey=1" $B/wiki/$W/insertComment
+pc $J/owner -o /dev/null -H 'Content-Type: application/json' -d '{"text":"r043wcomment"}' $B/api/wikis/$W/comments
 pc $J/owner -o /dev/null -H 'Content-Type: application/json' -d '{"text":"r043bcomment"}' $B/api/spaces/2/posts/$BBS/comments
 # 시험 데이터의 번호는 DB에 이미 있던 행 수에 따라 달라지므로 조회해서 read.sh·write.sh에 넘긴다(2026-11-24)
 WC=$(q "select max(we_wiki_comment_idx) from we_wiki_comment where we_wiki_idx=$W")
@@ -18,9 +19,9 @@ BC=$(q "select max(we_bbs_comment_idx) from we_bbs_comment where we_bbs_idx=$BBS
 SJ=$(q "select max(we_space_join_idx) from we_space_join where we_space_idx=2 and we_user_idx=5")
 WF=""   # 첨부는 아래에서 넣은 뒤 조회
 export W BBS WC BC SJ
-pc $J/owner -o /dev/null -d 'we_wiki_title=r043tpl&we_wiki_text=tplbody&we_wiki_markup=tplbody' $B/template/new/save
+pc $J/owner -o /dev/null -H 'Content-Type: application/json' -d '{"name":"r043tpl","markdown":"tplbody"}' $B/api/markdown/templates
 TPL=$(q "select max(we_template_idx) from we_template"); export TPL
-pc $J/owner -o /dev/null -d "spaceIdx=2&wikiIdx=$W" $B/wiki/addFavorite
+pc $J/owner -o /dev/null -X POST $B/api/wikis/$W/favorite
 # 즐겨찾기 뒤 권한을 잃은 경우: stranger(5)의 비공개 공간·위키 즐겨찾기를 직접 넣는다(화면으로는 권한이 없어 못 넣음).
 # 목록 실측의 /api/me/favorites에 이름·제목이 나오면 안 된다(2026-11-24 R-019 조사에서 발견, MemberManage.getMyFavorite*)
 q "insert into we_favorite (we_user_idx, we_favorite_type, we_space_idx, we_wiki_idx, we_use_yn, we_add_date) values (5,'SPACE',2,NULL,'Y',NOW()), (5,'WIKI',2,$W,'Y',NOW())"

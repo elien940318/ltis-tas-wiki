@@ -7,7 +7,7 @@
 | 계획 | `02_plan/01_feature/33-glider-converter.md` |
 | 검증 | `04_verify/01_feature/33-glider-converter.md` |
 | 날짜 | 2026-11-25 |
-| 이후 변경 | `34-wiki-list-screens`(`converter/check.sh`의 Flyway 확인을 최신 버전 5에서 V5 적용 여부로(V6 추가), 구축 때 변환 필수) |
+| 이후 변경 | `34-wiki-list-screens`(`converter/check.sh`의 Flyway 확인을 최신 버전 5에서 V5 적용 여부로(V6 추가), 구축 때 변환 필수), `47-legacy-wiki-removal`(앱의 옛 태그 파서 삭제. 변환 규칙의 기준이던 파서는 git 이력에만) |
 
 ## 결과 요약
 옛 위키 태그(`GLIDER`) 원문을 마크다운으로 바꾸는 실행 jar(`converter/`, 별도 Maven 모듈)를 만들었다. 사내 환경에서는 새 서비스를 기존 DB에 연결해 띄운 뒤(Flyway V2~V5) 그 DB에서 `report` → `convert` 한다. 원문은 `WE_GLIDER_BACKUP`(V5)에 남기고 `restore`로 되돌릴 수 있다. V5에서 본문 컬럼을 `MEDIUMTEXT`로 넓혀, 긴 본문이 오류 없이 잘리던 문제도 함께 고쳤다.

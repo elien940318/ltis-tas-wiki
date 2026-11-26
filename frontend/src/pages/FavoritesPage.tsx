@@ -60,7 +60,7 @@ export function FavoritesPage() {
   }));
   const wikis: Row[] = favorites.data.wikis.map((w) => ({
     key: `wiki-${w.wikiIdx}`,
-    href: `/wiki/${w.wikiIdx}`,
+    href: `/app/wikis/${w.wikiIdx}`,
     label: w.title,
     addedAt: w.addedAt,
     target: { type: 'WIKI', idx: w.wikiIdx, label: w.title },

@@ -34,6 +34,8 @@ export interface Wiki {
   tags: string[];
   /** 원문. HTML로 넣지 않는다(글자로만 다룬다) */
   markdown?: string;
+  /** 옛 형식(GLIDER) 문서의 원문(47). 글자로만 보여 주고, 수정하면 마크다운 편집기에 넣는다 */
+  source?: string;
   /** 서버가 새니타이즈한 HTML. 화면에 넣어도 되는 유일한 HTML(MarkdownView) */
   html?: string;
   headings?: Heading[];

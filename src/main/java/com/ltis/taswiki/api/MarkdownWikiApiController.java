@@ -113,6 +113,9 @@ public class MarkdownWikiApiController {
 			data.put("html", rendered.getHtml());
 			data.put("headings", headings(rendered));
 			data.put("mermaidCount", rendered.getMermaidCount());
+		} else {
+			// 47: 옛 형식(GLIDER) 문서는 원문만 낸다(화면이 글자로 보여 주고, 수정하면 마크다운 문서가 된다). HTML은 만들지 않는다
+			data.put("source", row.get("markdown"));
 		}
 		return ApiResponses.ok(data);
 	}

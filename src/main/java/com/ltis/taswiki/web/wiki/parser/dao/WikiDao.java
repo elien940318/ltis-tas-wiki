@@ -24,12 +24,6 @@ import com.ltis.taswiki.web.domain.WeWikiLog;
 public interface WikiDao {
 
 	/**
-	 * @param weFileIdx
-	 * @return
-	 */
-	public int delWeWikiFile(Integer weFileIdx) throws Throwable;
-
-	/**
 	 * 위키 수정시 원본 위키를 백업 테이블에 저장한다. 
 	 * @param wikiBak
 	 * @return
@@ -102,18 +96,6 @@ public interface WikiDao {
 	 * @return
 	 */
 	public int insertWikiLog(WeWikiLog wikiLog) throws Throwable;
-
-	/**
-	 * @param temp
-	 * @return
-	 */
-	public List<WeTemplate> getWeTemplateList(WeTemplate temp) throws Throwable;
-	
-	/**
-	 * @param temp
-	 * @return
-	 */
-	public List<WeTemplate> getWeTemplateIdx(WeTemplate temp) throws Throwable;
 
 	
 }

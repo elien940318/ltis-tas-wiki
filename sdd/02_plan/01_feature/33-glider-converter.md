@@ -9,7 +9,7 @@
 | 작성일 | 2026-11-25 |
 | 구현 기록 | `03_build/01_feature/33-glider-converter.md` |
 | 검증 기록 | `04_verify/01_feature/33-glider-converter.md` |
-| 이후 변경 | `34-wiki-list-screens`(`converter/check.sh`의 Flyway 확인을 최신 버전 5에서 V5 적용 여부로(V6 추가), 구축 때 변환 필수) |
+| 이후 변경 | `34-wiki-list-screens`(`converter/check.sh`의 Flyway 확인을 최신 버전 5에서 V5 적용 여부로(V6 추가), 구축 때 변환 필수), `47-legacy-wiki-removal`(앱의 옛 태그 파서 삭제. 변환 규칙의 기준이던 파서는 git 이력에만) |
 
 ## 사용자 결정 (2026-11-25)
 - **변환 방식**: 사내 환경에 새 서비스를 띄우고 **기존에 쓰던 DB에 그대로 연결**한 뒤, 그 DB 안에서 변환한다. 기존 DB는 Flyway 기준선(`baseline-on-migrate`, 버전 1)으로 표시되고 V2~V5가 적용되므로, 변환기는 **이 시스템 스키마(V5 이상)의 DB 하나만** 다룬다

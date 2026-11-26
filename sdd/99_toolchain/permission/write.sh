@@ -6,9 +6,8 @@ t(){ role=$1; expect=$2; label=$3; shift 3; c=$(pc $J/$role -o $J/body -w '%{htt
 echo "== 조회 권한 (공감·즐겨찾기·댓글·게시글)"
 t stranger 403 "공감 API" -X POST $B/api/wikis/$W/agree
 t viewer   200 "공감 API" -X POST $B/api/wikis/$W/agree
-t stranger 403 "위키 즐겨찾기(위장)" -d "spaceIdx=1&wikiIdx=$W" $B/wiki/addFavorite
-t stranger 403 "위키 댓글 쓰기" -d "we_bbs_text=x&noSpam=1&randomKey=1" $B/wiki/$W/insertComment
-t viewer   302 "위키 댓글 쓰기" -d "we_bbs_text=r043viewercomment&we_ins_name=v&noSpam=1&randomKey=1" $B/wiki/$W/insertComment
+# 47: 옛 위키 저장 경로(댓글·즐겨찾기·작성·수정·하위 글·첨부 삭제·되돌리기·템플릿)는 지웠다. 권한은 아래 마크다운 위키 API 절에서 본다
+for p in "/wiki/addFavorite" "/wiki/$W/insertComment" "/wiki/$W/updateComment" "/wiki/$W/deleteComment" "/wiki/new" "/wiki/edit" "/wiki/sub/$W" "/wiki/removeFile" "/wiki/replace/$W/2/1" "/wiki/fileUpload" "/wiki/imageUpload" "/wiki/htmlDownload" "/wikiPreviewTag" "/template/new/save" "/template/delete/$TPL"; do t editor 404 "옛 저장 경로(지움) $p" -X POST $B$p; done
 # 38: 게시판은 새 API(/api/spaces/{공간}/posts…). 글쓰기도 조회 권한(사용자 결정), 작성자 번호·이름은 세션
 JH='Content-Type: application/json'
 t stranger 403 "게시글 쓰기 API" -H "$JH" -d '{"title":"x","text":"x"}' $B/api/spaces/2/posts
@@ -32,21 +31,7 @@ t viewer   200 "자기 글 삭제 API" -X DELETE $B/api/spaces/2/posts/$VP
 t viewer   404 "지운 글 보기 API" $B/api/spaces/2/posts/$VP
 q "select concat('38 댓글 작성자=', we_ins_user, ' 이름=', we_ins_name) from we_bbs_comment where we_bbs_text='r043viewerbcomment'"
 q "select concat('38 글 ', we_bbs_idx, ' 조회수=', we_hit_count, ' / 지운 글 ', (select concat(we_use_yn, ' 본문=', we_bbs_text, ' 수정자=', we_upd_user) from we_bbs where we_bbs_idx=$VP)) from we_bbs where we_bbs_idx=$BBS"
-t viewer   403 "남의 위키 댓글 수정" -d "weWikiCommentIdx=$WC&weBbsText=hacked" $B/wiki/$W/updateComment
-t viewer   403 "남의 위키 댓글 삭제(회원 번호 위장)" -d "weWikiCommentIdx=$WC&weUserIdx=3" $B/wiki/$W/deleteComment
-t owner    200 "자기 위키 댓글 수정" -d "weWikiCommentIdx=$WC&weBbsText=r043edited" $B/wiki/$W/updateComment
 echo "== 수정 권한 (위키)"
-t stranger 403 "위키 작성" -d "we_space_idx=2&we_wiki_title=x&we_wiki_text=x&we_wiki_markup=x&weTag=" $B/wiki/new
-t viewer   403 "위키 작성" -d "we_space_idx=2&we_wiki_title=x&we_wiki_text=x&we_wiki_markup=x&weTag=" $B/wiki/new
-t editor   200 "위키 작성" -d "we_space_idx=2&we_wiki_title=r043editorwiki&we_wiki_text=x&we_wiki_markup=x&weTag=" $B/wiki/new
-t viewer   403 "위키 수정(공개 공간 번호로 위장)" -d "we_wiki_idx=$W&we_space_idx=1&we_ins_user=2&we_wiki_title=hacked&we_wiki_text=hacked&we_wiki_markup=hacked&we_wiki_revision=2&weTag=&weEditText=x" $B/wiki/edit
-t stranger 403 "하위 위키(위장)" -d "we_wiki_parent_idx=$W&we_space_idx=1&we_wiki_title=x&we_wiki_text=x&we_wiki_markup=x&weTag=" $B/wiki/sub/$W
-t stranger 403 "첨부 삭제" -d "chkType=1&weFileIdx=$WF" $B/wiki/removeFile
-t viewer   403 "첨부 삭제" -d "chkType=1&weFileIdx=$WF" $B/wiki/removeFile
-t viewer   403 "리비전 되돌리기" -X POST $B/wiki/replace/$W/2/1
-t editor   200 "위키 수정(위장, 공간은 그대로여야 함)" -d "we_wiki_idx=$W&we_space_idx=1&we_ins_user=2&we_wiki_title=r043secret&we_wiki_text=byeditor&we_wiki_markup=byeditor&we_wiki_revision=2&weTag=&weEditText=r043" $B/wiki/edit
-t editor   200 "첨부 삭제" -d "chkType=1&weFileIdx=$WF" $B/wiki/removeFile
-t editor   302 "리비전 되돌리기" -X POST $B/wiki/replace/$W/3/1
 echo "== 마크다운 위키 API (2026-11-25 R-016)"
 JH='Content-Type: application/json'
 t stranger 403 "마크다운 작성 API" -H "$JH" -d '{"title":"x","markdown":"x"}' $B/api/spaces/2/wikis
@@ -59,8 +44,6 @@ t viewer   403 "마크다운 수정 API" -X PUT -H "$JH" -d '{"title":"hacked","
 t stranger 403 "마크다운 수정 API" -X PUT -H "$JH" -d '{"title":"hacked","markdown":"hacked","baseRevision":1}' $B/api/wikis/$MW
 t editor   200 "마크다운 수정 API" -X PUT -H "$JH" -d '{"title":"r016md2","markdown":"edited","baseRevision":1}' $B/api/wikis/$MW
 t editor   409 "마크다운 수정 API(옛 리비전)" -X PUT -H "$JH" -d '{"title":"r016md3","markdown":"late","baseRevision":1}' $B/api/wikis/$MW
-t editor   302 "옛 편집기로 마크다운 문서 열기(보기로 보냄)" $B/wiki/edit/$MW
-t editor   200 "옛 편집기로 마크다운 문서 저장(FAIL)" -d "we_wiki_idx=$MW&we_space_idx=2&we_wiki_title=old&we_wiki_text=old&we_wiki_markup=old&we_wiki_revision=2&weTag=&weEditText=x" $B/wiki/edit
 echo "== 위키 보기 화면 API (2026-11-25 31: 댓글·즐겨찾기·조회수·잠금)"
 t editor   200 "댓글 쓰기 API" -H "$JH" -d '{"text":"r016editorcomment"}' $B/api/wikis/$MW/comments
 MC=$(q "select max(we_wiki_comment_idx) from we_wiki_comment where we_wiki_idx=${MW:-0}")
@@ -153,8 +136,8 @@ q "select concat('36 초대 ', we_space_join_idx, ' 공간=', we_space_idx, ' �
 q "delete from we_space_join where we_space_join_idx=$IJ; update we_space_join set we_user_idx=5 where we_space_join_idx=$SJ"
 t owner    200 "공간 설정 API(원래대로 구성원 공개)" -X PUT -H "$JH" --data-binary @$(cygpath -m $J/s2.json) $B/api/spaces/2
 echo "== 템플릿"
-t stranger 403 "남의 템플릿 삭제" -X POST $B/template/delete/$TPL
-t owner    200 "자기 템플릿 삭제" -X POST $B/template/delete/$TPL
+t stranger 403 "남의 템플릿 삭제 API" -X DELETE $B/api/markdown/templates/$TPL
+t owner    200 "자기 템플릿 삭제 API" -X DELETE $B/api/markdown/templates/$TPL
 # 45: /common/download(엑셀 양식 내려받기)는 엑셀 일괄 등록과 함께 지웠다. 45 절에서 404를 확인한다
 echo "== 40 내 정보 API (회원 번호는 세션, 옛 /user/updateUserProfile은 폼의 회원 번호로 남의 프로필을 고칠 수 있었다)"
 OWNERNICK=$(q "select we_user_nick from we_user where we_user_idx=2")
@@ -335,6 +318,22 @@ for ip in 203.0.113.7 2001:db8:0:0:0:0:0:1; do t admin 200 "정리: 차단 풀�
 t admin    302 "옛 메뉴 관리 /admin/menu (→ /app/admin/menus)" $B/admin/menu
 t admin    302 "옛 접근 제어 /admin/filter (→ /app/admin/access)" $B/admin/filter
 t admin    404 "옛 접근 제어 등록 /admin/filter/create(지움)" -X POST -d "targetIp=203.0.113.8" $B/admin/filter/create
+echo "== 47 옛 형식(GLIDER) 문서: 원문만(HTML 없음), 수정하면 마크다운 문서(옛 본은 리비전 백업), 옛 주소는 React로 이동"
+pc $J/editor -o $J/body -H "$JH" -d '{"title":"r047glider","markdown":"x","tags":["r047tag"]}' $B/api/spaces/2/wikis
+G=$(sed -n 's/.*"wikiIdx":\([0-9]*\).*/\1/p' $J/body)
+q "update we_wiki set we_wiki_format='GLIDER', we_wiki_text='[b]r047bold[/b] <script>alert(1)</script>', we_wiki_markup='' where we_wiki_idx=$G"
+echo "     옛 형식 문서 $G (SQL로 형식을 GLIDER로)"
+t stranger 403 "옛 형식 문서 보기 API(볼 수 없는 공간)" $B/api/wikis/$G
+t viewer   200 "옛 형식 문서 보기 API" $B/api/wikis/$G
+echo "     응답: $(grep -o '"format":"[A-Z]*"\|"source":"[^"]*"' $J/body | tr '\n' ' ') html 칸: $(grep -c '"html"' $J/body), markdown 칸: $(grep -c '"markdown"' $J/body)"
+t viewer   403 "옛 형식 문서 수정 API(볼 권한만)" -X PUT -H "$JH" -d '{"title":"hacked","markdown":"hacked","baseRevision":1}' $B/api/wikis/$G
+t editor   409 "옛 형식 문서 수정 API(옛 리비전)" -X PUT -H "$JH" -d '{"title":"r047glider","markdown":"late","baseRevision":0}' $B/api/wikis/$G
+t editor   200 "옛 형식 문서 수정 API(마크다운으로 저장)" -X PUT -H "$JH" -d '{"title":"r047glider","markdown":"**r047bold**","tags":["r047tag"],"baseRevision":1}' $B/api/wikis/$G
+t viewer   200 "바뀐 문서 보기 API" $B/api/wikis/$G
+echo "     응답: $(grep -o '"format":"[A-Z]*"\|"revision":[0-9]*\|"source"' $J/body | tr '\n' ' ') html: $(grep -o '"html":"[^"]*"' $J/body)"
+q "select concat('47 문서 형식=', w.we_wiki_format, ' 리비전=', w.we_wiki_revision, ' 원문=', w.we_wiki_text, ' / 백업(리비전 1) 형식=', (select b.we_wiki_format from we_wiki_bak b where b.we_wiki_idx=w.we_wiki_idx and b.we_wiki_revision=1 order by b.we_bak_idx desc limit 1), ' 원문=', (select b.we_wiki_text from we_wiki_bak b where b.we_wiki_idx=w.we_wiki_idx and b.we_wiki_revision=1 order by b.we_bak_idx desc limit 1)) from we_wiki w where w.we_wiki_idx=$G"
+t editor   400 "옛 형식 리비전 되돌리기 API(그대로 400)" -H "$JH" -d '{"baseRevision":2}' $B/api/wikis/$G/revisions/1/restore
+for p in "/wiki/$G" "/wiki/edit/$G" "/wiki/engine/$G" "/wiki/new/2" "/wiki/new/2/$G" "/template/list"; do echo "     옛 주소 $p → $(pc $J/viewer -o /dev/null -w '%{http_code} %{redirect_url}' $B$p | sed "s#$B##")"; done
 echo "== DB 확인"
 q "select concat('위키', we_wiki_idx, ' 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision) from we_wiki where we_wiki_idx=$W"
 q "select concat('댓글', we_wiki_comment_idx, '=', we_bbs_text, ' 사용=', we_use_yn) from we_wiki_comment where we_wiki_comment_idx=${MC:-0}"

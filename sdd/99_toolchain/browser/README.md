@@ -28,6 +28,7 @@ bash sdd/99_toolchain/browser/run.sh admin        # 관리자 첫 화면·콘텐
 bash sdd/99_toolchain/browser/run.sh wikidelete   # 본인 위키 삭제(43, 2026-11-26 R-051): 회원이 내 글·하위 글(API), 관리자 글엔 삭제 버튼 없음, 내 글 삭제 → 하위 글 안내 확인 창 → 공간 메인(트리에 하위 글만), 지운 글 보기 404, 관리자 "삭제된 위키"에 지운 사람·시각. V7 뒤 시드에서 실행
 bash sdd/99_toolchain/browser/run.sh members      # 관리자 회원·그룹(45, 2026-11-26 R-019 9-4): /admin/user → 찾기 → 관리 창 포인트 저장 → /admin/group → 그룹 만들기 창 → 회원 넣기·빼기 → 그룹 지우기(기본 그룹엔 지우기 없음). 시드에서 실행. rest의 승인·account의 비밀번호 초기화도 React 회원 화면으로 바뀜
 bash sdd/99_toolchain/browser/run.sh system       # 헤더 메뉴·메뉴 관리·접근 제어(46, 2026-11-26 R-019 9-4): 헤더 공간 펼침 → 전체 공간(화면 안 이동), /admin/menu → 위키 하위 메뉴 만들기 → 헤더에서 이동 → 숨기기(헤더에서 빠짐) → 지우기·하위가 있으면 400, 일반 회원 헤더에 등급 3 메뉴·관리자 링크 없음. V9 뒤 시드에서 실행. main의 접근 제어는 React 화면
+bash sdd/99_toolchain/browser/run.sh legacy GWIKI=<번호>   # 옛 형식 문서(47, 2026-11-26 R-019 9-5): /wiki/{번호} → React 보기의 변환 안내·원문(글자), 수정 → 원문이 편집기에·안내 → 저장하면 마크다운 문서, /wiki/engine → React 리비전(옛 형식 표시). GWIKI는 API로 만든 위키를 SQL로 GLIDER로 바꾼 번호(시드에는 옛 형식 문서가 없다). 47부터 main은 API로 위키를 만들어 옛 수정 주소 이동만, rest는 옛 리비전 비교 주소 이동만 본다(옛 위키 화면 삭제)
 bash sdd/99_toolchain/browser/run.sh myinfo       # 내 정보(40, 2026-11-25 R-019 9-3): 관리자가 구성원 공개 공간을 만들어 회원을 초대·인맥 추가(API) → 회원 /user/profile → React 프로필, 닉네임 저장·헤더 반영, 사진 올리기, /user/myspace → 초대 수락 → 공간 보기, /user/connection → 나도 추가·삭제, /user/action → 내 위키, 닉네임 되돌리기
 
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql

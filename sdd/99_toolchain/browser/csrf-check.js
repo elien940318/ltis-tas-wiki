@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -140,39 +140,17 @@ async function legacyJs(page) {
     await step('로그인 (폼 + jQuery submit)', () => login(page, 'admin@taswiki.local'));
     // 2026-11-25(R-016 31)부터 새 문서는 React 작성 화면(마크다운)이다. 옛 편집기는 옛 형식 문서의 수정에 남으므로,
     // 옛 형식 문서를 옛 저장 주소로 하나 만들고(화면 AJAX) 첨부 업로드·저장은 옛 편집기의 수정 화면에서 확인한다
-    await step('옛 형식 위키 만들기 (옛 저장 주소 POST /wiki/new, AJAX)', async () => {
-      await legacyJs(page); // 41: 옛 첫 화면(JSP)도 React로 옮겨 옛 스크립트를 넣은 React 화면에서 보낸다
-      const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/wiki/new',
-        data: { we_space_idx: 1, we_wiki_title: 'r026 csrf 확인', we_wiki_text: 'r026 본문입니다', we_wiki_markup: 'r026', weTag: '' },
-        complete: x => ok(x.status + ' ' + x.responseText.slice(0, 120)) })));
-      console.log('     wiki/new: ' + res);
+    // 47: 옛 위키 화면·저장 경로는 지웠다(React 위키는 markdown 단계). rest 단계가 찾는 위키(제목 r026)는 API로 만든다
+    await step('위키 만들기(API) → 옛 수정 주소 /wiki/edit/{번호} → React 수정 화면', async () => {
+      const res = await page.request.post(B + '/api/spaces/1/wikis', {
+        headers: { 'X-XSRF-TOKEN': (await ctx.cookies()).find(c => c.name === 'XSRF-TOKEN').value },
+        data: { title: 'r026 위키', markdown: 'r026 본문', tags: [] } });
+      const idx = (await res.json()).data.wikiIdx;
+      await page.goto(B + '/wiki/edit/' + idx);
+      await page.waitForURL('**/app/wikis/' + idx + '/edit');
+      await page.getByRole('textbox', { name: '본문(마크다운)' }).waitFor();
+      console.log('     POST ' + res.status() + ', 이동 ' + page.url().replace(B, ''));
     });
-    let legacyWiki = '';
-    await step('옛 편집기(수정 화면): 첨부 업로드 (jquery.form XHR multipart)', async () => {
-      // 2026-11-25(34): /wiki/list/{공간}을 지워 내 위키 API로 번호를 찾는다
-      const mine = await (await page.request.get(B + '/api/me/wikis')).json();
-      legacyWiki = String(mine.data.find(w => w.title === 'r026 csrf 확인').wikiIdx);
-      await page.goto(B + '/wiki/edit/' + legacyWiki);
-      await page.fill('#wikiEditor', 'r026 본문입니다(첨부)');
-      const [res] = await Promise.all([waitRes(page, '/wiki/fileUpload'), page.setInputFiles('#file', PNG)]);
-      console.log('     위키 ' + legacyWiki + ' fileUpload: ' + res.status());
-      await page.waitForSelector('[id^=display_items_]');
-      // 41: 34의 "JSP 하단에 원본 홍보 링크 없음"을 옛 첫 화면 대신 이 JSP 공통 레이아웃 화면에서 본다
-      const html = await page.content();
-      const found = ['gliderwiki.org', 'GLiDER', '기술지원 및 교육', '라이센스 정책', 'OpenSource Team'].filter(w => html.includes(w));
-      if (found.length) throw new Error('홍보 문구: ' + found.join(', '));
-      console.log('     JSP 하단 링크 ' + JSON.stringify(await page.locator('footer a').allTextContents()));
-    });
-    await step('옛 편집기(수정 화면): 저장 (AJAX)', async () => {
-      await page.fill('#weEditText', 'r026 첨부');
-      await page.click('#saveWiki');
-      const [res] = await Promise.all([waitRes(page, '/wiki/edit'), okBtn(page)]);
-      console.log('     wiki/edit: ' + (await res.text()).slice(0, 160));
-    });
-    // 2026-11-25(40): 옛 프로필 화면의 사진 업로드(XHR 두 번)는 React로 옮겨 myinfo 단계에서 본다
-    // 2026-11-25(38): 옛 게시판 글쓰기 폼(/space/1/board/form)은 React로 옮겨 board 단계에서 본다
-    // 2026-11-25(34): 옛 템플릿 화면(/template, /template/list)은 React로 옮겨 lists 단계에서 본다
-    // 40: 옛 인맥 화면(/user/connection)은 React로 옮겼다. JSP 레이아웃의 인맥추가 메뉴가 쓰는 POST /user/addfriend를 jQuery로 보낸다
     await step('인맥 추가 (JSP 레이아웃 메뉴의 POST /user/addfriend, jQuery)', async () => {
       await legacyJs(page);
       const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/user/addfriend', data: { arrayCheckId: '2' },
@@ -219,35 +197,12 @@ async function legacyJs(page) {
     const wiki = process.env.WIKI, newUser = process.env.NEWUSER;
     track(page, 'admin');
     await step('로그인', () => login(page, 'admin@taswiki.local'));
-    await step('첨부 삭제 (GET → POST, 수정 화면)', async () => {
-      await page.goto(B + '/wiki/edit/' + wiki);
-      await page.locator('a[href^="javascript:removeFile"]').first().click();
-      const [res] = await Promise.all([waitRes(page, '/wiki/removeFile'), okBtn(page)]);
-      console.log('     removeFile: ' + res.status() + ' ' + (await res.text()).slice(0, 80));
-    });
-    await step('위키 수정 저장 (AJAX)', async () => {
-      await page.goto(B + '/wiki/edit/' + wiki);
-      await page.fill('#wikiEditor', 'r026 본문 수정');
-      await page.fill('#weEditText', 'r026 수정');
-      await page.click('#saveWiki');
-      const [res] = await Promise.all([waitRes(page, '/wiki/edit'), okBtn(page)]);
-      console.log('     wiki/edit: ' + (await res.text()).slice(0, 120));
-    });
-    await step('위키 댓글 (form:form, confirm 뒤 jQuery submit)', async () => {
-      await page.goto(B + '/wiki/' + wiki);
-      await page.fill('#we_bbs_text', 'r026 댓글');
-      if (await page.locator('#noSpam').count()) await page.fill('#noSpam', await page.inputValue('#randomKey'));
-      await page.click('#commentInsert');
-      await Promise.all([waitRes(page, '/insertComment'), okBtn(page)]);
-      await page.waitForLoadState();
-    });
-    await step('리비전 되돌리기 ($.form.get → $.form.post)', async () => {
-      // 지금 리비전과 리비전 1을 비교한 화면에서 되돌린다(지금 리비전은 앞 단계 수에 따라 달라서 조회한다, 2026-11-25)
-      const rev = (await (await page.request.get(B + '/api/wikis/' + wiki)).json()).data.revision;
-      console.log('     지금 리비전 ' + rev);
-      await page.goto(B + '/wiki/diff/' + wiki + '/' + rev + '/1');
-      await page.click('#replace');
-      await Promise.all([page.waitForURL('**/wiki/engine/' + wiki, { timeout: 15000 }), okBtn(page)]);
+    // 47: 옛 위키 첨부 삭제·수정·댓글·되돌리기 화면은 지웠다(React는 markdown 단계)
+    await step('옛 리비전 비교 주소 /wiki/diff/… → React 리비전 기록', async () => {
+      await page.goto(B + '/wiki/diff/' + wiki + '/2/1');
+      await page.waitForURL('**/app/wikis/' + wiki + '/revisions');
+      await page.getByRole('table').first().waitFor();
+      console.log('     이동 ' + page.url().replace(B, ''));
     });
     await step('관리자: 가입 승인 (45: React 회원 화면, 승인 대기 → 관리 창 승인 버튼, fetch POST)', async () => {
       await page.goto(B + '/admin/user');
@@ -1179,6 +1134,46 @@ async function legacyJs(page) {
       await page.getByRole('button', { name: 'r045 그룹' }).waitFor({ state: 'detached' });
       const base = await page.getByRole('row').filter({ hasText: '기본그룹' }).getByRole('button', { name: '지우기' }).count();
       console.log('     DELETE ' + res.status() + ', 기본 그룹 지우기 버튼 ' + base);
+    });
+  }
+
+  if (phase === 'legacy') {
+    // 47 (2026-11-26, R-016·R-019 9-5): 옛 형식(GLIDER) 문서는 안내·원문, 수정하면 마크다운 문서(사용자 결정). GWIKI = SQL로 형식을 GLIDER로 바꾼 위키 번호
+    const g = process.env.GWIKI;
+    track(page, 'admin');
+    await step('로그인 → 옛 주소 /wiki/{번호} → React 보기: 변환 안내·원문(글자), HTML 저장 버튼 없음', async () => {
+      await login(page, 'admin@taswiki.local');
+      await page.goto(B + '/wiki/' + g);
+      await page.waitForURL('**/app/wikis/' + g);
+      await page.getByText('변환이 필요한 문서입니다').waitFor();
+      const source = await page.getByLabel('옛 형식 원문').textContent();
+      const html = await page.getByRole('button', { name: 'HTML 저장' }).count();
+      const script = await page.evaluate(() => document.querySelectorAll('article script, [aria-label="옛 형식 원문"] script').length);
+      console.log('     원문 ' + JSON.stringify(source) + ', HTML 저장 버튼 ' + html + ', 원문 안 script 요소 ' + script);
+      if (!source.includes('[b]') || html !== 0 || script !== 0) throw new Error('옛 형식 문서 표시가 다름');
+    });
+    await step('수정 → 원문이 편집기에, 안내 → 저장(fetch PUT) → 마크다운 문서로 보기', async () => {
+      await page.getByRole('link', { name: '수정' }).click();
+      await page.waitForURL('**/app/wikis/' + g + '/edit');
+      await page.getByText('옛 형식 문서를 마크다운으로 바꿉니다').waitFor();
+      const box = page.getByRole('textbox', { name: '본문(마크다운)' });
+      await page.locator('.cm-content').getByText('[b]r047[/b]').waitFor();
+      const before = await page.locator('.cm-content').innerText();
+      await box.click();
+      await box.fill('**r047 굵게**');
+      const [res] = await Promise.all([waitRes(page, '/api/wikis/' + g), page.getByRole('button', { name: '저장' }).click()]);
+      await page.waitForURL('**/app/wikis/' + g);
+      await page.locator('strong', { hasText: 'r047 굵게' }).waitFor();
+      const notice = await page.getByText('변환이 필요한 문서입니다').count();
+      const format = (await (await page.request.get(B + '/api/wikis/' + g)).json()).data.format;
+      console.log('     편집기 원문 ' + JSON.stringify(before) + ', PUT ' + res.status() + ', 형식 ' + format + ', 안내 ' + notice);
+      if (format !== 'MARKDOWN' || notice !== 0) throw new Error('마크다운 문서가 되지 않음');
+    });
+    await step('리비전 기록: 옛 형식 리비전 표시(React)', async () => {
+      await page.goto(B + '/wiki/engine/' + g);
+      await page.waitForURL('**/app/wikis/' + g + '/revisions');
+      await page.getByText('옛 형식').first().waitFor();
+      console.log('     이동 ' + page.url().replace(B, ''));
     });
   }
 

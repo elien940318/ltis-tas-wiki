@@ -9,15 +9,21 @@ rowp(){ label=$1; shift; out=""; for r in stranger viewer editor owner admin; do
 row "공간 정보 API /api/spaces/2 (조회)" $B/api/spaces/2
 row "위키 트리 API /api/spaces/2/wiki-tree (조회)" $B/api/spaces/2/wiki-tree
 row "옛 공간 메인 /space/main/2 (이동 302)" $B/space/main/2
-row "위키 보기 /wiki/W (조회)" $B/wiki/$W
-row "위키 PDF 화면 /wiki/pdf/W (조회)" $B/wiki/pdf/$W
-row "전체 화면 /wiki/fullscreen/W (조회)" $B/wiki/fullscreen/$W
-row "리비전 목록 /wiki/engine/W (조회)" $B/wiki/engine/$W
-row "리비전 비교 /wiki/diff/W/2/1 (조회)" $B/wiki/diff/$W/2/1
-row "댓글 조회 /wiki/W/getComment (조회)" "$B/wiki/$W/getComment?weWikiCommentIdx=$WC&weUserIdx=2"
-row "첨부 내려받기 /wiki/download (조회)" "$B/wiki/download?we_file_idx=$WF"
-row "PDF 내보내기 /wiki/export/pdf/W (조회)" $B/wiki/export/pdf/$W
-row "PDF 내보내기 /exp/pdf/W (조회)" $B/exp/pdf/$W
+# 47: 옛 위키 화면은 지웠다. 위키는 API로 보고, 옛 주소는 권한 검사 없이 React로 이동(302)한다
+row "위키 보기 API /api/wikis/W (조회)" $B/api/wikis/$W
+row "리비전 목록 API /api/wikis/W/revisions (조회)" $B/api/wikis/$W/revisions
+row "리비전 보기 API /api/wikis/W/revisions/1 (조회)" $B/api/wikis/$W/revisions/1
+row "댓글 목록 API /api/wikis/W/comments (조회)" $B/api/wikis/$W/comments
+row "첨부 목록 API /api/wikis/W/files (조회)" $B/api/wikis/$W/files
+row "옛 위키 보기 /wiki/W (이동 302)" $B/wiki/$W
+row "옛 PDF 화면 /wiki/pdf/W (이동 302)" $B/wiki/pdf/$W
+row "옛 전체 화면 /wiki/fullscreen/W (이동 302)" $B/wiki/fullscreen/$W
+row "옛 리비전 목록 /wiki/engine/W (이동 302)" $B/wiki/engine/$W
+row "옛 리비전 비교 /wiki/diff/W/2/1 (이동 302)" $B/wiki/diff/$W/2/1
+row "옛 댓글 조회 /wiki/W/getComment (지움 404)" "$B/wiki/$W/getComment?weWikiCommentIdx=$WC&weUserIdx=2"
+row "옛 첨부 내려받기 /wiki/download (지움 404)" "$B/wiki/download?we_file_idx=$WF"
+row "옛 PDF 내보내기 /wiki/export/pdf/W (지움 404)" $B/wiki/export/pdf/$W
+row "옛 PDF 내보내기 /exp/pdf/W (지움 404)" $B/exp/pdf/$W
 row "대시보드 API /api/dashboard (로그인, 목록은 걸러짐)" $B/api/dashboard
 row "대시보드 목록 API /api/dashboard/notices (로그인)" $B/api/dashboard/notices
 row "대시보드 목록 API 모르는 구간 (400)" $B/api/dashboard/x
@@ -31,10 +37,10 @@ row "게시글 API 다른 공간 경로 /api/spaces/1/posts/BBS (404)" $B/api/sp
 row "게시판 댓글 API …/posts/BBS/comments (조회)" $B/api/spaces/2/posts/$BBS/comments
 row "옛 게시판 /space/2/board (이동 302)" $B/space/2/board
 row "옛 게시글 /space/2/board/BBS (이동 302)" $B/space/2/board/$BBS
-row "위키 작성 화면 /wiki/new/2 (수정)" $B/wiki/new/2
-row "에디터 /wiki/editor/2 (수정)" $B/wiki/editor/2
-row "하위 위키 화면 /wiki/new/2/W (수정)" $B/wiki/new/2/$W
-row "위키 수정 화면 /wiki/edit/W (수정)" $B/wiki/edit/$W
+row "옛 위키 작성 화면 /wiki/new/2 (이동 302)" $B/wiki/new/2
+row "옛 에디터 /wiki/editor/2 (이동 302)" $B/wiki/editor/2
+row "옛 하위 위키 화면 /wiki/new/2/W (이동 302)" $B/wiki/new/2/$W
+row "옛 위키 수정 화면 /wiki/edit/W (이동 302)" $B/wiki/edit/$W
 row "공간 설정 API /api/spaces/2/settings (관리)" $B/api/spaces/2/settings
 row "가입 관리 API /api/spaces/2/joins (관리)" $B/api/spaces/2/joins
 row "옛 공간 설정 /space/2/form (이동 302)" $B/space/2/form

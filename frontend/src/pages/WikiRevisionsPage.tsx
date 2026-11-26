@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Alert, Anchor, Badge, Button, Group, Loader, Modal, Paper, Radio, Stack, Table, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
-import { ApiError, navigation } from '../api/client';
+import { ApiError } from '../api/client';
 import { type Revision, restoreRevision, useRevision, useRevisions, useWiki } from '../api/wiki';
 import { QueryError } from '../components/QueryError';
 import { MarkdownView } from '../markdown/MarkdownView';
 import { diffStats, lineDiff } from '../markdown/lineDiff';
 
-// 리비전 기록 (R-016 8단계, 32. 전에는 JSP /wiki/engine/{번호}). 옛 형식 문서는 JSP 화면으로 보낸다.
+// 리비전 기록 (R-016 8단계, 32. 전에는 JSP /wiki/engine/{번호}). 47: 옛 형식 문서도 이 화면(옛 형식 리비전은 보기·되돌리기 없음).
 // 두 리비전의 원문을 줄 단위로 비교하고, 마크다운 리비전은 보기·되돌리기(새 리비전으로)를 할 수 있다.
 // 원문은 글자로만 출력한다. HTML은 서버가 새니타이즈한 리비전 html을 MarkdownView로만 넣는다.
 
@@ -23,11 +23,6 @@ export function WikiRevisionsPage() {
   const wiki = useWiki(idx);
   const revisions = useRevisions(idx);
 
-  useEffect(() => {
-    if (wiki.data?.format === 'GLIDER') navigation.assign(`/wiki/engine/${idx}`);
-  }, [wiki.data, idx]);
-
-  if (wiki.data?.format === 'GLIDER') return <Loader aria-label="기존 화면으로 이동하는 중" />;
   if (wiki.isPending || revisions.isPending) return <Loader aria-label="불러오는 중" />;
   if (wiki.isError) return <QueryError error={wiki.error} onRetry={() => void wiki.refetch()} />;
   if (revisions.isError) return <QueryError error={revisions.error} onRetry={() => void revisions.refetch()} />;

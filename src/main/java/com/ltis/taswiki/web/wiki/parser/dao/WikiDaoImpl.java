@@ -30,11 +30,6 @@ public class WikiDaoImpl extends AutowiredSqlSessionDaoSupport implements WikiDa
 
 	
 	
-	@Override
-	public int delWeWikiFile(Integer weFileIdx) throws Throwable {
-		return getSqlSession().update("WikiManage.delWeWikiFile", weFileIdx);
-	}
-
 
 	@Override
 	public int insertSelectedWikiBak(WeWikiBak wikiBak) throws Throwable {
@@ -121,16 +116,6 @@ public class WikiDaoImpl extends AutowiredSqlSessionDaoSupport implements WikiDa
 	}
 
 
-	@Override
-	public List<WeTemplate> getWeTemplateList(WeTemplate temp) throws Throwable {
-		return getSqlSession().selectList("WikiManage.getWeTemplateList", temp);
-	}
-
-	
-	@Override
-	public List<WeTemplate> getWeTemplateIdx(WeTemplate temp) throws Throwable {
-		return getSqlSession().selectList("WikiManage.getWeTemplateIdx", temp);
-	}
 	
 
 

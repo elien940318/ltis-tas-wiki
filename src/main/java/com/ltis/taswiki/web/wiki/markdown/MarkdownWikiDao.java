@@ -13,10 +13,6 @@ import com.ltis.taswiki.web.domain.WeWiki;
 @Repository("markdownWikiDao")
 public class MarkdownWikiDao extends AutowiredSqlSessionDaoSupport {
 
-	public String getFormat(int wikiIdx) {
-		return getSqlSession().selectOne("MarkdownWiki.getFormat", wikiIdx);
-	}
-
 	public Map<String, Object> getWiki(int wikiIdx) {
 		return getSqlSession().selectOne("MarkdownWiki.getWiki", wikiIdx);
 	}

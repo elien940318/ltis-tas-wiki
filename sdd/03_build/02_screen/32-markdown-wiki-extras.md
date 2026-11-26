@@ -7,7 +7,7 @@
 | 계획 | `02_plan/02_screen/32-markdown-wiki-extras.md` |
 | 검증 | `04_verify/02_screen/32-markdown-wiki-extras.md` |
 | 날짜 | 2026-11-25 |
-| 이후 변경 | `34-wiki-list-screens`(옛 템플릿 목록·보기·작성 화면을 React `/app/templates`로 바꾸고 JSP 삭제, 템플릿 목록 API에 `createdAt`, `markdown/api.sh`의 옛 템플릿 목록 확인을 이동 확인으로) |
+| 이후 변경 | `34-wiki-list-screens`(옛 템플릿 목록·보기·작성 화면을 React `/app/templates`로 바꾸고 JSP 삭제, 템플릿 목록 API에 `createdAt`, `markdown/api.sh`의 옛 템플릿 목록 확인을 이동 확인으로), `47-legacy-wiki-removal`(옛 리비전·내보내기·템플릿 경로 삭제, 옛 주소는 React로 이동) |
 
 ## 결과 요약
 마크다운 문서에 첨부·이미지 올리기(툴바·끌어 놓기·붙여 넣기), 마크다운 템플릿, HTML 저장(Mermaid SVG·이미지 포함)·인쇄 PDF·전체 화면, 하위 글, 리비전 기록(원문 줄 비교·보기·되돌리기)을 넣었다. 본문의 첨부 주소는 저장 이름 하나(`/api/files/{saveName}`)라 서버가 원문을 고치지 않는다. 옛 하위 글·리비전 주소는 마크다운 문서면 React 화면으로 간다.

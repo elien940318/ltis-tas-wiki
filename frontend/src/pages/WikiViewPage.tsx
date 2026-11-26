@@ -5,6 +5,7 @@ import {
   Anchor,
   Badge,
   Button,
+  Code,
   Divider,
   Grid,
   Group,
@@ -40,7 +41,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { MarkdownView, scrollToHeading } from '../markdown/MarkdownView';
 import { downloadWikiHtml } from '../markdown/exportHtml';
 
-// 위키 보기 (R-016 8단계, 31. 전에는 JSP /wiki/{번호}). 옛 형식(GLIDER) 문서는 JSP 보기로 보낸다.
+// 위키 보기 (R-016 8단계, 31. 전에는 JSP /wiki/{번호}).
+// 47: 옛 형식(GLIDER) 문서는 "변환이 필요한 문서" 안내와 원문(글자)을 보여 준다. 수정하면 마크다운 문서가 된다(사용자 결정).
 // 본문은 서버가 새니타이즈한 html만 MarkdownView로 넣는다. 그 밖의 값(제목·태그·댓글)은 React가 글자로 출력한다.
 // 32: 하위 글 쓰기, 리비전 기록(React), 인쇄·PDF(브라우저 인쇄), HTML 저장(화면에 그린 본문), 전체 화면, 첨부 목록.
 
@@ -55,9 +57,7 @@ export function WikiViewPage() {
   const counted = useRef(false);
 
   useEffect(() => {
-    if (wiki.data?.format === 'GLIDER') {
-      navigation.assign(`/wiki/${idx}`);
-    } else if (wiki.data?.format === 'MARKDOWN' && !counted.current) {
+    if (wiki.data && !counted.current) {
       counted.current = true;
       void recordView(idx).catch(() => undefined);
     }
@@ -65,7 +65,6 @@ export function WikiViewPage() {
 
   if (wiki.isPending) return <Loader aria-label="불러오는 중" />;
   if (wiki.isError) return <QueryError error={wiki.error} onRetry={() => void wiki.refetch()} />;
-  if (wiki.data.format !== 'MARKDOWN') return <Loader aria-label="기존 화면으로 이동하는 중" />;
   return <WikiArticle wiki={wiki.data} onChanged={() => void wiki.refetch()} />;
 }
 
@@ -76,6 +75,7 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
   const [confirm, setConfirm] = useState<'delete' | 'report' | null>(null);
   const [exporting, setExporting] = useState(false);
   const headings = wiki.headings ?? [];
+  const glider = wiki.format === 'GLIDER';
 
   /** 화면에 그린 본문(Mermaid SVG 포함)으로 HTML 파일을 만든다(32, 사용자 결정: 그림으로) */
   const exportHtml = async () => {
@@ -190,12 +190,16 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
         <Button size="xs" variant="default" title="브라우저 인쇄에서 'PDF로 저장'을 고르면 PDF가 됩니다" onClick={() => window.print()}>
           인쇄·PDF
         </Button>
-        <Button size="xs" variant="default" loading={exporting} onClick={() => void exportHtml()}>
-          HTML 저장
-        </Button>
-        <Button size="xs" variant="default" onClick={() => void articleRef.current?.requestFullscreen?.()}>
-          전체 화면
-        </Button>
+        {!glider && (
+          <>
+            <Button size="xs" variant="default" loading={exporting} onClick={() => void exportHtml()}>
+              HTML 저장
+            </Button>
+            <Button size="xs" variant="default" onClick={() => void articleRef.current?.requestFullscreen?.()}>
+              전체 화면
+            </Button>
+          </>
+        )}
         {wiki.canManage && !wiki.locked && (
           // 잠금 API는 잠그기만 한다(푸는 기능은 옛 화면에도 없음)
           <Button size="xs" variant="default" onClick={() => void act(async () => (await lockWiki(wiki.wikiIdx)).message, true)}>
@@ -213,9 +217,7 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
       <Grid gap="lg">
         <Grid.Col span={{ base: 12, md: headings.length > 1 ? 9 : 12 }}>
           <div ref={articleRef} className="wiki-fullscreen">
-            <div ref={bodyRef}>
-              <MarkdownView html={wiki.html ?? ''} />
-            </div>
+            <div ref={bodyRef}>{glider ? <GliderSource wiki={wiki} /> : <MarkdownView html={wiki.html ?? ''} />}</div>
           </div>
         </Grid.Col>
         {headings.length > 1 && (
@@ -341,4 +343,19 @@ function Attachments({ wikiIdx, canEdit }: { wikiIdx: number; canEdit: boolean }
 
 function Comments({ wikiIdx }: { wikiIdx: number }) {
   return <CommentThread className="no-print" comments={useComments(wikiIdx)} actions={useCommentMutations(wikiIdx)} />;
+}
+
+/** 옛 형식(GLIDER) 문서: 변환 안내와 원문(글자로만, 47). 옛 태그 파서는 지웠다 */
+function GliderSource({ wiki }: { wiki: Wiki }) {
+  return (
+    <Stack gap="sm">
+      <Alert color="yellow" title="변환이 필요한 문서입니다" role="status">
+        옛 형식(GLIDER)으로 저장된 문서라 서식 없이 원문을 보여 줍니다. 관리자가 문서 변환기를 실행하면 마크다운 문서로 바뀝니다.
+        {wiki.canEdit && ' 지금 수정하면 원문을 마크다운 편집기에서 고쳐 마크다운 문서로 저장합니다(옛 서식은 깨질 수 있습니다).'}
+      </Alert>
+      <Code block aria-label="옛 형식 원문" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+        {wiki.source ?? ''}
+      </Code>
+    </Stack>
+  );
 }
