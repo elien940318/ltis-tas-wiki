@@ -103,22 +103,6 @@
 		and   <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
 	</select>
 
-	<!-- 나를 추가한 인맥을 조회한다. -->
-	<select id="MemberManage.getConnectionToMe" parameterType="memberSessionVo" resultType="addFriendVo">
-		select /* MemberManage.getConnectionToMe - 내가 추가한 인맥을 조회한다 */
-		       a.we_user_idx			as weUserIdx
-		     , a.we_target_user_idx		as weTargetUserIdx
-		     , b.we_user_nick			as weUserNick
-		     , DATE_FORMAT(a.we_add_date,  '%Y-%m-%d %H:%i:%s') as weAddDate
-		     , a.we_use_yn				as weUseYn
-		from we_add_friend a, we_user b, we_profile c
-		where a.we_user_idx = b.we_user_idx
-		and   b.we_user_idx = c.we_user_idx
-		and   a.we_use_yn = 'Y'
-		and   c.we_away_yn = 'N'
-		and   a.we_target_user_idx = #{weUserIdx}
-	</select>
-
 
 	<!-- 회원 정보를 리셋한다. (탈퇴) -->
 	<update id="MemberManage.updateAwayUser" parameterType="Integer">

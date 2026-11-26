@@ -7,6 +7,7 @@
 | 상태 | 완료 (2026-11-25) |
 | 선행 작업 | `39-dashboard-screen`, `36-space-manage-screens`(초대 수락 API·회원 고르기), `27-bcrypt-account`(비밀번호 강제 변경) |
 | 작성일 | 2026-11-25 |
+| 이후 변경 | `48-jsp-sitemesh-removal`(JSP 레이아웃이 쓰던 `POST /user/addfriend` 삭제) |
 | 구현 기록 | `03_build/02_screen/40-my-info-screens.md` |
 | 검증 기록 | `04_verify/02_screen/40-my-info-screens.md` |
 

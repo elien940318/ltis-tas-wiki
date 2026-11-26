@@ -60,24 +60,6 @@
 
 	<beans:bean	class="org.springframework.web.servlet.mvc.SimpleControllerHandlerAdapter"></beans:bean>
 
-	<!-- Ajax View Resolver -->
-	<beans:bean id="ajaxViewResolver"
-		class="com.ltis.taswiki.framework.util.ajax.AjaxViewResolver">
-		<beans:property name="ajaxView">
-			<beans:bean class="com.ltis.taswiki.framework.util.ajax.AjaxView"></beans:bean>
-		</beans:property>
-		<beans:property name="ajaxPrefix" value="ajax_"></beans:property>
-	</beans:bean>
-
-	<!-- JSon View Resolver -->
-	<beans:bean id="jsonViewResolver"
-		class="com.ltis.taswiki.framework.util.ajax.JsonViewResolver">
-		<beans:property name="jsonView">
-			<beans:bean class="com.ltis.taswiki.framework.util.ajax.JsonView"></beans:bean>
-		</beans:property>
-		<beans:property name="jsonPrefix" value="json_"></beans:property>
-	</beans:bean>
-
 	<!-- useSuffixPatternMatch: Spring 3.0처럼 /x 매핑이 /x.* 도 받는다(5.3 기본값은 false) -->
 	<beans:bean
 		class="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping">
@@ -86,30 +68,12 @@
 	</beans:bean>
 		
 
-	<!-- Resolves views selected for rendering by @Controllers to .jsp resources in the /WEB-INF/views directory -->
-	<beans:bean
-		class="org.springframework.web.servlet.view.InternalResourceViewResolver">
-		<beans:property name="prefix" value="/WEB-INF/views/" />
-		<beans:property name="suffix" value=".jsp" />
-		<beans:property name="contentType" value="text/html;charset=UTF-8" />
-	</beans:bean>
+	<!-- 48: 뷰 리졸버가 없다. 컨트롤러는 JSON(@ResponseBody)·이동(redirect:)·직접 쓰기(React 시작 파일, 오류 화면)만 한다 -->
 
 
-	<!-- Exception Resolver -->
+	<!-- Exception Resolver: /api/**는 JSON, 화면 요청은 sendError로 오류 화면(/error, ErrorPageController)에 맡긴다(48) -->
 	<beans:bean id="exceptionResolver"
 		class="com.ltis.taswiki.framework.exception.GliderwikiHandlerExceptionResolver">
-		<beans:property name="viewList">
-			<beans:list>
-				<beans:bean class="com.ltis.taswiki.framework.exception.GliderwikiHandlerExceptionView" p:prefix="/error" p:viewName="/space">
-					<beans:property name="uriPatterns">
-						<beans:list>
-							<beans:value>^/space(.*)</beans:value>
-						</beans:list>
-					</beans:property>
-				</beans:bean>
-				<beans:bean class="com.ltis.taswiki.framework.exception.GliderwikiHandlerExceptionView" p:prefix="/error" p:defaultView="true" />
-			</beans:list>
-		</beans:property>
 		<beans:property name="messageSourceAccessor" ref="messageSourceAccessor" />
 	</beans:bean>
 
@@ -125,14 +89,9 @@
 
 	<!-- Interceptor 설정 -->
 	<!-- R-030 (5단계): 업로드 파일(/resource/real/**, /resource/temp/**)은 데이터 폴더에서 내려준다(TasWikiWebConfig.uploadResourceHandlerMapping) -->
-	<!-- 그 밖의 정적 파일(JS·CSS·이미지, 엑셀 양식)과 JSP는 내장 Tomcat의 기본 서블릿이 WAR에서 내려준다 -->
-	<mvc:default-servlet-handler />
+	<!-- 48: WAR의 정적 파일(옛 화면 JS·CSS)과 JSP를 지워 기본 서블릿(mvc:default-servlet-handler)을 쓰지 않는다. 없는 주소는 DispatcherServlet이 404 -->
 
 	<mvc:interceptors>
-		<beans:bean id="globalRequestAttributesInterceptor" class="com.ltis.taswiki.web.system.interceptor.GlobalRequestAttributesInterceptor">
-			<beans:property name="sessionService" ref="sessionService" />
-			<beans:property name="commonService" ref="commonService" />
-		</beans:bean>
 		<!-- R-034 (2026-11-24): 관리자가 비밀번호를 초기화한 회원은 바꾸기 전까지 /user/password 외에는 쓸 수 없다 -->
 		<beans:bean id="passwordChangeRequiredInterceptor" class="com.ltis.taswiki.web.system.interceptor.PasswordChangeRequiredInterceptor" />
 	</mvc:interceptors>

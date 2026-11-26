@@ -6,6 +6,7 @@
 | 계획 | `02_plan/09_security/19-xss-minimum.md` |
 | 검증 | `04_verify/09_security/19-xss-minimum.md` |
 | 구현일 | 2026-11-23 |
+| 이후 변경 | `48-jsp-sitemesh-removal`(JSP·`gf:js`·`wiki.js`의 이스케이프 도우미 삭제, 화면은 React) |
 
 ## 공통 도우미
 | 파일 | 내용 |

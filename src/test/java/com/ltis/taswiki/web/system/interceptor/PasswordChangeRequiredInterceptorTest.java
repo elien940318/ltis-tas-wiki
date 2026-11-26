@@ -16,7 +16,7 @@ import com.ltis.taswiki.web.system.security.GliderwikiUserDetails;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
- * R-034: 관리자가 비밀번호를 초기화한 회원은 바꾸기 전까지 /user/password·/menu/** 외에는 쓸 수 없다.
+ * R-034: 관리자가 비밀번호를 초기화한 회원은 바꾸기 전까지 /user/password·오류 화면 외에는 쓸 수 없다.
  */
 public class PasswordChangeRequiredInterceptorTest {
 
@@ -67,10 +67,10 @@ public class PasswordChangeRequiredInterceptorTest {
 	}
 
 	@Test
-	public void 변경_화면과_그_화면이_부르는_API_레이아웃_조각은_허용() throws Exception {
+	public void 변경_화면과_그_화면이_부르는_API_오류_화면은_허용() throws Exception {
 		login("Y");
 		for (String[] ok : new String[][] { { "GET", "/app/my/password" }, { "GET", "/app/assets/index-abc.js" }, { "GET", "/api/me" },
-				{ "POST", "/api/me/password" }, { "GET", "/user/password" }, { "GET", "/menu/headerMenu" } }) {
+				{ "POST", "/api/me/password" }, { "GET", "/user/password" }, { "POST", "/error" } }) {
 			assertTrue(ok[0] + " " + ok[1], interceptor.preHandle(new MockHttpServletRequest(ok[0], ok[1]), new MockHttpServletResponse(), null));
 		}
 	}
@@ -79,7 +79,7 @@ public class PasswordChangeRequiredInterceptorTest {
 	public void 변경_중에는_다른_내_정보_API와_화면도_막힌다() throws Exception {
 		login("Y");
 		for (String[] no : new String[][] { { "GET", "/api/me/profile" }, { "POST", "/api/me/away" }, { "GET", "/app/my/profile" },
-				{ "POST", "/user/password" }, { "GET", "/api/me/password" }, { "GET", "/app/dashboard" } }) {
+				{ "POST", "/user/password" }, { "GET", "/api/me/password" }, { "GET", "/app/dashboard" }, { "GET", "/menu/headerMenu" } }) {
 			assertFalse(no[0] + " " + no[1], interceptor.preHandle(new MockHttpServletRequest(no[0], no[1]), new MockHttpServletResponse(), null));
 		}
 	}

@@ -47,14 +47,22 @@ async function login(page, id, pw = 'taswiki1234', to = '**/app/dashboard') {
   await Promise.all([page.waitForURL(to, { timeout: 15000 }), loginButton(page).click()]);
 }
 const atLogin = u => String(u).replace(B, '').startsWith('/app/login');
-// 41: 일반 회원이 여는 JSP 공통 레이아웃 화면이 옛 형식 위키 화면뿐이라, 옛 화면 AJAX(jQuery + wiki.js의 CSRF 처리)는
-// 로그인한 React 화면에 옛 스크립트 두 개를 넣어서 보낸다(JSP 레이아웃과 같은 파일·순서)
-async function legacyJs(page) {
-  await page.goto(B + '/app/dashboard');
-  await page.waitForURL('**/app/dashboard');
-  await page.addScriptTag({ url: '/resource/libs/jquery/jquery-1.7.2.js' });
-  await page.addScriptTag({ url: '/resource/glider/common/wiki.js' });
+// 48: 옛 화면 스크립트(jQuery·wiki.js)는 지웠다. 화면 밖에서 보내는 요청은 React 클라이언트(client.ts)와 같게
+// 보낼 때마다 쿠키 XSRF-TOKEN을 읽어 헤더 X-XSRF-TOKEN에 넣는다. React 화면(대시보드)을 연 채로 보낸다
+async function appFetch(page, method, url, body) {
+  if (!page.url().includes('/app/')) {
+    await page.goto(B + '/app/dashboard');
+    await page.waitForURL('**/app/dashboard');
+  }
+  return page.evaluate(async ([method, url, body]) => {
+    const m = document.cookie.split('; ').find(p => p.startsWith('XSRF-TOKEN='));
+    const headers = { 'Content-Type': 'application/json' };
+    if (m) headers['X-XSRF-TOKEN'] = decodeURIComponent(m.substring(11));
+    const r = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    return r.status + ' ' + (await r.text()).slice(0, 80);
+  }, [method, url, body]);
 }
+const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XSRF-TOKEN') || {}).value;
 
 (async () => {
   const browser = await chromium.launch();
@@ -137,7 +145,7 @@ async function legacyJs(page) {
 
   if (phase === 'main') {
     track(page, 'admin');
-    await step('로그인 (폼 + jQuery submit)', () => login(page, 'admin@taswiki.local'));
+    await step('로그인 (React 로그인 화면 → 서버 폼 처리)', () => login(page, 'admin@taswiki.local'));
     // 2026-11-25(R-016 31)부터 새 문서는 React 작성 화면(마크다운)이다. 옛 편집기는 옛 형식 문서의 수정에 남으므로,
     // 옛 형식 문서를 옛 저장 주소로 하나 만들고(화면 AJAX) 첨부 업로드·저장은 옛 편집기의 수정 화면에서 확인한다
     // 47: 옛 위키 화면·저장 경로는 지웠다(React 위키는 markdown 단계). rest 단계가 찾는 위키(제목 r026)는 API로 만든다
@@ -151,11 +159,9 @@ async function legacyJs(page) {
       await page.getByRole('textbox', { name: '본문(마크다운)' }).waitFor();
       console.log('     POST ' + res.status() + ', 이동 ' + page.url().replace(B, ''));
     });
-    await step('인맥 추가 (JSP 레이아웃 메뉴의 POST /user/addfriend, jQuery)', async () => {
-      await legacyJs(page);
-      const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/user/addfriend', data: { arrayCheckId: '2' },
-        complete: x => ok(x.status + ' ' + x.responseText.slice(0, 80)) })));
-      console.log('     addfriend: ' + res);
+    // 48: JSP 레이아웃의 "인맥추가" 메뉴(POST /user/addfriend)는 지웠다. 인맥은 React 내 정보의 API
+    await step('인맥 추가 (React와 같은 fetch, POST /api/friends)', async () => {
+      console.log('     friends: ' + await appFetch(page, 'POST', '/api/friends', { targetUserIdx: 2 }));
     });
     await step('관리자: 접근 제어 막기 (46: /admin/filter → React 화면, fetch POST)', async () => {
       await page.goto(B + '/admin/filter');
@@ -216,10 +222,10 @@ async function legacyJs(page) {
       await dialog.getByRole('button', { name: '비밀번호 초기화' }).waitFor();
       await page.keyboard.press('Escape');
     });
-    // 41: 옛 첫 화면의 로그아웃 버튼은 없어졌다. JSP 레이아웃 메뉴가 쓰는 GliderWiki.logout()(POST /logout)
-    await step('옛 화면 로그아웃 GliderWiki.logout() (POST) → 로그인 화면', async () => {
-      await legacyJs(page);
-      await Promise.all([page.waitForURL(atLogin, { timeout: 15000 }), page.evaluate(() => GliderWiki.logout())]);
+    // 48: 옛 화면 로그아웃(GliderWiki.logout)은 jQuery와 함께 지웠다. React 헤더의 로그아웃(POST /logout)
+    await step('React 헤더 로그아웃 (POST) → 로그인 화면', async () => {
+      await page.goto(B + '/app/dashboard');
+      await Promise.all([page.waitForURL(atLogin, { timeout: 15000 }), page.getByRole('button', { name: '로그아웃' }).click()]);
       const r = await page.goto(B + '/dashboard');
       console.log('     로그아웃 뒤 /dashboard → ' + page.url().replace(B, ''));
     });
@@ -228,14 +234,15 @@ async function legacyJs(page) {
       const page2 = await ctx.newPage();
       track(page2, 'tab2');
       await page2.goto(B + '/dashboard');
-      await legacyJs(page); // 41: 옛 스크립트를 넣은 화면
-      const before = await page.evaluate(() => GliderWiki.Csrf.token());
-      // 다른 탭에서 다시 로그인(토큰 교체)
-      await legacyJs(page2);
-      await Promise.all([page2.waitForURL(atLogin), page2.evaluate(() => GliderWiki.logout())]);
+      await page.goto(B + '/app/dashboard'); // 48: React 화면(보낼 때마다 쿠키의 토큰을 읽는다)
+      await page.waitForURL('**/app/dashboard');
+      const before = await cookieToken(ctx);
+      // 다른 탭에서 로그아웃하고 다시 로그인(토큰 교체)
+      await page2.waitForURL('**/app/dashboard');
+      await Promise.all([page2.waitForURL(atLogin), page2.getByRole('button', { name: '로그아웃' }).click()]);
       await login(page2, 'r026@taswiki.test');
-      const after = await page.evaluate(() => GliderWiki.Csrf.token());
-      const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/api/wikis/1/agree', complete: x => ok(x.status) })));
+      const after = await cookieToken(ctx);
+      const res = (await appFetch(page, 'POST', '/api/wikis/1/agree')).split(' ')[0];
       console.log('     토큰 바뀜: ' + (before !== after) + ', 예전 화면의 AJAX: ' + res);
     });
   }
@@ -295,16 +302,13 @@ async function legacyJs(page) {
   }
 
   if (phase === 'react') {
-    // R-019 (2026-11-24): React 화면(/app). /user/favorite → /app/favorites, 기존 JSP AJAX로 넣은 즐겨찾기를 React에서 지움(fetch + X-XSRF-TOKEN),
+    // R-019 (2026-11-24): React 화면(/app). /user/favorite → /app/favorites, fetch로 넣은 즐겨찾기를 React에서 지움(48 전에는 JSP AJAX)(fetch + X-XSRF-TOKEN),
     // 화면 안 이동·404, 로그아웃(POST /logout), 비로그인으로 열면 로그인 뒤 원래 주소로 돌아옴. 앱이 화면 빌드를 포함해 떠 있어야 한다
     track(page, 'user');
     await step('로그인', () => login(page, 'user@taswiki.local'));
-    // 39: 옛 대시보드 JSP의 즐겨찾기 주소(/space/addFavorite)를 지워 JSP 화면(jQuery)에서 공간 즐겨찾기 API로 넣는다
-    await step('JSP 화면의 AJAX로 공간 즐겨찾기 추가 (POST /api/spaces/1/favorite)', async () => {
-      await legacyJs(page); // 41: 옛 스크립트를 넣은 화면
-      const res = await page.evaluate(() => new Promise(ok => $.ajax({ type: 'POST', url: '/api/spaces/1/favorite',
-        complete: x => ok(x.status + ' ' + x.responseText) })));
-      console.log('     favorite: ' + res);
+    // 48: 옛 화면 스크립트(jQuery)를 지워 React 클라이언트와 같은 fetch로 공간 즐겨찾기를 넣는다(화면에서 지우는 단계의 준비)
+    await step('fetch로 공간 즐겨찾기 추가 (POST /api/spaces/1/favorite)', async () => {
+      console.log('     favorite: ' + await appFetch(page, 'POST', '/api/spaces/1/favorite'));
     });
     await step('/user/favorite → React 화면 /app/favorites', async () => {
       await page.goto(B + '/user/favorite');
@@ -513,8 +517,8 @@ async function legacyJs(page) {
       wiki = Number((res.match(/"wikiIdx":(\d+)/) || [])[1]);
       console.log('     ' + res.slice(0, 80));
     });
-    // 40: 일반 회원이 여는 JSP 공통 레이아웃 화면(헤더 검색창)이 옛 형식 위키 화면뿐이라, 검색창이 보내는 주소(/search?qry=)로 바로 간다
-    await step('JSP 헤더 검색창의 주소 /search?qry= → React 검색 결과 → 보기', async () => {
+    // 48: JSP 헤더 검색창은 지웠다. 옛 검색 주소(/search?qry=, 북마크·옛 링크)는 React 검색으로 이동한다
+    await step('옛 검색 주소 /search?qry= → React 검색 결과 → 보기', async () => {
       await page.goto(B + '/search?qry=' + encodeURIComponent('회의록'));
       await page.waitForURL('**/app/search?q=*');
       await page.getByText(/"회의록" 검색 결과/).waitFor();

@@ -72,62 +72,6 @@
 	</select>
 
 
-	<!-- 서브 메뉴 목록 조회 -->
-	<select id="CommonManage.getSubMenuByAuth" resultType="weMenu">
-	select /* CommonManage.getSubMenuByAuth - 서브 메뉴 목록 조회 */
-		   we_menu_idx
-	     , we_menu_name
-	     , we_menu_order_idx
-	     , we_menu_parent_idx
-	     , we_menu_depth
-	     , we_menu_url
-	     , we_use_yn
-	     , we_menu_type
-	     , we_access_level
-	     , we_menu_group
-	  FROM WE_MENU
-	 WHERE we_menu_parent_idx = #{weMenuIdx}
-	 <choose>
-	 <when test="weUserIdx == null or weUserIdx == 0 ">
-		AND we_access_level = 0
-	 </when>
-	 <otherwise>
-		AND we_access_level &lt;= #{weGrade}
-	 </otherwise>
-	 </choose>
-	    AND we_use_yn = 'Y'
-	    AND we_menu_type = 'C'
-	ORDER BY we_menu_order_idx
-	</select>
-
-	<!-- 타이틀 메뉴 목록 조회 -->
-	<select id="CommonManage.getTitleMenuByAuth" resultType="weMenu">
-	select /* CommonManage.getTitleMenuByAuth - 타이틀 메뉴 목록 조회 */
-		   we_menu_idx
-	     , we_menu_name
-	     , we_menu_order_idx
-	     , we_menu_parent_idx
-	     , we_menu_depth
-	     , we_menu_url
-	     , we_use_yn
-	     , we_menu_type
-	     , we_access_level
-	     , we_menu_group
-	  FROM WE_MENU
-	 WHERE we_menu_type = #{weMenuType}
-	 <choose>
-	 <when test="weUserIdx == null or weUserIdx == 0 ">
-		AND we_access_level = 0
-	 </when>
-	 <otherwise>
-		AND we_access_level &lt;= #{weGrade}
-	 </otherwise>
-	 </choose>
-	    AND we_use_yn = 'Y'
-	    AND we_menu_group = #{weMenuGroup}
-	ORDER BY we_menu_order_idx
-	</select>
-
 
 	<!-- 즐겨찾기 내역을 삭제한다  -->
 	<update id="CommonManage.delFavorite" parameterType="weFavorite">

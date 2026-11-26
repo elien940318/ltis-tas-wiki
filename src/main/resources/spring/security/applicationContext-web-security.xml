@@ -12,16 +12,11 @@
 
 	<!--
 		R-041 (2026-11-23): 로그인하지 않은 사용자는 로그인·가입·아이디 찾기만 쓴다.
-		보안 필터를 거치지 않는 경로(security="none", Security 3.0의 filters="none")는 로그인 화면에 필요한 정적 파일뿐이다.
-		업로드 파일(/resource/real, /resource/temp)과 HTML 내보내기(/wiki/htmlDownload, /wiki/getHtmlFile)는
-		맨 끝의 /** 규칙(로그인 필요)을 따른다.
+		보안 필터를 거치지 않는 경로(security="none")는 없다(48에서 옛 화면 정적 파일 /resource/glider·/resource/libs를 지웠다).
+		로그인 전 화면 파일은 아래 /app/assets/** 규칙(permitAll)이 연다.
+		업로드 파일(/resource/real, /resource/temp)은 맨 끝의 /** 규칙(로그인 필요)을 따른다.
 	-->
-	<http pattern="/resource/glider/**" security="none" />
-	<http pattern="/resource/libs/**" security="none" />
-
 	<http use-expressions="true" access-decision-manager-ref="accessDecisionManager" entry-point-ref="authenticationEntryPoint">
-		<intercept-url pattern="/resource/data/**" access="hasRole('ROLE_USER') and leastLevel(9)" />
-
 		<!-- REST API (R-022, sdd/01_planning/05_api/api-conventions.md). 먼저 맞는 규칙이 적용된다 -->
 		<!-- 로그인 전 계정 API(41): 아이디 찾기, 로그인 화면 통계, 가입 -->
 		<intercept-url pattern="/api/account/find-id" method="POST" access="permitAll" />
@@ -95,7 +90,7 @@
 
 		<!--
 			R-026 (2026-11-23): CSRF 보호. GET·HEAD·OPTIONS·TRACE 외의 모든 요청에 토큰이 필요하다(예외 경로 없음, 로그인·가입도).
-			토큰은 쿠키(XSRF-TOKEN)에 두고 JS가 읽어 보낸다: AJAX는 헤더 X-XSRF-TOKEN, 폼은 숨은 필드 _csrf(resource/glider/common/wiki.js).
+			토큰은 쿠키(XSRF-TOKEN)에 두고 JS가 읽어 보낸다: React 화면은 헤더 X-XSRF-TOKEN(frontend/src/api/client.ts), 로그인 폼은 숨은 필드 _csrf.
 			multipart 본문의 _csrf는 이 필터가 읽지 못하므로 업로드는 XHR 헤더로만 보낸다.
 			CSRF를 켜면 로그아웃은 POST /logout만 처리된다. 실패는 access-denied-handler(/api/**는 403 CSRF_INVALID JSON).
 		-->

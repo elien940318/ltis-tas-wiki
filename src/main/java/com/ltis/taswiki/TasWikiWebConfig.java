@@ -2,12 +2,10 @@ package com.ltis.taswiki;
 
 import java.io.File;
 import java.util.Collections;
-import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import javax.servlet.DispatcherType;
 import javax.servlet.Filter;
 import javax.servlet.ServletContext;
 
@@ -33,15 +31,14 @@ import org.springframework.web.servlet.handler.SimpleUrlHandlerMapping;
 import org.springframework.web.servlet.resource.ResourceHttpRequestHandler;
 
 import com.ltis.taswiki.web.system.TasWikiPaths;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.context.request.RequestContextListener;
 
-import com.opensymphony.sitemesh.webapp.SiteMeshFilter;
 
 /**
  * 전에 web.xml에 있던 필터·리스너·오류 페이지 (R-015 5단계). 내장 Tomcat은 web.xml을 읽지 않는다.
  *
- * 필터 순서(web.xml과 같음): 트랜잭션 안전망 → 문자 인코딩(Boot, server.servlet.encoding) → _method → 보안(Boot, -100) → SiteMesh.
+ * 필터 순서(web.xml과 같음): 트랜잭션 안전망 → 문자 인코딩(Boot, server.servlet.encoding) → _method → 보안(Boot, -100).
+ * SiteMesh 레이아웃 필터는 48에서 JSP와 함께 지웠다.
  * 세션 쿠키 추적은 application.yml의 server.servlet.session.tracking-modes.
  */
 @Configuration
@@ -85,16 +82,6 @@ public class TasWikiWebConfig {
 				}
 			}
 		};
-	}
-
-	/** SiteMesh 2 데코레이터(WEB-INF/decorators.xml). 보안 필터 다음, 화면 요청과 포워드에만 */
-	@Bean
-	public FilterRegistrationBean<SiteMeshFilter> siteMeshFilterRegistration() {
-		FilterRegistrationBean<SiteMeshFilter> registration = new FilterRegistrationBean<SiteMeshFilter>(new SiteMeshFilter());
-		registration.setOrder(0);
-		registration.addUrlPatterns("/*");
-		registration.setDispatcherTypes(EnumSet.of(DispatcherType.REQUEST, DispatcherType.FORWARD));
-		return registration;
 	}
 
 	/** 데이터 폴더의 저장된 첨부·이미지 (주소 /resource/real/**, R-030) */
@@ -143,20 +130,18 @@ public class TasWikiWebConfig {
 		return handler;
 	}
 
-	/** 컨트롤러 밖(필터·JSP)에서도 RequestContextHolder를 쓸 수 있게 */
+	/** 컨트롤러 밖(필터 등)에서도 RequestContextHolder를 쓸 수 있게 */
 	@Bean
 	public ServletListenerRegistrationBean<RequestContextListener> requestContextListener() {
 		return new ServletListenerRegistrationBean<RequestContextListener>(new RequestContextListener());
 	}
 
-	/** web.xml의 error-page와 같은 JSP. 그 밖의 상태(405 등)는 기본 오류 페이지 ERROR.jsp(R-044, 전에는 Tomcat 기본 화면) */
+	/**
+	 * 모든 오류 상태를 오류 화면(/error, ErrorPageController)으로 보낸다(48). 화면 요청은 HTML, 원래 주소가 /api/**이면 JSON.
+	 * 전에는 상태별 JSP(WEB-INF/views/error/*.jsp, R-044)였다.
+	 */
 	@Bean
 	public ErrorPageRegistrar errorPageRegistrar() {
-		return registry -> registry.addErrorPages(
-				new ErrorPage(HttpStatus.BAD_REQUEST, "/WEB-INF/views/error/ERROR.jsp"),
-				new ErrorPage(HttpStatus.FORBIDDEN, "/WEB-INF/views/error/ERROR403.jsp"),
-				new ErrorPage(HttpStatus.NOT_FOUND, "/WEB-INF/views/error/ERROR404.jsp"),
-				new ErrorPage(HttpStatus.INTERNAL_SERVER_ERROR, "/WEB-INF/views/error/ERROR.jsp"),
-				new ErrorPage("/WEB-INF/views/error/ERROR.jsp"));
+		return registry -> registry.addErrorPages(new ErrorPage("/error"));
 	}
 }

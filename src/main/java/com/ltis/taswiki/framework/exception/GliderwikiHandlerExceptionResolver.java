@@ -10,7 +10,6 @@
 package com.ltis.taswiki.framework.exception;
 
 import java.io.IOException;
-import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -26,7 +25,6 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.ModelAndView;
 
-import com.google.common.collect.Lists;
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.api.ApiResponses;
 
@@ -38,15 +36,12 @@ import com.ltis.taswiki.api.ApiResponses;
  */
 public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResolver {
 
+	/** 오류 화면에 보일 안내 문구의 요청 속성 이름(ErrorPageController가 읽는다) */
+	public static final String ERROR_MESSAGE_ATTRIBUTE = "message";
+
 	Logger log = LoggerFactory.getLogger(GliderwikiHandlerExceptionResolver.class);
 
-	private List<GliderwikiHandlerExceptionView> viewList = Lists.newArrayList();
-
 	private MessageSourceAccessor messageSourceAccessor;
-
-	public void setViewList(List<GliderwikiHandlerExceptionView> viewList) {
-		this.viewList = viewList;
-	}
 
 	public void setMessageSourceAccessor(MessageSourceAccessor messageSourceAccessor) {
 		this.messageSourceAccessor = messageSourceAccessor;
@@ -63,21 +58,15 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 		logException(gliderwikiException);
 		int status = httpStatusOf(ex, gliderwikiException);
 
-		if (!"GET".equalsIgnoreCase(request.getMethod())) {
-			// GET이 아닌 요청(AJAX·폼 제출)은 레이아웃 없는 오류 응답(ErrorPageRegistrar의 ERROR*.jsp). 오류 화면을 그리면
-			// 레이아웃의 c:import(/menu/*)가 POST로 불려 500이 난다(R-036 접근 거부 처리기, R-043 권한 거부, R-044 모든 예외)
-			request.setAttribute("message", messageOf(gliderwikiException));
-			try {
-				response.sendError(status);
-			} catch (IOException e) {
-				log.error("오류 응답을 쓰지 못함", e);
-			}
-			return new ModelAndView();
+		// 화면 요청은 요청 방식과 상관없이 오류 화면(ErrorPageController, /error)에 맡긴다(48. 전에는 GET이면 JSP 오류 화면).
+		// 안내 문구만 요청 속성으로 넘기고, 예외의 메시지·원인은 내보내지 않는다(R-044)
+		request.setAttribute(ERROR_MESSAGE_ATTRIBUTE, messageOf(gliderwikiException));
+		try {
+			response.sendError(status);
+		} catch (IOException e) {
+			log.error("오류 응답을 쓰지 못함", e);
 		}
-		ModelAndView mav = generateView(request, gliderwikiException);
-		response.setStatus(status);
-
-		return mav;
+		return new ModelAndView();
 	}
 
 	/**
@@ -186,38 +175,10 @@ public class GliderwikiHandlerExceptionResolver implements HandlerExceptionResol
 		}
 	}
 
-	protected ModelAndView generateView(HttpServletRequest request, GliderwikiException gliderwikiException) {
-		String viewName = parseViewName(request, gliderwikiException);
-		ModelAndView mav = new ModelAndView(viewName);
-		mav.addObject("message", messageOf(gliderwikiException));
-
-		return mav;
-	}
-
 	/** 화면에 보일 안내 문구(메시지 코드). 예외 자체의 메시지·원인은 화면에 내보내지 않는다 */
 	protected String messageOf(GliderwikiException gliderwikiException) {
 		return messageSourceAccessor.getMessage(gliderwikiException.getMessageCode(),
 				gliderwikiException.getMessageArgs());
 	}
 
-	protected String parseViewName(HttpServletRequest request, GliderwikiException gliderwikiException) {
-		String prefix = "";
-		String viewName = gliderwikiException.getViewName();
-
-		for (GliderwikiHandlerExceptionView v : viewList) {
-			if (v.isDefaultView()) {
-				prefix = v.getPrefix();
-			}
-
-			if (v.match(request)) {
-				prefix = v.getPrefix();
-				if (v.getViewName() != null) {
-					viewName = v.getViewName();
-				}
-				break;
-			}
-		}
-
-		return prefix + viewName;
-	}
 }

@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-11-25 (R-019 9-3 40: 내 정보 API, 옛 /user/updateUserProfile·profileUpload·awayUser·POST /user/password와 /api/users·/api/groups 삭제. R-019 9-3 39: 대시보드 API, 옛 /moreitem·/delFavorite·/space/addFavorite 삭제. R-019 9-2 38: 공간 게시판 API(글·조회수·댓글), 옛 게시판 폼·AJAX 주소 삭제. R-019 9-2 36: 공간 만들기·설정·로고·가입 관리·초대 API, 옛 공간 권한 목록 API 2개 삭제, 초대 수락 고침. 35: 공간 목록·정보·위키 트리·즐겨찾기·가입 신청 API(35). 그 전 R-019 9-1: 내 위키·검색·키워드 목록 API, 템플릿 목록에 작성일. 그 전 R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
 
-화면(JSP + jQuery, 2026-11-24 7단계부터 옮긴 화면은 React)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
+화면(React, 2026-11-24 7단계부터 옮김. JSP·jQuery 화면은 2026-11-26 48에서 모두 지움)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 
 ## URL
 - 모두 `/api/`로 시작한다. 관리자 기능은 `/api/admin/`.
@@ -20,7 +20,7 @@
 
 - POST·PUT 본문은 JSON으로 통일한다(`@RequestBody`). Spring 3.0이 PUT의 폼 본문을 읽지 못해서 정한 규칙이고, Spring 5.3(2026-11-23 R-015)에서도 그대로 쓴다.
 - **회원 번호는 요청 값으로 받지 않는다.** 로그인 세션(`@LoginUser`)에서 가져온다. DWR은 화면이 보낸 회원 번호를 그대로 믿어서 남의 데이터를 바꿀 수 있었다.
-- **GET 외의 요청에는 CSRF 토큰 헤더가 필요하다**(2026-11-23 R-026). 쿠키 `XSRF-TOKEN`의 값을 헤더 `X-XSRF-TOKEN`으로 보낸다. 화면의 jQuery AJAX(`TasApi` 포함)는 `wiki.js`가 자동으로 붙인다. 상태를 바꾸는 API를 GET으로 만들지 않는다(GET은 CSRF 검사를 받지 않는다). 자세한 내용은 `runtime-architecture.md` "CSRF".
+- **GET 외의 요청에는 CSRF 토큰 헤더가 필요하다**(2026-11-23 R-026). 쿠키 `XSRF-TOKEN`의 값을 헤더 `X-XSRF-TOKEN`으로 보낸다. 화면(React)은 `frontend/src/api/client.ts`가 자동으로 붙인다(48 전의 옛 화면은 `wiki.js`). 상태를 바꾸는 API를 GET으로 만들지 않는다(GET은 CSRF 검사를 받지 않는다). 자세한 내용은 `runtime-architecture.md` "CSRF".
 
 ## 응답
 - 성공: HTTP 200, 본문 `{"data": <결과>}`. 결과가 문장이면 `{"data": {"message": "..."}}`.
@@ -33,7 +33,7 @@
 | 403 | `FORBIDDEN` | 권한 없음(등급) |
 | 403 | `CSRF_INVALID` | CSRF 토큰이 없거나 틀림(R-026). 화면은 새로고침(토큰 다시 받기) 뒤 다시 시도한다 |
 | 403 | `PASSWORD_CHANGE_REQUIRED` | 관리자가 비밀번호를 초기화해 바꾸기 전까지 쓸 수 없음(R-034). 화면은 `/user/password`로 이동한다
-| 404 | `NOT_FOUND` | 대상 없음. 경로 자체가 없으면 Tomcat 404 화면(JSON 아님) |
+| 404 | `NOT_FOUND` | 대상 없음. 경로 자체가 없어도 JSON 404다(오류 화면 `/error`가 원래 주소를 보고 JSON으로 답한다, 2026-11-26 48. 전에는 HTML 404 화면) |
 | 409 | `CONFLICT` | 다른 사람이 먼저 바꿈(2026-11-25 R-016: 마크다운 위키 수정의 리비전 충돌). 화면은 최신 내용을 다시 읽게 안내한다 |
 | 405 | `METHOD_NOT_ALLOWED` | 요청 방식이 틀림 |
 | 500 | `INTERNAL_ERROR` | 그 밖의 서버 오류(메시지는 일반 문장, 자세한 내용은 서버 로그) |
@@ -52,10 +52,10 @@
 - 검사: `ApiResponses.requireLogin`, `requireAdmin`(등급 9), `requireGrade(등급...)`. 실패는 `ApiException`을 던진다.
 - `/api/**` 예외는 `GliderwikiHandlerExceptionResolver`가 JSON 오류로 바꾼다. 인증 진입점(`ApiAwareAuthenticationEntryPoint`)은 401, 접근 거부 처리기(`GliderwikiAccessDeniedHandler`)는 403 JSON.
 - 보안 설정: `/api/admin/**`는 등급 9, `/api/**`는 로그인. 로그인 없이 부르는 API는 그 앞에 `permitAll`로 메서드까지 따로 적는다(지금은 `POST /api/account/find-id`, `GET /api/account/home`, `POST /api/account/join`, 2026-11-26 41).
-- SiteMesh 데코레이터에서 `/api/*`를 뺀다(`decorators.xml`).
+- 처리기가 없는 `/api/**`(없는 주소)의 오류는 `ErrorPageController`(`/error`)가 JSON으로 쓴다(48). SiteMesh는 48에서 지웠다.
 
 ## 화면 구현
-- JSP: `/resource/glider/common/tas-api.js`의 `TasApi.get/post/put/del(url, data, onSuccess, onError)`. 성공하면 `data`를 넘기고, 실패하면 `onError`가 없을 때 오류 메시지를 알림으로 띄운다.
+- 옛 JSP 화면의 `TasApi`(`resource/glider/common/tas-api.js`)는 2026-11-26 48에서 지웠다.
 - React(2026-11-24 R-019): `frontend/src/api/client.ts`의 `api.get/post/put/del(path, body)`. 성공하면 `data`, 실패하면 `ApiError`(`status`·`code`·`message`)를 던진다. CSRF 헤더를 붙이고, 401이면 로그인 화면으로, `PASSWORD_CHANGE_REQUIRED`면 `/app/my/password`로 보낸다.
 
 ## API 목록

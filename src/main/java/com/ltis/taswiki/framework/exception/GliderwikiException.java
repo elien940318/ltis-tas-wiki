@@ -30,8 +30,6 @@ public class GliderwikiException extends RuntimeException {
 	public static final LogLevel DEFAULT_LOGLEVEL = LogLevel.ERROR;
 
 	public static final String DEFAULT_MESSAGE_CODE = "exception.default.message";
-	// 오류 처리기 prefix(/error)와 합쳐 /error/ERROR → WEB-INF/views/error/ERROR.jsp. 실행형 WAR·리눅스는 대소문자를 구분한다(R-044, 전에는 /error)
-	public static final String DEFAULT_VIEW_NAME = "/ERROR";
 
 	private static final Map<Class<? extends Throwable>, LogLevel> EXCEPTION_LOGLEVEL_MAP = Maps.newHashMap();
 
@@ -48,11 +46,6 @@ public class GliderwikiException extends RuntimeException {
 	 * 오류 메시지의 인자들을 지정한다.
 	 */
 	private String[] messageArgs;
-
-	/**
-	 * 오류를 보여줄 View 이름을 지정한다.
-	 */
-	private String viewName = DEFAULT_VIEW_NAME;
 
 	/**
 	 * 오류 로그를 남길때의 로그 레벨을 지정한다.
@@ -120,20 +113,6 @@ public class GliderwikiException extends RuntimeException {
 	}
 
 	/**
-	 * @return the viewName
-	 */
-	public String getViewName() {
-		return viewName;
-	}
-
-	/**
-	 * @param viewName the viewName to set
-	 */
-	public void setViewName(String viewName) {
-		this.viewName = viewName;
-	}
-
-	/**
 	 * @return the logLevel
 	 */
 	public LogLevel getLogLevel() {
@@ -166,13 +145,6 @@ public class GliderwikiException extends RuntimeException {
 	 */
 	public static String getDefaultMessageCode() {
 		return DEFAULT_MESSAGE_CODE;
-	}
-
-	/**
-	 * @return the defaultViewName
-	 */
-	public static String getDefaultViewName() {
-		return DEFAULT_VIEW_NAME;
 	}
 
 	/**

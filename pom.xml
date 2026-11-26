@@ -48,16 +48,6 @@
     <jackson.version>2.15.4</jackson.version>
   </properties>
 
-  <repositories>
-    <!-- Maven Central에 같은 버전이 없는 jar (flexjson 1.9.2. dwr은 2026-11-23 R-022에서 삭제). lib/repo/README.md 참고 -->
-    <repository>
-      <id>project-local</id>
-      <url>file://${project.basedir}/lib/repo</url>
-      <releases><checksumPolicy>ignore</checksumPolicy></releases>
-      <snapshots><enabled>false</enabled></snapshots>
-    </repository>
-  </repositories>
-
   <dependencyManagement>
     <dependencies>
       <!-- 전이 의존성이 기존 jar보다 낮거나 다른 버전을 끌어오지 않게 고정 -->
@@ -86,7 +76,6 @@
       </exclusions>
     </dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-tomcat</artifactId><scope>provided</scope></dependency>
-    <dependency><groupId>org.apache.tomcat.embed</groupId><artifactId>tomcat-embed-jasper</artifactId><scope>provided</scope></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>
     <!-- /actuator/health (Docker 헬스 체크). 다른 끝점은 application.yml에서 끈다 -->
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
@@ -116,12 +105,6 @@
     </dependency>
     <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-web</artifactId><version>${spring-security.version}</version></dependency>
     <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-config</artifactId><version>${spring-security.version}</version></dependency>
-    <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-taglibs</artifactId><version>${spring-security.version}</version>
-      <exclusions>
-        <!-- taglibs가 acl을 끌어오지만 코드·JSP에서 acl 태그를 쓰지 않는다 -->
-        <exclusion><groupId>org.springframework.security</groupId><artifactId>spring-security-acl</artifactId></exclusion>
-      </exclusions>
-    </dependency>
 
     <!-- ===== 데이터 접근 ===== -->
     <dependency><groupId>org.mybatis</groupId><artifactId>mybatis</artifactId><version>3.5.16</version></dependency>
@@ -130,8 +113,6 @@
     <dependency><groupId>com.mysql</groupId><artifactId>mysql-connector-j</artifactId></dependency>
 
     <!-- ===== 웹 ===== -->
-    <dependency><groupId>opensymphony</groupId><artifactId>sitemesh</artifactId><version>2.4.2</version></dependency>
-    <dependency><groupId>javax.servlet</groupId><artifactId>jstl</artifactId><version>1.2</version></dependency>
     <dependency><groupId>commons-fileupload</groupId><artifactId>commons-fileupload</artifactId><version>1.5</version></dependency>
     <dependency><groupId>javax.validation</groupId><artifactId>validation-api</artifactId><version>1.0.0.GA</version></dependency>
     <dependency><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></dependency>
@@ -141,9 +122,6 @@
     <!-- ===== JSON·XML·피드 ===== -->
     <!-- Jackson 2 (메시지 변환기 MappingJackson2HttpMessageConverter, ApiResponses). 2026-11-23 1.9에서 올림 -->
     <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.15.4</version></dependency>
-    <dependency><groupId>net.sf.json-lib</groupId><artifactId>json-lib</artifactId><version>2.1</version><classifier>jdk15</classifier></dependency>
-    <dependency><groupId>net.sf.ezmorph</groupId><artifactId>ezmorph</artifactId><version>1.0.4</version></dependency>
-    <dependency><groupId>net.sf.flexjson</groupId><artifactId>flexjson</artifactId><version>1.9.2</version></dependency>
     <dependency><groupId>com.google.code.gson</groupId><artifactId>gson</artifactId><version>2.1</version></dependency>
 
     <!-- ===== 마크다운 위키 (2026-11-25 R-016 8단계) ===== -->

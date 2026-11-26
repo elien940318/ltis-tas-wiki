@@ -4,6 +4,7 @@
 #   r043mdwiki·r043mdtag는 all.sh가 마크다운 API로 만든 비공개 공간 위키와 태그, 작성자를 stranger로 바꿔 둔다(권한을 잃은 내 글)
 . "$(dirname "$0")/lib.sh"
 PAT='r043비공개공간|r043secretpost|r043secret|r043editorwiki|r043viewerpost|r043private|r043mdwiki|r043mdtag'
+# 2026-11-26(48): 옛 JSP 헤더 메뉴(/menu/headerMenu, 지움) 대신 React 헤더 메뉴 API(/api/menus)
 # 2026-11-26(41): 옛 첫 화면(/index, 이제 이동) 대신 로그인 화면의 통계 API
 # 2026-11-25(40): 옛 내 정보 화면(/user/action·connection·myspace, 이제 이동)과 옛 인맥 화면의 /api/users·/api/groups(지움) 대신 내 정보 API
 # 2026-11-25(39): 대시보드는 React로 옮겨 옛 펼치기(/moreitem/…)를 새 API(/api/dashboard…)로 본다. 게시판 글 제목(r043secretpost)도 찾는다
@@ -13,7 +14,7 @@ for p in /dashboard /api/account/home "/api/spaces?scope=all" "/api/spaces?scope
   /api/me/wikis "/api/search/wikis?q=r043" "/api/search/wikis?q=secret" /api/tags "/api/tags/wikis?tag=r043mdtag" "/api/tags/wikis?tag=r043tag" \
   /api/me/profile /api/me/space-joins /api/me/friends /api/markdown/templates \
   /api/dashboard /api/dashboard/recent-wikis /api/dashboard/all-wikis /api/dashboard/spaces /api/dashboard/notices /api/dashboard/updates \
-  "/menu/headerMenu?weMenuIdx=12&menuId=head_12&weUserIdx=5" /api/me/favorites; do
+  /api/menus /api/me/favorites; do
   s=$(curl -s -b $J/stranger "$B$p" | grep -oE "$PAT" | sort | uniq -c | tr -s ' ' | tr '\n' ',')
   v=$(curl -s -b $J/viewer "$B$p" | grep -oE "$PAT" | sort -u | tr '\n' ',')
   printf "%-60s stranger[%s] viewer[%s]\n" "$p" "$s" "$v"

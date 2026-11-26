@@ -45,5 +45,6 @@ row "공간 설정 API /api/spaces/2/settings (관리)" $B/api/spaces/2/settings
 row "가입 관리 API /api/spaces/2/joins (관리)" $B/api/spaces/2/joins
 row "옛 공간 설정 /space/2/form (이동 302)" $B/space/2/form
 row "옛 가입 관리 /space/joinManage/2 (이동 302)" $B/space/joinManage/2
-rowp "메뉴 확인 /api/authority/wiki (수정→SUCCESS)" -G "$B/api/authority/wiki" --data-urlencode spaceIdx=2
-rowp "조회 확인 /space/checkSearchSpaceInfo" -d "spaceIdx=2&authorityType=ALLGROUP" $B/space/checkSearchSpaceInfo
+# 48: 옛 JS가 부르던 확인 주소 2개는 지웠다(write.sh 48 절)
+row "옛 메뉴 확인 /api/authority/wiki (지움 404)" -G "$B/api/authority/wiki" --data-urlencode spaceIdx=2
+rowp "옛 조회 확인 /space/checkSearchSpaceInfo (지움 405)" -d "spaceIdx=2&authorityType=ALLGROUP" $B/space/checkSearchSpaceInfo

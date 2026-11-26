@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 요구사항 | R-011 (`01_planning/01_feature/requirements.md`) |
-| 이후 변경 | `21-spring5-java11`(라이브러리 버전, Tomcat 9), `24-spring-boot`(실행형 WAR), `29-react-foundation`(`pom.xml`에 React 화면 빌드 `frontend-maven-plugin`·WAR `webResources`, 앱 이미지에 `libatomic1`), `37-commons-io-upgrade`(commons-io 2.11.0) |
+| 이후 변경 | `21-spring5-java11`(라이브러리 버전, Tomcat 9), `24-spring-boot`(실행형 WAR), `29-react-foundation`(`pom.xml`에 React 화면 빌드 `frontend-maven-plugin`·WAR `webResources`, 앱 이미지에 `libatomic1`), `37-commons-io-upgrade`(commons-io 2.11.0), `48-jsp-sitemesh-removal`(flexjson과 `lib/repo` 삭제, 모든 의존성을 Central에서) |
 | 계획 | `02_plan/03_architecture/07-maven.md` |
 | 검증 | `04_verify/03_architecture/07-maven.md` |
 | 날짜 | 2026-11-22 |

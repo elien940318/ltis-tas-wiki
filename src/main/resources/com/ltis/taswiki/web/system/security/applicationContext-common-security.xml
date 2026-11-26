@@ -75,7 +75,6 @@
 		</constructor-arg>
 	</bean>
 
-	<bean id="accessDeniedHandler" class="com.ltis.taswiki.web.system.security.GliderwikiAccessDeniedHandler">
-		<property name="errorPage" value="/WEB-INF/views/error/ERROR403.jsp"></property>
-	</bean>
+	<!-- 화면 요청의 403은 오류 화면(/error, 48), /api/**는 403 JSON -->
+	<bean id="accessDeniedHandler" class="com.ltis.taswiki.web.system.security.GliderwikiAccessDeniedHandler" />
 </beans>

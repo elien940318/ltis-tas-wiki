@@ -38,7 +38,6 @@ import com.google.common.collect.Maps;
  *
  */
 public class VisitCounter {
-	public static final String VISIT_CACHE_FILE_PATH = "/resource/data/visitCountInfo.dat";
 
 	private String pastVisitDate;
 

@@ -334,6 +334,34 @@ echo "     응답: $(grep -o '"format":"[A-Z]*"\|"revision":[0-9]*\|"source"' $J
 q "select concat('47 문서 형식=', w.we_wiki_format, ' 리비전=', w.we_wiki_revision, ' 원문=', w.we_wiki_text, ' / 백업(리비전 1) 형식=', (select b.we_wiki_format from we_wiki_bak b where b.we_wiki_idx=w.we_wiki_idx and b.we_wiki_revision=1 order by b.we_bak_idx desc limit 1), ' 원문=', (select b.we_wiki_text from we_wiki_bak b where b.we_wiki_idx=w.we_wiki_idx and b.we_wiki_revision=1 order by b.we_bak_idx desc limit 1)) from we_wiki w where w.we_wiki_idx=$G"
 t editor   400 "옛 형식 리비전 되돌리기 API(그대로 400)" -H "$JH" -d '{"baseRevision":2}' $B/api/wikis/$G/revisions/1/restore
 for p in "/wiki/$G" "/wiki/edit/$G" "/wiki/engine/$G" "/wiki/new/2" "/wiki/new/2/$G" "/template/list"; do echo "     옛 주소 $p → $(pc $J/viewer -o /dev/null -w '%{http_code} %{redirect_url}' $B$p | sed "s#$B##")"; done
+echo "== 48 오류 화면(/error: 화면 요청은 HTML, /api/**는 JSON), JSP·옛 정적 파일·옛 JSON 주소 삭제"
+h1(){ grep -o '<h1>[^<]*' $J/body | sed 's/<h1>//'; }
+t viewer   404 "없는 화면 주소 (HTML)" $B/r048/no-such
+echo "     형식: $(pc $J/viewer -o /dev/null -w '%{content_type}' $B/r048/no-such), 제목: $(pc $J/viewer -o $J/body $B/r048/no-such; h1), JSP 흔적: $(grep -c 'resource/glider\|Caution' $J/body)"
+t viewer   404 "없는 API 주소 (JSON)" $B/api/r048-no-such
+t viewer   404 "없는 API 주소 POST (JSON, 토큰 있음)" -X POST $B/api/r048-no-such
+echo "     본문: $(cat $J/body)"
+t viewer   400 "화면 요청의 요청 값 오류 /space/main/abc (HTML)" $B/space/main/abc
+echo "     제목: $(h1)"
+t viewer   403 "일반 회원의 관리자 화면 /app/admin (HTML)" $B/app/admin
+echo "     제목: $(h1)"
+t viewer   403 "일반 회원의 관리자 API (JSON)" $B/api/admin/users
+t viewer   403 "일반 회원의 관리자 API POST (JSON)" -X POST -H "$JH" -d '{}' $B/api/admin/menus
+t guest    302 "비로그인의 없는 주소 (로그인 필요)" $B/r048/no-such
+t guest    404 "비로그인의 없는 화면 파일 /app/assets/r048-none.js (HTML)" $B/app/assets/r048-none.js
+echo "     제목: $(h1)"
+for p in /resource/libs/jquery/jquery-1.7.2.js /resource/glider/common/wiki.js /resource/glider/front/css/common.css /resource/glider/front/images/default_img.jpg /resource/data/visitCountInfo.dat; do
+  t viewer 404 "옛 정적 파일 $p (지움)" $B$p
+done
+t admin    404 "옛 예시 파일 /resource/data/visitCountInfo.dat (관리자도 지움)" $B/resource/data/visitCountInfo.dat
+t guest    302 "비로그인의 옛 jQuery (security=none 규칙 지움, 로그인 필요)" $B/resource/libs/jquery/jquery-1.7.2.js
+for p in /menu/T /menu/sub/T "/menu/headerMenu?weMenuIdx=12&menuId=head_12" "/common/userinfo?weUserIdx=1" "/user/viewProfile?weUserIdx=1" /tempupload; do
+  t viewer 404 "옛 JSON·화면 주소 GET $p (지움)" "$B$p"
+done
+t viewer   404 "옛 메뉴 권한 확인 GET /api/authority/wiki (지움, JSON)" "$B/api/authority/wiki?spaceIdx=2"
+t viewer   404 "옛 업로드 POST /registUpload (지움)" -X POST $B/registUpload
+t viewer   404 "옛 인맥 추가 POST /user/addfriend (지움)" -d arrayCheckId=2 $B/user/addfriend
+t viewer   405 "옛 공간 확인 POST /space/checkSearchSpaceInfo (지움, /space/{번호}는 GET만)" -d spaceIdx=2 $B/space/checkSearchSpaceInfo
 echo "== DB 확인"
 q "select concat('위키', we_wiki_idx, ' 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision) from we_wiki where we_wiki_idx=$W"
 q "select concat('댓글', we_wiki_comment_idx, '=', we_bbs_text, ' 사용=', we_use_yn) from we_wiki_comment where we_wiki_comment_idx=${MC:-0}"

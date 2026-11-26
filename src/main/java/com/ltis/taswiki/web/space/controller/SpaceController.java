@@ -9,34 +9,22 @@
  */
 package com.ltis.taswiki.web.space.controller;
 
-import javax.annotation.Resource;
-
-import com.ltis.taswiki.web.domain.WebConstant;
-import com.ltis.taswiki.web.space.service.SpacePermissionService;
-import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 
 
 /**
  * 옛 공간 화면 주소. 공간 화면은 React(/app/spaces/...)로 옮겼다(35 보기, 36 관리).
  * 메뉴(we_menu)·JSP 링크·위키 저장 뒤 이동 주소가 옛 주소를 쓰므로 옮긴 화면으로 보낸다.
- * 남은 AJAX(checkSearchSpaceInfo)는 옛 위키 JSP의 wiki.js가 쓴다(9-5에서 지움). 대시보드의 즐겨찾기(/space/addFavorite)는 39에서 지웠다.
+ * 옛 JS의 AJAX(checkSearchSpaceInfo)는 48에서, 대시보드의 즐겨찾기(/space/addFavorite)는 39에서 지웠다.
  *
  * @author bluepoet
  */
 @Controller
 @RequestMapping(value = "/space")
 public class SpaceController {
-
-	// R-043: 공간 권한의 서버 판정
-	@Resource(name = "spacePermissionService")
-	private SpacePermissionService spacePermissionService;
 
 
 	@RequestMapping(value = "", method = RequestMethod.GET)
@@ -80,12 +68,4 @@ public class SpaceController {
 		return "redirect:/app/spaces/" + spaceIdx + "/members";
 	}
 
-	/** 옛 위키 JSP(wiki.js)의 공간 링크 조회 권한 확인 */
-	@RequestMapping(value = "/checkSearchSpaceInfo", method = RequestMethod.POST)
-	@ResponseBody
-	public WebConstant checkSearchSpaceInfo(@LoginUser MemberSessionVo loginUser,
-			@RequestParam(value = "spaceIdx") int spaceIdx) throws Throwable {
-		// R-043: 화면이 보낸 공개 설정 값(authorityType)을 믿지 않고 공간의 실제 설정으로 판정한다
-		return spacePermissionService.canView(loginUser, spacePermissionService.getSpace(spaceIdx)) ? WebConstant.SUCCESS : WebConstant.FAIL;
-	}
 }

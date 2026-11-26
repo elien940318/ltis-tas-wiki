@@ -15,7 +15,6 @@
 		<typeAlias type="com.ltis.taswiki.web.vo.MemberSessionVo" alias="memberSessionVo" />
 		<typeAlias type="com.ltis.taswiki.web.vo.WikiLogVo" alias="wikiLogVo" />
 		<typeAlias type="com.ltis.taswiki.web.vo.WikiFavoriteVo" alias="wikiFavoriteVo" />
-		<typeAlias type="com.ltis.taswiki.web.vo.AddFriendVo" alias="addFriendVo" />
 		<typeAlias type="com.ltis.taswiki.web.vo.WikiTagVo" alias="wikiTagVo" />
 		<typeAlias type="com.ltis.taswiki.web.vo.WikiVo" alias="wikiVo" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeWiki" alias="weWiki" />

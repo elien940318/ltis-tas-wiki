@@ -11,13 +11,11 @@ package com.ltis.taswiki.web.system.security;
 
 import java.io.IOException;
 
-import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.web.WebAttributes;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.csrf.CsrfException;
 
@@ -28,8 +26,6 @@ import com.ltis.taswiki.api.ApiResponses;
  *
  */
 public class GliderwikiAccessDeniedHandler implements AccessDeniedHandler {
-	private String errorPage;
-
 	@Override
 	public void handle(HttpServletRequest request, HttpServletResponse response,
 			AccessDeniedException accessDeniedException) throws IOException, ServletException {
@@ -44,32 +40,9 @@ public class GliderwikiAccessDeniedHandler implements AccessDeniedHandler {
 			return;
 		}
 
-		if (!response.isCommitted() && !"GET".equalsIgnoreCase(request.getMethod())) {
-			// GET이 아닌 요청을 오류 화면으로 포워드하면 레이아웃 헤더의 c:import(/menu/*)가 같은 방식(POST 등)으로
-			// 불려 "POST not supported" 500이 났다(R-036). 레이아웃 없이 403 오류 페이지(web.xml)로 응답한다.
-			request.setAttribute(WebAttributes.ACCESS_DENIED_403, accessDeniedException);
-			response.sendError(HttpServletResponse.SC_FORBIDDEN);
-			return;
-		}
-
 		if (!response.isCommitted()) {
-			// Put exception into request scope (perhaps of use to a view)
-			request.setAttribute(WebAttributes.ACCESS_DENIED_403, accessDeniedException);
-
-			// Set the 403 status code.
-			response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-
-			dispatch(request, response);
+			// 화면 요청은 요청 방식과 상관없이 403 오류 화면(ErrorPageController, /error)으로(48. 전에는 GET이면 JSP로 포워드)
+			response.sendError(HttpServletResponse.SC_FORBIDDEN);
 		}
-	}
-
-	private void dispatch(HttpServletRequest request, HttpServletResponse response) throws ServletException,
-			IOException {
-		RequestDispatcher dispatcher = request.getRequestDispatcher(errorPage);
-		dispatcher.forward(request, response);
-	}
-
-	public void setErrorPage(String errorPage) {
-		this.errorPage = errorPage;
 	}
 }

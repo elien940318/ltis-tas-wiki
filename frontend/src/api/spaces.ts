@@ -3,6 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './client';
 import { meKeys } from './me';
+import defaultSpaceLogo from '../assets/default_big.jpg';
 
 export type SpaceScope = 'all' | 'joined' | 'owned';
 export type Privacy = 'ALLGROUP' | 'GROUP' | 'USER';
@@ -67,8 +68,8 @@ export const spaceKeys = {
   tree: (spaceIdx: number, page: number) => ['spaces', spaceIdx, 'tree', page] as const,
 };
 
-/** 공간 기본 그림(로고를 올리지 않았거나 그림을 못 읽을 때). 옛 화면과 같은 파일 */
-export const DEFAULT_SPACE_LOGO = '/resource/glider/front/images/default_big.jpg';
+/** 공간 기본 그림(로고를 올리지 않았거나 그림을 못 읽을 때). 옛 화면과 같은 그림(48부터 화면 빌드에 들어 있다) */
+export const DEFAULT_SPACE_LOGO = defaultSpaceLogo;
 
 export const privacyLabel: Record<Privacy, string> = {
   ALLGROUP: '전체 공개',

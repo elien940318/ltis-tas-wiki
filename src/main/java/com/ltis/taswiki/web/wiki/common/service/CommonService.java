@@ -54,22 +54,6 @@ public interface CommonService {
 	public WeWikiFile getWikiFileInfo(Integer weFileIdx) throws Throwable;
 	
 	/**
-	 * 키 기반으로 사용자 기본 정보를 조회한다.
-	 * @param weUserIdx
-	 * @return
-	 * @throws Throwable
-	 */
-	public WeUser getUserInfo(Integer weUserIdx) throws Throwable;
-
-	/**
-	 * 키 기반으로 사용자 프로필 정보를 조회한다.
-	 * @param weUserIdx
-	 * @return
-	 * @throws Throwable
-	 */
-	public WeProfile getUserProfileInfo(Integer weUserIdx) throws Throwable;
-
-	/**
 	 * 키 기반으로 위키 공간 정보를 조회한다.
 	 * @param weWikiSpaceIdx
 	 * @return
@@ -214,11 +198,4 @@ public interface CommonService {
 	public WeWikiComment getWeWikiComment(String weWikiCommentIdx) throws Throwable;
 
 
-	/**
-	 * HTML 다운로드 서비스 
-	 * @param we_wiki_idx
-	 * @return
-	 */
-	public StringBuffer getHtmlSourceByWikiIdx(Integer we_wiki_idx) throws Throwable;
-	
 }

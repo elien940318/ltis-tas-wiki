@@ -6,18 +6,18 @@
 | 항목 | 버전·구성 | 근거 |
 |---|---|---|
 | 언어 | Java 11 (`maven.compiler.release=11`, 빌드·실행 JDK 11) | `pom.xml` |
-| 실행 | **Spring Boot 2.7.18 실행형 WAR**(`java -jar ltis-tas-wiki.war`), 내장 Tomcat 9 + JSP(`tomcat-embed-jasper`). 시작 클래스 `TasWikiApplication`. `SpringBootServletInitializer`를 상속해 외장 Tomcat에도 배포할 수 있다. `web.xml`은 없다 | `pom.xml`, `TasWikiApplication.java` |
-| 프레임워크 | Spring 5.3.39, Spring Security 5.7.14, MyBatis 3.5.16 + mybatis-spring 2.1.2, Jackson 2.15.4, SiteMesh 2.4. Boot BOM보다 높은 4단계 버전을 BOM import 순서로 유지. **설정은 XML**(`classpath:spring/**`)을 `@ImportResource`로 가져온다. DWR은 2026-11-23 삭제(R-022) | `pom.xml`, `src/main/resources/spring` |
+| 실행 | **Spring Boot 2.7.18 실행형 WAR**(`java -jar ltis-tas-wiki.war`), 내장 Tomcat 9(JSP 없음, 2026-11-26 48에서 `tomcat-embed-jasper`와 함께 지움). 시작 클래스 `TasWikiApplication`. `SpringBootServletInitializer`를 상속해 외장 Tomcat에도 배포할 수 있다. `web.xml`은 없다 | `pom.xml`, `TasWikiApplication.java` |
+| 프레임워크 | Spring 5.3.39, Spring Security 5.7.14, MyBatis 3.5.16 + mybatis-spring 2.1.2, Jackson 2.15.4(SiteMesh 2.4는 48에서 지움). Boot BOM보다 높은 4단계 버전을 BOM import 순서로 유지. **설정은 XML**(`classpath:spring/**`)을 `@ImportResource`로 가져온다. DWR은 2026-11-23 삭제(R-022) | `pom.xml`, `src/main/resources/spring` |
 | 설정 값 | `application.yml`(프로필 `local` 기본·`prod`). DB 접속은 환경 변수 `DB_HOST`·`DB_PORT`·`DB_NAME`·`DB_USERNAME`·`DB_PASSWORD`, 데이터 폴더는 `TASWIKI_DATA_DIR`. 앱 설정 `config.properties`(`we.active.key` 등)는 classpath에 남아 있다(분리는 10단계 R-028) | `src/main/resources/application.yml` |
 | DB 연결 | HikariCP(Boot) + MySQL 커넥터 8(`com.mysql:mysql-connector-j`). 접속 주소에 `useSSL=false`(JDK 11이 MySQL 5.7의 TLS를 거부), `sendFractionalSeconds=false`(밀리초를 보내면 저장 직후 같은 값으로 다시 조회하지 못함), `zeroDateTimeBehavior=CONVERT_TO_NULL`, `serverTimezone=Asia/Seoul` | `application.yml` |
 | 스키마 | Flyway 7.15.0(MySQL 5.7을 지원하는 마지막 Community 버전). 앱이 기동할 때 `classpath:db/migration`의 `V<N>__*.sql`을 적용한다. 기준선 `V1__baseline.sql`(테이블 43개 + 기본 데이터), 이력 테이블이 없는 기존 DB는 V1로 표시(`baseline-on-migrate`), `clean-disabled`. 규칙은 `01_planning/04_data/schema-management.md` | `application.yml` `spring.flyway` |
 | 로그 | logback(Boot 기본) + slf4j, 콘솔 출력. log4j 1.x·log4jdbc는 없다 | `application.yml` `logging.level` |
 | 헬스 체크 | actuator `/actuator/health`(DB 포함)만 연다. 비로그인 GET 허용. 그 밖의 actuator 끝점은 꺼져 있다 | `application.yml`, 보안 XML |
-| 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`, `spring-boot-maven-plugin` repackage). Central에 없는 jar 1개(flexjson 1.9.2)는 저장소 안의 `lib/repo`. React 화면은 같은 `mvn package` 안에서 `frontend-maven-plugin`이 Node 26.13.1로 빌드해 WAR의 `/app/`에 넣는다(아래 "프런트엔드") | `pom.xml`, `lib/repo/README.md` |
-| 화면 | JSP + jQuery(대부분)와 **React 19**(옮긴 화면, 주소 `/app/**`, 2026-11-24 R-019 7단계부터): Vite 8, TypeScript 5.9, React Router 7, TanStack Query 5, Mantine 9. 버전은 정확한 값으로 고정 | `frontend/package.json`, `package-lock.json` |
+| 빌드 | Maven, WAR 패키징(`ltis-tas-wiki.war`, `spring-boot-maven-plugin` repackage). 의존성은 모두 Maven Central에서 받는다(저장소 안 `lib/repo`의 flexjson은 48에서 쓰는 곳이 없어져 지움). React 화면은 같은 `mvn package` 안에서 `frontend-maven-plugin`이 Node 26.13.1로 빌드해 WAR의 `/app/`에 넣는다(아래 "프런트엔드") | `pom.xml` |
+| 화면 | **React 19**(주소 `/app/**`, 2026-11-24 R-019 7단계부터 옮김. JSP·jQuery·SiteMesh는 2026-11-26 48에서 모두 지움): Vite 8, TypeScript 5.9, React Router 7, TanStack Query 5, Mantine 9. 버전은 정확한 값으로 고정 | `frontend/package.json`, `package-lock.json` |
 | 마크다운 | flexmark 0.64.8(GFM 확장·각주) + OWASP Java HTML Sanitizer 20261107.1. 문서 형식 `GLIDER`/`MARKDOWN`(2026-11-25 R-016, 아래 "마크다운 위키") | `pom.xml`, `web/wiki/markdown` |
 | Java 패키지 | `com.ltis.taswiki` (원본 `org.gliderwiki`에서 변경). 클래스 이름의 `Gliderwiki*`, DB 이름 `glider`는 원본 그대로 | `src/main/java/com/ltis/taswiki` |
-| 컨텍스트 경로 | `/`(ROOT). JSP가 `/resource/...` 같은 절대 경로를 씀 | `application.yml` |
+| 컨텍스트 경로 | `/`(ROOT). React 화면은 `/app/`, 업로드 파일은 `/resource/real`·`/resource/temp` 절대 경로를 쓴다 | `application.yml` |
 
 > 2026-11-23 4단계(R-015)에서 Java 1.6·Spring 3.0.5·Tomcat 7에서 올렸다. 바뀐 프레임워크 기본값은 설정으로 기존 동작에 맞췄다(아래 "Spring 5 전환 메모"). 2026-11-24 5단계에서 외장 Tomcat에 펼친 WAR를 복사하던 구조를 Boot 실행형 WAR로 바꿨다(아래 "Spring Boot 구성").
 
@@ -72,25 +72,24 @@
 
 ## 접근 제어 (2026-11-23, R-036)
 - 보안 설정(`applicationContext-web-security.xml`)은 **기본 거부**다. 맨 끝 `/**`가 로그인 필요이고, 비로그인으로 열어 두는 경로만 위에 적는다. 먼저 맞는 규칙이 적용되므로 좁은 규칙(쓰기 화면)을 넓은 허용 규칙(보기)보다 위에 둔다.
-- 비로그인 허용(R-041, 2026-11-23. 2026-11-24 Docker 헬스 체크 `GET /actuator/health` 추가, R-015 5단계. 2026-11-26 41에서 React 로그인·가입으로): 로그인·가입 React 화면 `GET /app/login`·`GET /app/join`과 **React 화면 파일 전체 `GET /app/assets/**`**(사용자 결정: 화면 파일에는 데이터·비밀 값이 없고 API는 로그인이 필요하다), 이동만 하는 `/`·`/index`(→ `/app/login`, 로그인했으면 `/app/dashboard`)·`GET /join`(→ `/app/join`), 로그인 전 계정 API `GET /api/account/home`(로그인 화면 통계: 방문·위키 수·태그 수)·`POST /api/account/join`·`POST /api/account/find-id`, 관리자 로그인 화면, JSP 화면의 정적 파일(`/resource/glider/**`, `/resource/libs/**`, 보안 필터 밖). 다른 `/app/**` 화면은 로그인 필요. 메인·검색·공간·게시판·위키·레이아웃 조각과 업로드 파일(`/resource/real`, `/resource/temp`), HTML 내보내기는 로그인 필요. `/resource/data/**`(샘플·방문 기록)와 `/admin/**`·`/api/admin/**`는 등급 9(`/sysinfo`·`/list` 규칙은 주소와 함께 2026-11-25 34에서 지움).
+- 비로그인 허용(R-041, 2026-11-23. 2026-11-24 Docker 헬스 체크 `GET /actuator/health` 추가, R-015 5단계. 2026-11-26 41에서 React 로그인·가입으로): 로그인·가입 React 화면 `GET /app/login`·`GET /app/join`과 **React 화면 파일 전체 `GET /app/assets/**`**(사용자 결정: 화면 파일에는 데이터·비밀 값이 없고 API는 로그인이 필요하다), 이동만 하는 `/`·`/index`(→ `/app/login`, 로그인했으면 `/app/dashboard`)·`GET /join`(→ `/app/join`), 로그인 전 계정 API `GET /api/account/home`(로그인 화면 통계: 방문·위키 수·태그 수)·`POST /api/account/join`·`POST /api/account/find-id`. 보안 필터 밖(`security="none"`) 경로는 없다(48에서 옛 화면 정적 파일 `/resource/glider/**`·`/resource/libs/**`를 지움). 다른 `/app/**` 화면은 로그인 필요. 옛 주소 이동과 업로드 파일(`/resource/real`, `/resource/temp`)은 로그인 필요. `/admin/**`·`/api/admin/**`는 등급 9(`/resource/data/**` 규칙은 48에서 예시 파일과 함께 지움)(`/sysinfo`·`/list` 규칙은 주소와 함께 2026-11-25 34에서 지움).
 - 로그인 화면은 React(`/app/login`, 41)지만 로그인 처리는 서버 폼 처리 그대로다: 화면이 만든 폼을 `POST /user/login`(필드 `j_username`·`j_password`·`_spring_security_remember_me`, CSRF는 `_csrf` 필드)으로 보내 화면을 옮긴다. 실패하면 `UserAuthenticationFailureHandler`가 `/app/login?error=bad`(승인 대기면 `error=disabled`)로 보낸다. 폼의 `spring-security-fail-redirect`는 이 앱 안의 경로(`/`로 시작, `//`·역슬래시 없음)일 때만 따른다(전에는 바깥 주소로 보낼 수 있었다). 관리자도 이 화면으로 로그인한다(42에서 관리자 로그인 화면을 합침). 성공·로그아웃 뒤 이동 주소 파라미터(`spring-security-redirect`)는 읽지 않는다(42). 로그인한 사람이 `/app/login`·`/app/join`을 열면 대시보드로. 아이디 저장은 브라우저 저장소. 로그인 후에는 로그인 전에 보려던 주소(저장된 요청)로 돌아가고, 없으면 `/dashboard`로 간다(성공 처리기의 `defaultTargetUrl`). (42부터 이동 주소 파라미터는 읽지 않는다.)
 - **IP 차단(접근 제어, 2026-11-26 46)**: `IPRestrictFilter`(보안 체인, `FILTER_SECURITY_INTERCEPTOR` 앞)가 로그인한 회원의 요청을 막는다. 판정 주소는 **`request.getRemoteAddr()`만** 쓴다(전에는 `X-Forwarded-For` 헤더를 그대로 믿어 헤더를 바꿔 보내면 피할 수 있었다). 프록시 뒤에서 운영하면 `TASWIKI_FORWARD_HEADERS=native`(`server.forward-headers-strategy`)로 켜서 Tomcat이 믿을 프록시(`server.tomcat.remoteip.internal-proxies`, 기본 사설·루프백 대역)에서 온 헤더만 접속 주소에 반영하게 한다. 차단 목록(`WE_ACCESS`, 사용 중만)은 `RestrictIpService`가 메모리에 두고 바뀌면 커밋 뒤 다시 읽는다. IP는 표준 문자열로 저장·비교한다(IPv6 전체 형식, V10에서 칸 45자).
 - **새 경로를 만들면 기본으로 로그인이 필요하다.** 비로그인으로 열어야 하면 보안 설정에 명시하고 이유를 주석으로 적는다.
 - 원본의 개발·시험용 주소는 지웠다(2026-11-25 R-049, 34): `/sysinfo`(관리자에게 JVM·OS·실행 계정·경로를 보여 줌), `/list`(관리자용 개발 링크 모음), `/syntax`, `/upload`(로그인한 누구나 파일 저장), `/calendar`, `/wiki/list/{공간}`. 원본 홍보 자료(하단·비로그인 헤더의 소개·라이선스·기술지원 팝업과 외부 링크, 첫 화면 About, 시스템 홍보 메뉴 V6, 저작권 줄)도 화면에서 지웠다.
-- 거부: 비로그인은 로그인 화면(`/api/**`는 401 JSON), 로그인했지만 권한이 없으면 403. GET은 오류 화면(레이아웃 포함), 그 밖의 방식은 `sendError(403)`(레이아웃의 `c:import`가 POST로 불려 500이 나던 문제 때문), `/api/**`는 403 JSON.
+- 거부: 비로그인은 로그인 화면(`/api/**`는 401 JSON), 로그인했지만 권한이 없으면 403. 화면 요청은 요청 방식과 상관없이 `sendError(403)` → 오류 화면(`/error`, 48), `/api/**`는 403 JSON.
 
 ## Spring Boot 구성 (2026-11-24, R-015 5단계 몫·R-030)
 - **설정 XML은 그대로다.** `TasWikiApplication`이 `classpath:spring/` 아래 루트(global-settings → jdbc·트랜잭션·MyBatis)·서블릿(MVC)·보안 XML을 `@ImportResource`로 가져와 컨텍스트 하나로 합친다. Java 설정으로 옮기는 것은 React 전환 때 컨트롤러와 함께 한다. 새 빈은 지금처럼 XML 또는 `@Service`·`@Controller` 스캔으로 만든다.
-- **끈 자동 설정**: Security·UserDetailsService·ManagementWebSecurity(XML이 보안 정의), WebMvc(XML이 핸들러 매핑·어댑터 선언), Multipart(XML의 `CommonsMultipartResolver`), ErrorMvc(기존 JSP 오류 페이지), Transaction(XML 트랜잭션 빈과 이름 충돌), Gson(앱의 gson 2.1). DataSource는 Boot 것(HikariCP)을 쓴다.
-- **필터·리스너**(`TasWikiWebConfig`, 옛 `web.xml`): 트랜잭션 안전망(맨 앞) → 인코딩(Boot, `force`) → `_method`(`OrderedHiddenHttpMethodFilter`) → 보안 체인(Boot `DelegatingFilterProxy`, -100, REQUEST만) → SiteMesh(order 0, REQUEST·FORWARD). `RequestContextListener`. **`Filter` 빈은 Boot가 서블릿 필터로 자동 등록한다** → 보안 필터 빈과 `ipFilter`는 `BeanFactoryPostProcessor`로 자동 등록을 끈다(켜져 있으면 보안 체인 밖에서 한 번 더 돌아 정적 파일이 500이었다). 새 `Filter` 빈을 만들 때 이 점을 확인한다.
-- **오류 페이지**: `ErrorPageRegistrar`가 400·403·404·500을 `/WEB-INF/views/error/*.jsp`로, 그 밖의 상태(405 등)는 기본 오류 페이지 `ERROR.jsp`로 보낸다(Boot의 `/error`는 끔. 기본 오류 페이지는 R-044에서 추가).
+- **끈 자동 설정**: Security·UserDetailsService·ManagementWebSecurity(XML이 보안 정의), WebMvc(XML이 핸들러 매핑·어댑터 선언), Multipart(XML의 `CommonsMultipartResolver`), ErrorMvc(자체 오류 화면 `ErrorPageController`, 48. 전에는 JSP), Transaction(XML 트랜잭션 빈과 이름 충돌), Gson(앱의 gson 2.1). DataSource는 Boot 것(HikariCP)을 쓴다.
+- **필터·리스너**(`TasWikiWebConfig`, 옛 `web.xml`): 트랜잭션 안전망(맨 앞) → 인코딩(Boot, `force`) → `_method`(`OrderedHiddenHttpMethodFilter`) → 보안 체인(Boot `DelegatingFilterProxy`, -100, REQUEST만). SiteMesh 필터는 48에서 지웠다. `RequestContextListener`. **`Filter` 빈은 Boot가 서블릿 필터로 자동 등록한다** → 보안 필터 빈과 `ipFilter`는 `BeanFactoryPostProcessor`로 자동 등록을 끈다(켜져 있으면 보안 체인 밖에서 한 번 더 돌아 보안 필터 밖으로 연 정적 파일이 500이었다). 새 `Filter` 빈을 만들 때 이 점을 확인한다.
+- **오류 화면**(2026-11-26 48, 전에는 JSP `WEB-INF/views/error/*.jsp`): `ErrorPageRegistrar`가 모든 오류 상태를 `/error`(`ErrorPageController`, 모든 요청 방식)로 보낸다. 원래 주소(`javax.servlet.error.request_uri`)가 `/api/**`이면 JSON 오류(`{"error":{code,message}}`, 처리기가 없는 API 주소의 404 등), 그 밖은 서버가 만든 HTML 한 장(상태·제목·안내 문구·"처음으로" 링크, 외부 자원 없음). 오류 디스패치에는 보안 체인이 없다(REQUEST만). 비밀번호 강제 변경 인터셉터는 `/error`를 막지 않는다. 뷰 리졸버(JSP·`json_`·`ajax_`)와 기본 서블릿(`mvc:default-servlet-handler`)은 없다. 없는 주소는 DispatcherServlet이 404로 오류 화면에 넘긴다.
 - **화면 예외 처리**(R-044, 2026-11-24): `/api/**`가 아닌 요청의 예외는 `GliderwikiHandlerExceptionResolver`가 처리한다.
   - 상태: `GliderwikiException`(하위 포함)은 자기 값(기본 400, 권한 403, 대상 없음 404), 감싼 예외는 요청 오류(타입 변환·필수 파라미터·바인딩·`IllegalArgumentException`) 400, 지원하지 않는 방식 405, 그 밖은 500.
-  - GET: 레이아웃 안의 오류 화면. 뷰는 prefix `/error` + 예외의 뷰 이름(기본 `/ERROR` → `ERROR.jsp`, 공간 권한 `/ERROR403`, `/space/**`는 `space.jsp`). **JSP 파일 이름은 대소문자까지 맞춘다**(실행형 WAR·리눅스는 구분한다. 전에는 `/error/error`라 404였다).
-  - GET 외: 요청 속성 `message`에 안내 문구를 넣고 `sendError(상태)` → 레이아웃 없는 `ERROR*.jsp`(오류 디스패치에는 보안·SiteMesh 필터가 없다). 레이아웃의 `c:import`가 POST로 불려 500이 나는 것을 막는다.
+  - 화면 요청은 요청 방식과 상관없이 요청 속성 `message`에 안내 문구를 넣고 `sendError(상태)` → 오류 화면(`/error`, 48). 전에는 GET이면 레이아웃 안의 JSP, 그 밖은 레이아웃 없는 JSP였다.
   - 화면에는 메시지 코드의 안내 문구만 이스케이프해서 보인다. 예외 메시지·원인·스택은 앱 로그에만 남는다.
-- **날짜 타입**: 커넥터 8은 DATETIME을 `LocalDateTime`으로 돌려준다. HashMap 결과의 날짜를 JSP `fmt:formatDate`가 처리하지 못해(500) `LegacyDateTimeTypeHandler`(`mybatis-config.xml`)가 `Timestamp`로 바꾼다. VO의 `Date` 필드는 그대로 동작한다.
-- **웹앱 폴더 경로**: 실행형 WAR에서는 `ServletContext.getRealPath`가 null이다. 파일 경로는 `TasWikiPaths`(데이터 폴더)로, WAR 안의 파일(양식 `/resource/data`)은 `getResourceAsStream`으로 읽는다. 새 코드에서 `getRealPath`를 쓰지 않는다.
+- **날짜 타입**: 커넥터 8은 DATETIME을 `LocalDateTime`으로 돌려준다. 옛 JSP의 `fmt:formatDate`가 HashMap 결과의 날짜를 처리하지 못해(500) 넣은 `LegacyDateTimeTypeHandler`(`mybatis-config.xml`)가 `Timestamp`로 바꾼다. VO의 `Date` 필드는 그대로 동작한다.
+- **웹앱 폴더 경로**: 실행형 WAR에서는 `ServletContext.getRealPath`가 null이다. 파일 경로는 `TasWikiPaths`(데이터 폴더)로, WAR 안의 파일(React 시작 파일 `/app/index.html`)은 `getResourceAsStream`으로 읽는다. 새 코드에서 `getRealPath`를 쓰지 않는다.
 
 ## Spring 5 전환 메모 (2026-11-23, R-015 4단계 몫)
 바뀐 기본값을 설정으로 Spring 3.0 때 동작에 맞췄다. 새 코드를 쓸 때 알아야 할 것:
@@ -99,39 +98,37 @@
 - **MyBatis 3.5 동적 SQL**: `Date` 값을 `''`와 비교하면 예외다. 날짜는 `!= null`만 확인한다.
 - **Security 5.7**: 폼 파라미터는 `j_username`·`j_password`·`_spring_security_remember_me`(3.0 이름을 설정으로 유지), `spring-security-redirect`는 성공·로그아웃 처리기의 `targetUrlParameter`. 보안 헤더 기본값(`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, 보호된 응답의 `Cache-Control: no-store`). `leastLevel(n)`은 `GliderwikiWebSecurityExpressionHandler`(`<expression-handler>`, JSP `sec:authorize`도 사용). CSRF는 아래 "CSRF" 절(R-026에서 켬).
 - **방화벽(`StrictHttpFirewall`)**: 주소에 `//`, `;`, `%2F`, `..` 등이 있으면 요청을 거부한다(500 화면). 화면에서 주소를 이어 붙일 때 `/`가 겹치지 않게 한다(경로 값 `thumbPath` 등은 `/`로 시작한다. 2026-11-23 프로필 사진 미리보기가 `//`로 깨진 것을 R-026 검증 중 고침).
-- **`_method` 파라미터**: Spring 5의 `HiddenHttpMethodFilter`는 PUT·DELETE·PATCH만 바꾼다(3.0은 GET도 바꿨다). 화면에서 GET 이동은 `$.form.get(url)`(`wiki.js`, `location.href`로 이동)을 쓰고, POST 폼에 `_method=get`을 넣지 않는다.
+- **`_method` 파라미터**: Spring 5의 `HiddenHttpMethodFilter`는 PUT·DELETE·PATCH만 바꾼다(3.0은 GET도 바꿨다). POST 폼에 `_method=get`을 넣지 않는다(옛 화면의 `$.form.get`은 48에서 `wiki.js`와 함께 지움).
 - **세션**: 쿠키로만 추적한다(`application.yml` `server.servlet.session.tracking-modes`, 4단계에는 `web.xml`). 주소에 `;jsessionid=`가 붙지 않고, 붙은 주소는 `StrictHttpFirewall`이 거부한다.
 
 ## 출력 이스케이프 (2026-11-23, R-025 3단계 몫)
 - 저장할 때는 이스케이프하지 않는다(DB에는 원문). **출력할 때 위치에 맞게 이스케이프한다.**
-- JSP의 HTML 본문·속성: `${fn:escapeXml(값)}`. 자르기·줄바꿈 변환과 함께 쓸 때는 `fn:escapeXml(gf:cut(값, n))`, `fn:replace(fn:escapeXml(값), lf, '<br/>')`.
-- JSP의 JS 문자열 안(`<script>`, `onclick="f('…')"`, `href="javascript:…"`): `${gf:js(값)}`(`GliderWikiFunctions.escapeJs`). 속성 안의 값은 JS 실행 전에 HTML 디코딩되므로 `fn:escapeXml`로는 막히지 않는다.
-- JS에서 서버 응답(JSON)으로 HTML 문자열을 만들 때: `GliderWiki.Utils.escapeHtml(값)`(`wiki.js`, 모든 레이아웃). JSON을 `<script>`에 넣을 때는 `eval('…')`로 감싸지 않고 그대로 대입한다.
-- 예외: 위키 본문(`we_wiki_markup`)과 그 목차 제목(`we_summary_title`, 파서가 `"`를 `&#34;`로 저장하고 앵커 `id`와 맞춰 씀)은 그대로 출력한다. 마크다운 문서(2026-11-25 R-016)의 `we_wiki_markup`은 저장할 때 새니타이저를 거친 값이라 안전하다(아래 "마크다운 위키"). 옛 형식 문서는 변환(8-1) 전까지 그대로다. Spring 폼 태그(`form:input` 등)는 스스로 이스케이프하므로 감싸지 않는다.
+- 화면(React)은 값을 JSX로 넣는다(React가 이스케이프). HTML 문자열을 넣는 곳은 서버가 새니타이즈한 마크다운 HTML의 `MarkdownView`뿐이다(아래 "프런트엔드", "마크다운 위키").
+- 서버가 HTML을 직접 만드는 곳은 오류 화면(`ErrorPageController`, `HtmlUtils.htmlEscape`)과 HTML 저장 파일뿐이다. JSP 규칙(`fn:escapeXml`·`gf:js`)과 `GliderWiki.Utils.escapeHtml`은 2026-11-26 48에서 JSP·`wiki.js`와 함께 없어졌다.
 
 ## 공간 권한 (2026-11-23, R-043)
-- 공간의 조회·수정 권한은 각각 `ALLGROUP`(로그인한 모두) / `GROUP`(지정 그룹) / `USER`(지정 회원)이고, 개설자는 `we_admin_idx`다. **서버가 판정한다**: `SpacePermissionService`(`web/space/service`). 화면 메뉴의 확인(`/api/authority/wiki`, `/space/checkSearchSpaceInfo`)도 같은 판정을 쓰지만 표시용일 뿐이다.
+- 공간의 조회·수정 권한은 각각 `ALLGROUP`(로그인한 모두) / `GROUP`(지정 그룹) / `USER`(지정 회원)이고, 개설자는 `we_admin_idx`다. **서버가 판정한다**: `SpacePermissionService`(`web/space/service`). 화면은 API 응답의 권한 칸으로 버튼을 고를 뿐이다(옛 JS의 확인 주소 `/api/authority/wiki`·`/space/checkSearchSpaceInfo`는 48에서 지움).
   - 관리: 등급 9, 개설자 / 수정: 관리 + 수정 `ALLGROUP` + 수정 권한 행 / 조회: 수정 + 조회 `ALLGROUP` + 조회 권한 행. 권한 행: `GROUP`이면 그룹 행과 **회원 행**(가입 승인·초대 수락·설정에서 지정한 그룹 밖 회원, 2026-11-25 36 사용자 결정), `USER`이면 회원 행
   - 조회 권한: 보기, 내보내기, 첨부 내려받기, 즐겨찾기, 공감·신고, 위키 댓글·게시판 글·댓글 쓰기. 수정 권한: 위키 작성·수정·삭제·잠금, 첨부 삭제, 리비전 되돌리기. 관리: 공간 설정, 가입 관리, 초대, 권한 목록. 글·댓글 수정·삭제는 작성자·개설자·등급 9, 템플릿 삭제는 작성자·등급 9.
 - **대상의 공간은 서버가 찾는다**(`spaceOfWiki`, `spaceOfBoard`, `wikiOfFile`). 폼이나 경로의 `spaceIdx`를 믿지 않는다. 게시판 경로의 공간과 글의 공간이 다르면 404. 위키 수정은 위키의 실제 공간으로 덮어쓴다.
-- 거부는 `SpaceAccessDeniedException`(403). 화면은 403 화면, 화면 경로의 POST는 레이아웃 없는 403, `/api/**`는 403 `FORBIDDEN`. 없는 대상은 `ResourceNotFoundException`(404).
+- 거부는 `SpaceAccessDeniedException`(403). 화면 요청은 403 오류 화면(`/error`), `/api/**`는 403 `FORBIDDEN`. 없는 대상은 `ResourceNotFoundException`(404).
 - **여러 공간을 가로지르는 목록**은 SQL 조각 `SpaceManage.viewableSpace`로 거른다(`<include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>`, 매퍼 인자 `viewerIdx` = 로그인 회원 번호). 적용: 대시보드·최근 업데이트·즐겨찾기·공감 목록, 검색. 태그 결과는 컨트롤러에서 거른다.
 - 자체 ORM(`entityService.getRowEntity`)은 값이 있는 필드로만 조건을 만든다. 번호가 `null`이면 아무 행이나 돌아올 수 있으니 조회 전에 확인한다.
 
 ## CSRF (2026-11-23, R-026)
-- GET·HEAD·OPTIONS·TRACE 외의 **모든 요청에 토큰이 필요하다**. 예외 경로는 없다(로그인·가입·아이디 찾기도). 없거나 틀리면 403(`/api/**`는 `CSRF_INVALID` JSON, 그 밖의 POST는 레이아웃 없는 403 화면).
-- 토큰은 쿠키 `XSRF-TOKEN`(`CookieCsrfTokenRepository`, JS가 읽도록 HttpOnly 끔)에 있다. 헤더 `X-XSRF-TOKEN` 또는 파라미터 `_csrf`로 보낸다. 로그인하면 토큰이 바뀐다. React(7단계)도 같은 쿠키·헤더를 쓴다.
-- 화면은 `wiki.js`(모든 레이아웃이 불러옴)가 처리한다. **AJAX**는 `$.ajaxPrefilter`가 헤더를 붙이고(jQuery·`TasApi`·jquery.form 모두), **폼**은 제출 순간(`submit` 이벤트, `form.submit()`)에 숨은 `_csrf` 필드를 넣는다. 요청을 보낼 때 쿠키를 읽으므로 다른 탭에서 다시 로그인해도 열려 있던 화면이 동작한다. Spring `form:form`은 서버도 필드를 넣는다.
-- **업로드(multipart)는 XHR로만 보낸다**(jquery.form `ajaxForm`·`ajaxSubmit`). CSRF 필터가 multipart 본문의 `_csrf`를 읽지 못해서 네이티브로 제출하는 multipart 폼은 403이 된다. 주소에 토큰을 붙이지 않는다(로그·Referer로 샌다).
-- **상태를 바꾸는 요청은 GET으로 만들지 않는다**(CSRF 필터는 GET을 검사하지 않는다). R-026에서 그룹 회원 추가·인맥 추가·첨부 삭제·템플릿 삭제·리비전 되돌리기를 POST로 바꿨다. 화면 주소에 POST 매핑만 있으면 GET은 실행되지 않고 405 오류 화면이다(같은 접두사의 `/{번호}` 매핑과 겹치면 타입 오류 400. 2026-11-24 R-044 전에는 오류 화면 JSP를 찾지 못해 404였다).
-- **로그아웃은 POST `/logout`만** 처리된다. 화면은 `GliderWiki.logout(이동할 주소)`. 로그아웃은 세션과 remember-me 쿠키를 함께 지운다.
+- GET·HEAD·OPTIONS·TRACE 외의 **모든 요청에 토큰이 필요하다**. 예외 경로는 없다(로그인·가입·아이디 찾기도). 없거나 틀리면 403(`/api/**`는 `CSRF_INVALID` JSON, 그 밖은 403 오류 화면).
+- 토큰은 쿠키 `XSRF-TOKEN`(`CookieCsrfTokenRepository`, JS가 읽도록 HttpOnly 끔)에 있다. 헤더 `X-XSRF-TOKEN` 또는 파라미터 `_csrf`로 보낸다. 로그인하면 토큰이 바뀐다. 화면(React, `frontend/src/api/client.ts`)은 요청을 보낼 때마다 쿠키를 읽어 헤더에 넣으므로 다른 탭에서 다시 로그인해도 열려 있던 화면이 동작한다. 로그인 폼(`POST /user/login`)은 `_csrf` 필드로 보낸다.
+- 48 전에는 옛 화면의 `wiki.js`가 jQuery AJAX 헤더와 폼 `_csrf` 필드를 붙였다(지움).
+- **업로드(multipart)는 `fetch`(XHR)로 헤더에 토큰을 넣어 보낸다**. CSRF 필터가 multipart 본문의 `_csrf`를 읽지 못해서 네이티브로 제출하는 multipart 폼은 403이 된다. 주소에 토큰을 붙이지 않는다(로그·Referer로 샌다).
+- **상태를 바꾸는 요청은 GET으로 만들지 않는다**(CSRF 필터는 GET을 검사하지 않는다). R-026에서 그룹 회원 추가·인맥 추가·첨부 삭제·템플릿 삭제·리비전 되돌리기를 POST로 바꿨다. 화면 주소에 POST 매핑만 있으면 GET은 실행되지 않고 405 오류 화면이다(같은 접두사의 `/{번호}` 매핑과 겹치면 타입 오류 400).
+- **로그아웃은 POST `/logout`만** 처리된다. 화면은 React 헤더의 로그아웃(`client.ts`의 `logout`, 48 전에는 옛 화면의 `GliderWiki.logout`). 로그아웃은 세션과 remember-me 쿠키를 함께 지운다.
 - JS 없이 부르는 클라이언트(curl 등)는 먼저 GET으로 쿠키를 받고 그 값을 헤더로 보낸다(`04_verify/10_test/README.md`의 `pc`).
 
 ## 프런트엔드 (React, 2026-11-24 R-019 7단계)
 - **별도 서버 없이 Spring Boot 앱에 묶는다**(사용자 결정). 같은 주소·포트라 CORS 설정이 없고, 세션 쿠키·CSRF 쿠키 토큰·보안 규칙(기본 거부)을 그대로 쓴다. 컨테이너는 앱 하나다.
 - 주소: React 화면은 `/app/**`(React Router `basename="/app"`). `/app/assets/**`(해시 이름의 JS·CSS)는 `TasWikiWebConfig`의 리소스 핸들러(WAR 안 `/app/assets/`, 1년 캐시), 그 밖의 `GET /app`·`/app/**`는 `FrontendController`가 `index.html`을 돌려준다(`getResourceAsStream`, `Cache-Control: no-cache`, 빌드 결과가 없으면 404와 WARN). SiteMesh는 `/app/*`를 꾸미지 않는다(`decorators.xml`).
 - 보안: 비로그인에게 여는 것은 `/app/login`·`/app/join`과 화면 파일 `/app/assets/**`뿐이다(2026-11-26 41, 사용자 결정). 관리자 화면 `/app/admin`·`/app/admin/**`는 등급 9(2026-11-26 42, 그 밖의 회원은 403 오류 화면). 그 밖의 `/app/**`는 맨 끝 `/**` 규칙(로그인 필요)이라 비로그인은 로그인 화면으로 가고, 로그인 뒤 저장된 요청으로 원래 화면에 돌아온다. 관리자가 비밀번호를 초기화한 회원은 `PasswordChangeRequiredInterceptor`가 `/app` 화면을 `/app/my/password`로, `/api/**`를 403 `PASSWORD_CHANGE_REQUIRED`로 막는다.
-- 옮긴 화면의 옛 주소는 남기고 `/app/...`로 이동시킨다(메뉴 `we_menu`·JSP 링크가 옛 주소를 쓴다). 아직 JSP인 화면은 React에서 일반 링크(`<a href>`, 전체 새로고침)로 연다.
+- 옮긴 화면의 옛 주소는 남기고 `/app/...`로 이동시킨다(메뉴 `we_menu`·북마크·문서 안 링크가 옛 주소를 쓴다). 2026-11-26 48부터 JSP 화면은 없다.
 
 | React 화면 | 옛 주소(이동) | 데이터 |
 |---|---|---|
@@ -177,7 +174,7 @@
 - **문서 형식 두 가지**: `WE_WIKI.WE_WIKI_FORMAT`(V3) `GLIDER`(옛 자체 태그 문서, 기존 문서 전부)·`MARKDOWN`. 리비전 백업 `WE_WIKI_BAK`도 형식을 남긴다. 옛 문서는 변환 도구(8-1, R-017)로 바꾼다. 앱은 옛 형식을 그리지 않는다(47에서 태그 파서 삭제, 원문만 보여 줌).
 - **형식 컬럼은 자체 ORM 엔티티(`WeWiki`)에 넣지 않는다.** 자체 ORM은 INSERT·UPDATE에 모든 컬럼을 넣으므로 엔티티에 있으면 형식을 모르는 옛 경로(조회수 증가 등)가 값을 덮어쓴다. `MarkdownWiki.xml`(`MarkdownWikiDao`)에서만 읽고 쓰고(2026-11-25 34부터 여러 공간 목록 쿼리 `WikiList.xml`이 읽기만 한다), 옛 경로의 INSERT는 기본값 `GLIDER`가 된다.
 - **삭제**(2026-11-26 R-051, 43): 공간 수정 권한 + (등급 3·8·9 또는 그 문서를 처음 쓴 사람 `WE_INS_USER`, 남이 고친 리비전이 있어도). `WikiDeleteService`가 작성자를 위키 번호로 찾는다. 행은 지우지 않고 원래의 사용 여부 `WE_USE_YN='N'`과 보호 코드 9로 표시하고(모든 조회는 `WE_USE_YN='Y'`만), 지운 회원 `WE_DEL_USER`·시각 `WE_DEL_DATE`(V7, 2026-11-26 44에서 따로 만든 삭제 플래그 `WE_DEL_YN`은 V8로 지움)를 남긴다. 관리자 삭제(42)와 같은 처리(`AdminManage.updateWeWikiByAdmin`, 구분하지 않음). 하위 글은 지우지 않고 위키 트리가 위 단계로 올려 보여 준다. 보기 화면은 하위 글이 있으면 확인 창에 알린다. 삭제 이력은 관리자 위키 관리의 "삭제된 위키". 지운 회원·시각 칸도 `WE_WIKI_FORMAT`처럼 자체 ORM 엔티티에 넣지 않는다. 삭제 이력은 사용 안 함 + 보호 코드 9(공간 삭제로 숨은 위키는 보호 코드가 그대로라 빠진다)
-- **원문 보존**: 마크다운 문서의 `WE_WIKI_TEXT`는 받은 그대로 저장한다(서버가 고치지 않음). `WE_WIKI_MARKUP`에는 새니타이즈한 HTML을 두고(옛 목록 요약·JSP 보기·내보내기용), API는 읽을 때마다 원문을 다시 렌더링한다.
+- **원문 보존**: 마크다운 문서의 `WE_WIKI_TEXT`는 받은 그대로 저장한다(서버가 고치지 않음). `WE_WIKI_MARKUP`에는 새니타이즈한 HTML을 두고(옛 목록 요약용. JSP 보기는 47에서 지움), API는 읽을 때마다 원문을 다시 렌더링한다.
 - **렌더링** `MarkdownRenderer`(`web/wiki/markdown`, 빈 `markdownRenderer`): flexmark 0.64.8, CommonMark + GFM(표·취소선·작업 목록·자동 링크) + 각주 + 제목 id + GitHub 알림 블록(`> [!NOTE]` 등, flexmark에 없어 직접 확장 → `div.markdown-alert`). ```` ```mermaid ```` 블록은 `<pre><code class="language-mermaid">`로 두고 화면이 그린다. 원문 최대 200,000자.
 - **새니타이저** `MarkdownHtmlPolicy`(OWASP Java HTML Sanitizer, 허용 목록): 렌더링 결과 전체를 거른다. 원문 HTML은 `sup`·`sub`·`u`·`details`·`summary` 등 허용 목록만 남고 스크립트·이벤트 속성·`javascript:`·`iframe`·임의 `style`(표 정렬 `text-align` 말고)·임의 `class`(렌더러가 만드는 것 말고)는 지운다. 링크는 `http`·`https`·`mailto`·상대 주소, 모든 링크에 `rel="nofollow noopener"`. **화면에 넣어도 되는 HTML은 이 결과뿐이다.**
 - **파생 데이터**: 구문 트리에서 제목 → `WE_WIKI_SUMMARY`(`h1`~`h6`), 링크 → `WE_WIKI_LINK`(새니타이저와 같은 스킴만, 같은 주소 한 번, `we_link_text`는 이스케이프해 만듦), 각주 → `WE_WIKI_NOTE`. 수정하면 이전 리비전 행은 `N`, 새 리비전으로 다시 넣는다. `WE_WIKI_GRAPH`는 쓰지 않는다.
@@ -195,11 +192,11 @@
 
 ## 화면과 서버의 통신 (2026-11-23, R-022)
 
-- 화면(JSP + jQuery)의 AJAX는 REST API(`/api/**`, JSON)를 부른다. 규칙과 API 목록은 `01_planning/05_api/api-conventions.md`, 화면 쪽 도우미는 `resource/glider/common/tas-api.js`. React 화면은 `frontend/src/api/client.ts`(위 "프런트엔드").
+- 화면(React)은 REST API(`/api/**`, JSON)를 `frontend/src/api/client.ts`로 부른다. 규칙과 API 목록은 `01_planning/05_api/api-conventions.md`. 옛 화면 도우미 `resource/glider/common/tas-api.js`는 48에서 지웠다.
 - **DWR은 없다**(R-022에서 삭제). 그 전에는 `/dwr/**`에 보안 규칙이 없어서 로그인 없이 회원 비밀번호 암호문·키까지 받을 수 있었다.
 - API의 회원 번호는 로그인 세션에서 가져오고, 회원 정보는 `UserSummaryVo`로만 내보낸다. `/api/admin/**`는 보안 설정과 컨트롤러 양쪽에서 등급 9만 허용한다.
 - `/api/**`의 오류는 화면 대신 JSON(`{"error": {code, message}}`)이고, 로그인하지 않으면 로그인 화면 대신 401이다.
-- DWR이 아닌 기존 AJAX 경로(`/space/addFavorite`, `/user/addfriend`, `/admin/group/adduser` 등, `json_` 뷰)는 그대로다(R-026에서 GET이던 것은 POST로만 바꿈). React 전환 때 화면별로 `/api`로 옮긴다.
+- 옛 AJAX 경로(`json_` 뷰)는 없다. 화면을 옮기며 `/api`로 바꿨고, 마지막으로 옛 JS만 부르던 `/menu/**`·`/common/userinfo`·`/user/viewProfile`·`/user/addfriend`·`/space/checkSearchSpaceInfo`·`/api/authority/wiki`·`/tempupload`·`/registUpload`를 48에서 지웠다.
 
 ## DB 준비와 초기 관리자 (2026-11-23, R-023)
 - **웹 인스톨러가 없다.** 스키마와 기본 데이터는 앱이 기동할 때 Flyway가 만든다(2026-11-24, R-039). 빈 DB에서는 V1 기준선이, 기존 DB에서는 그 뒤의 V 파일만 적용된다. 규칙은 `01_planning/04_data/schema-management.md`.

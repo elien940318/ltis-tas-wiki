@@ -6,6 +6,7 @@
 | 로드맵 | 3단계 마지막 작업. 8단계(위키 본문 새니타이저), 9단계(Vue 전환, 근본 해결)가 이어서 한다 |
 | 상태 | 완료 (2026-11-23, 3단계 몫. 8·9단계 남음) |
 | 작성일 | 2026-11-23 |
+| 이후 변경 | `48-jsp-sitemesh-removal`(JSP·`gf:js`·`wiki.js`의 이스케이프 도우미 삭제, 화면은 React) |
 | 구현 기록 | `03_build/09_security/19-xss-minimum.md` |
 | 검증 기록 | `04_verify/09_security/19-xss-minimum.md` |
 

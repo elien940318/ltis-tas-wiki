@@ -96,30 +96,6 @@ public class CommonServiceImpl implements CommonService {
 	 * @throws Throwable
 	 */
 
-	public WeUser getUserInfo(Integer weUserIdx) throws Throwable {
-		WeUser weUser = new WeUser(weUserIdx, "Y");
-
-		WeUser rtnObj = (WeUser) entityService.getRowEntity(weUser);
-
-		return rtnObj;
-	}
-
-	/**
-	 * 사용자 프로필 정보 조회
-	 *
-	 * @param weUserIdx
-	 * @return WeProfile domain
-	 * @throws Throwable
-	 */
-	public WeProfile getUserProfileInfo(Integer weUserIdx) throws Throwable {
-		WeProfile weProfile = new WeProfile(null, null);
-		weProfile.setWe_user_idx(weUserIdx);
-
-		WeProfile rtnObj = (WeProfile) entityService.getRowEntity(weProfile);
-
-		return rtnObj;
-	}
-
 	/**
 	 * 공간 정보 조회
 	 *
@@ -371,47 +347,4 @@ public class CommonServiceImpl implements CommonService {
 
 
 	
-	@Override
-	public StringBuffer getHtmlSourceByWikiIdx(Integer we_wiki_idx) throws Throwable {
-		WeWiki domain = new WeWiki();
-		domain.setWe_wiki_idx(we_wiki_idx);
-		domain.setWe_use_yn("Y");
-		// wiki body 조회 
-		WeWiki wikiHtml = (WeWiki) entityService.getRowEntity(domain);
-		
-		logger.debug("### wikiHtml : "  +wikiHtml.getWe_wiki_markup());
-		
-		StringBuffer html = new StringBuffer();
-
-		html.append("<!DOCTYPE html>\n");
-		html.append("<html lang=\"ko\" xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"ko\">\n");
-		html.append("<head>\n");
-		html.append("<title>TAS Wiki</title>\n");
-		html.append("<meta charset=\"utf-8\">\n");
-		html.append("<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n");
-		html.append("<meta http-equiv=\"Expires\" content=\"0\"/>\n");
-		html.append("<meta http-equiv=\"Pragma\" content=\"no-cache\"/>\n");
-		html.append("<link rel=\"stylesheet\" href=\"/resource/glider/front/css/wiki.css\" />\n");
-		html.append("<script type=\"text/javascript\" src=\"/resource/glider/code/js/shCore.js\"></script>\n");
-		html.append("<script type=\"text/javascript\" src=\"/resource/glider/code/js/shBrushJScript.js\"></script>\n");
-		html.append("<link href=\"/resource/glider/code/css/shCore.css\" rel=\"stylesheet\" type=\"text/css\" />\n");
-		html.append("<link href=\"/resource/glider/code/css/shThemeDefault.css\" rel=\"stylesheet\" type=\"text/css\" />\n");
-		html.append("</head>\n");
-		html.append("<body>\n");
-		html.append("<section class=\"contents\" role=\"main\">\n");
-		html.append("    <div class=\"wrap-cont\">\n");
-		html.append("	 <h2 class=\"tit-cont\">"+wikiHtml.getWe_wiki_title()+"</h2>\n");
-		html.append("	 <div class=\"body-cont wiki\" id=\"wikiViewArea\">\n");
-		html.append("	 <article class=\"viewer\" style=\"word-wrap :break-word\">\n");
-		html.append(wikiHtml.getWe_wiki_markup());
-		html.append("	 </article>\n");
-		html.append("	 </div>\n");
-		html.append("	 </div>\n");
-		html.append("</section>\n");
-		html.append("</body>\n");
-		html.append("</html>\n");
-		
-		return html;
-	}
-
 }

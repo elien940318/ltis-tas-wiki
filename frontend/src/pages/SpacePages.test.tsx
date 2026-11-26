@@ -6,7 +6,7 @@ import { Notifications, notifications } from '@mantine/notifications';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { AppRoutes, createQueryClient } from '../App';
-import type { SpaceDetail, SpaceListItem, WikiTreeNode } from '../api/spaces';
+import { DEFAULT_SPACE_LOGO, type SpaceDetail, type SpaceListItem, type WikiTreeNode } from '../api/spaces';
 
 // 공간 목록·메인·정보 (35-space-view-screens)
 
@@ -153,7 +153,7 @@ describe('공간 화면', () => {
     expect(screen.queryByRole('link', { name: '공간 설정' })).toBeNull();
     expect(screen.queryByRole('button', { name: '가입 신청' })).toBeNull();
     expect((screen.getByRole('img', { name: '<b>개발</b> 로고' }) as HTMLImageElement).getAttribute('src')).toBe(
-      '/resource/glider/front/images/default_big.jpg',
+      DEFAULT_SPACE_LOGO,
     );
   });
 

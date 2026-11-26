@@ -3,7 +3,7 @@ package com.ltis.taswiki.framework.exception;
 import javax.servlet.http.HttpServletResponse;
 
 /**
- * 공간의 조회·수정·관리 권한이 없을 때 (R-043). 화면은 403 오류 페이지, /api/**는 403 FORBIDDEN JSON.
+ * 공간의 조회·수정·관리 권한이 없을 때 (R-043). 화면 요청은 403 오류 화면(/error), /api/**는 403 FORBIDDEN JSON.
  */
 public class SpaceAccessDeniedException extends GliderwikiException {
 
@@ -13,8 +13,6 @@ public class SpaceAccessDeniedException extends GliderwikiException {
 		super(message);
 		setMessageCode("exception.space_access_denied.message");
 		setLogLevel(LogLevel.INFO);
-		// 403 화면을 지정한다(/space/** 경로는 오류 처리기 설정의 /error/space가 우선)
-		setViewName("/ERROR403");
 	}
 
 	@Override

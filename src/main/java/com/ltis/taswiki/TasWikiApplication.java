@@ -22,9 +22,9 @@ import org.springframework.context.annotation.ImportResource;
  * 기존 XML 설정을 그대로 가져온다(컴포넌트 스캔도 XML이 한다). Boot는 내장 Tomcat, 외부 설정(application.yml),
  * DataSource(HikariCP), 헬스 체크를 맡는다. XML이 직접 정의하는 기능의 자동 설정은 끈다:
  * - 보안: applicationContext-web-security.xml의 &lt;http&gt;. 보안 필터 등록(SecurityFilterAutoConfiguration)만 Boot가 한다
- * - MVC: applicationContext-servlet.xml이 핸들러 매핑·어댑터·뷰 리졸버를 직접 선언한다
+ * - MVC: applicationContext-servlet.xml이 핸들러 매핑·어댑터를 직접 선언한다(뷰 리졸버는 48에서 JSP와 함께 지움)
  * - Multipart: XML의 CommonsMultipartResolver(빈 이름 multipartResolver)
- * - 오류 페이지: 기존 JSP(TasWikiWebConfig의 ErrorPageRegistrar)
+ * - 오류 페이지: TasWikiWebConfig의 ErrorPageRegistrar → ErrorPageController(/error, 48. 전에는 JSP)
  * - 트랜잭션: applicationContext-jdbc.xml의 &lt;tx:annotation-driven&gt;
  * - Gson: 앱이 옛 Gson 2.1을 직접 쓴다(자동 설정이 부르는 메서드가 없음)
  */

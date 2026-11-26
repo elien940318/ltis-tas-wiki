@@ -9,8 +9,8 @@
  */
 package com.ltis.taswiki.web.system.argumentresolver;
 
-import javax.servlet.http.HttpServletRequest;
 
+import com.ltis.taswiki.web.system.security.AuthenticationUtils;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,8 +39,8 @@ public class LoginUserWebArgumentResolver implements HandlerMethodArgumentResolv
 	@Override
 	public Object resolveArgument(MethodParameter param, ModelAndViewContainer mavContainer, NativeWebRequest req,
 			WebDataBinderFactory binderFactory) throws Exception {
-		HttpServletRequest httpServletRequest = (HttpServletRequest) req.getNativeRequest();
-		MemberSessionVo loginUser = (MemberSessionVo) httpServletRequest.getAttribute("loginUser");
+		// 48: 전에는 JSP용 인터셉터(GlobalRequestAttributesInterceptor)가 요청 속성에 넣은 값을 읽었다
+		MemberSessionVo loginUser = AuthenticationUtils.getGliderwikiUser();
 		logger.debug("LoginUserWebArgumentResolver : {}", loginUser);
 
 		if (loginUser == null) {

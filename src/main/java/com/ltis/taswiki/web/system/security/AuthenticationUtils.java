@@ -11,7 +11,6 @@ package com.ltis.taswiki.web.system.security;
 
 import java.util.Collection;
 
-import com.ltis.taswiki.web.system.interceptor.GlobalRequestAttributesInterceptor;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

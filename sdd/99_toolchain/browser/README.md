@@ -1,6 +1,6 @@
 # 브라우저 확인 (Playwright)
 
-화면의 JS가 보내는 요청(폼 제출, AJAX, jquery.form 업로드)을 headless Chromium으로 실제로 눌러 확인한다. curl로는 화면 JS의 동작을 확인할 수 없어서 만들었다(R-026 CSRF, 2026-11-23).
+화면의 JS가 보내는 요청(폼 제출, React 화면의 fetch. 48 전에는 옛 화면의 AJAX·jquery.form 업로드도)을 headless Chromium으로 실제로 눌러 확인한다. curl로는 화면 JS의 동작을 확인할 수 없어서 만들었다(R-026 CSRF, 2026-11-23).
 
 - `csrf-check.js`: 시나리오. GET 외 요청을 모두 기록해서 응답 코드와 토큰(헤더 `X-XSRF-TOKEN` 또는 필드 `_csrf`)이 있는지 출력한다. 마지막 줄의 "403 또는 토큰 없음"이 0이어야 한다. 콘솔·페이지 오류도 함께 출력한다.
 - `run.sh`: Playwright 공식 이미지(`mcr.microsoft.com/playwright`, Chromium 포함)를 compose 네트워크에 붙여 `http://app:8080`으로 접속한다. 로컬에 Node가 없어도 된다. 처음 실행할 때 이미지(약 2GB)를 내려받는다.
@@ -11,15 +11,15 @@
 docker compose exec -T mysql mysqldump -uroot -ppass --single-transaction --default-character-set=utf8 glider > backup.sql
 
 bash sdd/99_toolchain/browser/run.sh join      # 비로그인(41, 2026-11-26 React): / → /app/login(통계), 다른 화면은 로그인 화면으로, /join → React 가입(POST /api/account/join), 같은 닉네임 409 안내, 승인 전 로그인 → 승인 대기 안내, 틀린 비밀번호 안내, 실패 이동에 바깥 주소 → 로그인 화면만, 아이디 찾기 창, 로그인 → 대시보드, 로그인한 채 /app/login → 대시보드
-bash sdd/99_toolchain/browser/run.sh main      # 관리자: 로그인, 옛 형식 위키 만들기(옛 저장 주소 AJAX)·옛 편집기 수정 화면의 첨부 업로드·저장(2026-11-25부터 새 문서 작성은 React), 프로필 사진·저장, 게시글, 인맥 추가(옛 템플릿 화면 시나리오는 2026-11-25 34에서 lists 단계로), 접근 제어 등록·삭제, 그룹 회원 추가, 관리자 화면 로그아웃·로그인
+bash sdd/99_toolchain/browser/run.sh main      # 관리자: 로그인, 위키 만들기(API) → 옛 수정 주소 → React 수정 화면(47), 인맥 추가(fetch POST /api/friends, 48), 접근 제어 등록·삭제, 옛 그룹 주소 이동, 관리자 화면 로그아웃·로그인
 
 # rest에는 main에서 만든 위키 번호와 join에서 가입한 회원 번호가 필요하다
 docker compose exec -T mysql mysql -uroot -ppass glider -N -e "select max(we_wiki_idx) from we_wiki where we_wiki_title like 'r026%'; select we_user_idx from we_user where we_user_id='r026@taswiki.test'"
-bash sdd/99_toolchain/browser/run.sh rest WIKI=<위키 번호> NEWUSER=<회원 번호>   # 첨부 삭제, 위키 수정, 댓글, 리비전 되돌리기(지금 리비전을 API로 읽어 리비전 1과 비교), 가입 승인, 옛 화면 로그아웃(GliderWiki.logout, 41부터 옛 첫 화면 대신), 새 회원 로그인, 토큰이 바뀐 뒤 열려 있던 화면의 AJAX
+bash sdd/99_toolchain/browser/run.sh rest WIKI=<위키 번호> NEWUSER=<회원 번호>   # 옛 리비전 비교 주소 → React 리비전(47), 가입 승인, React 헤더 로그아웃(48 전에는 옛 화면의 GliderWiki.logout), 새 회원 로그인, 다른 탭에서 다시 로그인해 토큰이 바뀐 뒤 열려 있던 React 화면의 요청
 bash sdd/99_toolchain/browser/run.sh account NEWUSER=<회원 번호>   # (rest 다음) 관리자 회원 상세의 비밀번호 초기화, 임시 비밀번호 로그인 → React 변경 화면(/app/my/password, 40)으로만 이동·다른 API 403, 비밀번호 변경, 새 비밀번호 로그인 (2026-11-24 R-034)
-bash sdd/99_toolchain/browser/run.sh react     # React 화면(R-019): 로그인 → /user/favorite → /app/favorites, JSP AJAX로 넣은 즐겨찾기를 React에서 삭제(fetch + X-XSRF-TOKEN), 화면 안 이동·404, 로그아웃, 비로그인 접근 → 로그인 뒤 복귀 (2026-11-24)
+bash sdd/99_toolchain/browser/run.sh react     # React 화면(R-019): 로그인 → /user/favorite → /app/favorites, fetch로 넣은 즐겨찾기를 React에서 삭제(X-XSRF-TOKEN), 화면 안 이동·404, 로그아웃, 비로그인 접근 → 로그인 뒤 복귀 (2026-11-24)
 bash sdd/99_toolchain/browser/run.sh markdown  # React 위키 화면(R-016, 2026-11-25): /wiki/new/1 → React 작성, CodeMirror 입력·툴바(알림·Mermaid), 미리보기 Mermaid SVG, 저장 → 보기(표·알림·Mermaid, 원문 스크립트 실행 안 됨), 댓글 쓰기·수정, 즐겨찾기, 옛 주소 이동, 수정 → 리비전 2, 다른 탭이 먼저 저장하면 409 안내. 32: 첨부 올리기 → 이미지 표시·첨부 목록, HTML 저장 파일(SVG·data URI), 템플릿 저장·넣기·지우기, 하위 글, 옛 리비전 주소 → 비교·되돌리기
-bash sdd/99_toolchain/browser/run.sh lists     # 위키 목록 화면(34, 2026-11-25 R-019 9-1·R-049): JSP 하단·헤더에 원본 홍보 문구 없음, JSP 헤더 검색창 → /search?qry= → React 검색 → 보기, React 헤더 검색창(새로고침 없음), /wiki/mywiki → 내 위키, /space/tag → 키워드 고르기, /template → React 템플릿 작성(CodeMirror·미리보기) → 보기, /template/list → 목록에서 삭제
+bash sdd/99_toolchain/browser/run.sh lists     # 위키 목록 화면(34, 2026-11-25 R-019 9-1·R-049): 옛 검색 주소 /search?qry= → React 검색 → 보기, React 헤더 검색창(새로고침 없음), /wiki/mywiki → 내 위키, /space/tag → 키워드 고르기, /template → React 템플릿 작성(CodeMirror·미리보기) → 보기, /template/list → 목록에서 삭제
 bash sdd/99_toolchain/browser/run.sh spaces    # 공간 보기 화면(35, 2026-11-25 R-019 9-2): 관리자가 비공개 공간(공간 만들기 API, 36 전에는 옛 POST)과 공간 1에 위키 맨 위 11개 + 하위 1개를 만듦 → 관리자 메인의 관리 버튼, 회원: /space → 목록 탭, 즐겨찾기 별 추가·해제, 위키 트리 10개·2페이지, 트리 → 보기 → 공간 링크, /space/1 → 정보, 옛 목록 주소 → 탭, 볼 수 없는 공간 403 → 가입 신청
 bash sdd/99_toolchain/browser/run.sh spacemanage  # 공간 관리 화면(36, 2026-11-25 R-019 9-2): /space/form → React 만들기(그룹 공개·구성원 수정), 설정에서 로고 올리기, 회원이 403 화면에서 가입 신청 → /space/joinManage/{공간} → 승인 → 회원이 그룹 공개 공간을 봄, 메인의 설정 버튼 → 이름 바꿔 저장, /space/{공간}/form → 설정
 bash sdd/99_toolchain/browser/run.sh board        # 공간 게시판(38, 2026-11-25 R-019 9-2): 관리자가 공간 1에 글·댓글(API), 회원이 /space/1/board → React 목록 → 글쓰기(본문의 태그는 글자로) → 보기(조회수 POST) → 댓글 쓰기·수정 → /space/1/board/{글}/form → 수정 → 관리자 글엔 수정·삭제 버튼 없음 → 내 글 삭제 → 메인의 게시판 버튼, /space/1/board/form → 쓰기
@@ -33,7 +33,7 @@ bash sdd/99_toolchain/browser/run.sh myinfo       # 내 정보(40, 2026-11-25 R-
 
 docker compose exec -T mysql mysql -uroot -ppass --default-character-set=utf8 glider < backup.sql
 ```
-- 로그인은 React 로그인 화면(라벨 아이디·비밀번호)으로 한다(41). 일반 회원이 여는 JSP 공통 레이아웃 화면이 옛 형식 위키 화면뿐이라, 옛 화면 AJAX(jQuery + wiki.js) 단계는 로그인한 React 화면에 `jquery-1.7.2.js`·`wiki.js`를 넣어 보낸다(`legacyJs`). JSP 하단 홍보 문구 확인은 main의 옛 편집기 화면에서 한다
+- 로그인은 React 로그인 화면(라벨 아이디·비밀번호)으로 한다(41). 화면 밖에서 보내는 요청은 React 클라이언트와 같게 쿠키 `XSRF-TOKEN`을 헤더 `X-XSRF-TOKEN`에 넣어 `fetch`로 보낸다(`appFetch`). 48에서 JSP·jQuery·`wiki.js`를 지워 옛 스크립트를 넣던 `legacyJs`는 없어졌다
 - 2026-11-26(43): 404 응답은 주소를 `== 404 응답 …`으로 따로 출력한다(콘솔 메시지에는 주소가 없다). V7(43) 뒤에는 V7을 적용한 시드 DB를 쓴다(앞의 시드를 되돌린 뒤 앱을 다시 기동하면 Flyway가 적용한다)
 - 판정 예(2026-11-26 42, 시드 DB): admin 11건(OK 8), main 10건(관리자 로그인 화면 대신 일반 로그인), 그 밖은 41과 같음, 모두 "403 또는 토큰 없음 0". 콘솔 오류는 rest의 일부러 보내는 404 1건뿐
 - 판정 예(2026-11-26 41, 시드 DB): join 7건(OK 8), main 10건, rest 11건, account 6건, spaces 19건, react 5건, markdown 33건, lists 7건, dashboard 16건, board 13건, spacemanage 7건, myinfo 11건 모두 "403 또는 토큰 없음 0". 콘솔 오류는 rest가 일부러 보내는 `POST /api/wikis/1/agree` 404 1건뿐
