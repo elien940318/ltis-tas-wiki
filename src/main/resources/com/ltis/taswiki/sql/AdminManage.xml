@@ -202,13 +202,12 @@
      		 , we_wiki_protect = #{we_wiki_protect}
      		 , we_upd_date = now()
      		 , we_upd_user = #{we_upd_user}
-     		 <!-- R-051(43, V7): 행을 지우지 않고 삭제 플래그·지운 회원·시각을 남긴다(삭제 이력). 이미 지운 문서는 처음 기록을 그대로 둔다 -->
-     		 , we_del_yn = 'Y'
+     		 <!-- R-051(44): 행을 지우지 않고(사용 여부 N) 지운 회원·시각을 남긴다(삭제 이력). 이미 사용 안 함인 문서는 처음 기록을 그대로 둔다 -->
      		 , we_del_user = #{we_upd_user}
      		 , we_del_date = now()
 		WHERE  1 = 1
 	    AND    we_wiki_idx =  #{we_wiki_idx}
-	    AND    we_del_yn = 'N'
+	    AND    we_use_yn = 'Y'
 	</update>
 
 

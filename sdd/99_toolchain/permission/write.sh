@@ -241,7 +241,7 @@ t editor   200 "하위 글은 남음" $B/api/wikis/$C
 echo "     내 위키 목록에 지운 글: $(pc $J/editor $B/api/me/wikis | grep -c 'r051mine'), 공간 트리에 지운 글: $(pc $J/editor $B/api/spaces/2/wiki-tree | grep -c 'r051mine'), 트리에 하위 글: $(pc $J/editor $B/api/spaces/2/wiki-tree | grep -c 'r051child'), 검색: $(pc $J/editor "$B/api/search/wikis?q=r051" | grep -c 'r051mine')"
 t admin    200 "관리자 삭제 이력 API" "$B/api/admin/wikis?deleted=true"
 echo "     삭제 이력: $(grep -o '"title":"r051mine"[^}]*' $J/body | grep -o '"deletedByNick":"[^"]*"\|"deletedAt":"[^"]*"' | tr '\n' ' ')"
-q "select concat('43 지운 글 ', we_wiki_idx, ' 삭제=', we_del_yn, ' 지운 회원=', we_del_user, ' 사용=', we_use_yn, ' 보호=', we_wiki_protect, ' 지운 시각 있음=', we_del_date is not null, ' / 하위 글 사용=', (select we_use_yn from we_wiki where we_wiki_idx=$C), ' 삭제=', (select we_del_yn from we_wiki where we_wiki_idx=$C), ' / 편집자 번호=', (select we_user_idx from we_user where we_user_id='r043u4@taswiki.test')) from we_wiki where we_wiki_idx=$E"
+q "select concat('43 지운 글 ', we_wiki_idx, ' 지운 회원=', we_del_user, ' 사용=', we_use_yn, ' 보호=', we_wiki_protect, ' 지운 시각 있음=', we_del_date is not null, ' / 하위 글 사용=', (select we_use_yn from we_wiki where we_wiki_idx=$C), ' 지운 회원=', IFNULL((select we_del_user from we_wiki where we_wiki_idx=$C),'NULL'), ' / 편집자 번호=', (select we_user_idx from we_user where we_user_id='r043u4@taswiki.test')) from we_wiki where we_wiki_idx=$E"
 q "select concat('43 태그 사용=', group_concat(we_use_yn)) from we_wiki_tag where we_wiki_idx=$E"
 echo "== DB 확인"
 q "select concat('위키', we_wiki_idx, ' 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision) from we_wiki where we_wiki_idx=$W"

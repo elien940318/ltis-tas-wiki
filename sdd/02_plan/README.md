@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **44**
+- 다음 작업 번호: **45**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -51,4 +51,5 @@
 | 40 | 02_screen | 내 정보 화면 React 전환 (9단계 9-3, 2/3) | R-019, R-043, R-034 | 완료 | — | [계획](02_screen/40-my-info-screens.md) · [구현](../03_build/02_screen/40-my-info-screens.md) · [검증](../04_verify/02_screen/40-my-info-screens.md) |
 | 41 | 02_screen | 로그인·가입 화면 React 전환 (9단계 9-3, 3/3) | R-019, R-041, R-034, R-036 | 완료 | 42 | [계획](02_screen/41-login-join-screens.md) · [구현](../03_build/02_screen/41-login-join-screens.md) · [검증](../04_verify/02_screen/41-login-join-screens.md) |
 | 42 | 02_screen | 관리자 기반·콘텐츠 화면 React 전환 (9단계 9-4, 1/3) | R-019, R-043, R-049 | 완료 | 43 | [계획](02_screen/42-admin-content-screens.md) · [구현](../03_build/02_screen/42-admin-content-screens.md) · [검증](../04_verify/02_screen/42-admin-content-screens.md) |
-| 43 | 01_feature | 일반 회원의 본인 위키 삭제와 삭제 플래그 | R-051, R-043 | 완료 | — | [계획](01_feature/43-author-wiki-delete.md) · [구현](../03_build/01_feature/43-author-wiki-delete.md) · [검증](../04_verify/01_feature/43-author-wiki-delete.md) |
+| 43 | 01_feature | 일반 회원의 본인 위키 삭제와 삭제 플래그 | R-051, R-043 | 완료 | 44 | [계획](01_feature/43-author-wiki-delete.md) · [구현](../03_build/01_feature/43-author-wiki-delete.md) · [검증](../04_verify/01_feature/43-author-wiki-delete.md) |
+| 44 | 04_data | 위키 삭제 표시를 기존 사용 여부로 되돌리고 지운 회원·시각만 남김 | R-051 | 완료 | — | [계획](04_data/44-wiki-delete-columns.md) · [구현](../03_build/04_data/44-wiki-delete-columns.md) · [검증](../04_verify/04_data/44-wiki-delete-columns.md) |

@@ -131,7 +131,7 @@ public class AdminContentService {
 		}
 	}
 
-	/** 위키 목록. 조건이 없으면 최근 30일. protect는 보호 코드 하나. deleted면 삭제된 위키(삭제 이력, 기간 제한 없음, R-051) */
+	/** 위키 목록. 조건이 없으면 최근 30일. protect는 보호 코드 하나. deleted면 삭제된 위키(사용 안 함 + 보호 코드 9, 삭제 이력, 기간 제한 없음, R-051) */
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> wikis(String author, String title, String text, String space, String protect, boolean deleted) {
 		Map<String, Object> f = new HashMap<String, Object>();

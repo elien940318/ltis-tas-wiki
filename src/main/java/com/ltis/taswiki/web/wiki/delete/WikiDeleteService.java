@@ -15,7 +15,7 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 /**
  * 위키 삭제 (43-author-wiki-delete, R-051 사용자 결정 2026-11-26).
  * - 누가: 공간 수정 권한이 있고, 등급 3·8·9이거나 그 문서를 처음 쓴 사람(WE_INS_USER, 남이 고친 리비전이 있어도). 작성자는 서버가 위키 번호로 찾는다(R-043)
- * - 어떻게: 행을 지우지 않고 삭제 플래그(V7 WE_DEL_YN·WE_DEL_USER·WE_DEL_DATE)를 남긴다. 관리자 삭제와 같은 처리(AdminWikiService.entityDeleteWiki)
+ * - 어떻게: 행을 지우지 않고 사용 여부 N·보호 코드 9와 지운 회원·시각(WE_DEL_USER·WE_DEL_DATE, V7·V8)을 남긴다. 관리자 삭제와 같은 처리(AdminWikiService.entityDeleteWiki)
  * - 하위 글: 지우지 않는다(위키 트리가 위 단계로 올려 보여 준다). 화면은 childCount로 확인 창에 알린다
  * entityDeleteWiki가 프로그램 방식 트랜잭션을 스스로 열므로 이 클래스는 트랜잭션을 열지 않는다.
  */
