@@ -18,9 +18,6 @@
 		<typeAlias type="com.ltis.taswiki.web.vo.AddFriendVo" alias="addFriendVo" />
 		<typeAlias type="com.ltis.taswiki.web.vo.WikiTagVo" alias="wikiTagVo" />
 		<typeAlias type="com.ltis.taswiki.web.vo.WikiVo" alias="wikiVo" />
-		<typeAlias type="com.ltis.taswiki.web.vo.GroupInfoVo" alias="groupInfoVo" />
-		<typeAlias type="com.ltis.taswiki.web.vo.GroupUserVo" alias="groupUserVo" />
-		<typeAlias type="com.ltis.taswiki.web.vo.MailSendUserVo" alias="mailSendUserVo" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeWiki" alias="weWiki" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeSpace" alias="weSpace" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeWikiBak" alias="weWikiBak" />
@@ -36,7 +33,6 @@
 		<typeAlias type="com.ltis.taswiki.web.domain.WeBbs" alias="weBbs" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeWikiLog" alias="weWikiLog" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeTemplate" alias="weTemplate" />
-		<typeAlias type="com.ltis.taswiki.web.domain.WeInstallUser" alias="weInstallUser" />
 	</typeAliases>
 
 	<!-- R-015 5단계: 커넥터 8의 DATETIME(LocalDateTime)을 예전처럼 Timestamp로(HashMap 결과의 JSP fmt:formatDate) -->
@@ -58,6 +54,7 @@
 		<mapper resource="com/ltis/taswiki/sql/Account.xml" />
 		<mapper resource="com/ltis/taswiki/sql/AdminContent.xml" />
 		<mapper resource="com/ltis/taswiki/sql/WikiDelete.xml" />
+		<mapper resource="com/ltis/taswiki/sql/AdminMember.xml" />
 		<mapper resource="com/ltis/taswiki/sql/MarkdownWiki.xml" />
 		<mapper resource="com/ltis/taswiki/sql/WikiList.xml" />
 		<mapper resource="com/ltis/taswiki/sql/SpaceView.xml" />

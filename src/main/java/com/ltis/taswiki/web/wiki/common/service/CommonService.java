@@ -174,17 +174,6 @@ public interface CommonService {
 	public void delWeFile(Integer weFileIdx) throws Throwable;
 	
 	/**
-	 * 회원 정보 검색 (로그인 유저 제외한 리스트 라이크 검색)
-	 * @param loginUserIdx
-	 * @param userNick
-	 * @param userEmail
-	 * @param userName
-	 * @return
-	 * @throws Throwable
-	 */
-	public List<WeUser> getWeUserList(Integer loginUserIdx, String userNick, String userEmail, String userName) throws Throwable;
-
-	/**
 	 * 그룹 상세 정보를 조회한다. 
 	 * @param groupIdx
 	 * @return

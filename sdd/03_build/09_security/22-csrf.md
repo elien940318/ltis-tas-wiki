@@ -5,7 +5,7 @@
 | 요구사항 | R-026 |
 | 계획 | `02_plan/09_security/22-csrf.md` |
 | 검증 | `04_verify/09_security/22-csrf.md` |
-| 이후 변경 | `24-spring-boot`(R-044 화면 오류 응답: POST 전용 주소의 GET이 404 대신 405·400), `34-wiki-list-screens`(`sysinfo.jsp` 삭제, 브라우저 도구 `main` 단계의 옛 템플릿 화면 시나리오를 지우고 `lists` 단계 추가) |
+| 이후 변경 | `24-spring-boot`(R-044 화면 오류 응답: POST 전용 주소의 GET이 404 대신 405·400), `34-wiki-list-screens`(`sysinfo.jsp` 삭제, 브라우저 도구 `main` 단계의 옛 템플릿 화면 시나리오를 지우고 `lists` 단계 추가), `45-admin-member-screens`(`/admin/group/adduser`·`/admin/user/approve`·`resetPassword` 삭제, React 화면의 API로) |
 | 구현일 | 2026-11-23 |
 
 ## 보안 설정

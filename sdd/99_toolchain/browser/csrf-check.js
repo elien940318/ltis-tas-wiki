@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -191,11 +191,11 @@ async function legacyJs(page) {
       await Promise.all([waitRes(page, '/admin/filter/delete'), row.first().click()]);
       await page.waitForLoadState();
     });
-    await step('관리자: 그룹 회원 추가 (GET → POST)', async () => {
+    await step('관리자: 옛 그룹 관리 주소 → React 그룹 화면 (45, 그룹 회원 넣기·빼기는 members 단계)', async () => {
       await page.goto(B + '/admin/group');
-      await page.evaluate(() => { $('input[name=groupAllCheck][value=1]').prop('disabled', false).prop('checked', true); checkedGroupName = '기본그룹'; });
-      const [res] = await Promise.all([waitRes(page, '/admin/group/adduser'), page.evaluate(() => addUserListInGroup('2'))]);
-      console.log('     adduser: ' + res.status() + ' ' + (await res.text()).slice(0, 80));
+      await page.waitForURL('**/app/admin/groups');
+      await page.getByRole('button', { name: '기본그룹' }).waitFor();
+      console.log('     이동: ' + page.url().replace(B, ''));
     });
     // 42: 관리자 로그인 화면은 일반 로그인으로 합쳤다. 아직 JSP인 관리자 화면(접근 제어)의 헤더 로그아웃
     await step('관리자 JSP 화면 로그아웃 (헤더 링크 → POST, 로그인 화면으로)', async () => {
@@ -247,10 +247,17 @@ async function legacyJs(page) {
       await page.click('#replace');
       await Promise.all([page.waitForURL('**/wiki/engine/' + wiki, { timeout: 15000 }), okBtn(page)]);
     });
-    await step('관리자: 가입 승인 (관리자 화면 AJAX)', async () => {
+    await step('관리자: 가입 승인 (45: React 회원 화면, 승인 대기 → 관리 창 승인 버튼, fetch POST)', async () => {
       await page.goto(B + '/admin/user');
-      const res = await page.evaluate(async (idx) => new Promise(ok => $.ajax({ type: 'POST', url: '/admin/user/approve', data: { weUserIdx: idx }, dataType: 'json', complete: x => ok(x.status + ' ' + x.responseText.slice(0, 80)) })), newUser);
-      console.log('     approve: ' + res);
+      await page.waitForURL('**/app/admin/users');
+      await page.getByLabel('상태').selectOption('pending');
+      await page.getByRole('button', { name: '찾기' }).click();
+      await page.getByRole('button', { name: 'r026@taswiki.test', exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: '회원 관리' });
+      const [res] = await Promise.all([waitRes(page, `/api/admin/users/${newUser}/approve`), dialog.getByRole('button', { name: '승인', exact: true }).click()]);
+      console.log('     approve: ' + res.status());
+      await dialog.getByRole('button', { name: '비밀번호 초기화' }).waitFor();
+      await page.keyboard.press('Escape');
     });
     // 41: 옛 첫 화면의 로그아웃 버튼은 없어졌다. JSP 레이아웃 메뉴가 쓰는 GliderWiki.logout()(POST /logout)
     await step('옛 화면 로그아웃 GliderWiki.logout() (POST) → 로그인 화면', async () => {
@@ -283,14 +290,19 @@ async function legacyJs(page) {
     let temp = '';
     track(page, 'admin');
     await step('로그인', () => login(page, 'admin@taswiki.local'));
-    await step('관리자: 회원 상세의 비밀번호 초기화 버튼 (AJAX, confirm·prompt)', async () => {
-      await page.goto(B + '/admin/user');
-      await page.evaluate(idx => userDetailData('userId_' + idx, idx), newUser);
-      await page.locator('#we_user_pwd_reset').waitFor();
-      const [res] = await Promise.all([waitRes(page, '/admin/user/resetPassword'), page.click('#we_user_pwd_reset')]);
+    await step('관리자: 회원 관리 창의 비밀번호 초기화 (45: React, 확인 창, fetch POST)', async () => {
+      await page.goto(B + '/app/admin/users');
+      await page.getByLabel('아이디·닉네임·이름').fill('r026');
+      await page.getByRole('button', { name: '찾기' }).click();
+      await page.getByRole('button', { name: 'r026@taswiki.test', exact: true }).click();
+      await page.getByRole('dialog', { name: '회원 관리' }).getByRole('button', { name: '비밀번호 초기화' }).click();
+      const confirm = page.getByRole('dialog', { name: '비밀번호 초기화' });
+      const [res] = await Promise.all([waitRes(page, `/api/admin/users/${newUser}/password-reset`), confirm.getByRole('button', { name: '초기화' }).click()]);
       const body = await res.json();
-      temp = body.tempPassword || '';
-      console.log('     resetPassword: ' + res.status() + ' ' + body.result + ', 임시 비밀번호 ' + temp.length + '자');
+      temp = (body.data && body.data.tempPassword) || '';
+      await page.locator('code[aria-label="임시 비밀번호"]').waitFor();
+      const shown = await page.locator('code[aria-label="임시 비밀번호"]').textContent();
+      console.log('     password-reset: ' + res.status() + ', 임시 비밀번호 ' + temp.length + '자, 창에 보임 ' + (shown === temp));
     });
     const ctx2 = await browser.newContext();
     const user = await ctx2.newPage();
@@ -1102,6 +1114,67 @@ async function legacyJs(page) {
       const [res] = await Promise.all([waitRes(page, `/api/admin/spaces/${sp}`), confirm.getByRole('button', { name: '지우기' }).click()]);
       await page.getByText('공간이 없습니다.').waitFor();
       console.log('     DELETE ' + res.status());
+    });
+  }
+
+  if (phase === 'members') {
+    // 45 (2026-11-26, R-019 9-4): 관리자 회원·그룹 화면(React). 시드 DB에서 실행한다
+    track(page, 'admin');
+    let nick = '';
+    await step('로그인', () => login(page, 'admin@taswiki.local'));
+    await step('회원: /admin/user → 찾기 → 관리 창에서 포인트 저장 (fetch PUT)', async () => {
+      await page.goto(B + '/admin/user');
+      await page.waitForURL('**/app/admin/users');
+      await page.getByLabel('아이디·닉네임·이름').fill('user@taswiki');
+      await page.getByRole('button', { name: '찾기' }).click();
+      await page.getByRole('button', { name: 'user@taswiki.local', exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: '회원 관리' });
+      await dialog.getByLabel('활동 포인트').fill('45');
+      const [res] = await Promise.all([waitRes(page, '/api/admin/users/'), dialog.getByRole('button', { name: '저장' }).click()]);
+      const detail = await (await page.request.get(B + '/api/admin/users?q=user@taswiki.local')).json();
+      nick = detail.data[0].nick;
+      console.log('     PUT ' + res.status() + ', 포인트 ' + detail.data[0].point + ', 닉네임 ' + nick);
+      await page.keyboard.press('Escape');
+    });
+    await step('그룹: /admin/group → 그룹 만들기 창 (fetch POST)', async () => {
+      await page.goto(B + '/admin/group');
+      await page.waitForURL('**/app/admin/groups');
+      await page.getByRole('button', { name: '그룹 만들기' }).click();
+      const dialog = page.getByRole('dialog', { name: '그룹 만들기' });
+      await dialog.getByLabel(/^그룹 이름/).fill('r045 그룹');
+      const owner = dialog.getByLabel(/그룹 관리자/);
+      const opt = owner.locator('option', { hasText: 'admin@taswiki.local' });
+      await opt.waitFor({ state: 'attached' });
+      await owner.selectOption(await opt.getAttribute('value'));
+      const [res] = await Promise.all([waitRes(page, '/api/admin/groups'), dialog.getByRole('button', { name: '만들기' }).click()]);
+      await page.getByRole('button', { name: 'r045 그룹' }).waitFor();
+      console.log('     POST ' + res.status());
+    });
+    await step('그룹 회원 넣기 (회원 찾기 → 고른 회원 넣기, fetch POST)', async () => {
+      await page.getByRole('button', { name: 'r045 그룹' }).click();
+      const members = page.getByRole('region', { name: 'r045 그룹 회원' });
+      await members.getByLabel('회원 찾기', { exact: true }).fill(nick);
+      await members.getByRole('button', { name: '찾기' }).click();
+      await members.getByRole('button', { name: nick + ' 더하기' }).click();
+      const [res] = await Promise.all([waitRes(page, '/users'), members.getByRole('button', { name: '고른 회원 넣기' }).click()]);
+      await members.getByLabel(nick + ' 고르기').waitFor();
+      console.log('     POST ' + res.status() + ' ' + (await res.text()).slice(0, 60));
+    });
+    await step('그룹 회원 빼기 (fetch DELETE)', async () => {
+      const members = page.getByRole('region', { name: 'r045 그룹 회원' });
+      await members.getByLabel(nick + ' 고르기').check();
+      const [res] = await Promise.all([waitRes(page, '/users?userIdxs='), members.getByRole('button', { name: '고른 회원 빼기' }).click()]);
+      await members.getByLabel(nick + ' 고르기').waitFor({ state: 'detached' });
+      console.log('     DELETE ' + res.status());
+    });
+    await step('그룹 지우기 (확인 창, fetch DELETE) → 목록에서 사라짐, 기본 그룹엔 지우기 없음', async () => {
+      const row = page.getByRole('row').filter({ hasText: 'r045 그룹' });
+      await row.getByRole('button', { name: '지우기' }).click();
+      const confirm = page.getByRole('dialog', { name: '그룹 삭제' });
+      const [res] = await Promise.all([waitRes(page, '/api/admin/groups/'), confirm.getByRole('button', { name: '지우기' }).click()]);
+      await page.getByRole('button', { name: 'r045 그룹' }).waitFor({ state: 'detached' });
+      const base = await page.getByRole('row').filter({ hasText: '기본그룹' }).getByRole('button', { name: '지우기' }).count();
+      console.log('     DELETE ' + res.status() + ', 기본 그룹 지우기 버튼 ' + base);
     });
   }
 

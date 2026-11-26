@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+  관리자 회원·그룹 관리 (45-admin-member-screens, R-019 9-4). 관리자(등급 9)만 부른다(컨트롤러가 확인).
+  화면에 필요한 칸만 camelCase 별칭으로 낸다(비밀번호 칸은 읽지 않는다). 옛 AdminManage.xml의 회원·그룹 쿼리를 대신한다.
+-->
+<mapper namespace="AdminMember">
+
+	<sql id="userColumns">
+		u.WE_USER_IDX AS userIdx
+		     , u.WE_USER_ID AS userId
+		     , u.WE_USER_NICK AS nick
+		     , u.WE_USER_NAME AS name
+		     , p.WE_GRADE AS grade
+		     , p.WE_POINT AS point
+		     , p.WE_TECH_YN AS techYn
+		     , u.WE_USER_AUTH_YN AS authYn
+		     , p.WE_AWAY_YN AS away
+		     , DATE_FORMAT(u.WE_USER_JOIN_DATE, '%Y-%m-%d %H:%i:%s') AS joinedAt
+		     , DATE_FORMAT(p.WE_VISIT_DATE, '%Y-%m-%d %H:%i:%s') AS visitedAt
+	</sql>
+
+	<!-- status: all(탈퇴 제외)·pending(승인 대기)·away(탈퇴). q: 아이디·닉네임·이름 -->
+	<select id="AdminMember.users" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="userColumns" />
+		  FROM WE_USER u
+		 INNER JOIN WE_PROFILE p ON p.WE_USER_IDX = u.WE_USER_IDX
+		 WHERE 1 = 1
+		<choose>
+			<when test="status == 'away'">  AND p.WE_AWAY_YN = 'Y'</when>
+			<when test="status == 'pending'">  AND p.WE_AWAY_YN = 'N' AND u.WE_USER_AUTH_YN = 'N'</when>
+			<otherwise>  AND p.WE_AWAY_YN = 'N'</otherwise>
+		</choose>
+		<if test="q != null">
+		   AND (u.WE_USER_ID LIKE CONCAT('%', #{q}, '%') OR u.WE_USER_NICK LIKE CONCAT('%', #{q}, '%') OR u.WE_USER_NAME LIKE CONCAT('%', #{q}, '%'))
+		</if>
+		<if test="grade != null">  AND p.WE_GRADE = #{grade}</if>
+		<if test="groupIdx != null">
+		   AND EXISTS (SELECT 1 FROM WE_GROUP_USER gu WHERE gu.WE_USER_IDX = u.WE_USER_IDX AND gu.WE_GROUP_IDX = #{groupIdx} AND gu.WE_USE_YN = 'Y')
+		</if>
+		 ORDER BY u.WE_USER_IDX DESC
+		 LIMIT 200
+	</select>
+
+	<select id="AdminMember.user" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="userColumns" />
+		     , p.WE_USER_EMAIL AS email
+		  FROM WE_USER u
+		 INNER JOIN WE_PROFILE p ON p.WE_USER_IDX = u.WE_USER_IDX
+		 WHERE u.WE_USER_IDX = #{userIdx}
+	</select>
+
+	<!-- 회원이 들어 있는 그룹(사용 중인 그룹만) -->
+	<select id="AdminMember.userGroups" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT g.WE_GROUP_IDX AS groupIdx
+		     , g.WE_GROUP_NAME AS name
+		  FROM WE_GROUP_INFO g
+		 WHERE g.WE_USE_YN = 'Y'
+		   AND EXISTS (SELECT 1 FROM WE_GROUP_USER gu WHERE gu.WE_GROUP_IDX = g.WE_GROUP_IDX AND gu.WE_USER_IDX = #{userIdx} AND gu.WE_USE_YN = 'Y')
+		 ORDER BY g.WE_GROUP_IDX
+	</select>
+
+	<update id="AdminMember.updateProfile" parameterType="java.util.HashMap">
+		UPDATE WE_PROFILE /* AdminMember.updateProfile - 관리자가 등급·전문사용자·포인트 수정 */
+		   SET WE_GRADE = #{grade}
+		     , WE_TECH_YN = #{techYn}
+		     , WE_POINT = #{point}
+		     , WE_UPD_DATE = NOW()
+		 WHERE WE_USER_IDX = #{userIdx}
+		   AND WE_AWAY_YN = 'N'
+	</update>
+
+	<!-- 승인 대기 회원을 승인한다 (R-033) -->
+	<update id="AdminMember.approve" parameterType="int">
+		UPDATE WE_USER /* AdminMember.approve - 회원 가입 승인 */
+		   SET WE_USER_AUTH_YN = 'Y', WE_USER_AUTH_DATE = NOW()
+		 WHERE WE_USER_IDX = #{userIdx}
+		   AND WE_USER_AUTH_YN = 'N'
+	</update>
+
+	<!-- 그룹 관리자로 고를 수 있는 회원: 등급 3 이상, 승인, 탈퇴 아님 -->
+	<select id="AdminMember.managers" resultType="java.util.LinkedHashMap">
+		SELECT u.WE_USER_IDX AS userIdx
+		     , u.WE_USER_ID AS userId
+		     , u.WE_USER_NICK AS nick
+		     , u.WE_USER_NAME AS name
+		  FROM WE_USER u
+		 INNER JOIN WE_PROFILE p ON p.WE_USER_IDX = u.WE_USER_IDX
+		 WHERE u.WE_USER_AUTH_YN = 'Y'
+		   AND p.WE_AWAY_YN = 'N'
+		   AND p.WE_GRADE &gt;= 3
+		 ORDER BY u.WE_USER_NICK
+	</select>
+
+	<!-- 그룹에 넣을 수 있는 회원(승인, 탈퇴 아님)인지 -->
+	<select id="AdminMember.activeUserCount" parameterType="java.util.List" resultType="int">
+		SELECT COUNT(*)
+		  FROM WE_USER u
+		 INNER JOIN WE_PROFILE p ON p.WE_USER_IDX = u.WE_USER_IDX
+		 WHERE u.WE_USER_AUTH_YN = 'Y'
+		   AND p.WE_AWAY_YN = 'N'
+		   AND u.WE_USER_IDX IN <foreach collection="list" item="i" open="(" separator="," close=")">#{i}</foreach>
+	</select>
+
+	<sql id="groupColumns">
+		g.WE_GROUP_IDX AS groupIdx
+		     , g.WE_GROUP_NAME AS name
+		     , g.WE_GROUP_TYPE AS type
+		     , g.WE_GROUP_INFO AS info
+		     , g.WE_GROUP_OWNER AS ownerIdx
+		     , u.WE_USER_NICK AS ownerNick
+		     , CASE WHEN g.WE_REQUIRED_YN = 'Y' THEN 1 ELSE 0 END AS required
+		     , (SELECT COUNT(*) FROM WE_GROUP_USER gu WHERE gu.WE_GROUP_IDX = g.WE_GROUP_IDX AND gu.WE_USE_YN = 'Y') AS memberCount
+		     , DATE_FORMAT(g.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+	</sql>
+
+	<select id="AdminMember.groups" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="groupColumns" />
+		  FROM WE_GROUP_INFO g
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = g.WE_GROUP_OWNER
+		 WHERE g.WE_USE_YN = 'Y'
+		 ORDER BY g.WE_GROUP_IDX
+	</select>
+
+	<select id="AdminMember.group" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="groupColumns" />
+		  FROM WE_GROUP_INFO g
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = g.WE_GROUP_OWNER
+		 WHERE g.WE_USE_YN = 'Y'
+		   AND g.WE_GROUP_IDX = #{groupIdx}
+	</select>
+
+	<insert id="AdminMember.insertGroup" parameterType="java.util.HashMap" useGeneratedKeys="true" keyProperty="groupIdx" keyColumn="WE_GROUP_IDX">
+		INSERT INTO WE_GROUP_INFO /* AdminMember.insertGroup - 그룹 만들기 */
+		       (WE_GROUP_NAME, WE_GROUP_TYPE, WE_GROUP_INFO, WE_GROUP_OWNER, WE_REQUIRED_YN, WE_USE_YN, WE_INS_USER, WE_INS_DATE)
+		VALUES (#{name}, #{type}, #{info}, #{ownerIdx}, 'N', 'Y', #{adminIdx}, NOW())
+	</insert>
+
+	<update id="AdminMember.updateGroup" parameterType="java.util.HashMap">
+		UPDATE WE_GROUP_INFO /* AdminMember.updateGroup - 그룹 수정 */
+		   SET WE_GROUP_NAME = #{name}
+		     , WE_GROUP_TYPE = #{type}
+		     , WE_GROUP_INFO = #{info}
+		     , WE_GROUP_OWNER = #{ownerIdx}
+		     , WE_UPD_USER = #{adminIdx}
+		     , WE_UPD_DATE = NOW()
+		 WHERE WE_GROUP_IDX = #{groupIdx}
+		   AND WE_USE_YN = 'Y'
+	</update>
+
+	<update id="AdminMember.deleteGroup" parameterType="java.util.HashMap">
+		UPDATE WE_GROUP_INFO /* AdminMember.deleteGroup - 그룹 삭제(사용 안 함) */
+		   SET WE_USE_YN = 'N'
+		     , WE_UPD_USER = #{adminIdx}
+		     , WE_UPD_DATE = NOW()
+		 WHERE WE_GROUP_IDX = #{groupIdx}
+		   AND WE_USE_YN = 'Y'
+		   AND IFNULL(WE_REQUIRED_YN, 'N') &lt;&gt; 'Y'
+	</update>
+
+	<select id="AdminMember.groupUsers" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT u.WE_USER_IDX AS userIdx
+		     , u.WE_USER_ID AS userId
+		     , u.WE_USER_NICK AS nick
+		     , u.WE_USER_NAME AS name
+		     , DATE_FORMAT(MAX(gu.WE_INS_DATE), '%Y-%m-%d %H:%i:%s') AS addedAt
+		  FROM WE_GROUP_USER gu
+		 INNER JOIN WE_USER u ON u.WE_USER_IDX = gu.WE_USER_IDX
+		 WHERE gu.WE_GROUP_IDX = #{groupIdx}
+		   AND gu.WE_USE_YN = 'Y'
+		 GROUP BY u.WE_USER_IDX, u.WE_USER_ID, u.WE_USER_NICK, u.WE_USER_NAME
+		 ORDER BY u.WE_USER_NICK
+	</select>
+
+	<!-- 그룹 회원 넣기(서비스): 이미 사용 중이면 그대로 → 빠졌던 회원(사용 안 함 행)은 한 행만 다시 사용으로 → 행이 없으면 새로 넣는다 -->
+	<select id="AdminMember.activeGroupUser" parameterType="java.util.HashMap" resultType="int">
+		SELECT COUNT(*) FROM WE_GROUP_USER
+		 WHERE WE_GROUP_IDX = #{groupIdx} AND WE_USER_IDX = #{userIdx} AND WE_USE_YN = 'Y'
+	</select>
+
+	<update id="AdminMember.reviveGroupUser" parameterType="java.util.HashMap">
+		UPDATE WE_GROUP_USER /* AdminMember.reviveGroupUser - 빠졌던 그룹 회원 되살리기 */
+		   SET WE_USE_YN = 'Y', WE_INS_DATE = NOW(), WE_INS_USER = #{adminIdx}
+		 WHERE WE_GROUP_IDX = #{groupIdx}
+		   AND WE_USER_IDX = #{userIdx}
+		   AND IFNULL(WE_USE_YN, 'N') &lt;&gt; 'Y'
+		 LIMIT 1
+	</update>
+
+	<insert id="AdminMember.insertGroupUser" parameterType="java.util.HashMap">
+		INSERT INTO WE_GROUP_USER /* AdminMember.insertGroupUser - 그룹 회원 넣기 */
+		       (WE_GROUP_IDX, WE_USER_IDX, WE_USE_YN, WE_INS_DATE, WE_INS_USER)
+		SELECT #{groupIdx}, #{userIdx}, 'Y', NOW(), #{adminIdx}
+		  FROM DUAL
+		 WHERE NOT EXISTS (SELECT 1 FROM WE_GROUP_USER WHERE WE_GROUP_IDX = #{groupIdx} AND WE_USER_IDX = #{userIdx})
+	</insert>
+
+	<!-- userIdxs가 없으면 그룹 회원 모두(그룹 삭제) -->
+	<update id="AdminMember.removeGroupUsers" parameterType="java.util.HashMap">
+		UPDATE WE_GROUP_USER /* AdminMember.removeGroupUsers - 그룹 회원 빼기 */
+		   SET WE_USE_YN = 'N', WE_INS_DATE = NOW(), WE_INS_USER = #{adminIdx}
+		 WHERE WE_GROUP_IDX = #{groupIdx}
+		   AND WE_USE_YN = 'Y'
+		<if test="userIdxs != null">
+		   AND WE_USER_IDX IN <foreach collection="userIdxs" item="i" open="(" separator="," close=")">#{i}</foreach>
+		</if>
+	</update>
+</mapper>

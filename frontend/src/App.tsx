@@ -6,6 +6,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { ApiError } from './api/client';
 import { AppLayout } from './layout/AppLayout';
 import { AdminHomePage, AdminKeywordsPage, AdminLayout, AdminPostsPage, AdminSpacesPage, AdminWikisPage } from './pages/AdminPages';
+import { AdminGroupsPage, AdminUsersPage } from './pages/AdminMemberPages';
 import { BoardEditPage, BoardListPage, BoardNewPage, BoardPostPage } from './pages/BoardPages';
 import { DashboardPage } from './pages/DashboardPage';
 import { FavoritesPage } from './pages/FavoritesPage';
@@ -86,6 +87,9 @@ export function AppRoutes() {
           <Route path="wikis" element={<AdminWikisPage />} />
           <Route path="keywords" element={<AdminKeywordsPage />} />
           <Route path="posts" element={<AdminPostsPage />} />
+          {/* 회원·그룹(45) */}
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="groups" element={<AdminGroupsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

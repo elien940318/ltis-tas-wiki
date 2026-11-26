@@ -1,173 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
-<!-- 
-	01. 그룹관리
+<!--
+	관리자 공간·위키·키워드 변경 (옛 서비스가 부른다). 회원·그룹 쿼리는 AdminMember.xml(45-admin-member-screens)
   -->
 
 <mapper namespace="AdminManage">
 
-	<!-- 그룹정보 리스트를 조회한다. -->
-	<select id="AdminManage.getGroupInfoList" resultType="groupInfoVo">
-		select /* AdminManage.getGroupInfoList - 그룹정보 리스트 조회 */
-		       a.we_group_idx   as weGroupIdx
-		     , a.we_group_name  as weGroupName
-		     , case when a.we_group_type = '0'   
-		            then '조직'
-		            when a.we_group_type = '1'
-		            then '그룹' end
-		       as weGroupType
-		     , a.we_group_owner as weGroupOwner
-		     , a.we_group_info  as weGroupInfo
-		     , a.we_ins_date    as weInsDate
-		     , b.we_user_nick   as weUserNick
-		  from we_group_info a, we_user b  
-		 where a.we_use_yn = 'Y'
-		 and   a.we_group_owner = b.we_user_idx
-	</select>
-	
-	<!-- 그룹에 속한 사용자 리스트 조회 -->
-	<select id="AdminManage.getGroupUserList" parameterType="groupUserVo" resultType="groupUserVo">
-		select /* AdminManage.getGroupUserList - 그룹에 속한 사용자 리스트 조회 */
-		       a.we_user_idx 	as weUserIdx
-		     , a.we_user_id		as weUserId
-		     , a.we_user_nick	as weUserNick
-		     , b.we_ins_date	as weInsDate
-		from we_user a, we_group_user b
-		where b.we_use_yn = 'Y'
-		and a.we_user_auth_yn = 'Y'
-		and a.we_user_idx = b.we_user_idx
-		and b.we_group_idx = #{weGroupIdx}
-		order by a.we_user_idx
-	</select>
-	
-	
-	<!-- 회원 정보  리스트 조회 : 검색조회 -->
-	<select id="AdminManage.getUserListMailInfo" parameterType="weUser" resultType="mailSendUserVo">
-		select /* AdminManage.getUserListMailInfo - 그룹에 속한 사용자 리스트 조회 */
-		         a.we_user_idx          as weUserIdx
-		       , a.we_user_name         as weUserName
-		       , a.we_user_id			as weUserId
-			   , a.we_user_nick			as weUserNick
-			   , b.we_user_email		as weUserEmail
-			   , a.we_user_join_date	as weUserJoinDate
-			   , a.we_user_auth_yn		as weUserAuthYn
-			   , a.we_user_auth_date	as weUserAuthDate
-			   , b.we_grade				as weGrade
-			   , b.we_point				as wePoint
-			   , b.we_visit_date		as weVisitDate
-			   , b.we_tech_yn			as weTechYn
-		  from we_user a, we_profile b
-		 where a.we_user_idx = b.we_user_idx
-		   and b.we_away_yn = 'N'
-		 <if test="we_user_id != null and we_user_id != '' ">
-			and a.we_user_id LIKE CONCAT('%', #{we_user_id}, '%')
-		 </if>
-		 <if test="we_user_nick != null and we_user_nick != '' ">
-			and a.we_user_nick LIKE CONCAT('%', #{we_user_nick}, '%')
-		 </if>
-		 <if test="we_user_name != null and we_user_name != '' ">
-			and a.we_user_name LIKE CONCAT('%', #{we_user_name}, '%')
-		 </if>
-
-	</select>
-	
-	
-	<!-- 회원 정보  리스트 조회 : 검색조회 -->
-	<select id="AdminManage.getUserListByGrade" parameterType="weProfile" resultType="mailSendUserVo">
-		select /* AdminManage.getUserListByGrade - 그룹에 속한 사용자 리스트 조회 */
-		         a.we_user_idx          as weUserIdx
-		       , a.we_user_name         as weUserName
-		       , a.we_user_id			as weUserId
-			   , a.we_user_nick			as weUserNick
-			   , b.we_user_email		as weUserEmail
-			   , a.we_user_join_date	as weUserJoinDate
-			   , a.we_user_auth_yn		as weUserAuthYn
-			   , a.we_user_auth_date	as weUserAuthDate
-			   , b.we_grade				as weGrade
-			   , b.we_point				as wePoint
-			   , b.we_visit_date		as weVisitDate
-			   , b.we_tech_yn			as weTechYn
-		  from we_user a, we_profile b
-		 where a.we_user_idx = b.we_user_idx
-		   <if test="we_away_yn != null and we_away_yn != '' ">
-		   and b.we_away_yn = #{we_away_yn}
-		   </if>
-		   <if test="we_grade != null and we_grade != '' ">
-		   and b.we_grade = #{we_grade}
-		   </if>
-	</select>
-	
-	<!-- 그룹에 속한 회원정보 리스트  조회 -->
-	<select id="AdminManage.getUserListByGroup" parameterType="groupUserVo" resultType="mailSendUserVo">
-		select /* AdminManage.getUserListByGroup - 그룹에 속한 사용자 리스트 조회 */
-		         a.we_user_idx          as weUserIdx
-		       , a.we_user_name         as weUserName
-		       , a.we_user_id			as weUserId
-			   , a.we_user_nick			as weUserNick
-			   , b.we_user_email		as weUserEmail
-			   , a.we_user_join_date	as weUserJoinDate
-			   , a.we_user_auth_yn		as weUserAuthYn
-			   , a.we_user_auth_date	as weUserAuthDate
-			   , b.we_grade				as weGrade
-			   , b.we_point				as wePoint
-			   , b.we_visit_date		as weVisitDate
-			   , b.we_tech_yn			as weTechYn
-		  from we_user a, we_profile b, we_group_user c
-		 where a.we_user_idx = b.we_user_idx
-		   and a.we_user_idx = c.we_user_idx
-		   and b.we_away_yn = 'N'
-		   and c.we_use_yn = 'Y'
-		   and c.we_group_idx = #{weGroupIdx}
-	</select>	
-	
-	
-	<select id="AdminManage.getSearchAdminList" resultType="weUser">
-	<![CDATA[
-		SELECT a.we_user_idx
-		     , a.we_user_id
-		     , a.we_user_name
-		     , a.we_user_nick 
-		     , DATE_FORMAT(a.we_user_join_date,  '%Y-%m-%d') AS we_user_join_date   
-		FROM   we_user a, we_profile b
-		WHERE  a.we_user_idx = b.we_user_idx
-		AND    a.we_user_auth_yn = 'Y'
-		AND    b.we_away_yn = 'N'
-		AND    b.we_grade >= 3
-	]]>
-	</select>
-	
-	
-	<update id="AdminManage.deleteGroupInfoDWR" parameterType="weGroupInfo">
-		UPDATE we_group_info  /* AdminManage.deleteGroupInfoDWR - 그룹을 삭제한다 */
-		SET    we_use_yn = #{we_use_yn}
-     		 , we_upd_date = now()
-     		 , we_upd_user = #{we_upd_user}
-		WHERE  1 = 1
-	    AND    we_group_idx =  #{we_group_idx}
-	</update>
-		
-	
-	<update id="AdminManage.deleteUserInGroupDWR" parameterType="weGroupUser">
-		UPDATE we_group_user  /* AdminManage.deleteUserInGroupDWR - 그룹에 속한 사용자 일괄 업데이트  */
-		SET    we_use_yn = #{we_use_yn}
-     		 , we_ins_date = now()
-     		 , we_ins_user = #{we_ins_user}
-		WHERE  1 = 1
-	    AND    we_group_idx =  #{we_group_idx}
-	</update>
-	
-	
-	<update id="AdminManage.deleteGroupUserDWR" parameterType="weGroupUser">
-		UPDATE we_group_user  /* AdminManage.deleteGroupUserDWR - 그룹에 속한 사용자 개별 업데이트   */
-		SET    we_use_yn = #{we_use_yn}
-     		 , we_ins_date = now()
-     		 , we_ins_user = #{we_ins_user}
-		WHERE  1 = 1
-	    AND    we_group_idx =  #{we_group_idx}
-	    AND    we_user_idx =  #{we_user_idx}
-	</update>
-	
-	
 	<update id="AdminManage.updateSpaceByAdmin" parameterType="weSpace">
 		UPDATE we_space  /* AdminManage.updateSpaceByAdmin - 공간 정보 업데이트    */
 		SET    we_space_name = #{we_space_name}
@@ -180,21 +18,6 @@
 	    AND    we_space_idx =  #{we_space_idx}
 	    AND    we_use_yn   = 'Y'
 	</update>
-		
-	<!-- 그룹에 속한 사용자 리스트 조회 -->
-	<select id="AdminManage.getUserJoinGroupList" parameterType="Integer" resultType="weGroupInfo">
-		select a.we_group_idx, a.we_group_name, a.we_group_type
-		 from we_group_info a, we_group_user b
-		where a.we_group_idx = b.we_group_idx 
-		and a.we_use_yn = a.we_use_yn
-		and b.we_use_yn = 'Y'
-		and b.we_user_idx  = #{weGroupIdx}
-	</select>
-
-
-	
-	
-	
 
 	<update id="AdminManage.updateWeWikiByAdmin" parameterType="weWiki">
 		UPDATE we_wiki  /* AdminManage.updateWeWikiByAdmin - 선택한 위키를 삭제한다(관리자·글쓴이 삭제 모두, R-051) */
@@ -210,50 +33,6 @@
 	    AND    we_use_yn = 'Y'
 	</update>
 
-
-
-	<update id="AdminManage.insertGroupInfo" parameterType="weGroupInfo">
-		INSERT INTO WE_GROUP_INFO ( 
-					     we_group_code
-					    ,we_group_name
-					    ,we_group_type
-					    ,we_group_owner
-					    ,we_required_yn
-					    ,we_group_info
-					    ,we_use_yn
-					    ,we_ins_user
-					    ,we_ins_date
-					) VALUES ( 
-					     #{we_group_code}
-					    ,#{we_group_name}
-					    ,'1'
-					    ,(SELECT * FROM (SELECT WE_USER_IDX FROM WE_USER WHERE WE_USER_ID = #{we_group_owner}) T1)
-					    ,'Y'
-					    ,#{we_group_info}
-					    ,'Y'
-					    ,1
-					    ,NOW()
-					)
-		
-	</update>
-	
-	<update id="AdminManage.insertGroupUser" parameterType="weGroupUser">
-	INSERT INTO WE_GROUP_USER ( 
-				     we_group_idx
-				    ,we_user_idx
-				    ,we_use_yn
-				    ,we_ins_user
-				    ,we_ins_date
-				) VALUES ( 
-				     (SELECT * FROM (SELECT WE_GROUP_IDX FROM WE_GROUP_INFO WHERE WE_GROUP_CODE = #{we_group_idx}) T1)
-				    ,(SELECT * FROM (SELECT WE_USER_IDX FROM WE_USER WHERE WE_USER_ID = #{we_user_idx}) T2)
-				    ,'Y'
-				    ,1
-				    ,NOW()
-				)
-		
-	</update>
-	
 	<update id="AdminManage.updateKeywordWiki" parameterType="weGroupUser">
 		/*  위키 태그 삭제 */
 		UPDATE 
@@ -265,42 +44,7 @@
 				WE_WIKI_IDX = #{we_wiki_idx}
 		    	AND WE_WIKI_REVISION = #{we_wiki_revision}
 	</update>
-	
-	
-	
-	<!-- 회원 정보  리스트 조회 : 탈퇴 회원 보기 -->
-	<select id="AdminManage.getUserAwayList" parameterType="weUser" resultType="mailSendUserVo">
-		select /* AdminManage.getUserAwayList - 그룹에 속한 사용자 리스트 조회 */
-		         a.we_user_idx          as weUserIdx
-		       , a.we_user_name         as weUserName
-		       , a.we_user_id			as weUserId
-			   , a.we_user_nick			as weUserNick
-			   , b.we_user_email		as weUserEmail
-			   , a.we_user_join_date	as weUserJoinDate
-			   , a.we_user_auth_yn		as weUserAuthYn
-			   , a.we_user_auth_date	as weUserAuthDate
-			   , b.we_grade				as weGrade
-			   , b.we_point				as wePoint
-			   , b.we_visit_date		as weVisitDate
-			   , b.we_tech_yn			as weTechYn
-		  from we_user a, we_profile b
-		 where a.we_user_idx = b.we_user_idx
-		   <if test="weAwayYn != null and weAwayYn != '' ">
-		   and b.we_away_yn = #{weAwayYn}
-		   </if>
-		   <if test="weAuthYn != null and weAuthYn != '' ">
-		   and a.we_user_auth_yn = #{weAuthYn}
-		   </if>
-	</select>
-		
-	
-	<select id="AdminManage.getInstallUserInfo" resultType="weInstallUser">
-		SELECT 	*
-		FROM    we_install_user 
-		WHERE 	we_email = #{we_email}
-		AND 	we_active_key = #{we_active_key}
-	</select>
-	
+
 	<update id="AdminManage.updateWikiUseYn" parameterType="java.util.HashMap">
 		/*  AdminManage.updateWikiUseYn : 공간 삭제 후 해당 공간의 위키 삭제 */
 		UPDATE 
@@ -313,21 +57,4 @@
 				WE_SPACE_IDX = #{weSpaceIdx}
 	</update>
 	
-	<!-- 승인 대기 회원을 승인한다 (R-033) -->
-	<update id="AdminManage.approveUser" parameterType="Integer">
-		UPDATE we_user /* AdminManage.approveUser - 회원 가입 승인 */
-		SET    we_user_auth_yn = 'Y', we_user_auth_date = now()
-		WHERE  we_user_idx = #{weUserIdx}
-		AND    we_user_auth_yn = 'N'
-	</update>
-
-	<!-- 승인한 회원을 기본 그룹(1번)에 넣는다. 그룹 1에 행이 이미 있으면(사용 중지 포함) 넣지 않는다 (R-038) -->
-	<insert id="AdminManage.insertDefaultGroupUser" parameterType="hashmap">
-		INSERT INTO we_group_user /* AdminManage.insertDefaultGroupUser - 기본 그룹 가입 */
-		       (we_group_idx, we_user_idx, we_use_yn, we_ins_date, we_ins_user)
-		SELECT 1, #{weUserIdx}, 'Y', now(), #{insUserIdx}
-		FROM   dual
-		WHERE  NOT EXISTS (SELECT 1 FROM we_group_user WHERE we_group_idx = 1 AND we_user_idx = #{weUserIdx})
-	</insert>
-
 </mapper>

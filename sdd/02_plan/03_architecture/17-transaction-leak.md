@@ -5,7 +5,7 @@
 | 요구사항 | R-040 (`01_planning/01_feature/requirements.md`) |
 | 로드맵 | 3단계. 다음은 R-041(비로그인 조회 차단) |
 | 상태 | 완료 (2026-11-23) |
-| 이후 변경 | `24-spring-boot`(안전망 필터 등록을 `web.xml`에서 `TasWikiWebConfig`로) |
+| 이후 변경 | `24-spring-boot`(안전망 필터 등록을 `web.xml`에서 `TasWikiWebConfig`로), `45-admin-member-screens`(엑셀 일괄 등록과 옛 회원·그룹 서비스 삭제) |
 | 작성일 | 2026-11-23 |
 | 구현 기록 | `03_build/03_architecture/17-transaction-leak.md` |
 | 검증 기록 | `04_verify/03_architecture/17-transaction-leak.md` |

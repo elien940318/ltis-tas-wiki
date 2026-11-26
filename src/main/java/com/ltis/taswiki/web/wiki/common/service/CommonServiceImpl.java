@@ -318,26 +318,6 @@ public class CommonServiceImpl implements CommonService {
 		}
 	}
 
-	/**
-	 * 회원 정보 리스트를 가입일 역순으로 정렬하여 리턴한다.
-	 */
-	@Override
-	public List<WeUser> getWeUserList(Integer loginUserIdx, String userNick, String userEmail, String userName)
-			throws Throwable {
-		WeUser domain = new WeUser();
-		domain.setWe_user_auth_yn("Y");
-		if (userNick != null && !"".equals(userNick)) {
-			domain.setWe_user_nick(userNick);
-		} else if (userEmail != null && !"".equals(userEmail)) {
-			domain.setWe_user_id(userEmail);
-		} else if (userName != null && !"".equals(userName)) {
-			domain.setWe_user_name(userName);
-		}
-
-		// TODOLIST 추후 사용자 닉네임, 이메일 등으로 like 검색 한다. loginUserIdx 제외한다.
-		return entityService.getListEntityOrdered(domain, "WE_USER_JOIN_DATE");
-	}
-
 	@Override
 	public WeGroupInfo getWeGroupInfo(Integer groupIdx) throws Throwable {
 		WeGroupInfo domain = new WeGroupInfo();

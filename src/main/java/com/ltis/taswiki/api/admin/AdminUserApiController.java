@@ -1,5 +1,8 @@
 package com.ltis.taswiki.api.admin;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Resource;
@@ -12,157 +15,144 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.ltis.taswiki.admin.service.AdminGroupService;
-import com.ltis.taswiki.admin.service.AdminUserService;
-import com.ltis.taswiki.api.ApiException;
+import com.ltis.taswiki.admin.member.AdminMemberService;
 import com.ltis.taswiki.api.ApiResponses;
-import com.ltis.taswiki.api.UserSummaryVo;
-import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.wiki.common.service.CommonService;
 
 /**
- * 관리자 그룹·회원 관리 (R-022: DWR AdminGroupService·AdminUserService 대체). 모두 관리자(등급 9)만.
- * 처리한 관리자 번호는 화면 값이 아니라 로그인 세션에서 가져온다.
+ * 관리자 회원·그룹 관리 (R-022: DWR 대체. 45-admin-member-screens: React 화면용 camelCase 응답으로 다시 만듦).
+ * 모두 관리자(등급 9)만. 처리한 관리자 번호는 화면 값이 아니라 로그인 세션에서 가져온다.
  */
 @Controller
 public class AdminUserApiController {
 
-	@Resource(name = "adminGroupService")
-	private AdminGroupService adminGroupService;
+	@Resource(name = "adminMemberService")
+	private AdminMemberService service;
 
-	@Resource(name = "adminUserService")
-	private AdminUserService adminUserService;
+	// ---- 회원 ----
 
-	@Resource(name = "commonService")
-	private CommonService commonService;
-
-	/** 회원 선택 창용 목록 (승인된 회원, 비밀번호 정보 제외) */
-	@RequestMapping(value = "/api/admin/users/search", method = RequestMethod.GET)
-	@ResponseBody
-	public Map<String, Object> searchUsers(@LoginUser MemberSessionVo loginUser,
-			@RequestParam(value = "nick", required = false) String nick,
-			@RequestParam(value = "email", required = false) String email,
-			@RequestParam(value = "name", required = false) String name) throws Throwable {
-		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(UserSummaryVo.of(commonService.getWeUserList(loginUser.getWeUserIdx(), nick, email, name)));
-	}
-
-	/** 등급 3 이상 회원 (그룹·공간 관리자 선택용) */
-	@RequestMapping(value = "/api/admin/users/managers", method = RequestMethod.GET)
-	@ResponseBody
-	public Map<String, Object> managers(@LoginUser MemberSessionVo loginUser) throws Throwable {
-		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(UserSummaryVo.of(adminGroupService.getWeAdminList()));
-	}
-
-	/** 회원 관리 목록: grade 또는 groupIdx로 거른다 */
+	/** 회원 목록. status: all(탈퇴 제외, 기본)·pending(승인 대기)·away(탈퇴) */
 	@RequestMapping(value = "/api/admin/users", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> users(@LoginUser MemberSessionVo loginUser,
+			@RequestParam(value = "q", required = false) String q,
 			@RequestParam(value = "grade", required = false) Integer grade,
-			@RequestParam(value = "groupIdx", required = false) Integer groupIdx) throws Throwable {
+			@RequestParam(value = "groupIdx", required = false) Integer groupIdx,
+			@RequestParam(value = "status", required = false) String status) {
 		ApiResponses.requireAdmin(loginUser);
-		if (grade != null) {
-			return ApiResponses.ok(adminUserService.getUserListByGrade(grade));
-		}
-		if (groupIdx != null) {
-			return ApiResponses.ok(adminUserService.getUserListByGroup(groupIdx));
-		}
-		// 화면에서 "선택하세요"를 고르면 둘 다 비어 온다. 예전(DWR)처럼 빈 목록으로 응답한다
-		return ApiResponses.ok(new java.util.ArrayList<Object>());
+		return ApiResponses.ok(service.users(q, grade, groupIdx, status));
 	}
 
-	/** 회원 상세: [회원 요약, 프로필, attrId, 가입한 그룹 목록] (승인 대기 회원 포함) */
 	@RequestMapping(value = "/api/admin/users/{userIdx}", method = RequestMethod.GET)
 	@ResponseBody
-	public Map<String, Object> userDetail(@LoginUser MemberSessionVo loginUser, @PathVariable("userIdx") Integer userIdx,
-			@RequestParam(value = "attrId", required = false) String attrId) throws Throwable {
+	public Map<String, Object> user(@LoginUser MemberSessionVo loginUser, @PathVariable("userIdx") int userIdx) {
 		ApiResponses.requireAdmin(loginUser);
-		Object[] detail = adminGroupService.getUserProfileInfo(userIdx, attrId);
-		if (detail[0] == null) {
-			throw ApiException.notFound("회원이 없습니다.");
-		}
-		detail[0] = UserSummaryVo.of((WeUser) detail[0]);
-		return ApiResponses.ok(detail);
+		return ApiResponses.ok(service.user(userIdx));
 	}
 
-	/** 회원 등급·전문가 여부·포인트 수정. data: 바뀐 행 수 */
-	@RequestMapping(value = "/api/admin/users/{userIdx}/profile", method = RequestMethod.PUT)
+	/** 등급·전문사용자·포인트 수정 */
+	@RequestMapping(value = "/api/admin/users/{userIdx}", method = RequestMethod.PUT)
 	@ResponseBody
-	public Map<String, Object> updateProfile(@LoginUser MemberSessionVo loginUser, @PathVariable("userIdx") Integer userIdx,
-			@RequestBody ProfileRequest request) throws Throwable {
+	public Map<String, Object> updateUser(@LoginUser MemberSessionVo loginUser, @PathVariable("userIdx") int userIdx,
+			@RequestBody ProfileRequest request) {
 		ApiResponses.requireAdmin(loginUser);
-		if (request.getGrade() == null || request.getPoint() == null) {
-			throw ApiException.badRequest("등급과 포인트를 입력하세요.");
-		}
-		return ApiResponses.ok(adminGroupService.updateUserProfileInfo(userIdx, request.getGrade(), request.getTechYn(),
-				request.getPoint()));
+		service.updateProfile(userIdx, request.getGrade(), request.getTechYn(), request.getPoint(), loginUser.getWeUserIdx());
+		return ApiResponses.message("저장했습니다.");
 	}
 
-	/** 그룹 정보: [그룹, 그룹 관리자 요약] */
-	@RequestMapping(value = "/api/admin/groups/{groupIdx}", method = RequestMethod.GET)
+	@RequestMapping(value = "/api/admin/users/{userIdx}/approve", method = RequestMethod.POST)
 	@ResponseBody
-	public Map<String, Object> group(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") Integer groupIdx)
+	public Map<String, Object> approve(@LoginUser MemberSessionVo loginUser, @PathVariable("userIdx") int userIdx) {
+		ApiResponses.requireAdmin(loginUser);
+		service.approve(userIdx, loginUser.getWeUserIdx());
+		return ApiResponses.message("승인했습니다.");
+	}
+
+	/** 비밀번호 초기화. data: {tempPassword} (화면에 한 번만 보여 준다) */
+	@RequestMapping(value = "/api/admin/users/{userIdx}/password-reset", method = RequestMethod.POST)
+	@ResponseBody
+	public Map<String, Object> resetPassword(@LoginUser MemberSessionVo loginUser, @PathVariable("userIdx") int userIdx)
 			throws Throwable {
 		ApiResponses.requireAdmin(loginUser);
-		Object[] info = adminGroupService.getGroupInfo(groupIdx);
-		if (info[0] == null) {
-			throw ApiException.notFound("그룹이 없습니다.");
-		}
-		info[1] = info[1] == null ? null : UserSummaryVo.of((WeUser) info[1]);
-		return ApiResponses.ok(info);
+		return ApiResponses.ok(Collections.singletonMap("tempPassword", service.resetPassword(userIdx, loginUser.getWeUserIdx())));
 	}
 
-	/** 그룹 만들기. data: {rtnResult: 만든 그룹 번호(실패 0), rtnStatus, rtnMsg} */
+	// ---- 그룹 ----
+
+	@RequestMapping(value = "/api/admin/groups", method = RequestMethod.GET)
+	@ResponseBody
+	public Map<String, Object> groups(@LoginUser MemberSessionVo loginUser) {
+		ApiResponses.requireAdmin(loginUser);
+		return ApiResponses.ok(service.groups());
+	}
+
+	/** 그룹 관리자로 고를 수 있는 회원(등급 3 이상) */
+	@RequestMapping(value = "/api/admin/groups/managers", method = RequestMethod.GET)
+	@ResponseBody
+	public Map<String, Object> managers(@LoginUser MemberSessionVo loginUser) {
+		ApiResponses.requireAdmin(loginUser);
+		return ApiResponses.ok(service.managers());
+	}
+
+	/** 그룹 만들기. data: {groupIdx} */
 	@RequestMapping(value = "/api/admin/groups", method = RequestMethod.POST)
 	@ResponseBody
-	public Map<String, Object> createGroup(@LoginUser MemberSessionVo loginUser, @RequestBody GroupRequest request)
-			throws Throwable {
+	public Map<String, Object> createGroup(@LoginUser MemberSessionVo loginUser, @RequestBody GroupRequest request) {
 		ApiResponses.requireAdmin(loginUser);
-		request.validate();
-		return ApiResponses.ok(adminGroupService.createGroup(request.getName(), request.getType(), request.getInfo(),
-				String.valueOf(request.getOwnerIdx()), String.valueOf(loginUser.getWeUserIdx())));
+		int groupIdx = service.createGroup(request.getName(), request.getType(), request.getInfo(), request.getOwnerIdx(),
+				loginUser.getWeUserIdx());
+		return ApiResponses.ok(Collections.singletonMap("groupIdx", groupIdx));
 	}
 
-	/** 그룹 수정. data: {rtnResult: 1 성공, 0·-1 실패, ...} */
 	@RequestMapping(value = "/api/admin/groups/{groupIdx}", method = RequestMethod.PUT)
 	@ResponseBody
-	public Map<String, Object> updateGroup(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") Integer groupIdx,
-			@RequestBody GroupRequest request) throws Throwable {
+	public Map<String, Object> updateGroup(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") int groupIdx,
+			@RequestBody GroupRequest request) {
 		ApiResponses.requireAdmin(loginUser);
-		request.validate();
-		return ApiResponses.ok(adminGroupService.updateGroup(groupIdx, request.getName(), request.getType(),
-				request.getInfo(), String.valueOf(request.getOwnerIdx()), String.valueOf(loginUser.getWeUserIdx())));
+		service.updateGroup(groupIdx, request.getName(), request.getType(), request.getInfo(), request.getOwnerIdx(),
+				loginUser.getWeUserIdx());
+		return ApiResponses.message("저장했습니다.");
 	}
 
-	/** 그룹 삭제 (소속 회원도 사용 안 함으로) */
+	/** 그룹 삭제(그룹 회원도 사용 안 함으로). 기본 그룹은 400 */
 	@RequestMapping(value = "/api/admin/groups/{groupIdx}", method = RequestMethod.DELETE)
 	@ResponseBody
-	public Map<String, Object> deleteGroup(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") Integer groupIdx)
-			throws Throwable {
+	public Map<String, Object> deleteGroup(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") int groupIdx) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminGroupService.deleteGroup(groupIdx, loginUser.getWeUserIdx()));
+		service.deleteGroup(groupIdx, loginUser.getWeUserIdx());
+		return ApiResponses.message("지웠습니다.");
 	}
 
-	/** 그룹 소속 회원 목록 */
 	@RequestMapping(value = "/api/admin/groups/{groupIdx}/users", method = RequestMethod.GET)
 	@ResponseBody
-	public Map<String, Object> groupUsers(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") Integer groupIdx)
-			throws Throwable {
+	public Map<String, Object> groupUsers(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") int groupIdx) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminGroupService.getGroupUserList(groupIdx));
+		return ApiResponses.ok(service.groupUsers(groupIdx));
+	}
+
+	/** 그룹에 회원 넣기. data: {added: 새로 넣은 회원 수} */
+	@RequestMapping(value = "/api/admin/groups/{groupIdx}/users", method = RequestMethod.POST)
+	@ResponseBody
+	public Map<String, Object> addGroupUsers(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") int groupIdx,
+			@RequestBody GroupUsersRequest request) {
+		ApiResponses.requireAdmin(loginUser);
+		int added = service.addGroupUsers(groupIdx, request.getUserIdxs(), loginUser.getWeUserIdx());
+		return ApiResponses.ok(Collections.singletonMap("added", added));
 	}
 
 	/** 그룹에서 회원 빼기. userIdxs: 쉼표로 구분한 회원 번호 */
 	@RequestMapping(value = "/api/admin/groups/{groupIdx}/users", method = RequestMethod.DELETE)
 	@ResponseBody
 	public Map<String, Object> removeGroupUsers(@LoginUser MemberSessionVo loginUser,
-			@PathVariable("groupIdx") Integer groupIdx, @RequestParam("userIdxs") String userIdxs) throws Throwable {
+			@PathVariable("groupIdx") int groupIdx, @RequestParam("userIdxs") String userIdxs) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminGroupService.removeGroupUsers(groupIdx, AdminApiSupport.idList(userIdxs),
-				loginUser.getWeUserIdx()));
+		List<Integer> ids = new ArrayList<Integer>();
+		for (String id : AdminApiSupport.idList(userIdxs).split(",")) {
+			ids.add(Integer.valueOf(id));
+		}
+		service.removeGroupUsers(groupIdx, ids, loginUser.getWeUserIdx());
+		return ApiResponses.message("뺐습니다.");
 	}
 
 	public static class ProfileRequest {
@@ -201,12 +191,6 @@ public class AdminUserApiController {
 		private String info;
 		private Integer ownerIdx;
 
-		void validate() {
-			if (name == null || name.trim().length() == 0 || ownerIdx == null) {
-				throw ApiException.badRequest("그룹 이름과 그룹 관리자를 입력하세요.");
-			}
-		}
-
 		public String getName() {
 			return name;
 		}
@@ -237,6 +221,18 @@ public class AdminUserApiController {
 
 		public void setOwnerIdx(Integer ownerIdx) {
 			this.ownerIdx = ownerIdx;
+		}
+	}
+
+	public static class GroupUsersRequest {
+		private List<Integer> userIdxs;
+
+		public List<Integer> getUserIdxs() {
+			return userIdxs;
+		}
+
+		public void setUserIdxs(List<Integer> userIdxs) {
+			this.userIdxs = userIdxs;
 		}
 	}
 }

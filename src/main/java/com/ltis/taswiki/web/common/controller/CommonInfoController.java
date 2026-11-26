@@ -10,9 +10,6 @@
  */
 package com.ltis.taswiki.web.common.controller;
 
-import com.ltis.taswiki.framework.exception.FilePermitMsgException;
-import java.io.InputStream;
-import org.springframework.util.FileCopyUtils;
 
 import java.util.HashMap;
 import java.util.List;
@@ -199,33 +196,6 @@ public class CommonInfoController {
 		logger.debug("### param : " + param.toString());
 		
 		return new ModelAndView("json_").addObject("param", param);
-	}
-	
-	@RequestMapping("/common/download")
-	public ModelAndView fileDownload(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView)  throws Throwable {
-		String fileName = StringUtil.strNull(request.getParameter("filaName"));
-		// R-043: 경로 조작 차단. 양식 파일 이름만 받는다
-		if (fileName.isEmpty() || fileName.contains("..") || fileName.contains("/") || fileName.contains("\\")) {
-			throw new FilePermitMsgException("잘못된 파일 이름입니다.");
-		}
-
-		// R-030 (5단계): 양식은 WAR 안(/resource/data)에 함께 배포하는 읽기 전용 파일이다. 실행형 WAR에는 펼친 폴더가 없으므로
-		// 파일 경로(getRealPath) 대신 ServletContext에서 스트림으로 읽는다
-		String resourcePath = SystemConst.SYSTEM_FILE_DOWNLOAD_PATH + fileName;
-		InputStream in = request.getServletContext().getResourceAsStream(resourcePath);
-		if (in == null) {
-			throw new FilePermitMsgException("파일이 없습니다: " + fileName);
-		}
-		try {
-			String type = request.getServletContext().getMimeType(resourcePath);
-			response.setContentType((type == null ? "application/octet-stream" : type) + "; charset=utf-8");
-			response.setHeader("Content-Disposition", "attachment; filename=\"" + new String(fileName.getBytes("UTF-8"), "ISO-8859-1") + "\"");
-			FileCopyUtils.copy(in, response.getOutputStream());
-		} finally {
-			in.close();
-		}
-		return null;
-    	
 	}
 	
 }

@@ -46,7 +46,6 @@
     <!-- Spring Boot (2026-11-24 5단계, R-015). BOM은 Spring 5.3.31·Security 5.7.11이지만 위 버전(4단계)을 유지한다 -->
     <spring-boot.version>2.7.18</spring-boot.version>
     <jackson.version>2.15.4</jackson.version>
-    <poi.version>3.8</poi.version>
   </properties>
 
   <repositories>
@@ -168,16 +167,7 @@
     <dependency><groupId>com.google.guava</groupId><artifactId>guava</artifactId><version>10.0.1</version></dependency>
     <dependency><groupId>javax.activation</groupId><artifactId>activation</artifactId></dependency>
 
-    <!-- ===== 엑셀 (관리자 사용자 일괄 등록) ===== -->
-    <dependency><groupId>org.apache.poi</groupId><artifactId>poi</artifactId><version>${poi.version}</version></dependency>
-    <dependency><groupId>org.apache.poi</groupId><artifactId>poi-ooxml</artifactId><version>${poi.version}</version>
-      <exclusions>
-        <!-- javax.xml API는 JRE에 들어 있다. xmlbeans·dom4j는 XLSX 처리에 필요해서 둔다(기존 lib에는 없었음) -->
-        <exclusion><groupId>xml-apis</groupId><artifactId>xml-apis</artifactId></exclusion>
-        <exclusion><groupId>stax</groupId><artifactId>stax-api</artifactId></exclusion>
-      </exclusions>
-    </dependency>
-    <dependency><groupId>org.apache.poi</groupId><artifactId>poi-scratchpad</artifactId><version>${poi.version}</version></dependency>
+    <!-- 엑셀(POI): 관리자 회원 일괄 등록과 함께 지움(2026-11-26 45-admin-member-screens, 사용자 결정) -->
 
     <!-- ===== 로깅 ===== -->
     <!-- logback (spring-boot-starter-logging). 5단계에서 log4j 1.2를 지움 -->

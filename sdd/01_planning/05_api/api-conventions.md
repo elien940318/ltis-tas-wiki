@@ -132,15 +132,15 @@
 ### 관리자 (모두 등급 9, `/api/admin/**`)
 | 방식 | 경로 | 대체한 DWR |
 |---|---|---|
-| GET | `/api/admin/users/search?nick=&email=&name=` | `AdminGroupService.getWeUserList` |
-| GET | `/api/admin/users/managers` (등급 3 이상) | `AdminGroupService.getWeAdminList` |
-| GET | `/api/admin/users?grade=` 또는 `?groupIdx=` (둘 다 없으면 빈 목록) | `AdminUserService.getUserListByGrade`·`getUserListByGroup` |
-| GET | `/api/admin/users/{userIdx}?attrId=` → `[회원 요약, 프로필, attrId, 그룹 목록]` | `AdminGroupService.getUserProfileInfo` |
-| PUT | `/api/admin/users/{userIdx}/profile` `{grade, techYn, point}` | `AdminGroupService.updateUserProfileInfo` |
-| POST | `/api/admin/groups` `{name, type, info, ownerIdx}` | `AdminGroupService.insertGroupInfoDWR` |
-| GET·PUT·DELETE | `/api/admin/groups/{groupIdx}` (GET → `[그룹, 관리자 요약]`) | `getGroupInfo`·`updateGroupInfoDWR`·`deleteGroupInfoDWR` |
-| GET | `/api/admin/groups/{groupIdx}/users` | `AdminGroupService.getGroupUserList` |
-| DELETE | `/api/admin/groups/{groupIdx}/users?userIdxs=1,2` | `AdminGroupService.deleteGroupInUserDWR` |
+| GET | `/api/admin/users?q=&grade=&groupIdx=&status=all\|pending\|away` → `[{userIdx, userId, nick, name, grade, point, techYn, authYn, away, joinedAt, visitedAt}]`(최근 가입 순 200건, `all`은 탈퇴 제외) | — (2026-11-26 45에서 다시 만듦. 전에는 `?grade=`·`?groupIdx=`로 메일 VO 목록, `users/search`·`users/managers`) |
+| GET | `/api/admin/users/{userIdx}` → 목록 칸 + `email`, `groups[{groupIdx, name}]`(없으면 404) | — (45에서 다시 만듦. 전에는 도메인 객체 배열 `[회원 요약, 프로필, attrId, 그룹 목록]`) |
+| PUT | `/api/admin/users/{userIdx}` `{grade(1·3·8·9), techYn(Y·N), point(0 이상)}` → `{message}`(자기 등급·탈퇴 회원은 400) | — (45. 전에는 `PUT …/profile`, 검사 없음) |
+| POST | `/api/admin/users/{userIdx}/approve` → `{message}`(승인 대기 회원만, 기본 그룹에 넣음) | — (45. 전에는 화면 경로 `POST /admin/user/approve`) |
+| POST | `/api/admin/users/{userIdx}/password-reset` → `{tempPassword}`(승인된 회원만, 다음 로그인 때 변경) | — (45. 전에는 화면 경로 `POST /admin/user/resetPassword`) |
+| GET·POST | `/api/admin/groups` → `[{groupIdx, name, type, info, ownerIdx, ownerNick, required, memberCount, createdAt}]`, 만들기 `{name(1~50자), type(0·1), info(400자), ownerIdx(관리자 후보)}` → `{groupIdx}`(관리자는 그룹 회원으로) | — (45에서 다시 만듦. 전에는 `rtnResult` 묶음) |
+| GET | `/api/admin/groups/managers` → `[{userIdx, userId, nick, name}]`(등급 3 이상·승인·탈퇴 아님) | — (45. 전에는 `/api/admin/users/managers`) |
+| PUT·DELETE | `/api/admin/groups/{groupIdx}` → `{message}`(검사는 만들기와 같음. 삭제는 그룹 회원도 사용 안 함, 기본 그룹은 400, 없는 그룹 404) | — (45. `GET`은 지움) |
+| GET·POST·DELETE | `/api/admin/groups/{groupIdx}/users`: 목록 `[{userIdx, userId, nick, name, addedAt}]`, 넣기 `{userIdxs:[…]}` → `{added}`(승인된 회원만, 100명까지, 있던 회원은 그대로·빠졌던 회원은 다시 사용), 빼기 `?userIdxs=1,2` → `{message}` | — (45. 넣기는 전에 화면 경로 `POST /admin/group/adduser`) |
 | GET | `/api/admin/menus?type=` | `AdminMenuService.getWeMenuTypeDWR` |
 | POST | `/api/admin/menus` `{name, type, url, orderIdx, accessLevel}` | `AdminMenuService.insertMenuDWR` |
 | GET·PUT·DELETE | `/api/admin/menus/{menuIdx}` | `getMenuInfo`·`updateMenuDWR`·`deleteMenuInfoDWR` |

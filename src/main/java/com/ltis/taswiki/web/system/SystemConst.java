@@ -39,8 +39,6 @@ public class SystemConst {
 
 	public static final Integer FETCH_LIMIT_ROW = 21;
 
-	public static final String SYSTEM_FILE_DOWNLOAD_PATH = "/resource/data/";
-	
 	public static final String WIKI_FILE_DOWNLOAD_PATH = "/resource/real/";
 	
 	public static final String WIKI_HTML_DOWNLOAD_PATH = "resource/temp/";

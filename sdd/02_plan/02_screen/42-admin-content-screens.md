@@ -7,7 +7,7 @@
 | 상태 | 완료 (2026-11-26) |
 | 선행 작업 | `41-login-join-screens`, `36-space-manage-screens`(회원 고르기 `UserPicker`), `15-remove-dwr`(지금의 관리자 API) |
 | 작성일 | 2026-11-26 |
-| 이후 변경 | `43-author-wiki-delete`(관리자 삭제가 삭제 플래그를 남김, 위키 관리의 삭제된 위키) |
+| 이후 변경 | `43-author-wiki-delete`(관리자 삭제가 삭제 플래그를 남김, 위키 관리의 삭제된 위키), `45-admin-member-screens`(관리자 메뉴의 회원·그룹을 React 화면으로) |
 | 구현 기록 | `03_build/02_screen/42-admin-content-screens.md` |
 | 검증 기록 | `04_verify/02_screen/42-admin-content-screens.md` |
 

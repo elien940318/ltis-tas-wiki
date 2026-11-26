@@ -152,11 +152,10 @@ t stranger 200 "초대 수락 뒤 보기" $B/api/spaces/2
 q "select concat('36 초대 ', we_space_join_idx, ' 공간=', we_space_idx, ' 상태=', we_join_status, ' 초대한 사람=', IFNULL(we_ins_user, 'NULL')) from we_space_join where we_space_join_idx=$IJ"
 q "delete from we_space_join where we_space_join_idx=$IJ; update we_space_join set we_user_idx=5 where we_space_join_idx=$SJ"
 t owner    200 "공간 설정 API(원래대로 구성원 공개)" -X PUT -H "$JH" --data-binary @$(cygpath -m $J/s2.json) $B/api/spaces/2
-echo "== 템플릿·다운로드"
+echo "== 템플릿"
 t stranger 403 "남의 템플릿 삭제" -X POST $B/template/delete/$TPL
 t owner    200 "자기 템플릿 삭제" -X POST $B/template/delete/$TPL
-c=$(curl -s -b $J/owner -o /dev/null -w '%{http_code}' "$B/common/download?filaName=../WEB-INF/web.xml"); echo "$([ $c = 403 ] && echo OK || echo !!) owner     기대 403 실제 $c  /common/download 경로 조작(일반 회원)"
-c=$(curl -s -b $J/admin -o $J/body -w '%{http_code}' "$B/common/download?filaName=../WEB-INF/web.xml"); echo "$(grep -q 'web-app' $J/body && echo !! || echo OK) admin     web.xml 내용 없음, 실제 $c  /common/download 경로 조작(관리자)"
+# 45: /common/download(엑셀 양식 내려받기)는 엑셀 일괄 등록과 함께 지웠다. 45 절에서 404를 확인한다
 echo "== 40 내 정보 API (회원 번호는 세션, 옛 /user/updateUserProfile은 폼의 회원 번호로 남의 프로필을 고칠 수 있었다)"
 OWNERNICK=$(q "select we_user_nick from we_user where we_user_idx=2")
 printf '{"userIdx":2,"weUserIdx":2,"name":"r040viewer","nick":"r040viewernick","site":"https://r040.test"}' > $J/p40.json
@@ -243,6 +242,50 @@ t admin    200 "관리자 삭제 이력 API" "$B/api/admin/wikis?deleted=true"
 echo "     삭제 이력: $(grep -o '"title":"r051mine"[^}]*' $J/body | grep -o '"deletedByNick":"[^"]*"\|"deletedAt":"[^"]*"' | tr '\n' ' ')"
 q "select concat('43 지운 글 ', we_wiki_idx, ' 지운 회원=', we_del_user, ' 사용=', we_use_yn, ' 보호=', we_wiki_protect, ' 지운 시각 있음=', we_del_date is not null, ' / 하위 글 사용=', (select we_use_yn from we_wiki where we_wiki_idx=$C), ' 지운 회원=', IFNULL((select we_del_user from we_wiki where we_wiki_idx=$C),'NULL'), ' / 편집자 번호=', (select we_user_idx from we_user where we_user_id='r043u4@taswiki.test')) from we_wiki where we_wiki_idx=$E"
 q "select concat('43 태그 사용=', group_concat(we_use_yn)) from we_wiki_tag where we_wiki_idx=$E"
+echo "== 45 관리자 회원·그룹 API (관리자만, 일반 회원 403, 비밀번호 칸 없음, 기본 그룹은 못 지움, 그룹 회원 행이 겹치지 않음)"
+for p in /api/admin/users /api/admin/users/2 /api/admin/groups /api/admin/groups/managers /api/admin/groups/1/users /app/admin/users /app/admin/groups /admin/user /admin/group; do t owner 403 "일반 회원 $p" $B$p; done
+t owner    403 "일반 회원 등급 수정 API(자기 등급을 9로)" -X PUT -H "$JH" -d '{"grade":9,"techYn":"N","point":0}' $B/api/admin/users/2
+t owner    403 "일반 회원 그룹 회원 넣기 API" -H "$JH" -d '{"userIdxs":[2]}' $B/api/admin/groups/1/users
+t owner    403 "일반 회원 비밀번호 초기화 API" -X POST $B/api/admin/users/3/password-reset
+t admin    200 "회원 목록 API(찾기)" "$B/api/admin/users?q=r043"
+echo "     회원 목록: $(grep -o '"userId":"[^"]*"' $J/body | tr '\n' ' ')"
+t admin    400 "회원 목록 API(모르는 상태)" "$B/api/admin/users?status=x"
+t admin    200 "회원 상세 API" $B/api/admin/users/3
+echo "     회원 상세 칸: $(grep -o '"[a-zA-Z]*":' $J/body | sort -u | tr -d '":\n' | tr ':' ' '), 비밀번호 칸: $(grep -ci 'pwd\|password' $J/body)"
+t admin    404 "회원 상세 API(없는 회원)" $B/api/admin/users/99999
+t admin    400 "등급 수정 API(없는 등급)" -X PUT -H "$JH" -d '{"grade":2,"techYn":"N","point":0}' $B/api/admin/users/3
+t admin    400 "등급 수정 API(자기 등급)" -X PUT -H "$JH" -d '{"grade":1,"techYn":"N","point":0}' $B/api/admin/users/1
+t admin    200 "등급 수정 API(전문사용자·포인트)" -X PUT -H "$JH" -d '{"grade":1,"techYn":"Y","point":45}' $B/api/admin/users/3
+R41=$(q "select we_user_idx from we_user where we_user_id='r041.user@taswiki.test'")
+t admin    200 "회원 목록 API(승인 대기)" "$B/api/admin/users?status=pending"
+echo "     승인 대기 목록에 41 가입 회원: $(grep -c "\"userIdx\":$R41," $J/body)"
+t admin    400 "비밀번호 초기화 API(승인 대기 회원)" -X POST $B/api/admin/users/$R41/password-reset
+t admin    200 "승인 API" -X POST $B/api/admin/users/$R41/approve
+t admin    400 "승인 API(이미 승인)" -X POST $B/api/admin/users/$R41/approve
+t admin    200 "비밀번호 초기화 API" -X POST $B/api/admin/users/$R41/password-reset
+echo "     임시 비밀번호 길이: $(grep -o '"tempPassword":"[^"]*"' $J/body | cut -d'"' -f4 | tr -d '\n' | wc -c)"
+q "select concat('45 회원3 등급=', we_grade, ' 전문=', we_tech_yn, ' 포인트=', we_point, ' / 41 가입 회원 승인=', (select we_user_auth_yn from we_user where we_user_idx=$R41), ' 변경 필요=', (select we_user_pwd_reset_yn from we_user where we_user_idx=$R41), ' 기본 그룹 행=', (select count(*) from we_group_user where we_group_idx=1 and we_user_idx=$R41 and we_use_yn='Y')) from we_profile where we_user_idx=3"
+t admin    200 "그룹 목록 API" $B/api/admin/groups
+t admin    200 "그룹 관리자 후보 API" $B/api/admin/groups/managers
+t admin    400 "그룹 삭제 API(기본 그룹)" -X DELETE $B/api/admin/groups/1
+t admin    400 "그룹 만들기 API(등급 1을 관리자로)" -H "$JH" -d '{"name":"r045group","type":"0","info":"","ownerIdx":3}' $B/api/admin/groups
+t admin    400 "그룹 만들기 API(모르는 형태)" -H "$JH" -d '{"name":"r045group","type":"5","info":"","ownerIdx":1}' $B/api/admin/groups
+t admin    200 "그룹 만들기 API" -H "$JH" -d '{"name":"r045group","type":"0","info":"r045","ownerIdx":1}' $B/api/admin/groups
+G=$(grep -o '"groupIdx":[0-9]*' $J/body | cut -d: -f2)
+t admin    200 "그룹 회원 넣기 API" -H "$JH" -d '{"userIdxs":[3,5]}' $B/api/admin/groups/$G/users
+t admin    400 "그룹 회원 넣기 API(없는 회원)" -H "$JH" -d '{"userIdxs":[3,99999]}' $B/api/admin/groups/$G/users
+t admin    200 "그룹 회원 빼기 API" -X DELETE "$B/api/admin/groups/$G/users?userIdxs=5"
+t admin    200 "그룹 회원 다시 넣기 API(빠진 회원 + 있는 회원)" -H "$JH" -d '{"userIdxs":[5,3]}' $B/api/admin/groups/$G/users
+echo "     다시 넣기 응답: $(cat $J/body)"
+q "select concat('45 그룹 ', $G, ' 회원 행(회원:사용)=', group_concat(concat(we_user_idx, ':', we_use_yn) order by we_user_idx), ' 넣은 사람=', group_concat(distinct we_ins_user)) from we_group_user where we_group_idx=$G"
+t admin    200 "그룹 삭제 API" -X DELETE $B/api/admin/groups/$G
+t admin    404 "지운 그룹 회원 API" $B/api/admin/groups/$G/users
+q "select concat('45 지운 그룹 사용=', we_use_yn, ' 수정자=', we_upd_user, ' 회원 행 사용=', (select group_concat(we_use_yn) from we_group_user where we_group_idx=$G), ' / 기본 그룹 사용=', (select we_use_yn from we_group_info where we_group_idx=1)) from we_group_info where we_group_idx=$G"
+t admin    302 "옛 회원 관리 /admin/user (→ /app/admin/users)" $B/admin/user
+t admin    302 "옛 그룹 관리 /admin/group (→ /app/admin/groups)" $B/admin/group
+t admin    404 "엑셀 양식 내려받기 /common/download(지움)" "$B/common/download?filaName=user_sample.xlsx"
+t admin    404 "엑셀 일괄 등록 /excelUpload(지움)" -X POST $B/excelUpload
+t admin    404 "옛 그룹 회원 추가 /admin/group/adduser(지움)" -X POST -d "arrayCheckId=2&checkGroupIdx=1" $B/admin/group/adduser
 echo "== DB 확인"
 q "select concat('위키', we_wiki_idx, ' 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision) from we_wiki where we_wiki_idx=$W"
 q "select concat('댓글', we_wiki_comment_idx, '=', we_bbs_text, ' 사용=', we_use_yn) from we_wiki_comment where we_wiki_comment_idx=${MC:-0}"

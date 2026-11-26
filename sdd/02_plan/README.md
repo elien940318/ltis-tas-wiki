@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **45**
+- 다음 작업 번호: **46**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -19,23 +19,23 @@
 | 08 | 03_architecture | 패키지 이름 변경 | R-012 | 완료 | — | [계획](03_architecture/08-rename-package.md) · [구현](../03_build/03_architecture/08-rename-package.md) · [검증](../04_verify/03_architecture/08-rename-package.md) |
 | 09 | 10_test | 단위 테스트 정리 | R-013 | 완료 | — | [계획](10_test/09-test-cleanup.md) · [구현](../03_build/10_test/09-test-cleanup.md) · [검증](../04_verify/10_test/09-test-cleanup.md) |
 | 10 | 09_security | 보안 정리 (로그의 비밀번호, 매퍼 `${}`, 메일 설정 쓰기) | R-024 | 완료 | 11 | [계획](09_security/10-security-cleanup.md) · [구현](../03_build/09_security/10-security-cleanup.md) · [검증](../04_verify/09_security/10-security-cleanup.md) |
-| 11 | 01_feature | 메일 기능 전체 제거, 가입 계정 관리자 승인 | R-033 | 완료 | 14 | [계획](01_feature/11-remove-mail.md) · [구현](../03_build/01_feature/11-remove-mail.md) · [검증](../04_verify/01_feature/11-remove-mail.md) |
+| 11 | 01_feature | 메일 기능 전체 제거, 가입 계정 관리자 승인 | R-033 | 완료 | 14, 45 | [계획](01_feature/11-remove-mail.md) · [구현](../03_build/01_feature/11-remove-mail.md) · [검증](../04_verify/01_feature/11-remove-mail.md) |
 | 12 | 06_iac | 진행 현황 대시보드와 데이터 생성 도구 | R-037 | 완료 | — | [계획](06_iac/12-progress-dashboard.md) · [구현](../03_build/06_iac/12-progress-dashboard.md) · [검증](../04_verify/06_iac/12-progress-dashboard.md) |
 | 13 | 06_iac | 웹 인스톨러 제거, 초기 관리자 자동 생성 | R-023 | 완료 | 24, 27 | [계획](06_iac/13-remove-web-installer.md) · [구현](../03_build/06_iac/13-remove-web-installer.md) · [검증](../04_verify/06_iac/13-remove-web-installer.md) |
-| 14 | 01_feature | 승인한 회원을 기본 그룹에 넣기 | R-038 | 완료 | 24 | [계획](01_feature/14-approve-default-group.md) · [구현](../03_build/01_feature/14-approve-default-group.md) · [검증](../04_verify/01_feature/14-approve-default-group.md) |
-| 15 | 05_api | DWR 제거, REST API 규칙 | R-022 | 완료 | 16, 22, 23, 40, 41, 42, 43 | [계획](05_api/15-remove-dwr.md) · [구현](../03_build/05_api/15-remove-dwr.md) · [검증](../04_verify/05_api/15-remove-dwr.md) |
+| 14 | 01_feature | 승인한 회원을 기본 그룹에 넣기 | R-038 | 완료 | 24, 45 | [계획](01_feature/14-approve-default-group.md) · [구현](../03_build/01_feature/14-approve-default-group.md) · [검증](../04_verify/01_feature/14-approve-default-group.md) |
+| 15 | 05_api | DWR 제거, REST API 규칙 | R-022 | 완료 | 16, 22, 23, 40, 41, 42, 43, 45 | [계획](05_api/15-remove-dwr.md) · [구현](../03_build/05_api/15-remove-dwr.md) · [검증](../04_verify/05_api/15-remove-dwr.md) |
 | 16 | 09_security | 보안 설정 기본 거부, 거부 시 403 | R-036 | 완료 | 18, 20, 34 | [계획](09_security/16-default-deny.md) · [구현](../03_build/09_security/16-default-deny.md) · [검증](../04_verify/09_security/16-default-deny.md) |
-| 17 | 03_architecture | 끝나지 않은 트랜잭션 정리 (위키 저장·회원 정보 수정 등) | R-040 | 완료 | 24 | [계획](03_architecture/17-transaction-leak.md) · [구현](../03_build/03_architecture/17-transaction-leak.md) · [검증](../04_verify/03_architecture/17-transaction-leak.md) |
+| 17 | 03_architecture | 끝나지 않은 트랜잭션 정리 (위키 저장·회원 정보 수정 등) | R-040 | 완료 | 24, 45 | [계획](03_architecture/17-transaction-leak.md) · [구현](../03_build/03_architecture/17-transaction-leak.md) · [검증](../04_verify/03_architecture/17-transaction-leak.md) |
 | 18 | 09_security | 비로그인 조회 차단 (로그인·가입·아이디 찾기만 허용) | R-041 | 완료 | 20, 41 | [계획](09_security/18-guest-read-block.md) · [구현](../03_build/09_security/18-guest-read-block.md) · [검증](../04_verify/09_security/18-guest-read-block.md) |
 | 19 | 09_security | XSS 최소 조치 (사용자가 입력한 짧은 문자열의 출력 이스케이프) | R-025 | 완료 | — | [계획](09_security/19-xss-minimum.md) · [구현](../03_build/09_security/19-xss-minimum.md) · [검증](../04_verify/09_security/19-xss-minimum.md) |
 | 20 | 01_feature | 원격 패치·확장 기능, 업체 서버용 REST, REST 예제 제거 | R-042 | 완료 | — | [계획](01_feature/20-remove-remote-patch.md) · [구현](../03_build/01_feature/20-remove-remote-patch.md) · [검증](../04_verify/01_feature/20-remove-remote-patch.md) |
 | 21 | 03_architecture | Java 11 + Spring 5.3 / Security 5.7 (XML 설정 유지, Tomcat 9) | R-015 | 완료 | 22, 24, 37 | [계획](03_architecture/21-spring5-java11.md) · [구현](../03_build/03_architecture/21-spring5-java11.md) · [검증](../04_verify/03_architecture/21-spring5-java11.md) |
-| 22 | 09_security | CSRF 보호 | R-026 | 완료 | 24, 34 | [계획](09_security/22-csrf.md) · [구현](../03_build/09_security/22-csrf.md) · [검증](../04_verify/09_security/22-csrf.md) |
-| 23 | 09_security | 공간 권한의 서버 검사 | R-043 | 완료 | 24, 27, 29, 34, 35, 36, 38, 39 | [계획](09_security/23-space-permission.md) · [구현](../03_build/09_security/23-space-permission.md) · [검증](../04_verify/09_security/23-space-permission.md) |
-| 24 | 03_architecture | Spring Boot 2.7.18 전환 (5단계) | R-015, R-030, R-039, R-020, R-044 | 완료 | 27, 29 | [계획](03_architecture/24-spring-boot.md) · [구현](../03_build/03_architecture/24-spring-boot.md) · [검증](../04_verify/03_architecture/24-spring-boot.md) |
+| 22 | 09_security | CSRF 보호 | R-026 | 완료 | 24, 34, 45 | [계획](09_security/22-csrf.md) · [구현](../03_build/09_security/22-csrf.md) · [검증](../04_verify/09_security/22-csrf.md) |
+| 23 | 09_security | 공간 권한의 서버 검사 | R-043 | 완료 | 24, 27, 29, 34, 35, 36, 38, 39, 45 | [계획](09_security/23-space-permission.md) · [구현](../03_build/09_security/23-space-permission.md) · [검증](../04_verify/09_security/23-space-permission.md) |
+| 24 | 03_architecture | Spring Boot 2.7.18 전환 (5단계) | R-015, R-030, R-039, R-020, R-044 | 완료 | 27, 29, 45 | [계획](03_architecture/24-spring-boot.md) · [구현](../03_build/03_architecture/24-spring-boot.md) · [검증](../04_verify/03_architecture/24-spring-boot.md) |
 | 25 | 06_iac | 서브에이전트 도입 (조사·리뷰·검증 위임) | R-046 | 완료 | — | [계획](06_iac/25-subagents.md) · [구현](../03_build/06_iac/25-subagents.md) · [검증](../04_verify/06_iac/25-subagents.md) |
 | 26 | 03_architecture | sdd 문서 체계 정리 (문서 성격, 번호·섹션 규칙, 이후 변경, 작업 목록) | R-047 | 완료 | — | [계획](03_architecture/26-sdd-doc-rules.md) · [구현](../03_build/03_architecture/26-sdd-doc-rules.md) · [검증](../04_verify/03_architecture/26-sdd-doc-rules.md) |
-| 27 | 09_security | 비밀번호 BCrypt 전환과 자체 계정 정리 (6단계) | R-018, R-034 | 완료 | 40, 41 | [계획](09_security/27-bcrypt-account.md) · [구현](../03_build/09_security/27-bcrypt-account.md) · [검증](../04_verify/09_security/27-bcrypt-account.md) |
+| 27 | 09_security | 비밀번호 BCrypt 전환과 자체 계정 정리 (6단계) | R-018, R-034 | 완료 | 40, 41, 45 | [계획](09_security/27-bcrypt-account.md) · [구현](../03_build/09_security/27-bcrypt-account.md) · [검증](../04_verify/09_security/27-bcrypt-account.md) |
 | 28 | 06_iac | UI 개발용 MCP(Context7·Playwright)와 로컬 Node | R-048 | 완료 | — | [계획](06_iac/28-ui-dev-mcp.md) · [구현](../03_build/06_iac/28-ui-dev-mcp.md) · [검증](../04_verify/06_iac/28-ui-dev-mcp.md) |
 | 29 | 03_architecture | React 프런트엔드 기반 (7단계) | R-019 | 완료 | 34, 35, 39, 40, 41 | [계획](03_architecture/29-react-foundation.md) · [구현](../03_build/03_architecture/29-react-foundation.md) · [검증](../04_verify/03_architecture/29-react-foundation.md) |
 | 30 | 01_feature | 마크다운 엔진과 문서 API (8단계 1/3) | R-016 | 완료 | 31, 32 | [계획](01_feature/30-markdown-engine.md) · [구현](../03_build/01_feature/30-markdown-engine.md) · [검증](../04_verify/01_feature/30-markdown-engine.md) |
@@ -50,6 +50,7 @@
 | 39 | 02_screen | 대시보드 React 전환 (9단계 9-3, 1/3) | R-019, R-043 | 완료 | — | [계획](02_screen/39-dashboard-screen.md) · [구현](../03_build/02_screen/39-dashboard-screen.md) · [검증](../04_verify/02_screen/39-dashboard-screen.md) |
 | 40 | 02_screen | 내 정보 화면 React 전환 (9단계 9-3, 2/3) | R-019, R-043, R-034 | 완료 | — | [계획](02_screen/40-my-info-screens.md) · [구현](../03_build/02_screen/40-my-info-screens.md) · [검증](../04_verify/02_screen/40-my-info-screens.md) |
 | 41 | 02_screen | 로그인·가입 화면 React 전환 (9단계 9-3, 3/3) | R-019, R-041, R-034, R-036 | 완료 | 42 | [계획](02_screen/41-login-join-screens.md) · [구현](../03_build/02_screen/41-login-join-screens.md) · [검증](../04_verify/02_screen/41-login-join-screens.md) |
-| 42 | 02_screen | 관리자 기반·콘텐츠 화면 React 전환 (9단계 9-4, 1/3) | R-019, R-043, R-049 | 완료 | 43 | [계획](02_screen/42-admin-content-screens.md) · [구현](../03_build/02_screen/42-admin-content-screens.md) · [검증](../04_verify/02_screen/42-admin-content-screens.md) |
+| 42 | 02_screen | 관리자 기반·콘텐츠 화면 React 전환 (9단계 9-4, 1/3) | R-019, R-043, R-049 | 완료 | 43, 45 | [계획](02_screen/42-admin-content-screens.md) · [구현](../03_build/02_screen/42-admin-content-screens.md) · [검증](../04_verify/02_screen/42-admin-content-screens.md) |
 | 43 | 01_feature | 일반 회원의 본인 위키 삭제와 삭제 플래그 | R-051, R-043 | 완료 | 44 | [계획](01_feature/43-author-wiki-delete.md) · [구현](../03_build/01_feature/43-author-wiki-delete.md) · [검증](../04_verify/01_feature/43-author-wiki-delete.md) |
 | 44 | 04_data | 위키 삭제 표시를 기존 사용 여부로 되돌리고 지운 회원·시각만 남김 | R-051 | 완료 | — | [계획](04_data/44-wiki-delete-columns.md) · [구현](../03_build/04_data/44-wiki-delete-columns.md) · [검증](../04_verify/04_data/44-wiki-delete-columns.md) |
+| 45 | 02_screen | 관리자 회원·그룹 화면 React 전환과 엑셀 일괄 등록 삭제 (9단계 9-4, 2/3) | R-019, R-022, R-043 | 완료 | — | [계획](02_screen/45-admin-member-screens.md) · [구현](../03_build/02_screen/45-admin-member-screens.md) · [검증](../04_verify/02_screen/45-admin-member-screens.md) |

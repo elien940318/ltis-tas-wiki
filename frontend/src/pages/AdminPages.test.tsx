@@ -105,7 +105,10 @@ describe('관리자 화면', () => {
     expect(screen.getByText('<b>새 공간</b>')).toBeTruthy();
     expect(screen.getByRole('link', { name: '최근 위키' }).getAttribute('href')).toBe('/wikis/9');
     expect(screen.getByText('신고')).toBeTruthy();
-    expect(screen.getByRole('link', { name: '회원' }).getAttribute('href')).toBe('/admin/user');
+    // 45: 회원·그룹은 React 화면. 접근 제어만 아직 JSP
+    expect(screen.getByRole('link', { name: '회원' }).getAttribute('href')).toBe('/admin/users');
+    expect(screen.getByRole('link', { name: '그룹' }).getAttribute('href')).toBe('/admin/groups');
+    expect(screen.getByRole('link', { name: '접근 제어' }).getAttribute('href')).toBe('/admin/filter');
   });
 
   it('공간: 찾기, 관리 창에서 이름을 바꿔 저장, 삭제 확인', async () => {

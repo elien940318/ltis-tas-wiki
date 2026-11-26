@@ -53,9 +53,9 @@ function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : '다시 시도하세요.';
 }
 
-const fail = (title: string) => (error: unknown) => notifications.show({ color: 'red', title, message: errorMessage(error) });
-const done = (message: string) => notifications.show({ color: 'teal', message });
-const day = (s: string | null) => (s ? s.slice(0, 10) : '');
+export const fail = (title: string) => (error: unknown) => notifications.show({ color: 'red', title, message: errorMessage(error) });
+export const done = (message: string) => notifications.show({ color: 'teal', message });
+export const day = (s: string | null) => (s ? s.slice(0, 10) : '');
 
 const adminMenu = [
   { to: '/admin', label: '첫 화면', end: true },
@@ -63,14 +63,12 @@ const adminMenu = [
   { to: '/admin/wikis', label: '위키' },
   { to: '/admin/keywords', label: '키워드' },
   { to: '/admin/posts', label: '게시판' },
+  { to: '/admin/users', label: '회원' },
+  { to: '/admin/groups', label: '그룹' },
 ];
 
-/** 아직 JSP인 관리자 화면(43 회원·그룹, 44 시스템) */
-const legacyMenu = [
-  { href: '/admin/user', label: '회원' },
-  { href: '/admin/group', label: '그룹' },
-  { href: '/admin/filter', label: '접근 제어' },
-];
+/** 아직 JSP인 관리자 화면(46 시스템) */
+const legacyMenu = [{ href: '/admin/filter', label: '접근 제어' }];
 
 /** 관리자 화면 머리와 하위 메뉴 */
 export function AdminLayout() {
@@ -108,7 +106,7 @@ export function AdminLayout() {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Paper withBorder p="md" component="section" aria-label={title}>
       <Stack gap="sm">
@@ -121,11 +119,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Confirm({
+export function Confirm({
   opened,
   title,
   message,
   busy,
+  confirmLabel = '지우기',
   onConfirm,
   onClose,
 }: {
@@ -133,6 +132,8 @@ function Confirm({
   title: string;
   message: string;
   busy?: boolean;
+  /** 확인 버튼 글자(기본 "지우기") */
+  confirmLabel?: string;
   onConfirm: () => void;
   onClose: () => void;
 }) {
@@ -145,7 +146,7 @@ function Confirm({
             취소
           </Button>
           <Button color="red" loading={busy} onClick={onConfirm}>
-            지우기
+            {confirmLabel}
           </Button>
         </Group>
       </Stack>
