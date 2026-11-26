@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -179,17 +179,19 @@ async function legacyJs(page) {
         complete: x => ok(x.status + ' ' + x.responseText.slice(0, 80)) })));
       console.log('     addfriend: ' + res);
     });
-    await step('관리자: 접근 제어 등록 (버튼 submit → 핸들러가 this.submit())', async () => {
+    await step('관리자: 접근 제어 막기 (46: /admin/filter → React 화면, fetch POST)', async () => {
       await page.goto(B + '/admin/filter');
-      await page.fill('#targetIp', '10.255.255.254');
-      await Promise.all([waitRes(page, '/admin/filter/create'), page.click('#filter button[type=submit]')]);
-      await page.waitForLoadState();
+      await page.waitForURL('**/app/admin/access');
+      await page.getByLabel('IP 주소').fill('10.255.255.254');
+      const [res] = await Promise.all([waitRes(page, '/api/admin/access'), page.getByRole('button', { name: '막기' }).click()]);
+      await page.getByRole('button', { name: '10.255.255.254 풀기' }).waitFor();
+      console.log('     POST ' + res.status());
     });
-    await step('관리자: 접근 제어 삭제 (JS로 만든 폼, jQuery submit)', async () => {
-      await page.goto(B + '/admin/filter');
-      const row = page.locator('tr', { hasText: '10.255.255.254' }).locator('.deleteIp');
-      await Promise.all([waitRes(page, '/admin/filter/delete'), row.first().click()]);
-      await page.waitForLoadState();
+    await step('관리자: 접근 제어 풀기 (확인 창, fetch DELETE)', async () => {
+      await page.getByRole('button', { name: '10.255.255.254 풀기' }).click();
+      const [res] = await Promise.all([waitRes(page, '/api/admin/access/'), page.getByRole('dialog', { name: '차단 풀기' }).getByRole('button', { name: '풀기' }).click()]);
+      await page.getByRole('button', { name: '10.255.255.254 풀기' }).waitFor({ state: 'detached' });
+      console.log('     DELETE ' + res.status());
     });
     await step('관리자: 옛 그룹 관리 주소 → React 그룹 화면 (45, 그룹 회원 넣기·빼기는 members 단계)', async () => {
       await page.goto(B + '/admin/group');
@@ -197,10 +199,10 @@ async function legacyJs(page) {
       await page.getByRole('button', { name: '기본그룹' }).waitFor();
       console.log('     이동: ' + page.url().replace(B, ''));
     });
-    // 42: 관리자 로그인 화면은 일반 로그인으로 합쳤다. 아직 JSP인 관리자 화면(접근 제어)의 헤더 로그아웃
-    await step('관리자 JSP 화면 로그아웃 (헤더 링크 → POST, 로그인 화면으로)', async () => {
-      await page.goto(B + '/admin/filter');
-      await Promise.all([page.waitForURL(atLogin, { timeout: 15000 }), page.click('text=로그아웃')]);
+    // 46: 관리자 JSP 화면은 모두 없어졌다. React 관리자 화면 헤더의 로그아웃
+    await step('관리자 화면 로그아웃 (React 헤더 버튼 → POST /logout, 로그인 화면으로)', async () => {
+      await page.goto(B + '/app/admin');
+      await Promise.all([page.waitForURL(atLogin, { timeout: 15000 }), page.getByRole('button', { name: '로그아웃' }).click()]);
     });
     await step('옛 관리자 로그인 주소 → 로그인 화면 → 로그인 → /admin/index → /app/admin', async () => {
       await page.goto(B + '/admin/wikiadminlogin');
@@ -367,7 +369,9 @@ async function legacyJs(page) {
       await page.goto(B + '/app/no-such-page');
       await page.getByRole('heading', { name: '화면을 찾을 수 없습니다' }).waitFor();
       await page.evaluate(() => { window.__noReload = true; });
-      await page.getByRole('link', { name: '내 즐겨찾기' }).click();
+      // 46: 헤더는 메뉴 데이터로 그린다(V9: 내 정보 › 즐겨찾기)
+      await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('button', { name: '내 정보' }).click();
+      await page.getByRole('menuitem', { name: '즐겨찾기' }).click();
       await page.getByRole('heading', { name: '즐겨찾기 목록' }).waitFor();
       console.log('     ' + page.url().replace(B, '') + ', 새로고침 없음 ' + (await page.evaluate(() => window.__noReload === true)));
     });
@@ -1175,6 +1179,78 @@ async function legacyJs(page) {
       await page.getByRole('button', { name: 'r045 그룹' }).waitFor({ state: 'detached' });
       const base = await page.getByRole('row').filter({ hasText: '기본그룹' }).getByRole('button', { name: '지우기' }).count();
       console.log('     DELETE ' + res.status() + ', 기본 그룹 지우기 버튼 ' + base);
+    });
+  }
+
+  if (phase === 'system') {
+    // 46 (2026-11-26, R-019 9-4): 헤더 메뉴는 메뉴 데이터로(사용자 결정), 메뉴 관리·접근 제어는 React. V9 뒤 시드에서 실행한다
+    track(page, 'admin');
+    const nav = () => page.getByRole('navigation', { name: '주 메뉴' });
+    await step('로그인 → 헤더: V9 기본 메뉴(대시보드 링크, 공간 펼침 → 전체 공간 화면 안 이동)', async () => {
+      await login(page, 'admin@taswiki.local');
+      await nav().getByRole('link', { name: '대시보드' }).waitFor();
+      await nav().getByRole('button', { name: '공간' }).click();
+      await page.getByRole('menu').getByRole('menuitem').first().waitFor();
+      const items = await page.getByRole('menu').getByRole('menuitem').allInnerTexts();
+      await page.getByRole('menuitem', { name: '전체 공간' }).click();
+      await page.waitForURL('**/app/spaces');
+      console.log('     공간 하위 ' + JSON.stringify(items) + ', 이동 ' + page.url().replace(B, ''));
+    });
+    await step('메뉴 관리: /admin/menu → 위키 하위 메뉴 만들기 (fetch POST) → 헤더에 보임 → 이동', async () => {
+      await page.goto(B + '/admin/menu');
+      await page.waitForURL('**/app/admin/menus');
+      await page.getByRole('button', { name: '위키 하위 메뉴 만들기' }).click();
+      const dialog = page.getByRole('dialog', { name: '메뉴 만들기' });
+      await dialog.getByLabel(/^메뉴 이름/).fill('r046 메뉴');
+      await dialog.getByLabel(/^주소/).fill('/app/tags');
+      await dialog.getByLabel('순서').fill('9');
+      const [res] = await Promise.all([waitRes(page, '/api/admin/menus'), dialog.getByRole('button', { name: '저장' }).click()]);
+      await page.getByRole('button', { name: 'r046 메뉴 고치기' }).waitFor();
+      await nav().getByRole('button', { name: '위키' }).click();
+      await page.getByRole('menuitem', { name: 'r046 메뉴' }).click();
+      await page.waitForURL('**/app/tags');
+      console.log('     POST ' + res.status() + ', 헤더 메뉴로 이동 ' + page.url().replace(B, ''));
+    });
+    await step('메뉴 숨기기 (fetch PUT) → 헤더에서 빠짐', async () => {
+      await page.goto(B + '/app/admin/menus');
+      await page.getByRole('button', { name: 'r046 메뉴 고치기' }).click();
+      const dialog = page.getByRole('dialog', { name: '메뉴 고치기' });
+      await dialog.getByLabel('헤더에 보이기').selectOption('N');
+      const [res] = await Promise.all([waitRes(page, '/api/admin/menus/'), dialog.getByRole('button', { name: '저장' }).click()]);
+      await dialog.waitFor({ state: 'detached' });
+      await nav().getByRole('button', { name: '위키' }).click();
+      await page.getByRole('menu').getByRole('menuitem').first().waitFor();
+      const shown = await page.getByRole('menuitem', { name: 'r046 메뉴' }).count();
+      await page.keyboard.press('Escape');
+      console.log('     PUT ' + res.status() + ', 헤더에 숨긴 메뉴 ' + shown);
+      if (shown !== 0) throw new Error('숨긴 메뉴가 헤더에 보임');
+    });
+    await step('메뉴 지우기 (확인 창, fetch DELETE), 하위 메뉴가 있는 메뉴는 400 안내', async () => {
+      await page.getByRole('button', { name: 'r046 메뉴 지우기' }).click();
+      const [res] = await Promise.all([waitRes(page, '/api/admin/menus/'), page.getByRole('dialog', { name: '메뉴 삭제' }).getByRole('button', { name: '지우기' }).click()]);
+      await page.getByRole('button', { name: 'r046 메뉴 고치기' }).waitFor({ state: 'detached' });
+      await page.getByRole('button', { name: '위키 지우기', exact: true }).click();
+      const [bad] = await Promise.all([waitRes(page, '/api/admin/menus/'), page.getByRole('dialog', { name: '메뉴 삭제' }).getByRole('button', { name: '지우기' }).click()]);
+      await page.getByText('하위 메뉴를 먼저 지우세요.').waitFor();
+      console.log('     DELETE ' + res.status() + ', 하위가 있는 메뉴 ' + bad.status());
+      for (let i = errors.length - 1; i >= 0; i--) if (errors[i].includes('status of 400')) errors.splice(i, 1);
+      await page.keyboard.press('Escape');
+    });
+    const ctx2 = await browser.newContext();
+    const user = await ctx2.newPage();
+    user.setDefaultTimeout(15000);
+    track(user, 'user');
+    await step('일반 회원 헤더: 등급 3 메뉴(공간 만들기)·관리자 링크 없음, 메뉴 관리 API 403', async () => {
+      await login(user, 'user@taswiki.local');
+      const n = user.getByRole('navigation', { name: '주 메뉴' });
+      await n.getByRole('button', { name: '공간' }).click();
+      await user.getByRole('menu').getByRole('menuitem').first().waitFor();
+      const items = await user.getByRole('menu').getByRole('menuitem').allInnerTexts();
+      const admin = await n.getByRole('link', { name: '관리자' }).count();
+      const api = await user.evaluate(async () => (await fetch('/api/admin/menus')).status);
+      console.log('     공간 하위 ' + JSON.stringify(items) + ', 관리자 링크 ' + admin + ', /api/admin/menus ' + api);
+      if (items.includes('공간 만들기') || admin !== 0 || api !== 403) throw new Error('일반 회원에게 보이면 안 되는 메뉴');
+      for (let i = errors.length - 1; i >= 0; i--) if (errors[i].startsWith('user ') && errors[i].includes('status of 403')) errors.splice(i, 1);
     });
   }
 

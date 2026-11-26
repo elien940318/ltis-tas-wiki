@@ -46,6 +46,7 @@ docker-compose.yml
 - 비밀번호는 BCrypt 저장 값으로 시드에 들어 있다(R-018, 2026-11-24). Flyway 이전부터 있던 개발 DB의 계정은 `V2__bcrypt_passwords`가 같은 비밀번호로 변환했다.
 - 아이디는 이메일이 아니어도 된다(영문·숫자·`. _ - @` 4~50자, 예: `meta_kcg_01`, R-034).
 - 자동 로그인 쿠키 키는 `.env`의 `TASWIKI_REMEMBER_ME_KEY`(32자 이상)로 줄 수 있다. 비우면 앱을 다시 시작할 때 자동 로그인이 풀린다.
+- 앞단 프록시(리버스 프록시·로드 밸런서) 뒤에서 운영하면 `TASWIKI_FORWARD_HEADERS=native`로 켠다(2026-11-26 46). 그래야 접근 제어(IP 차단)와 로그가 실제 접속 주소를 본다. 믿을 프록시는 Tomcat 기본값(사설·루프백 대역)이고, 다르면 `SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES`(정규식)로 정한다. 로컬 개발(직접 접속)은 기본값 `none` 그대로.
 
 ## IDE (VS Code)
 - Eclipse 없이 VS Code로 실행·디버깅한다(`04-vscode-run`). 로컬 JDK는 필요 없다.

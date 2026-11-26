@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+  헤더 메뉴(M·하위 C)와 접근 제어(IP 차단) (46-admin-system-screens, R-019 9-4).
+  관리자 변경은 컨트롤러가 관리자(등급 9)인지 확인한다. 헤더 메뉴 조회는 로그인한 누구나(등급으로 거름).
+-->
+<mapper namespace="AdminSystem">
+
+	<sql id="menuColumns">
+		m.WE_MENU_IDX AS menuIdx
+		     , m.WE_MENU_NAME AS name
+		     , m.WE_MENU_URL AS url
+		     , m.WE_MENU_TYPE AS type
+		     , m.WE_MENU_PARENT_IDX AS parentIdx
+		     , m.WE_MENU_ORDER_IDX AS orderIdx
+		     , m.WE_ACCESS_LEVEL AS accessLevel
+		     , m.WE_USE_YN AS useYn
+	</sql>
+
+	<!-- 헤더 메뉴: 맨 위 M과 그 부모가 M인 하위 C. grade가 있으면 사용 중 + 접근 레벨이 등급 이하만(헤더), 없으면 모두(관리 화면) -->
+	<select id="AdminSystem.menus" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="menuColumns" />
+		  FROM WE_MENU m
+		 WHERE (m.WE_MENU_TYPE = 'M'
+		        OR (m.WE_MENU_TYPE = 'C' AND m.WE_MENU_PARENT_IDX IN (SELECT p.WE_MENU_IDX FROM WE_MENU p WHERE p.WE_MENU_TYPE = 'M')))
+		<if test="grade != null">
+		   AND m.WE_USE_YN = 'Y'
+		   AND IFNULL(m.WE_ACCESS_LEVEL, 0) &lt;= #{grade}
+		</if>
+		 ORDER BY m.WE_MENU_ORDER_IDX, m.WE_MENU_IDX
+	</select>
+
+	<select id="AdminSystem.menu" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="menuColumns" />
+		  FROM WE_MENU m
+		 WHERE m.WE_MENU_IDX = #{menuIdx}
+	</select>
+
+	<select id="AdminSystem.childCount" parameterType="int" resultType="int">
+		SELECT COUNT(*) FROM WE_MENU WHERE WE_MENU_PARENT_IDX = #{menuIdx} AND WE_MENU_TYPE = 'C'
+	</select>
+
+	<insert id="AdminSystem.insertMenu" parameterType="java.util.HashMap" useGeneratedKeys="true" keyProperty="menuIdx" keyColumn="WE_MENU_IDX">
+		INSERT INTO WE_MENU /* AdminSystem.insertMenu - 헤더 메뉴 만들기 */
+		       (WE_MENU_NAME, WE_MENU_ORDER_IDX, WE_MENU_PARENT_IDX, WE_MENU_DEPTH, WE_MENU_URL, WE_USE_YN, WE_MENU_TYPE, WE_ACCESS_LEVEL)
+		VALUES (#{name}, #{orderIdx}, #{parentIdx}, #{depth}, #{url}, #{useYn}, #{type}, #{accessLevel})
+	</insert>
+
+	<update id="AdminSystem.updateMenu" parameterType="java.util.HashMap">
+		UPDATE WE_MENU /* AdminSystem.updateMenu - 헤더 메뉴 수정 */
+		   SET WE_MENU_NAME = #{name}
+		     , WE_MENU_URL = #{url}
+		     , WE_MENU_ORDER_IDX = #{orderIdx}
+		     , WE_ACCESS_LEVEL = #{accessLevel}
+		     , WE_USE_YN = #{useYn}
+		 WHERE WE_MENU_IDX = #{menuIdx}
+	</update>
+
+	<delete id="AdminSystem.deleteMenu" parameterType="int">
+		DELETE FROM WE_MENU /* AdminSystem.deleteMenu - 헤더 메뉴 삭제 */
+		 WHERE WE_MENU_IDX = #{menuIdx}
+	</delete>
+
+	<!-- 접근 제어 목록(사용 중) -->
+	<select id="AdminSystem.accessList" resultType="java.util.LinkedHashMap">
+		SELECT a.WE_ACCESS_IDX AS accessIdx
+		     , a.WE_TARGET_IP AS ip
+		     , u.WE_USER_NICK AS createdByNick
+		     , DATE_FORMAT(a.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		  FROM WE_ACCESS a
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = a.WE_INS_USER
+		 WHERE a.WE_USE_YN = 'Y'
+		 ORDER BY a.WE_ACCESS_IDX DESC
+	</select>
+
+	<!-- 차단 판정용(사용 중인 IP만) -->
+	<select id="AdminSystem.activeIps" resultType="string">
+		SELECT WE_TARGET_IP FROM WE_ACCESS WHERE WE_USE_YN = 'Y'
+	</select>
+
+	<select id="AdminSystem.accessByIp" parameterType="string" resultType="java.util.LinkedHashMap">
+		SELECT WE_ACCESS_IDX AS accessIdx, WE_USE_YN AS useYn
+		  FROM WE_ACCESS
+		 WHERE WE_TARGET_IP = #{ip}
+		 ORDER BY WE_ACCESS_IDX
+		 LIMIT 1
+	</select>
+
+	<insert id="AdminSystem.insertAccess" parameterType="java.util.HashMap">
+		INSERT INTO WE_ACCESS /* AdminSystem.insertAccess - 차단 IP 더하기 */
+		       (WE_TARGET_IP, WE_INS_USER, WE_INS_DATE, WE_USE_YN)
+		VALUES (#{ip}, #{adminIdx}, NOW(), 'Y')
+	</insert>
+
+	<update id="AdminSystem.setAccessUse" parameterType="java.util.HashMap">
+		UPDATE WE_ACCESS /* AdminSystem.setAccessUse - 차단 IP 사용 여부(지우기·다시 더하기) */
+		   SET WE_USE_YN = #{useYn}
+		     , WE_UPD_USER = #{adminIdx}
+		     , WE_UPD_DATE = NOW()
+		 WHERE WE_ACCESS_IDX = #{accessIdx}
+	</update>
+
+	<select id="AdminSystem.access" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT WE_ACCESS_IDX AS accessIdx, WE_TARGET_IP AS ip, WE_USE_YN AS useYn
+		  FROM WE_ACCESS
+		 WHERE WE_ACCESS_IDX = #{accessIdx}
+	</select>
+</mapper>

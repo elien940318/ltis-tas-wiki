@@ -16,80 +16,20 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.admin.content.AdminContentService;
-import com.ltis.taswiki.admin.service.AdminMenuService;
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.api.ApiResponses;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
- * 관리자 메뉴·첫 화면·공간·위키·키워드·게시판 관리 (R-022: DWR 대체. 42-admin-content-screens: 메뉴 밖은 React 화면용 camelCase 응답으로 다시 만듦).
+ * 관리자 첫 화면·공간·위키·키워드·게시판 관리 (R-022: DWR 대체. 42-admin-content-screens: React 화면용 camelCase 응답으로 다시 만듦. 메뉴 API는 46에서 AdminSystemApiController로).
  * 모두 관리자(등급 9)만. 처리한 관리자 번호는 로그인 세션에서 가져온다.
  */
 @Controller
 public class AdminContentApiController {
 
-	@Resource(name = "adminMenuService")
-	private AdminMenuService adminMenuService;
-
 	@Resource(name = "adminContentService")
 	private AdminContentService adminContentService;
-
-	// ---- 메뉴 ----
-
-	/** 종류별 메뉴 목록 (type: 메뉴 종류 코드) */
-	@RequestMapping(value = "/api/admin/menus", method = RequestMethod.GET)
-	@ResponseBody
-	public Map<String, Object> menus(@LoginUser MemberSessionVo loginUser, @RequestParam("type") String type)
-			throws Throwable {
-		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminMenuService.getMenuListByType(type));
-	}
-
-	@RequestMapping(value = "/api/admin/menus/{menuIdx}", method = RequestMethod.GET)
-	@ResponseBody
-	public Map<String, Object> menu(@LoginUser MemberSessionVo loginUser, @PathVariable("menuIdx") Integer menuIdx)
-			throws Throwable {
-		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminMenuService.getMenuInfo(menuIdx));
-	}
-
-	@RequestMapping(value = "/api/admin/menus/{menuIdx}/children", method = RequestMethod.GET)
-	@ResponseBody
-	public Map<String, Object> subMenus(@LoginUser MemberSessionVo loginUser, @PathVariable("menuIdx") Integer menuIdx)
-			throws Throwable {
-		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminMenuService.getSubMenuList(menuIdx));
-	}
-
-	/** 메뉴 만들기. data: {rtnResult: 1 성공·0 실패, rtnStatus, rtnMsg} */
-	@RequestMapping(value = "/api/admin/menus", method = RequestMethod.POST)
-	@ResponseBody
-	public Map<String, Object> createMenu(@LoginUser MemberSessionVo loginUser, @RequestBody MenuRequest request)
-			throws Throwable {
-		ApiResponses.requireAdmin(loginUser);
-		request.validate();
-		return ApiResponses.ok(adminMenuService.insertMenu(request.getName(), request.getType(), request.getUrl(),
-				String.valueOf(request.getOrderIdx()), request.getAccessLevel()));
-	}
-
-	@RequestMapping(value = "/api/admin/menus/{menuIdx}", method = RequestMethod.PUT)
-	@ResponseBody
-	public Map<String, Object> updateMenu(@LoginUser MemberSessionVo loginUser, @PathVariable("menuIdx") Integer menuIdx,
-			@RequestBody MenuRequest request) throws Throwable {
-		ApiResponses.requireAdmin(loginUser);
-		request.validate();
-		return ApiResponses.ok(adminMenuService.updateMenu(menuIdx, request.getName(), request.getType(), request.getUrl(),
-				String.valueOf(request.getOrderIdx()), request.getAccessLevel()));
-	}
-
-	@RequestMapping(value = "/api/admin/menus/{menuIdx}", method = RequestMethod.DELETE)
-	@ResponseBody
-	public Map<String, Object> deleteMenu(@LoginUser MemberSessionVo loginUser, @PathVariable("menuIdx") Integer menuIdx)
-			throws Throwable {
-		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminMenuService.deleteMenu(menuIdx));
-	}
 
 	// ---- 첫 화면 (42) ----
 	/** {counts:{users, spaces, wikis, tags, groups}, visits:{total, today}, recentSpaces, recentWikis} */
@@ -212,60 +152,6 @@ public class AdminContentApiController {
 	public Map<String, Object> post(@LoginUser MemberSessionVo loginUser, @PathVariable("postIdx") Integer postIdx) {
 		ApiResponses.requireAdmin(loginUser);
 		return ApiResponses.ok(adminContentService.post(postIdx));
-	}
-
-	public static class MenuRequest {
-		private String name;
-		private String type;
-		private String url;
-		private Integer orderIdx;
-		private String accessLevel;
-
-		void validate() {
-			if (name == null || name.trim().length() == 0 || type == null || orderIdx == null) {
-				throw ApiException.badRequest("메뉴 이름·종류·순서를 입력하세요.");
-			}
-		}
-
-		public String getName() {
-			return name;
-		}
-
-		public void setName(String name) {
-			this.name = name;
-		}
-
-		public String getType() {
-			return type;
-		}
-
-		public void setType(String type) {
-			this.type = type;
-		}
-
-		public String getUrl() {
-			return url;
-		}
-
-		public void setUrl(String url) {
-			this.url = url;
-		}
-
-		public Integer getOrderIdx() {
-			return orderIdx;
-		}
-
-		public void setOrderIdx(Integer orderIdx) {
-			this.orderIdx = orderIdx;
-		}
-
-		public String getAccessLevel() {
-			return accessLevel;
-		}
-
-		public void setAccessLevel(String accessLevel) {
-			this.accessLevel = accessLevel;
-		}
 	}
 
 	public static class SpaceRequest {

@@ -286,6 +286,55 @@ t admin    302 "옛 그룹 관리 /admin/group (→ /app/admin/groups)" $B/admin
 t admin    404 "엑셀 양식 내려받기 /common/download(지움)" "$B/common/download?filaName=user_sample.xlsx"
 t admin    404 "엑셀 일괄 등록 /excelUpload(지움)" -X POST $B/excelUpload
 t admin    404 "옛 그룹 회원 추가 /admin/group/adduser(지움)" -X POST -d "arrayCheckId=2&checkGroupIdx=1" $B/admin/group/adduser
+echo "== 46 헤더 메뉴·메뉴 관리·접근 제어 (관리자만, 일반 회원 403, 안전한 주소만, 접근 제어는 접속 주소로)"
+for p in /api/admin/menus /api/admin/access /app/admin/menus /app/admin/access /admin/menu /admin/filter; do t owner 403 "일반 회원 $p" $B$p; done
+t owner    403 "일반 회원 메뉴 만들기 API" -H "$JH" -d '{"name":"x","url":"/x","orderIdx":1,"accessLevel":0,"useYn":"Y"}' $B/api/admin/menus
+t owner    403 "일반 회원 차단 IP 더하기 API" -H "$JH" -d '{"ip":"203.0.113.9"}' $B/api/admin/access
+t owner    200 "헤더 메뉴 API(일반 회원)" $B/api/menus
+echo "     일반 회원 헤더: $(grep -o '"name":"[^"]*"' $J/body | cut -d'"' -f4 | tr '\n' ' ')"
+t admin    200 "헤더 메뉴 API(관리자)" $B/api/menus
+echo "     관리자 헤더: $(grep -o '"name":"[^"]*"' $J/body | cut -d'"' -f4 | tr '\n' ' '), 주소: $(grep -o '"url":"[^"]*"' $J/body | cut -d'"' -f4 | tr '\n' ' ')"
+q "select concat('46 V9 메뉴(M/C, 사용): ', group_concat(concat(we_menu_type, ':', we_menu_name, '=', ifnull(we_menu_url,''), '(', we_use_yn, ',', we_access_level, ')') order by we_menu_type desc, we_menu_parent_idx, we_menu_order_idx separator ' | ')) from we_menu where we_menu_type='M' or (we_menu_type='C' and we_menu_parent_idx in (select we_menu_idx from (select we_menu_idx from we_menu where we_menu_type='M') x))"
+t admin    200 "메뉴 관리 목록 API" $B/api/admin/menus
+TMENU=$(q "select min(we_menu_idx) from we_menu where we_menu_type='T'")
+t admin    400 "메뉴 만들기 API(javascript: 주소)" -H "$JH" -d '{"name":"r046bad","url":"javascript:alert(1)","orderIdx":1,"accessLevel":0,"useYn":"Y"}' $B/api/admin/menus
+t admin    400 "메뉴 만들기 API(// 주소)" -H "$JH" -d '{"name":"r046bad","url":"//example.invalid/","orderIdx":1,"accessLevel":0,"useYn":"Y"}' $B/api/admin/menus
+t admin    400 "메뉴 만들기 API(모르는 등급)" -H "$JH" -d '{"name":"r046bad","url":"/x","orderIdx":1,"accessLevel":2,"useYn":"Y"}' $B/api/admin/menus
+t admin    400 "메뉴 만들기 API(제목 메뉴 아래)" -H "$JH" -d "{\"parentIdx\":$TMENU,\"name\":\"r046bad\",\"url\":\"/x\",\"orderIdx\":1,\"accessLevel\":0,\"useYn\":\"Y\"}" $B/api/admin/menus
+t admin    200 "메뉴 만들기 API(맨 위 묶음)" -H "$JH" -d '{"name":"r046top","url":"","orderIdx":90,"accessLevel":0,"useYn":"Y"}' $B/api/admin/menus
+MT=$(grep -o '"menuIdx":[0-9]*' $J/body | cut -d: -f2)
+t admin    400 "메뉴 만들기 API(하위 메뉴 주소 없음)" -H "$JH" -d "{\"parentIdx\":$MT,\"name\":\"r046child\",\"url\":\"\",\"orderIdx\":1,\"accessLevel\":1,\"useYn\":\"Y\"}" $B/api/admin/menus
+t admin    200 "메뉴 만들기 API(하위)" -H "$JH" -d "{\"parentIdx\":$MT,\"name\":\"r046child\",\"url\":\"/app/tags\",\"orderIdx\":1,\"accessLevel\":1,\"useYn\":\"Y\"}" $B/api/admin/menus
+MC2=$(grep -o '"menuIdx":[0-9]*' $J/body | cut -d: -f2)
+t owner    200 "헤더 메뉴 API(새 메뉴 보임)" $B/api/menus
+echo "     일반 회원 헤더에 r046child: $(grep -c 'r046child' $J/body)"
+t admin    400 "메뉴 지우기 API(하위가 있음)" -X DELETE $B/api/admin/menus/$MT
+t admin    200 "메뉴 고치기 API(숨김)" -X PUT -H "$JH" -d '{"name":"r046child","url":"/app/tags","orderIdx":1,"accessLevel":1,"useYn":"N"}' $B/api/admin/menus/$MC2
+t owner    200 "헤더 메뉴 API(숨긴 메뉴 빠짐)" $B/api/menus
+echo "     일반 회원 헤더에 r046child: $(grep -c 'r046child' $J/body)"
+t admin    404 "메뉴 고치기 API(제목 메뉴는 다루지 않음)" -X PUT -H "$JH" -d '{"name":"x","url":"/x","orderIdx":1,"accessLevel":1,"useYn":"Y"}' $B/api/admin/menus/$TMENU
+t admin    200 "메뉴 지우기 API(하위)" -X DELETE $B/api/admin/menus/$MC2
+t admin    200 "메뉴 지우기 API(맨 위)" -X DELETE $B/api/admin/menus/$MT
+t admin    404 "옛 하위 메뉴 API(지움)" $B/api/admin/menus/$MT/children
+t admin    200 "접근 제어 목록 API" $B/api/admin/access
+CIP=$(grep -o '"currentIp":"[^"]*"' $J/body | cut -d'"' -f4)
+echo "     관리자 접속 주소(서버 판정): $CIP"
+t admin    400 "차단 IP 더하기 API(형식 아님)" -H "$JH" -d '{"ip":"example.invalid"}' $B/api/admin/access
+t admin    400 "차단 IP 더하기 API(자기 주소)" -H "$JH" -d "{\"ip\":\"$CIP\"}" $B/api/admin/access
+t admin    200 "차단 IP 더하기 API" -H "$JH" -d '{"ip":"203.0.113.7"}' $B/api/admin/access
+t admin    409 "차단 IP 더하기 API(이미 막음)" -H "$JH" -d '{"ip":"203.0.113.7"}' $B/api/admin/access
+t admin    200 "차단 IP 더하기 API(IPv6)" -H "$JH" -d '{"ip":"2001:db8::1"}' $B/api/admin/access
+t owner    200 "막은 IP를 X-Forwarded-For로 보내도 영향 없음(헤더는 보지 않음)" -H "X-Forwarded-For: 203.0.113.7" $B/api/menus
+t admin    200 "막은 IP 아닌 위장 헤더로 관리자도 그대로" -H "X-Forwarded-For: 2001:db8::1" $B/api/admin/access
+A46=$(q "select we_access_idx from we_access where we_target_ip='203.0.113.7'")
+t admin    200 "차단 풀기 API" -X DELETE $B/api/admin/access/$A46
+t admin    404 "차단 풀기 API(이미 풂)" -X DELETE $B/api/admin/access/$A46
+t admin    200 "차단 IP 다시 더하기 API(같은 행을 다시 사용)" -H "$JH" -d '{"ip":"203.0.113.7"}' $B/api/admin/access
+q "select concat('46 접근 제어 행: ', group_concat(concat(we_target_ip, '=', we_use_yn) order by we_access_idx separator ' '), ', 203.0.113.7 행 수=', sum(we_target_ip='203.0.113.7')) from we_access"
+for ip in 203.0.113.7 2001:db8:0:0:0:0:0:1; do t admin 200 "정리: 차단 풀기 API $ip" -X DELETE $B/api/admin/access/$(q "select we_access_idx from we_access where we_target_ip='$ip'"); done
+t admin    302 "옛 메뉴 관리 /admin/menu (→ /app/admin/menus)" $B/admin/menu
+t admin    302 "옛 접근 제어 /admin/filter (→ /app/admin/access)" $B/admin/filter
+t admin    404 "옛 접근 제어 등록 /admin/filter/create(지움)" -X POST -d "targetIp=203.0.113.8" $B/admin/filter/create
 echo "== DB 확인"
 q "select concat('위키', we_wiki_idx, ' 공간=', we_space_idx, ' 제목=', we_wiki_title, ' 리비전=', we_wiki_revision) from we_wiki where we_wiki_idx=$W"
 q "select concat('댓글', we_wiki_comment_idx, '=', we_bbs_text, ' 사용=', we_use_yn) from we_wiki_comment where we_wiki_comment_idx=${MC:-0}"

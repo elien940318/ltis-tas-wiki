@@ -23,16 +23,9 @@ $(document).ready(function() {
 	$(".mainMenu").on("click", function(e) {
 		e.preventDefault();
 
-		var menuName = $(this).data("menuName");
+		// 46: 맨 위 메뉴에 주소가 있으면(대시보드) 이동한다. 주소가 빈 묶음 메뉴는 펼침만 한다(하위 메뉴는 마우스를 올리면 그린다)
 		var goUrl = $(this).attr("href");
-
-		if(menuName =="공간생성하기") {
-			if(!GliderWiki.Web.isLogined()) {
-				GliderWiki.alert("확인창","로그인을 해주세요.");
-				return false;
-			}
-
-			// 36: React 만들기 화면(/app/spaces/new)이 등급을 안내하고 저장 API가 등급 3을 검사한다(옛 등급 확인 주소는 지움)
+		if(goUrl && goUrl.charAt(0) == "/" && goUrl.charAt(1) != "/") {
 			location.href = goUrl;
 		}
 	});

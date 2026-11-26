@@ -32,6 +32,9 @@ spring:
 
 server:
   port: 8080
+  # 46(2026-11-26): 프록시 뒤에서 운영할 때만 native로 켠다. 그러면 Tomcat이 믿을 프록시(server.tomcat.remoteip.internal-proxies,
+  # 기본 사설·루프백 대역)에서 온 X-Forwarded-For만 접속 주소(request.getRemoteAddr())에 반영한다. 접근 제어(IP 차단)는 이 주소로 판정
+  forward-headers-strategy: ${TASWIKI_FORWARD_HEADERS:none}
   servlet:
     encoding:
       charset: UTF-8

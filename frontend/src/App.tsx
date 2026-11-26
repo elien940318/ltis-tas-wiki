@@ -7,6 +7,7 @@ import { ApiError } from './api/client';
 import { AppLayout } from './layout/AppLayout';
 import { AdminHomePage, AdminKeywordsPage, AdminLayout, AdminPostsPage, AdminSpacesPage, AdminWikisPage } from './pages/AdminPages';
 import { AdminGroupsPage, AdminUsersPage } from './pages/AdminMemberPages';
+import { AdminAccessPage, AdminMenusPage } from './pages/AdminSystemPages';
 import { BoardEditPage, BoardListPage, BoardNewPage, BoardPostPage } from './pages/BoardPages';
 import { DashboardPage } from './pages/DashboardPage';
 import { FavoritesPage } from './pages/FavoritesPage';
@@ -90,6 +91,9 @@ export function AppRoutes() {
           {/* 회원·그룹(45) */}
           <Route path="users" element={<AdminUsersPage />} />
           <Route path="groups" element={<AdminGroupsPage />} />
+          {/* 메뉴·접근 제어(46) */}
+          <Route path="menus" element={<AdminMenusPage />} />
+          <Route path="access" element={<AdminAccessPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

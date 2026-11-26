@@ -4,41 +4,80 @@
  * @Date      : 2012. 9. 12.
  * @작성자      : @author bluepoet
 
- * @변경이력    :
- * @프로그램 설명 :
+ * @변경이력    : 46-admin-system-screens(2026-11-26) 사용 중인 차단 IP만 메모리에 두고(요청마다 DB를 읽지 않음), 바뀌면 커밋 뒤 다시 읽는다. IP는 표준 문자열로 비교
+ * @프로그램 설명 : 차단할 IP 목록(시큐리티 필터 IPRestrictFilter가 쓴다)
  */
 package com.ltis.taswiki.web.wiki.common.service;
 
-import java.util.List;
+import java.net.InetAddress;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 import javax.annotation.Resource;
 
-import com.ltis.taswiki.framework.exception.GliderwikiException;
-import com.ltis.taswiki.web.common.service.EntityService;
-import com.ltis.taswiki.web.domain.WeAccess;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import com.google.common.collect.Lists;
-
+import com.google.common.net.InetAddresses;
+import com.ltis.taswiki.admin.system.AdminSystemDao;
 
 /**
- * 차단할 ip목록을 가져오는 빈, 시큐리티에서 사용함
+ * 차단할 IP 목록, 시큐리티에서 사용함
  * @author bluepoet
- *
  */
 public class RestrictIpService {
 
-	@Resource(name = "entityService")
-	EntityService entityService;
+	@Resource(name = "adminSystemDao")
+	private AdminSystemDao adminSystemDao;
 
-	public List<WeAccess> getRestrictIpList() {
-		List<WeAccess> restrictIpList = Lists.newArrayList();
+	/** null이면 다음 판정 때 DB에서 다시 읽는다 */
+	private volatile Set<String> cache;
 
-		try {
-			restrictIpList = entityService.getListEntity(new WeAccess());
-		} catch (Throwable e) {
-			throw new GliderwikiException("차단IP목록 가져오는 도중 에러 발생함!", e);
+	/** 이 주소가 막혔는지(주소는 서버가 아는 접속 주소) */
+	public boolean isBlocked(String remoteAddr) {
+		String ip = normalize(remoteAddr);
+		return ip != null && blockedIps().contains(ip);
+	}
+
+	Set<String> blockedIps() {
+		Set<String> c = cache;
+		if (c == null) {
+			Set<String> loaded = new HashSet<String>();
+			for (String ip : adminSystemDao.activeIps()) {
+				String n = normalize(ip);
+				if (n != null) {
+					loaded.add(n);
+				}
+			}
+			c = Collections.unmodifiableSet(loaded);
+			cache = c;
 		}
+		return c;
+	}
 
-		return restrictIpList;
+	/** 목록이 바뀌었다. 트랜잭션 안이면 커밋 뒤에 비운다(다른 요청이 커밋 전 목록을 다시 담지 않게) */
+	public void reload() {
+		if (TransactionSynchronizationManager.isSynchronizationActive()) {
+			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+				@Override
+				public void afterCompletion(int status) {
+					cache = null;
+				}
+			});
+		} else {
+			cache = null;
+		}
+	}
+
+	/**
+	 * IP 문자열을 표준 형식으로(IPv6 `::1` → `0:0:0:0:0:0:0:1`). IP 형식이 아니면 null. 이름 조회(DNS)는 하지 않는다.
+	 */
+	public static String normalize(String ip) {
+		if (ip == null || ip.isEmpty() || !InetAddresses.isInetAddress(ip)) {
+			return null;
+		}
+		InetAddress address = InetAddresses.forString(ip);
+		return address.getHostAddress();
 	}
 }

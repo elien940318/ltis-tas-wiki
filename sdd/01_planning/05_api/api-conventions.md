@@ -64,6 +64,7 @@
 | POST | `/api/account/find-id` `{nick, password}` → `{maskedId}`(가린 아이디. 맞지 않으면 닉네임이 없든 비밀번호가 틀리든 같은 404, 2026-11-26 41에서 HTML 문장 응답을 바꿈) | 누구나 | `LoginService.findUserIdDWR` |
 | GET | `/api/account/home` → `{totalVisits, todayVisits, wikiCount, tagCount}`(로그인 화면 통계, 방문은 세션마다 한 번 센다) | 누구나 | — (2026-11-26 새, 41. 옛 첫 화면 JSP 대체) |
 | POST | `/api/account/join` `{userId, name, nick, password}` → `{message}`(관리자 승인 전 계정. 아이디 규칙·이름·닉네임 1~30자·비밀번호 6자 400, 아이디·닉네임 중복 409) | 누구나 | — (2026-11-26 새, 41. JSP `/registUser`·`/checkUesrId`·`/checkUesrNick` 대체·삭제) |
+| GET | `/api/menus` → `[{menuIdx, name, url\|null, children:[{menuIdx, name, url\|null}]}]`(사용 중이고 접근 레벨이 내 등급 이하인 헤더 메뉴. 안전하지 않은 주소는 null) | 로그인 | — (2026-11-26 새, 46. React 헤더) |
 | GET | `/api/me` → `{userIdx, userId, nick, grade, admin, passwordChangeRequired}` | 로그인 | — (2026-11-24 새, React 공통 레이아웃) |
 | GET | `/api/me/favorites` → `{spaces:[{spaceIdx, name, addedAt}], wikis:[{wikiIdx, spaceIdx, title, addedAt}]}` (지금 볼 수 있는 공간의 것만, R-043) | 로그인 | — (2026-11-24 새, JSP `/user/favorite` 대체) |
 | POST | `/api/markdown/render` `{markdown}` → `{html, headings:[{level, text, id}], mermaidCount}` (미리보기, 저장 안 함, 200,000자까지) | 로그인 | — (2026-11-25 새, R-016) |
@@ -141,10 +142,11 @@
 | GET | `/api/admin/groups/managers` → `[{userIdx, userId, nick, name}]`(등급 3 이상·승인·탈퇴 아님) | — (45. 전에는 `/api/admin/users/managers`) |
 | PUT·DELETE | `/api/admin/groups/{groupIdx}` → `{message}`(검사는 만들기와 같음. 삭제는 그룹 회원도 사용 안 함, 기본 그룹은 400, 없는 그룹 404) | — (45. `GET`은 지움) |
 | GET·POST·DELETE | `/api/admin/groups/{groupIdx}/users`: 목록 `[{userIdx, userId, nick, name, addedAt}]`, 넣기 `{userIdxs:[…]}` → `{added}`(승인된 회원만, 100명까지, 있던 회원은 그대로·빠졌던 회원은 다시 사용), 빼기 `?userIdxs=1,2` → `{message}` | — (45. 넣기는 전에 화면 경로 `POST /admin/group/adduser`) |
-| GET | `/api/admin/menus?type=` | `AdminMenuService.getWeMenuTypeDWR` |
-| POST | `/api/admin/menus` `{name, type, url, orderIdx, accessLevel}` | `AdminMenuService.insertMenuDWR` |
-| GET·PUT·DELETE | `/api/admin/menus/{menuIdx}` | `getMenuInfo`·`updateMenuDWR`·`deleteMenuInfoDWR` |
-| GET | `/api/admin/menus/{menuIdx}/children` | `AdminMenuService.getSubMenuListDWR` |
+| GET | `/api/admin/menus` → 헤더 메뉴 트리(숨긴 것 포함) `[{menuIdx, name, url, safeUrl, orderIdx, accessLevel, useYn, children}]`. 다루는 것은 맨 위 M과 그 하위 C뿐(T·S는 JSP 전용) | — (2026-11-26 46에서 다시 만듦. 전에는 `?type=`으로 도메인 객체 `WeMenu`, `GET /{메뉴}`·`/{메뉴}/children`) |
+| POST | `/api/admin/menus` `{parentIdx(없으면 맨 위), name(1~30자), url(`/`로 시작하는 50자 이하 사이트 안 주소, 맨 위는 빈 값=묶음), orderIdx(0~999), accessLevel(0·1·3·8·9), useYn}` → `{menuIdx}` | — (46. 전에는 주소 검사 없음) |
+| PUT·DELETE | `/api/admin/menus/{menuIdx}` → `{message}`(부모는 바꾸지 않음. 하위가 있으면 삭제 400, T·S 메뉴 404) | — (46) |
+| GET·POST | `/api/admin/access` → `{currentIp(서버가 판정에 쓰는 접속 주소), items:[{accessIdx, ip, createdByNick, createdAt}]}`, 더하기 `{ip}`(IPv4·IPv6만, 이름 조회 없음, 이미 막음 409, 자기 주소 400) | — (46 새. 전에는 화면 경로 `/admin/filter/create`) |
+| DELETE | `/api/admin/access/{accessIdx}` → `{message}`(사용 안 함으로, 이력은 남음) | — (46. 전에는 행 삭제 `/admin/filter/delete`) |
 | GET | `/api/admin/overview` → `{counts:{users, spaces, wikis, tags, groups}, visits:{total, today}, recentSpaces[], recentWikis[]}`(최근 30일, 열 때 방문을 센다) | — (2026-11-26 새, 42. JSP `/admin/index` 대체) |
 | GET | `/api/admin/spaces?q=&adminIdx=` → `[{spaceIdx, name, adminIdx, adminNick, viewPrivacy, editPrivacy, exposed, createdAt, updatedAt}]`(조건이 없으면 최근 30일, 200건까지), `?scope=all` → `[{spaceIdx, name}]` | — (2026-11-26 새, 42. JSP `/admin/space` 대체) |
 | GET | `/api/admin/spaces/{spaceIdx}` → 공간 + `description` + `wikis[]` | — (2026-11-26 42에서 다시 만듦. 전에는 도메인 객체 배열 `[공간, 위키 목록, attrId, …]`) |

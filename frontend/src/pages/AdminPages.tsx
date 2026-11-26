@@ -65,10 +65,9 @@ const adminMenu = [
   { to: '/admin/posts', label: '게시판' },
   { to: '/admin/users', label: '회원' },
   { to: '/admin/groups', label: '그룹' },
+  { to: '/admin/menus', label: '메뉴' },
+  { to: '/admin/access', label: '접근 제어' },
 ];
-
-/** 아직 JSP인 관리자 화면(46 시스템) */
-const legacyMenu = [{ href: '/admin/filter', label: '접근 제어' }];
 
 /** 관리자 화면 머리와 하위 메뉴 */
 export function AdminLayout() {
@@ -89,14 +88,6 @@ export function AdminLayout() {
         </Title>
         {adminMenu.map((m) => (
           <Anchor key={m.to} component={NavLink} to={m.to} end={m.end} size="sm">
-            {m.label}
-          </Anchor>
-        ))}
-        <Text c="dimmed" size="sm">
-          |
-        </Text>
-        {legacyMenu.map((m) => (
-          <Anchor key={m.href} href={m.href} size="sm">
             {m.label}
           </Anchor>
         ))}

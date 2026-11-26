@@ -16,7 +16,6 @@
 
 	<bean id="ipFilter" class="com.ltis.taswiki.web.system.security.IPRestrictFilter">
 		<property name="targetRole" value="ROLE_USER" />
-		<property name="requestManager" ref="requestManager" />
 		<property name="restrictIpService" ref="restrictIpService" />
 	</bean>
 

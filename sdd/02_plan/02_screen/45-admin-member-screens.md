@@ -7,6 +7,7 @@
 | 상태 | 완료 (2026-11-26) |
 | 선행 작업 | `42-admin-content-screens`(관리자 레이아웃), `15-remove-dwr`(지금의 회원·그룹 API), `36-space-manage-screens`(`UserPicker`), `40-myinfo-screens`(임시 비밀번호 변경) |
 | 작성일 | 2026-11-26 |
+| 이후 변경 | `46-admin-system-screens`(관리자 하위 메뉴에 메뉴·접근 제어, JSP 링크 묶음 삭제) |
 | 구현 기록 | `03_build/02_screen/45-admin-member-screens.md` |
 | 검증 기록 | `04_verify/02_screen/45-admin-member-screens.md` |
 
