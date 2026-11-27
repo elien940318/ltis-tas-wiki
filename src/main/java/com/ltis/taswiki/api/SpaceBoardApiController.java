@@ -40,9 +40,10 @@ public class SpaceBoardApiController {
 	@RequestMapping(value = "/api/spaces/{spaceIdx}/posts", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> posts(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
-			@RequestParam(value = "page", required = false) Integer page) throws Throwable {
+			@RequestParam(value = "page", required = false) Integer page,
+			@RequestParam(value = "size", required = false) Integer size) throws Throwable {
 		requireView(loginUser, spaceIdx);
-		return ApiResponses.ok(service.page(spaceIdx, page));
+		return ApiResponses.ok(service.page(spaceIdx, page, size));
 	}
 
 	@RequestMapping(value = "/api/spaces/{spaceIdx}/posts", method = RequestMethod.POST)

@@ -57,6 +57,7 @@ describe('위키 목록 화면', () => {
   let templates: { templateIdx: number; name: string; authorIdx: number; authorNick: string; createdAt: string; canDelete: boolean }[];
 
   beforeEach(() => {
+    window.localStorage.clear(); // 고른 개수(56)가 테스트 사이에 남지 않게
     document.cookie = 'XSRF-TOKEN=abc';
     templates = [
       { templateIdx: 5, name: '회의록', authorIdx: 2, authorNick: '사용자', createdAt: '2026-11-25 09:00:00', canDelete: true },
@@ -113,6 +114,41 @@ describe('위키 목록 화면', () => {
     expect(within(dev).getByText(/rev\.3/)).toBeTruthy();
     expect(screen.getByRole('region', { name: '공간 운영' })).toBeTruthy();
     expect(document.querySelector('main i, main b')).toBeNull();
+  });
+
+  it('내 위키: 20건씩 나누고, 한 번에 볼 개수를 바꾸면 첫 페이지부터 그 개수로, 다시 열어도 기억한다(56)', async () => {
+    const many = Array.from({ length: 45 }, (_, i) => item({ wikiIdx: 100 + i, title: `문서 ${i + 1}` }));
+    const base = fetchMock.getMockImplementation() as (url: string, init?: RequestInit) => Promise<Response>;
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => (url === '/api/me/wikis' ? respond({ data: many }) : base(url, init)));
+    const user = userEvent.setup();
+    const view = renderAt('/my/wikis');
+    expect(await screen.findByRole('link', { name: '문서 1' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: '문서 20' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: '문서 21' })).toBeNull();
+    expect(screen.getByText('45건')).toBeTruthy(); // 건수는 전체
+
+    await user.click(screen.getByRole('button', { name: '3페이지' }));
+    expect(await screen.findByRole('link', { name: '문서 41' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: '문서 1' })).toBeNull();
+
+    const select = screen.getByRole('combobox', { name: '한 번에 볼 개수' });
+    expect((select as HTMLSelectElement).value).toBe('20');
+    await user.selectOptions(select, '50');
+    expect(await screen.findByRole('link', { name: '문서 1' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: '문서 45' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '2페이지' })).toBeNull();
+    expect(window.localStorage.getItem('taswiki.pageSize.myWikis')).toBe('50');
+
+    view.unmount();
+    renderAt('/my/wikis');
+    expect(await screen.findByRole('link', { name: '문서 45' })).toBeTruthy();
+  });
+
+  it('내 위키: 10건 이하면 페이지 번호·개수 선택이 없다', async () => {
+    renderAt('/my/wikis');
+    await screen.findByRole('region', { name: '공간 운영' });
+    expect(screen.queryByRole('combobox', { name: '한 번에 볼 개수' })).toBeNull();
+    expect(document.querySelector('[aria-label="내 위키 페이지"]')).toBeNull();
   });
 
   it('검색: 주소의 검색어로 찾고, 헤더 검색창은 검색 화면으로 보낸다', async () => {

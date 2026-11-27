@@ -59,14 +59,15 @@ public class SpaceApiController {
 		return ApiResponses.ok(data);
 	}
 
-	/** 위키 트리, 맨 위 문서 10개 단위 */
+	/** 위키 트리. 맨 위 문서 size개 단위(10·20·50·100, 기본 10, 56) */
 	@RequestMapping(value = "/api/spaces/{spaceIdx}/wiki-tree", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> wikiTree(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
-			@RequestParam(value = "page", required = false, defaultValue = "1") int page) throws Throwable {
+			@RequestParam(value = "page", required = false, defaultValue = "1") int page,
+			@RequestParam(value = "size", required = false) Integer size) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireView(loginUser, spaceIdx);
-		WikiTree.Page p = spaceViewService.wikiTree(spaceIdx, page);
+		WikiTree.Page p = spaceViewService.wikiTree(spaceIdx, page, size);
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("page", p.getPage());
 		data.put("pageSize", p.getPageSize());

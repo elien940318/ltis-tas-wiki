@@ -92,25 +92,32 @@ public class WikiTreeTest {
 		rows.add(node(100, 1, 1, 1, "2026-10-01 00:00:00")); // 하위 문서는 개수에 넣지 않는다
 		List<WikiTreeNodeVo> roots = WikiTree.build(rows);
 
-		WikiTree.Page first = WikiTree.page(roots, 1);
+		WikiTree.Page first = WikiTree.page(roots, 1, 10);
 		assertEquals(23, first.getTotalRoots());
 		assertEquals(3, first.getTotalPages());
 		assertEquals(10, first.getPageSize());
 		assertEquals(10, first.getItems().size());
 		assertEquals(Integer.valueOf(23), first.getItems().get(0).getWikiIdx());
 
-		WikiTree.Page last = WikiTree.page(roots, 3);
+		WikiTree.Page last = WikiTree.page(roots, 3, 10);
 		assertEquals(Arrays.asList(3, 2, 1), ids(last.getItems()));
 		assertEquals(Arrays.asList(100), ids(last.getItems().get(2).getChildren()));
 
-		assertTrue(WikiTree.page(roots, 4).getItems().isEmpty());
-		assertTrue(WikiTree.page(roots, Integer.MAX_VALUE).getItems().isEmpty()); // 넘침 없이 빈 페이지
-		assertEquals(1, WikiTree.page(roots, 0).getPage()); // 1보다 작으면 첫 페이지
+		assertTrue(WikiTree.page(roots, 4, 10).getItems().isEmpty());
+		assertTrue(WikiTree.page(roots, Integer.MAX_VALUE, 10).getItems().isEmpty()); // 넘침 없이 빈 페이지
+		assertEquals(1, WikiTree.page(roots, 0, 10).getPage()); // 1보다 작으면 첫 페이지
+
+		WikiTree.Page wide = WikiTree.page(roots, 1, 20); // 고른 개수(56)
+		assertEquals(20, wide.getPageSize());
+		assertEquals(2, wide.getTotalPages());
+		assertEquals(20, wide.getItems().size());
+		assertEquals(3, WikiTree.page(roots, 2, 20).getItems().size());
+		assertEquals(1, WikiTree.page(roots, 1, 50).getTotalPages());
 	}
 
 	@Test
 	public void 위키가_없으면_빈_페이지() {
-		WikiTree.Page p = WikiTree.page(WikiTree.build(new ArrayList<WikiTreeNodeVo>()), 1);
+		WikiTree.Page p = WikiTree.page(WikiTree.build(new ArrayList<WikiTreeNodeVo>()), 1, 10);
 		assertEquals(0, p.getTotalRoots());
 		assertEquals(0, p.getTotalPages());
 		assertTrue(p.getItems().isEmpty());

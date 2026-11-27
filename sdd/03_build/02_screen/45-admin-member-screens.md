@@ -7,7 +7,7 @@
 | 계획 | `02_plan/02_screen/45-admin-member-screens.md` |
 | 검증 | `04_verify/02_screen/45-admin-member-screens.md` |
 | 날짜 | 2026-11-26 |
-| 이후 변경 | `46-admin-system-screens`(관리자 하위 메뉴에 메뉴·접근 제어, JSP 링크 묶음 삭제) |
+| 이후 변경 | `46-admin-system-screens`(관리자 하위 메뉴에 메뉴·접근 제어, JSP 링크 묶음 삭제), `56-list-paging`(관리자 회원 목록을 화면에서 20건씩 나누고 개수 선택) |
 
 ## 결과 요약
 관리자 회원 관리와 그룹 관리를 React(`/app/admin/users`, `/app/admin/groups`)로 옮겼다. 사용자 결정대로 엑셀 일괄 등록은 지웠다. 함께 지운 것은 컨트롤러, 화면, 양식 파일, 양식 내려받기 경로, POI 의존성이다.

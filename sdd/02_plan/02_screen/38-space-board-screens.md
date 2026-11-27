@@ -9,6 +9,7 @@
 | 작성일 | 2026-11-25 |
 | 구현 기록 | `03_build/02_screen/38-space-board-screens.md` |
 | 검증 기록 | `04_verify/02_screen/38-space-board-screens.md` |
+| 이후 변경 | `56-list-paging`(게시판 API에 `size`(10·20·50·100)와 개수 선택) |
 
 ## 사용자 결정
 - (2026-11-25, 9-2 시작 때) 게시판은 React로 옮긴다

@@ -46,18 +46,18 @@ export const POST_TEXT_MAX = 20000;
 
 export const boardKeys = {
   all: (spaceIdx: number) => ['board', spaceIdx] as const,
-  page: (spaceIdx: number, page: number) => ['board', spaceIdx, 'page', page] as const,
+  page: (spaceIdx: number, page: number, size: number) => ['board', spaceIdx, 'page', page, size] as const,
   post: (spaceIdx: number, postIdx: number) => ['board', spaceIdx, 'post', postIdx] as const,
   comments: (spaceIdx: number, postIdx: number) => ['board', spaceIdx, 'post', postIdx, 'comments'] as const,
 };
 
 const postBase = (spaceIdx: number, postIdx: number) => `/api/spaces/${spaceIdx}/posts/${postIdx}`;
 
-/** 쪽을 넘기는 동안 앞 쪽을 그대로 보여 준다 */
-export function usePosts(spaceIdx: number, page: number) {
+/** 쪽을 넘기는 동안 앞 쪽을 그대로 보여 준다. size는 한 번에 볼 개수(10·20·50·100, 56) */
+export function usePosts(spaceIdx: number, page: number, size: number) {
   return useQuery({
-    queryKey: boardKeys.page(spaceIdx, page),
-    queryFn: () => api.get<PostPage>(`/api/spaces/${spaceIdx}/posts?page=${page}`),
+    queryKey: boardKeys.page(spaceIdx, page, size),
+    queryFn: () => api.get<PostPage>(`/api/spaces/${spaceIdx}/posts?page=${page}&size=${size}`),
     placeholderData: keepPreviousData,
   });
 }

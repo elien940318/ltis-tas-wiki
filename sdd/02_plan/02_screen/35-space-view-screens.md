@@ -9,7 +9,7 @@
 | 작성일 | 2026-11-25 |
 | 구현 기록 | `03_build/02_screen/35-space-view-screens.md` |
 | 검증 기록 | `04_verify/02_screen/35-space-view-screens.md` |
-| 이후 변경 | `36-space-manage-screens`(그룹 공개 공간도 회원 권한 행 인정(`SpaceView.granted`·`members`), 메인의 공간 설정·가입 관리·목록의 만들기 버튼을 React로, 브라우저 `spaces` 단계의 시험 공간을 새 만들기 API로), `38-space-board-screens`(메인의 게시판 버튼을 React 게시판으로) |
+| 이후 변경 | `36-space-manage-screens`(그룹 공개 공간도 회원 권한 행 인정(`SpaceView.granted`·`members`), 메인의 공간 설정·가입 관리·목록의 만들기 버튼을 React로, 브라우저 `spaces` 단계의 시험 공간을 새 만들기 API로), `38-space-board-screens`(메인의 게시판 버튼을 React 게시판으로), `56-list-paging`(공간 목록을 화면에서 20건씩 나눔, 위키 트리 API에 `size`(10·20·50·100)와 개수 선택) |
 
 ## 사용자 결정 (2026-11-25, 9-2 시작 때)
 - 공간 게시판: **React로 옮긴다**(목록·보기·쓰기·수정·삭제·댓글)

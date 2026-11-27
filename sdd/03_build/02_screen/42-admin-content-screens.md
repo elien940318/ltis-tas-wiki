@@ -7,7 +7,7 @@
 | 계획 | `02_plan/02_screen/42-admin-content-screens.md` |
 | 검증 | `04_verify/02_screen/42-admin-content-screens.md` |
 | 날짜 | 2026-11-26 |
-| 이후 변경 | `43-author-wiki-delete`(관리자 삭제가 삭제 플래그를 남김, 위키 관리의 삭제된 위키), `45-admin-member-screens`(관리자 메뉴의 회원·그룹을 React 화면으로), `46-admin-system-screens`(관리자 메뉴·접근 제어 React, 관리자 JSP·헤더 삭제) |
+| 이후 변경 | `43-author-wiki-delete`(관리자 삭제가 삭제 플래그를 남김, 위키 관리의 삭제된 위키), `45-admin-member-screens`(관리자 메뉴의 회원·그룹을 React 화면으로), `46-admin-system-screens`(관리자 메뉴·접근 제어 React, 관리자 JSP·헤더 삭제), `56-list-paging`(관리자 공간·위키·게시글 목록을 화면에서 20건씩 나누고 개수 선택) |
 
 ## 결과 요약
 관리자 첫 화면과 콘텐츠 관리 4개(공간·위키·키워드·게시판)를 React(`/app/admin/**`)로 옮겼다. 옛 주소 5개는 새 화면으로 이동하고, 관리자 전용 로그인 화면은 일반 로그인(`/app/login`)으로 합쳤다(사용자 결정). 관리자 콘텐츠 API는 도메인 객체 배열 대신 화면에 필요한 칸만 내는 응답으로 다시 만들었다. 회원·그룹(43)과 메뉴·접근 제어(44)는 아직 JSP다.

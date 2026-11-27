@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ltis.taswiki.api.ApiException;
+import com.ltis.taswiki.api.PageSizes;
 import com.ltis.taswiki.api.SpaceListItemVo;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.JoinStatus;
@@ -96,8 +97,8 @@ public class SpaceViewService {
 		return JoinInfo.of(userIdx, false, row).getState();
 	}
 
-	public WikiTree.Page wikiTree(int spaceIdx, int page) {
-		return WikiTree.page(WikiTree.build(spaceViewDao.wikiTreeRows(spaceIdx)), page);
+	public WikiTree.Page wikiTree(int spaceIdx, int page, Integer size) {
+		return WikiTree.page(WikiTree.build(spaceViewDao.wikiTreeRows(spaceIdx)), page, PageSizes.of(size));
 	}
 
 	static String checkScope(String scope) {

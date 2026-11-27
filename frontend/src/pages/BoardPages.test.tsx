@@ -50,6 +50,7 @@ describe('공간 게시판 화면', () => {
   let items: PostListItem[];
 
   beforeEach(() => {
+    window.localStorage.clear(); // 고른 개수(56)가 테스트 사이에 남지 않게
     document.cookie = 'XSRF-TOKEN=abc';
     items = [
       { postIdx: 31, title: '<b>공지</b>', authorIdx: 2, authorNick: '사용자', createdAt: '2026-11-25 10:00:00', hitCount: 4, commentCount: 2 },
@@ -77,8 +78,10 @@ describe('공간 게시판 화면', () => {
       if (url === '/api/spaces/7') return respond({ data: { spaceIdx: 7, name: '개발' } });
       if (url === '/api/spaces/9') return respond({ error: { code: 'FORBIDDEN', message: '권한이 없습니다.' } }, 403);
       if (url.startsWith('/api/spaces/7/posts?page=')) {
-        const page = Number(url.split('=')[1]);
-        return respond({ data: { page, pageSize: 10, total: 12, totalPages: 2, items: page === 1 ? items : [] } });
+        const q = new URLSearchParams(url.split('?')[1]);
+        const page = Number(q.get('page'));
+        const size = Number(q.get('size'));
+        return respond({ data: { page, pageSize: size, total: 12, totalPages: Math.ceil(12 / size), items: page === 1 ? items : [] } });
       }
       if (url.startsWith('/api/spaces/9/posts?page=')) return respond({ error: { code: 'FORBIDDEN', message: '권한이 없습니다.' } }, 403);
       if (url === '/api/spaces/7/posts' && method === 'POST') return respond({ data: { postIdx: 40 } });
@@ -111,9 +114,21 @@ describe('공간 게시판 화면', () => {
     expect(screen.getByText('개발')).toBeTruthy();
     expect(screen.getByRole('link', { name: '글쓰기' }).getAttribute('href')).toBe('/spaces/7/board/new');
 
-    await user.click(screen.getByRole('button', { name: '2' }));
+    await user.click(screen.getByRole('button', { name: '2페이지' }));
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/spaces/7/board?page=2'));
-    expect(calls(fetchMock, '/api/spaces/7/posts?page=2', 'GET').length).toBe(1);
+    expect(calls(fetchMock, '/api/spaces/7/posts?page=2&size=10', 'GET').length).toBe(1);
+  });
+
+  it('목록: 한 번에 볼 개수를 바꾸면 그 개수로 첫 쪽부터 읽고 기억한다(56)', async () => {
+    const user = userEvent.setup();
+    renderAt('/spaces/7/board?page=2');
+    const select = await screen.findByRole('combobox', { name: '한 번에 볼 개수' });
+    expect((select as HTMLSelectElement).value).toBe('10'); // 게시판 기본은 옛 화면과 같은 10
+    await user.selectOptions(select, '20');
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/spaces/7/board'));
+    expect(calls(fetchMock, '/api/spaces/7/posts?page=1&size=20', 'GET').length).toBe(1);
+    expect(screen.queryByRole('button', { name: '2페이지' })).toBeNull(); // 12건이 한 쪽에
+    expect(window.localStorage.getItem('taswiki.pageSize.board')).toBe('20');
   });
 
   it('목록: 볼 권한이 없으면 403 안내, 글쓰기 없음', async () => {

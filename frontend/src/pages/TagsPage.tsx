@@ -1,6 +1,7 @@
 import { Anchor, Badge, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
 import { Link, useSearchParams } from 'react-router';
 import { useTagWikis, useTags } from '../api/lists';
+import { ListPager, useClientPaging } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
 import { WikiGroups } from '../components/WikiGroups';
 
@@ -46,6 +47,7 @@ export function TagsPage() {
 
 function TagWikis({ tag }: { tag: string }) {
   const result = useTagWikis(tag);
+  const paging = useClientPaging(result.data?.items, 'tagWikis', 20, tag);
   return (
     <Stack gap="sm">
       <Title order={3}>"{tag}" 키워드의 위키</Title>
@@ -57,10 +59,11 @@ function TagWikis({ tag }: { tag: string }) {
         <>
           {result.data.truncated && <Text size="sm">최근 {result.data.items.length}건만 보여 줍니다.</Text>}
           <WikiGroups
-            items={result.data.items}
+            items={paging.pageItems}
             empty="이 키워드가 붙은 위키가 없습니다."
             detail={(w) => `${w.authorNick ?? ''} · ${w.updatedAt}`}
           />
+          <ListPager {...paging.pager} label="키워드 위키 페이지" />
         </>
       )}
     </Stack>

@@ -65,7 +65,7 @@ export interface WikiTreePage {
 export const spaceKeys = {
   list: (scope: SpaceScope) => ['spaces', 'list', scope] as const,
   detail: (spaceIdx: number) => ['spaces', spaceIdx] as const,
-  tree: (spaceIdx: number, page: number) => ['spaces', spaceIdx, 'tree', page] as const,
+  tree: (spaceIdx: number, page: number, size: number) => ['spaces', spaceIdx, 'tree', page, size] as const,
 };
 
 /** 공간 기본 그림(로고를 올리지 않았거나 그림을 못 읽을 때). 옛 화면과 같은 그림(48부터 화면 빌드에 들어 있다) */
@@ -85,11 +85,11 @@ export function useSpace(spaceIdx: number) {
   return useQuery({ queryKey: spaceKeys.detail(spaceIdx), queryFn: () => api.get<SpaceDetail>(`/api/spaces/${spaceIdx}`) });
 }
 
-/** 페이지를 넘기는 동안 앞 페이지를 그대로 보여 준다 */
-export function useWikiTree(spaceIdx: number, page: number, enabled: boolean) {
+/** 페이지를 넘기는 동안 앞 페이지를 그대로 보여 준다. size는 맨 위 문서 개수(10·20·50·100, 56) */
+export function useWikiTree(spaceIdx: number, page: number, size: number, enabled: boolean) {
   return useQuery({
-    queryKey: spaceKeys.tree(spaceIdx, page),
-    queryFn: () => api.get<WikiTreePage>(`/api/spaces/${spaceIdx}/wiki-tree?page=${page}`),
+    queryKey: spaceKeys.tree(spaceIdx, page, size),
+    queryFn: () => api.get<WikiTreePage>(`/api/spaces/${spaceIdx}/wiki-tree?page=${page}&size=${size}`),
     placeholderData: keepPreviousData,
     enabled,
   });

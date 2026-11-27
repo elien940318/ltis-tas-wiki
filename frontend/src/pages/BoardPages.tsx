@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Alert, Anchor, Badge, Button, Group, Loader, Modal, Pagination, Paper, Stack, Table, Text, TextInput, Textarea, Title } from '@mantine/core';
+import { Alert, Anchor, Badge, Button, Group, Loader, Modal, Paper, Stack, Table, Text, TextInput, Textarea, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '../api/client';
@@ -21,6 +21,7 @@ import {
 } from '../api/board';
 import { useSpace } from '../api/spaces';
 import { CommentThread } from '../components/CommentThread';
+import { ListPager, usePageSize } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
 
 // 공간 게시판 (38-space-board-screens, R-019 9-2. 전에는 JSP /space/{공간}/board…).
@@ -55,7 +56,8 @@ export function BoardListPage() {
   const { spaceIdx } = useIds();
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number(params.get('page')) || 1);
-  const posts = usePosts(spaceIdx, page);
+  const [size, setSize] = usePageSize('board', 10);
+  const posts = usePosts(spaceIdx, page, size);
 
   return (
     <Stack>
@@ -100,12 +102,18 @@ export function BoardListPage() {
           </Table.Tbody>
         </Table>
       )}
-      {posts.isSuccess && posts.data.totalPages > 1 && (
-        <Pagination
-          aria-label="게시글 쪽"
-          total={posts.data.totalPages}
-          value={page}
-          onChange={(p) => setParams({ page: String(p) })}
+      {posts.isSuccess && (
+        <ListPager
+          label="게시글 쪽"
+          total={posts.data.total}
+          page={page}
+          totalPages={posts.data.totalPages}
+          onPage={(p) => setParams({ page: String(p) })}
+          size={size}
+          onSize={(n) => {
+            setSize(n);
+            setParams({});
+          }}
         />
       )}
     </Stack>

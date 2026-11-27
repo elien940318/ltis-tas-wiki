@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ltis.taswiki.api.ApiException;
+import com.ltis.taswiki.api.PageSizes;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
@@ -20,31 +21,30 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 @Transactional(rollbackFor = Throwable.class)
 public class SpaceBoardService {
 
-	public static final int PAGE_SIZE = 10;
-
 	@Resource(name = "spaceBoardDao")
 	private SpaceBoardDao dao;
 
-	/** 한 쪽. 0 이하는 1쪽, 넘친 쪽은 빈 목록 */
+	/** 한 쪽. 0 이하는 1쪽, 넘친 쪽은 빈 목록. 개수는 PageSizes(10·20·50·100, 기본 10, 56) */
 	@Transactional(readOnly = true)
-	public Map<String, Object> page(int spaceIdx, Integer page) {
+	public Map<String, Object> page(int spaceIdx, Integer page, Integer size) {
 		int p = page == null || page < 1 ? 1 : page;
+		int s = PageSizes.of(size);
 		int total = dao.count(spaceIdx);
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("page", p);
-		data.put("pageSize", PAGE_SIZE);
+		data.put("pageSize", s);
 		data.put("total", total);
-		data.put("totalPages", totalPages(total));
-		data.put("items", dao.posts(spaceIdx, offset(p), PAGE_SIZE));
+		data.put("totalPages", totalPages(total, s));
+		data.put("items", dao.posts(spaceIdx, offset(p, s), s));
 		return data;
 	}
 
-	static int totalPages(int total) {
-		return (total + PAGE_SIZE - 1) / PAGE_SIZE;
+	static int totalPages(int total, int size) {
+		return (total + size - 1) / size;
 	}
 
-	static int offset(int page) {
-		return (page - 1) * PAGE_SIZE;
+	static int offset(int page, int size) {
+		return (int) Math.min((long) (page - 1) * size, Integer.MAX_VALUE);
 	}
 
 	/** 이 공간의 사용 중인 글. 없으면 404 */

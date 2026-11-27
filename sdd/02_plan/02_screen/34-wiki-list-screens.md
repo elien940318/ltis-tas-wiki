@@ -9,7 +9,7 @@
 | 작성일 | 2026-11-25 |
 | 구현 기록 | `03_build/02_screen/34-wiki-list-screens.md` |
 | 검증 기록 | `04_verify/02_screen/34-wiki-list-screens.md` |
-| 이후 변경 | `35-space-view-screens`(목록 화면의 공간 이름 링크를 React 공간 메인으로, 권한 행렬 목록 실측의 옛 공간 목록 행을 새 API로), `40-my-info-screens`(활동 내역 `/user/action`을 내 위키로 이동), `46-admin-system-screens`(헤더 메뉴를 메뉴 데이터로, V9로 기본 메뉴를 React 주소로), `47-legacy-wiki-removal`(즐겨찾기 위키 링크를 React로, 옛 위키 화면 삭제) |
+| 이후 변경 | `35-space-view-screens`(목록 화면의 공간 이름 링크를 React 공간 메인으로, 권한 행렬 목록 실측의 옛 공간 목록 행을 새 API로), `40-my-info-screens`(활동 내역 `/user/action`을 내 위키로 이동), `46-admin-system-screens`(헤더 메뉴를 메뉴 데이터로, V9로 기본 메뉴를 React 주소로), `47-legacy-wiki-removal`(즐겨찾기 위키 링크를 React로, 옛 위키 화면 삭제), `56-list-paging`(내 위키·검색·키워드·템플릿 목록을 화면에서 20건씩 나누고 개수 선택) |
 
 ## 사용자 결정 (2026-11-25, 9단계 시작 때)
 - 9단계는 하위 작업으로 나눈다: **9-1 위키 나머지**(이 작업) → 9-2 공간 → 9-3 사용자 → 9-4 관리자 → 9-5 JSP·SiteMesh·jQuery·옛 태그 파서 제거와 실행형 JAR. 이번에는 9-1만

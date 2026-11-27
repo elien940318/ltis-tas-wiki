@@ -25,8 +25,6 @@ import com.ltis.taswiki.api.WikiTreeNodeVo;
  */
 public final class WikiTree {
 
-	public static final int PAGE_SIZE = 10;
-
 	private WikiTree() {
 	}
 
@@ -82,13 +80,14 @@ public final class WikiTree {
 		return roots;
 	}
 
-	/** page는 1부터. 범위를 넘으면 빈 목록 */
-	public static Page page(List<WikiTreeNodeVo> roots, int page) {
+	/** page는 1부터. 범위를 넘으면 빈 목록. size는 맨 위 문서 개수(1보다 작으면 1, 호출하는 쪽이 PageSizes로 거름) */
+	public static Page page(List<WikiTreeNodeVo> roots, int page, int size) {
 		int p = Math.max(page, 1);
+		int s = Math.max(size, 1);
 		int total = roots.size();
-		int from = (int) Math.min((long) (p - 1) * PAGE_SIZE, total);
-		int to = Math.min(from + PAGE_SIZE, total);
-		return new Page(p, total, new ArrayList<WikiTreeNodeVo>(roots.subList(from, to)));
+		int from = (int) Math.min((long) (p - 1) * s, total);
+		int to = Math.min(from + s, total);
+		return new Page(p, s, total, new ArrayList<WikiTreeNodeVo>(roots.subList(from, to)));
 	}
 
 	private static String latestUpdate(WikiTreeNodeVo node) {
@@ -106,14 +105,16 @@ public final class WikiTree {
 		return i == null ? 0 : i;
 	}
 
-	/** 한 페이지: 맨 위 문서 PAGE_SIZE개와 그 아래 문서 전부 */
+	/** 한 페이지: 맨 위 문서 pageSize개와 그 아래 문서 전부 */
 	public static final class Page {
 		private final int page;
+		private final int pageSize;
 		private final int totalRoots;
 		private final List<WikiTreeNodeVo> items;
 
-		Page(int page, int totalRoots, List<WikiTreeNodeVo> items) {
+		Page(int page, int pageSize, int totalRoots, List<WikiTreeNodeVo> items) {
 			this.page = page;
+			this.pageSize = pageSize;
 			this.totalRoots = totalRoots;
 			this.items = items;
 		}
@@ -123,7 +124,7 @@ public final class WikiTree {
 		}
 
 		public int getPageSize() {
-			return PAGE_SIZE;
+			return pageSize;
 		}
 
 		public int getTotalRoots() {
@@ -131,7 +132,7 @@ public final class WikiTree {
 		}
 
 		public int getTotalPages() {
-			return (totalRoots + PAGE_SIZE - 1) / PAGE_SIZE;
+			return (totalRoots + pageSize - 1) / pageSize;
 		}
 
 		public List<WikiTreeNodeVo> getItems() {

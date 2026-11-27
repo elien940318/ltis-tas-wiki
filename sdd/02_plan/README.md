@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **56**
+- 다음 작업 번호: **57**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -42,18 +42,18 @@
 | 31 | 02_screen | React 위키 화면 (8단계 2/3) | R-016, R-019 | 완료 | 32, 35, 38, 43, 47 | [계획](02_screen/31-markdown-wiki-screens.md) · [구현](../03_build/02_screen/31-markdown-wiki-screens.md) · [검증](../04_verify/02_screen/31-markdown-wiki-screens.md) |
 | 32 | 02_screen | 마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 (8단계 3/3) | R-016, R-019 | 완료 | 34, 47 | [계획](02_screen/32-markdown-wiki-extras.md) · [구현](../03_build/02_screen/32-markdown-wiki-extras.md) · [검증](../04_verify/02_screen/32-markdown-wiki-extras.md) |
 | 33 | 01_feature | 옛 위키 문서 변환기 (8단계 8-1) | R-017, R-016 | 완료 | 34, 47 | [계획](01_feature/33-glider-converter.md) · [구현](../03_build/01_feature/33-glider-converter.md) · [검증](../04_verify/01_feature/33-glider-converter.md) |
-| 34 | 02_screen | 위키 목록 화면 React 전환과 원본 홍보 자료 제거 (9단계 9-1) | R-019, R-049, R-045, R-043 | 완료 | 35, 40, 46, 47 | [계획](02_screen/34-wiki-list-screens.md) · [구현](../03_build/02_screen/34-wiki-list-screens.md) · [검증](../04_verify/02_screen/34-wiki-list-screens.md) |
-| 35 | 02_screen | 공간 보기 화면 React 전환 (9단계 9-2, 1/3) | R-019, R-043 | 완료 | 36, 38 | [계획](02_screen/35-space-view-screens.md) · [구현](../03_build/02_screen/35-space-view-screens.md) · [검증](../04_verify/02_screen/35-space-view-screens.md) |
+| 34 | 02_screen | 위키 목록 화면 React 전환과 원본 홍보 자료 제거 (9단계 9-1) | R-019, R-049, R-045, R-043 | 완료 | 35, 40, 46, 47, 56 | [계획](02_screen/34-wiki-list-screens.md) · [구현](../03_build/02_screen/34-wiki-list-screens.md) · [검증](../04_verify/02_screen/34-wiki-list-screens.md) |
+| 35 | 02_screen | 공간 보기 화면 React 전환 (9단계 9-2, 1/3) | R-019, R-043 | 완료 | 36, 38, 56 | [계획](02_screen/35-space-view-screens.md) · [구현](../03_build/02_screen/35-space-view-screens.md) · [검증](../04_verify/02_screen/35-space-view-screens.md) |
 | 36 | 02_screen | 공간 관리 화면 React 전환 (9단계 9-2, 2/3) | R-019, R-043 | 완료 | 40 | [계획](02_screen/36-space-manage-screens.md) · [구현](../03_build/02_screen/36-space-manage-screens.md) · [검증](../04_verify/02_screen/36-space-manage-screens.md) |
 | 37 | 03_architecture | commons-io를 commons-fileupload 1.5에 맞춤 (공간 로고 업로드 500) | R-050 | 완료 | — | [계획](03_architecture/37-commons-io-upgrade.md) · [구현](../03_build/03_architecture/37-commons-io-upgrade.md) · [검증](../04_verify/03_architecture/37-commons-io-upgrade.md) |
-| 38 | 02_screen | 공간 게시판 React 전환 (9단계 9-2, 3/3) | R-019, R-043 | 완료 | — | [계획](02_screen/38-space-board-screens.md) · [구현](../03_build/02_screen/38-space-board-screens.md) · [검증](../04_verify/02_screen/38-space-board-screens.md) |
+| 38 | 02_screen | 공간 게시판 React 전환 (9단계 9-2, 3/3) | R-019, R-043 | 완료 | 56 | [계획](02_screen/38-space-board-screens.md) · [구현](../03_build/02_screen/38-space-board-screens.md) · [검증](../04_verify/02_screen/38-space-board-screens.md) |
 | 39 | 02_screen | 대시보드 React 전환 (9단계 9-3, 1/3) | R-019, R-043 | 완료 | — | [계획](02_screen/39-dashboard-screen.md) · [구현](../03_build/02_screen/39-dashboard-screen.md) · [검증](../04_verify/02_screen/39-dashboard-screen.md) |
 | 40 | 02_screen | 내 정보 화면 React 전환 (9단계 9-3, 2/3) | R-019, R-043, R-034 | 완료 | 48 | [계획](02_screen/40-my-info-screens.md) · [구현](../03_build/02_screen/40-my-info-screens.md) · [검증](../04_verify/02_screen/40-my-info-screens.md) |
 | 41 | 02_screen | 로그인·가입 화면 React 전환 (9단계 9-3, 3/3) | R-019, R-041, R-034, R-036 | 완료 | 42, 50 | [계획](02_screen/41-login-join-screens.md) · [구현](../03_build/02_screen/41-login-join-screens.md) · [검증](../04_verify/02_screen/41-login-join-screens.md) |
-| 42 | 02_screen | 관리자 기반·콘텐츠 화면 React 전환 (9단계 9-4, 1/3) | R-019, R-043, R-049 | 완료 | 43, 45, 46 | [계획](02_screen/42-admin-content-screens.md) · [구현](../03_build/02_screen/42-admin-content-screens.md) · [검증](../04_verify/02_screen/42-admin-content-screens.md) |
+| 42 | 02_screen | 관리자 기반·콘텐츠 화면 React 전환 (9단계 9-4, 1/3) | R-019, R-043, R-049 | 완료 | 43, 45, 46, 56 | [계획](02_screen/42-admin-content-screens.md) · [구현](../03_build/02_screen/42-admin-content-screens.md) · [검증](../04_verify/02_screen/42-admin-content-screens.md) |
 | 43 | 01_feature | 일반 회원의 본인 위키 삭제와 삭제 플래그 | R-051, R-043 | 완료 | 44 | [계획](01_feature/43-author-wiki-delete.md) · [구현](../03_build/01_feature/43-author-wiki-delete.md) · [검증](../04_verify/01_feature/43-author-wiki-delete.md) |
 | 44 | 04_data | 위키 삭제 표시를 기존 사용 여부로 되돌리고 지운 회원·시각만 남김 | R-051 | 완료 | — | [계획](04_data/44-wiki-delete-columns.md) · [구현](../03_build/04_data/44-wiki-delete-columns.md) · [검증](../04_verify/04_data/44-wiki-delete-columns.md) |
-| 45 | 02_screen | 관리자 회원·그룹 화면 React 전환과 엑셀 일괄 등록 삭제 (9단계 9-4, 2/3) | R-019, R-022, R-043 | 완료 | 46 | [계획](02_screen/45-admin-member-screens.md) · [구현](../03_build/02_screen/45-admin-member-screens.md) · [검증](../04_verify/02_screen/45-admin-member-screens.md) |
+| 45 | 02_screen | 관리자 회원·그룹 화면 React 전환과 엑셀 일괄 등록 삭제 (9단계 9-4, 2/3) | R-019, R-022, R-043 | 완료 | 46, 56 | [계획](02_screen/45-admin-member-screens.md) · [구현](../03_build/02_screen/45-admin-member-screens.md) · [검증](../04_verify/02_screen/45-admin-member-screens.md) |
 | 46 | 02_screen | 관리자 시스템 화면(메뉴·접근 제어) React 전환과 메뉴 기반 React 헤더 (9단계 9-4, 3/3) | R-019, R-022, R-043 | 완료 | 50 | [계획](02_screen/46-admin-system-screens.md) · [구현](../03_build/02_screen/46-admin-system-screens.md) · [검증](../04_verify/02_screen/46-admin-system-screens.md) |
 | 47 | 02_screen | 옛 위키 화면·옛 태그 파서 제거와 옛 형식 문서의 React 처리 (9단계 9-5, 1/3) | R-019, R-016, R-017 | 완료 | 52 | [계획](02_screen/47-legacy-wiki-removal.md) · [구현](../03_build/02_screen/47-legacy-wiki-removal.md) · [검증](../04_verify/02_screen/47-legacy-wiki-removal.md) |
 | 48 | 02_screen | JSP·SiteMesh·jQuery·태그 라이브러리 제거와 오류 화면 교체 (9단계 9-5, 2/3) | R-019, R-044, R-025, R-036 | 완료 | — | [계획](02_screen/48-jsp-sitemesh-removal.md) · [구현](../03_build/02_screen/48-jsp-sitemesh-removal.md) · [검증](../04_verify/02_screen/48-jsp-sitemesh-removal.md) |
@@ -64,3 +64,4 @@
 | 53 | 03_architecture | 원본 이름(GLiDER)을 metanet으로 바꾸기 | R-032 | 완료 | — | [계획](03_architecture/53-metanet-naming.md) · [구현](../03_build/03_architecture/53-metanet-naming.md) · [검증](../04_verify/03_architecture/53-metanet-naming.md) |
 | 54 | 10_test | 대량 시험 데이터 도구 | R-053 | 완료 | — | [계획](10_test/54-bulk-test-data.md) · [구현](../03_build/10_test/54-bulk-test-data.md) · [검증](../04_verify/10_test/54-bulk-test-data.md) |
 | 55 | 10_test | 시험 데이터의 다양한 경우 | R-053, R-054 | 완료 | — | [계획](10_test/55-varied-test-cases.md) · [구현](../03_build/10_test/55-varied-test-cases.md) · [검증](../04_verify/10_test/55-varied-test-cases.md) |
+| 56 | 02_screen | 목록 화면 페이지 나눔과 한 번에 볼 개수 선택 | R-055 | 완료 | — | [계획](02_screen/56-list-paging.md) · [구현](../03_build/02_screen/56-list-paging.md) · [검증](../04_verify/02_screen/56-list-paging.md) |

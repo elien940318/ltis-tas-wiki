@@ -22,6 +22,7 @@ import {
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { ApiError } from '../api/client';
+import { ListPager, useClientPaging } from '../components/ListPager';
 import { useMe } from '../api/me';
 import {
   PROTECT_LABELS,
@@ -323,6 +324,7 @@ export function AdminSpacesPage() {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<number | null>(null);
   const spaces = useAdminSpaces(q);
+  const paging = useClientPaging(spaces.data, 'adminSpaces', 20, q);
   const detail = useAdminSpace(open);
 
   return (
@@ -361,7 +363,7 @@ export function AdminSpacesPage() {
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {spaces.data.map((s) => (
+            {paging.pageItems.map((s) => (
               <Table.Tr key={s.spaceIdx}>
                 <Table.Td>{s.spaceIdx}</Table.Td>
                 <Table.Td>
@@ -382,6 +384,7 @@ export function AdminSpacesPage() {
           </Table.Tbody>
         </Table>
       )}
+      <ListPager {...paging.pager} label="공간 페이지" />
       <Modal opened={open != null} onClose={() => setOpen(null)} title="공간 정보" size="lg">
         {detail.isError ? (
           <QueryError error={detail.error} />
@@ -403,6 +406,7 @@ export function AdminWikisPage() {
   const [checked, setChecked] = useState<number[]>([]);
   const [confirm, setConfirm] = useState(false);
   const wikis = useAdminWikis(filter);
+  const wikiPaging = useClientPaging(wikis.data, 'adminWikis', 20, filter);
   const status = useUpdateWikiStatus();
   const remove = useDeleteWikis();
   const field = (key: keyof WikiFilter) => ({
@@ -466,7 +470,7 @@ export function AdminWikisPage() {
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {wikis.data.map((w) => (
+            {wikiPaging.pageItems.map((w) => (
               <Table.Tr key={w.wikiIdx}>
                 <Table.Td>{w.wikiIdx}</Table.Td>
                 <Table.Td>{w.title}</Table.Td>
@@ -493,7 +497,7 @@ export function AdminWikisPage() {
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {wikis.data.map((w) => (
+            {wikiPaging.pageItems.map((w) => (
               <Table.Tr key={w.wikiIdx}>
                 <Table.Td>
                   <Checkbox
@@ -533,6 +537,7 @@ export function AdminWikisPage() {
           </Table.Tbody>
         </Table>
       )}
+      <ListPager {...wikiPaging.pager} label="위키 페이지" />
       <Confirm
         opened={confirm}
         title="위키 삭제"
@@ -631,6 +636,7 @@ export function AdminPostsPage() {
   const [open, setOpen] = useState<number | null>(null);
   const names = useSpaceNames();
   const posts = useAdminPosts(filter);
+  const postPaging = useClientPaging(posts.data, 'adminPosts', 20, filter);
   const post = useAdminPost(open);
   const field = (key: keyof PostFilter) => ({
     value: form[key] ?? '',
@@ -675,7 +681,7 @@ export function AdminPostsPage() {
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {posts.data.map((p) => (
+            {postPaging.pageItems.map((p) => (
               <Table.Tr key={p.postIdx}>
                 <Table.Td>{p.postIdx}</Table.Td>
                 <Table.Td>{p.spaceName}</Table.Td>
@@ -693,6 +699,7 @@ export function AdminPostsPage() {
           </Table.Tbody>
         </Table>
       )}
+      <ListPager {...postPaging.pager} label="게시글 페이지" />
       <Modal opened={open != null} onClose={() => setOpen(null)} title={post.data?.title ?? '게시글'} size="lg">
         {post.isError ? (
           <QueryError error={post.error} />

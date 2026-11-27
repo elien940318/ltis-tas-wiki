@@ -144,7 +144,7 @@
 | `/app/tags`, `/app/tags?tag=` 키워드(34) | `/space/tag`, `/space/tag/{태그}`(대시보드 태그 구름) | `GET /api/tags`, `GET /api/tags/wikis?tag=` |
 | `/app/templates`, `/app/templates/:idx`, `/app/templates/new` 템플릿(34, 마크다운) | `/template/list`, `/template/view/{idx}`, `/template` | `/api/markdown/templates`, 보기 본문은 `POST /api/markdown/render` |
 | `/app/spaces`(`?scope=joined\|owned`) 공간 목록(35) | `/space`, `/space/entryList`, `/space/openList` | `GET /api/spaces?scope=`, `POST /api/spaces/{idx}/favorite`, `DELETE /api/favorites/SPACE/{idx}` |
-| `/app/spaces/:spaceIdx` 공간 메인(35, 위키 트리 10개 단위, 볼 권한이 없으면 가입 신청) | `/space/main/{idx}` | `GET /api/spaces/{idx}`, `GET /api/spaces/{idx}/wiki-tree?page=`, `POST /api/spaces/{idx}/join-requests` |
+| `/app/spaces/:spaceIdx` 공간 메인(35, 위키 트리 기본 10개 단위·개수 선택 56, 볼 권한이 없으면 가입 신청) | `/space/main/{idx}` | `GET /api/spaces/{idx}`, `GET /api/spaces/{idx}/wiki-tree?page=&size=`, `POST /api/spaces/{idx}/join-requests` |
 | `/app/spaces/:spaceIdx/info` 공간 정보(35) | `/space/{idx}` | `GET /api/spaces/{idx}` |
 | `/app/spaces/new` 공간 만들기(36, 등급 3 이상) | `/space/form` | `POST /api/spaces`, `GET /api/space-members/groups`·`users?q=` |
 | `/app/spaces/:spaceIdx/settings` 공간 설정(36, 권한 3종·로고) | `/space/{idx}/form` | `GET /api/spaces/{idx}/settings`, `PUT /api/spaces/{idx}`, `POST`·`DELETE /api/spaces/{idx}/logo` |
@@ -168,6 +168,9 @@
 - 큰 라이브러리는 그 화면에서만 불러온다: 작성·수정 화면·새 템플릿 화면(CodeMirror, `React.lazy`), Mermaid(다이어그램이 있는 본문에서 `import()`). 첫 화면 묶음 JS 약 524KB(2026-11-25).
 - 빌드(`pom.xml`): `frontend/`를 빌드 폴더로 복사(`initialize`, 컨테이너의 소스 마운트가 읽기 전용) → Node 설치·`npm ci`·`npm run build`(`generate-resources`, 출력 `${build.dir}/frontend-dist`, Node·npm 캐시는 Maven 로컬 저장소 = 볼륨 `m2-cache`) → `npm test`(`test`) → `maven-resources-plugin`(`copy-frontend-dist`, `process-resources`)이 클래스패스 `app/`로 복사(49. 전에는 WAR `webResources`로 WAR 루트 `/app/`). `-Dskip.frontend=true`(앱 컨테이너는 `TASWIKI_SKIP_FRONTEND=true`)면 모두 건너뛰고 `/app`은 404. `-DskipTests`면 화면 테스트도 건너뛴다. Node 26은 `libatomic`이 필요해 앱 이미지에 넣었다.
 - 개발: PC의 Vite 개발 서버(`frontend/`에서 `npm run dev`, `http://localhost:5173/app/`). `/app` 밖의 요청은 모두 앱(8080)으로 넘기고 Host를 바꾸지 않아 로그인 뒤 이동도 5173에 머문다. 사용법은 `01_planning/06_iac/local-dev-environment.md`.
+- 목록 페이지 나눔(2026-11-27 56, R-055): 페이지를 나누는 목록은 모두 `frontend/src/components/ListPager.tsx`의 `ListPager`(페이지 번호와 그 오른쪽의 "한 번에 볼 개수" 선택 상자, 10·20·50·100)를 쓴다. 건수가 10 이하면 둘 다 숨긴다. 고른 개수는 화면마다 `localStorage`(`taswiki.pageSize.<화면>`, 읽기·쓰기 try/catch)에 기억한다.
+  - 서버가 전부 주는 목록(내 위키·공간 목록·검색·키워드의 위키·즐겨찾기·템플릿·관리자 공간·위키·게시글·회원)은 `useClientPaging`으로 화면에서 나눈다(기본 20, 검색어·탭·조건이 바뀌면 첫 페이지). API와 권한 거름(R-043)은 그대로다.
+  - 게시판·위키 트리는 서버가 나눈다(`size`, 기본 10, `PageSizes`). 대시보드 상자·관리자 키워드는 "더 보기"라 그대로, 짧은 목록(그룹·가입 신청·인맥·리비전·차단 IP·메뉴)은 나누지 않는다.
 - 테스트: Vitest + jsdom + Testing Library(`frontend/src/**/*.test.ts(x)`). `mvn test`(B4)에 들어간다.
 
 ## 마크다운 위키 (2026-11-25 R-016 8단계: 30 서버, 31 화면, 32 첨부·템플릿·내보내기·하위 글·리비전, 33 옛 문서 변환기)

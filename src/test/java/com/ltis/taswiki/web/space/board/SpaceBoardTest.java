@@ -8,6 +8,7 @@ import java.util.Collections;
 import org.junit.Test;
 
 import com.ltis.taswiki.api.ApiException;
+import com.ltis.taswiki.api.PageSizes;
 import com.ltis.taswiki.web.space.controller.BoardController;
 
 /** 게시글 입력 검사, 쪽 계산, 옛 주소 이동 (38-space-board-screens) */
@@ -59,13 +60,29 @@ public class SpaceBoardTest {
 	}
 
 	@Test
-	public void 쪽_계산은_10건_단위() {
-		assertEquals(0, SpaceBoardService.totalPages(0));
-		assertEquals(1, SpaceBoardService.totalPages(1));
-		assertEquals(1, SpaceBoardService.totalPages(10));
-		assertEquals(2, SpaceBoardService.totalPages(11));
-		assertEquals(0, SpaceBoardService.offset(1));
-		assertEquals(20, SpaceBoardService.offset(3));
+	public void 쪽_계산은_고른_개수_단위() {
+		assertEquals(0, SpaceBoardService.totalPages(0, 10));
+		assertEquals(1, SpaceBoardService.totalPages(1, 10));
+		assertEquals(1, SpaceBoardService.totalPages(10, 10));
+		assertEquals(2, SpaceBoardService.totalPages(11, 10));
+		assertEquals(3, SpaceBoardService.totalPages(101, 50));
+		assertEquals(0, SpaceBoardService.offset(1, 10));
+		assertEquals(20, SpaceBoardService.offset(3, 10));
+		assertEquals(200, SpaceBoardService.offset(3, 100));
+		assertEquals(Integer.MAX_VALUE, SpaceBoardService.offset(Integer.MAX_VALUE, 100)); // 넘침 없이
+	}
+
+	@Test
+	public void 한_번에_볼_개수는_정한_값만_받는다() {
+		assertEquals(10, PageSizes.of(null));
+		assertEquals(10, PageSizes.of(10));
+		assertEquals(20, PageSizes.of(20));
+		assertEquals(50, PageSizes.of(50));
+		assertEquals(100, PageSizes.of(100));
+		assertEquals(10, PageSizes.of(0));
+		assertEquals(10, PageSizes.of(-20));
+		assertEquals(10, PageSizes.of(30));
+		assertEquals(10, PageSizes.of(1000000));
 	}
 
 	@Test

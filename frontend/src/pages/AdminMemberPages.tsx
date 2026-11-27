@@ -43,6 +43,7 @@ import {
   type UserFilter,
 } from '../api/adminMembers';
 import type { UserOption } from '../api/spaceSettings';
+import { ListPager, useClientPaging } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
 import { UserPicker } from '../components/UserPicker';
 import { Confirm, Section, day, done, fail } from './AdminPages';
@@ -219,6 +220,7 @@ export function AdminUsersPage() {
   const [filter, setFilter] = useState<UserFilter>({ status: 'all' });
   const [selected, setSelected] = useState<number | null>(null);
   const users = useAdminUsers(filter);
+  const paging = useClientPaging(users.data, 'adminUsers', 20, filter);
   const set = (k: keyof UserFilter) => (e: { currentTarget: { value: string } }) => setForm({ ...form, [k]: e.currentTarget.value });
 
   return (
@@ -267,7 +269,7 @@ export function AdminUsersPage() {
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
-                {users.data.map((u) => (
+                {paging.pageItems.map((u) => (
                   <Table.Tr key={u.userIdx}>
                     <Table.Td>
                       <Anchor component="button" type="button" size="sm" onClick={() => setSelected(u.userIdx)}>
@@ -286,6 +288,7 @@ export function AdminUsersPage() {
             </Table>
           </Table.ScrollContainer>
         )}
+        <ListPager {...paging.pager} label="회원 페이지" />
         {users.data && users.data.length >= 200 && (
           <Text size="xs" c="dimmed">
             200명까지 보입니다. 조건을 좁혀 찾으세요.

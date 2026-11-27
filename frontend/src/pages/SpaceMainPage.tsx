@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Anchor, Badge, Button, Group, Image, Loader, Pagination, Paper, Stack, Text, Title } from '@mantine/core';
+import { Alert, Anchor, Badge, Button, Group, Image, Loader, Paper, Stack, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { Link, useParams } from 'react-router';
 import { ApiError } from '../api/client';
@@ -11,6 +11,7 @@ import {
   useSpace,
   useWikiTree,
 } from '../api/spaces';
+import { ListPager, usePageSize } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
 import { NotFoundPage } from './NotFoundPage';
 import { FavoriteStar } from './SpacesPage';
@@ -155,7 +156,8 @@ function NoAccess({ spaceIdx }: { spaceIdx: number }) {
 
 function WikiTree({ spaceIdx }: { spaceIdx: number }) {
   const [page, setPage] = useState(1);
-  const tree = useWikiTree(spaceIdx, page, true);
+  const [size, setSize] = usePageSize('wikiTree', 10);
+  const tree = useWikiTree(spaceIdx, page, size, true);
 
   return (
     <Paper withBorder p="md" component="section" aria-label="위키 목록">
@@ -180,17 +182,18 @@ function WikiTree({ spaceIdx }: { spaceIdx: number }) {
               <TreeItem key={node.wikiIdx} node={node} depth={0} />
             ))}
           </ul>
-          {tree.data.totalPages > 1 && (
-            <Group justify="center">
-              <Pagination
-                total={tree.data.totalPages}
-                value={tree.data.page}
-                onChange={setPage}
-                getControlProps={(control) => ({ 'aria-label': control === 'previous' ? '이전 페이지' : control === 'next' ? '다음 페이지' : control })}
-                getItemProps={(p) => ({ 'aria-label': `${p}페이지` })}
-              />
-            </Group>
-          )}
+          <ListPager
+            label="위키 목록 페이지"
+            total={tree.data.totalRoots}
+            page={tree.data.page}
+            totalPages={tree.data.totalPages}
+            onPage={setPage}
+            size={size}
+            onSize={(n) => {
+              setSize(n);
+              setPage(1);
+            }}
+          />
         </Stack>
       )}
     </Paper>

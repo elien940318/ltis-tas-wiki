@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useSearchParams } from 'react-router';
 import { useSearch } from '../api/lists';
+import { ListPager, useClientPaging } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
 import { WikiGroups } from '../components/WikiGroups';
 
@@ -46,6 +47,7 @@ function SearchForm({ initial, onSearch }: { initial: string; onSearch: (q: stri
 
 function Results({ q }: { q: string }) {
   const result = useSearch(q);
+  const paging = useClientPaging(result.data?.items, 'search', 20, q);
   if (result.isPending) return <Loader aria-label="검색하는 중" />;
   if (result.isError) return <QueryError error={result.error} onRetry={() => void result.refetch()} />;
   const { items, truncated } = result.data;
@@ -55,10 +57,11 @@ function Results({ q }: { q: string }) {
         "{result.data.query}" 검색 결과 {items.length}건{truncated ? ' (더 있습니다. 검색어를 좁혀 보세요)' : ''}
       </Text>
       <WikiGroups
-        items={items}
+        items={paging.pageItems}
         empty="검색 결과가 없습니다."
         detail={(w) => `${w.authorNick ?? ''} · 조회 ${w.viewCount ?? 0} · ${w.updatedAt}`}
       />
+      <ListPager {...paging.pager} label="검색 결과 페이지" />
     </Stack>
   );
 }

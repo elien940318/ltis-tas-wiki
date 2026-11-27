@@ -3,6 +3,7 @@ import { Anchor, Button, Group, Loader, Modal, Paper, Stack, Text, Title } from 
 import { notifications } from '@mantine/notifications';
 import { ApiError } from '../api/client';
 import { type FavoriteType, useDeleteFavorite, useFavorites } from '../api/me';
+import { ListPager, useClientPaging } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
 
 // 내 즐겨찾기 (R-019 7단계 첫 화면, 전에는 JSP /user/favorite).
@@ -69,8 +70,8 @@ export function FavoritesPage() {
   return (
     <Stack gap="lg">
       <Title order={2}>즐겨찾기 목록</Title>
-      <FavoriteSection title="공간 목록" empty="즐겨찾기한 공간 목록이 없습니다." rows={spaces} onDelete={setPending} />
-      <FavoriteSection title="위키 목록" empty="즐겨찾기한 위키 목록이 없습니다." rows={wikis} onDelete={setPending} />
+      <FavoriteSection title="공간 목록" empty="즐겨찾기한 공간 목록이 없습니다." rows={spaces} pagingKey="favoriteSpaces" onDelete={setPending} />
+      <FavoriteSection title="위키 목록" empty="즐겨찾기한 위키 목록이 없습니다." rows={wikis} pagingKey="favoriteWikis" onDelete={setPending} />
 
       <Modal opened={pending !== null} onClose={() => setPending(null)} title="즐겨찾기 삭제" centered>
         <Stack>
@@ -93,13 +94,16 @@ function FavoriteSection({
   title,
   empty,
   rows,
+  pagingKey,
   onDelete,
 }: {
   title: string;
   empty: string;
   rows: Row[];
+  pagingKey: string;
   onDelete: (target: Target) => void;
 }) {
+  const paging = useClientPaging(rows, pagingKey);
   return (
     <Paper withBorder p="md" component="section" aria-label={title}>
       <Title order={4} mb="sm">
@@ -109,7 +113,7 @@ function FavoriteSection({
         <Text c="dimmed">{empty}</Text>
       ) : (
         <Stack gap="xs">
-          {rows.map((row) => (
+          {paging.pageItems.map((row) => (
             <Group key={row.key} justify="space-between" wrap="nowrap">
               <Anchor href={row.href}>{row.label}</Anchor>
               <Group gap="sm" wrap="nowrap">
@@ -122,6 +126,7 @@ function FavoriteSection({
               </Group>
             </Group>
           ))}
+          <ListPager {...paging.pager} label={`${title} 페이지`} />
         </Stack>
       )}
     </Paper>

@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { useMe } from '../api/me';
 import { CREATE_GRADE } from '../api/spaceSettings';
 import { privacyLabel, type SpaceListItem, type SpaceScope, useSpaces, useToggleSpaceFavorite } from '../api/spaces';
+import { ListPager, useClientPaging } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
 
 // 공간 목록 (35, 전에는 JSP /space·/space/entryList·/space/openList). 서버가 볼 수 있는 공간만 돌려준다(R-043).
@@ -51,31 +52,35 @@ export function SpacesPage() {
 
 function SpaceTable({ scope, empty }: { scope: SpaceScope; empty: string }) {
   const spaces = useSpaces(scope);
+  const paging = useClientPaging(spaces.data, 'spaces', 20, scope);
   if (spaces.isPending) return <Loader aria-label="불러오는 중" />;
   if (spaces.isError) return <QueryError error={spaces.error} onRetry={() => void spaces.refetch()} />;
   if (spaces.data.length === 0) return <Text c="dimmed">{empty}</Text>;
 
   return (
-    <Paper withBorder>
-      <Table.ScrollContainer minWidth={560}>
-        <Table verticalSpacing="sm" aria-label="공간 목록">
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>공간</Table.Th>
-              <Table.Th>관리자</Table.Th>
-              <Table.Th>위키</Table.Th>
-              <Table.Th>만든 날</Table.Th>
-              <Table.Th aria-label="즐겨찾기" />
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {spaces.data.map((s) => (
-              <SpaceRow key={s.spaceIdx} space={s} />
-            ))}
-          </Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
-    </Paper>
+    <Stack gap="md">
+      <Paper withBorder>
+        <Table.ScrollContainer minWidth={560}>
+          <Table verticalSpacing="sm" aria-label="공간 목록">
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>공간</Table.Th>
+                <Table.Th>관리자</Table.Th>
+                <Table.Th>위키</Table.Th>
+                <Table.Th>만든 날</Table.Th>
+                <Table.Th aria-label="즐겨찾기" />
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {paging.pageItems.map((s) => (
+                <SpaceRow key={s.spaceIdx} space={s} />
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
+      </Paper>
+      <ListPager {...paging.pager} label="공간 목록 페이지" />
+    </Stack>
   );
 }
 

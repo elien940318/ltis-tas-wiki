@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { deleteTemplate, useRenderPreview, useTemplate, useTemplates, wikiKeys, type TemplateSummary } from '../api/wiki';
+import { ListPager, useClientPaging } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
 import { NotFoundPage } from './NotFoundPage';
 import { MarkdownView } from '../markdown/MarkdownView';
@@ -61,6 +62,7 @@ function useDeleteConfirm(onDone: () => void) {
 
 export function TemplatesPage() {
   const templates = useTemplates();
+  const paging = useClientPaging(templates.data, 'templates');
   const del = useDeleteConfirm(() => {});
 
   return (
@@ -92,7 +94,7 @@ export function TemplatesPage() {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {templates.data.map((t) => (
+              {paging.pageItems.map((t) => (
                 <Table.Tr key={t.templateIdx}>
                   <Table.Td>
                     <Anchor component={Link} to={`/templates/${t.templateIdx}`}>
@@ -114,6 +116,7 @@ export function TemplatesPage() {
           </Table>
         </Paper>
       )}
+      <ListPager {...paging.pager} label="템플릿 페이지" />
       {del.modal}
     </Stack>
   );
