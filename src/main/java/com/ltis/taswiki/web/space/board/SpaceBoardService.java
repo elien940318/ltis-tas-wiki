@@ -24,7 +24,7 @@ public class SpaceBoardService {
 	@Resource(name = "spaceBoardDao")
 	private SpaceBoardDao dao;
 
-	/** 한 쪽. 0 이하는 1쪽, 넘친 쪽은 빈 목록. 개수는 PageSizes(10·20·50·100, 기본 10, 56) */
+	/** 한 쪽. 0 이하는 1쪽, 넘친 쪽은 빈 목록. 개수는 PageSizes(10·20·50·100, 기본 20, 56·57) */
 	@Transactional(readOnly = true)
 	public Map<String, Object> page(int spaceIdx, Integer page, Integer size) {
 		int p = page == null || page < 1 ? 1 : page;

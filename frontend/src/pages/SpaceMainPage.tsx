@@ -156,7 +156,7 @@ function NoAccess({ spaceIdx }: { spaceIdx: number }) {
 
 function WikiTree({ spaceIdx }: { spaceIdx: number }) {
   const [page, setPage] = useState(1);
-  const [size, setSize] = usePageSize('wikiTree', 10);
+  const [size, setSize] = usePageSize();
   const tree = useWikiTree(spaceIdx, page, size, true);
 
   return (

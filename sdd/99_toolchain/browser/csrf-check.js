@@ -571,7 +571,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
   }
 
   if (phase === 'spaces') {
-    // 35 (2026-11-25, R-019 9-2): 공간 목록·메인·정보 React 화면, 위키 트리 10개 단위 페이지, 403 화면의 가입 신청, 옛 주소 이동
+    // 35 (2026-11-25, R-019 9-2): 공간 목록·메인·정보 React 화면, 위키 트리 페이지(57부터 10개씩을 골라서), 403 화면의 가입 신청, 옛 주소 이동
     // 관리자가 비공개 공간(공간 만들기 API, 36. 35 때는 옛 JSP 저장 POST /space/create였다)과 공간 1의 시험 위키(맨 위 11개 + 하위 1개, API)를 만든다
     track(page, 'admin');
     const api = (p, method, body, form) => page.evaluate(async ([p, method, body, form]) => {
@@ -630,11 +630,14 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await user.getByRole('button', { name: '기본공간 즐겨찾기 추가' }).waitFor();
       console.log('     POST ' + r1.status() + ', DELETE ' + r2.status());
     });
-    await step('회원: 공간 메인 → 위키 트리(맨 위 10개, 하위 문서) → 2페이지', async () => {
+    await step('회원: 공간 메인 → 위키 트리(10개씩 고름, 하위 문서) → 2페이지', async () => {
       await user.getByRole('link', { name: '기본공간' }).click();
       await user.waitForURL('**/app/spaces/1');
       const tree = user.getByRole('list', { name: '위키 트리' });
       await tree.getByRole('link', { name: 'r035 하위 문서' }).waitFor();
+      // 57: 처음 값은 20(맨 위 11개가 한 페이지)이라 10개씩을 고른다
+      await user.getByRole('combobox', { name: '한 번에 볼 개수' }).selectOption('10');
+      await user.getByRole('button', { name: '2페이지' }).waitFor();
       const first = await tree.getByRole('link').allTextContents();
       await user.getByRole('button', { name: '2페이지' }).click();
       await tree.getByRole('link', { name: 'r035 문서 02' }).waitFor({ state: 'detached' }).catch(() => {});
@@ -1320,36 +1323,36 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
   }
 
   if (phase === 'paging') {
-    // 56 (2026-11-27, R-055): 목록 페이지 나눔과 한 번에 볼 개수 선택. 시험 데이터(54, [시험] 공간 20개) 뒤에 실행한다
-    // 화면에서 나누는 목록(전체공간보기·내 위키목록)과 서버에서 나누는 목록(위키 트리·게시판, size 값)을 본다
+    // 56·57 (2026-11-27, R-055): 목록 페이지 나눔과 한 번에 볼 개수. 시험 데이터(54, [시험] 공간 20개) 뒤에 실행한다(DB를 바꾸지 않음)
+    // 처음은 20건이고, 어느 목록에서든 마지막으로 고른 값 하나(localStorage taswiki.pageSize)를 다른 목록이 이어 쓰는지 본다(57)
     track(page, 'admin');
     const sizeOf = () => page.getByRole('combobox', { name: '한 번에 볼 개수' });
+    const stored = () => page.evaluate(() => window.localStorage.getItem('taswiki.pageSize'));
     const sizeRequests = [];
     page.on('request', (q) => { const m = q.url().match(/\/api\/spaces\/\d+\/(wiki-tree|posts)\?page=(\d+)&size=(\d+)/); if (m) sizeRequests.push(m[1] + ' page=' + m[2] + ' size=' + m[3]); });
     let test01 = 0;
     await step('로그인', () => login(page, 'admin@taswiki.local'));
-    await step('전체공간보기: 20개씩, 페이지 번호 맨 오른쪽에 개수 선택, 50개로 바꾸면 한 페이지', async () => {
+    await step('전체공간보기: 처음 20개, 페이지 번호 맨 오른쪽에 개수 선택, 50개로 바꾸면 한 페이지·다시 열어도 50', async () => {
       await page.goto(B + '/app/spaces');
       const table = page.getByRole('table', { name: '공간 목록' });
       await table.waitFor();
       const total = await page.evaluate(async () => (await (await fetch('/api/spaces?scope=all')).json()).data.length);
       const rows = await table.locator('tbody tr').count();
-      const nav = page.locator('[aria-label="공간 목록 페이지"]');
       const right = await page.evaluate(() => {
         const n = document.querySelector('[aria-label="공간 목록 페이지"]');
         const s = document.querySelector('select[aria-label="한 번에 볼 개수"]');
         return n && s ? s.getBoundingClientRect().left >= n.getBoundingClientRect().right : null;
       });
-      console.log('     공간 ' + total + '개, 첫 페이지 ' + rows + '행, 기본 ' + (await sizeOf().inputValue()) + ', 선택 상자가 번호 오른쪽 ' + right);
+      const first = await sizeOf().inputValue();
+      console.log('     공간 ' + total + '개, 첫 페이지 ' + rows + '행, 처음 값 ' + first + '(저장 ' + (await stored()) + '), 선택 상자가 번호 오른쪽 ' + right);
       if (total <= 20) throw new Error('시험 데이터(54)가 없음: 공간 ' + total);
-      if (rows !== 20 || !(await nav.isVisible()) || right !== true) throw new Error('20개씩이 아님');
+      if (rows !== 20 || first !== '20' || right !== true) throw new Error('처음 20개씩이 아님');
       await sizeOf().selectOption('50');
       await page.waitForFunction((n) => document.querySelectorAll('table[aria-label="공간 목록"] tbody tr').length === n, Math.min(total, 50));
-      console.log('     50개씩: ' + (await table.locator('tbody tr').count()) + '행');
       await page.reload();
       await table.waitFor();
-      console.log('     다시 열기: 개수 ' + (await sizeOf().inputValue()) + ', ' + (await table.locator('tbody tr').count()) + '행');
-      if ((await sizeOf().inputValue()) !== '50') throw new Error('고른 개수를 기억하지 못함');
+      console.log('     50개 고름 → 다시 열기: 개수 ' + (await sizeOf().inputValue()) + ', ' + (await table.locator('tbody tr').count()) + '행, 저장 ' + (await stored()));
+      if ((await sizeOf().inputValue()) !== '50' || (await stored()) !== '50') throw new Error('고른 개수를 기억하지 못함');
     });
     await step('[시험] 01 공간 번호 찾기 (API)', async () => {
       test01 = await page.evaluate(async () => {
@@ -1360,11 +1363,12 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       console.log('     공간 ' + test01);
       if (!test01) throw new Error('[시험] 01 공간이 없음');
     });
-    await step('내 위키목록: 20건씩, 2페이지, 10개로 바꾸면 첫 페이지부터 10건', async () => {
+    await step('내 위키목록: 공간 목록에서 고른 50을 이어 씀, 2페이지, 10개로 바꾸면 첫 페이지부터 10건', async () => {
       await page.goto(B + '/app/my/wikis');
       await page.getByRole('heading', { name: '내 위키 목록' }).waitFor();
       const count = () => page.locator('main a[href^="/app/wikis/"]').count();
       await page.locator('[aria-label="내 위키 페이지"]').waitFor();
+      const carried = await sizeOf().inputValue();
       const first = await count();
       const total = await page.locator('main').getByText(/^\d+건$/).first().innerText();
       await page.getByRole('button', { name: '2페이지' }).click();
@@ -1373,10 +1377,10 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await page.waitForFunction(() => document.querySelectorAll('main a[href^="/app/wikis/"]').length <= 10);
       const ten = await count();
       const current = await page.getByRole('button', { name: '1페이지' }).getAttribute('data-active');
-      console.log('     전체 ' + total + ', 1페이지 ' + first + '건, 2페이지 ' + second + '건, 10개씩 ' + ten + '건(1페이지 선택 ' + current + ')');
-      if (first !== 20 || ten !== 10 || current !== 'true') throw new Error('나눔이 맞지 않음');
+      console.log('     이어 쓴 개수 ' + carried + ', 전체 ' + total + ', 1페이지 ' + first + '건, 2페이지 ' + second + '건, 10개씩 ' + ten + '건(1페이지 선택 ' + current + '), 저장 ' + (await stored()));
+      if (carried !== '50' || first !== 50 || ten !== 10 || current !== 'true' || (await stored()) !== '10') throw new Error('나눔이 맞지 않음');
     });
-    await step('위키 트리(서버 나눔): 기본 10개, 20개로 바꾸면 size=20으로 첫 페이지', async () => {
+    await step('위키 트리(서버 나눔): 내 위키에서 고른 10을 이어 씀(size=10), 20개로 바꾸면 size=20으로 첫 페이지', async () => {
       await page.goto(B + '/app/spaces/' + test01);
       const tree = page.getByRole('list', { name: '위키 트리' });
       await tree.waitFor();
@@ -1387,28 +1391,30 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await sizeOf().selectOption('20');
       await page.waitForFunction(() => document.querySelectorAll('ul[aria-label="위키 트리"] > li').length > 10);
       console.log('     맨 위 문서 10개씩 ' + before + ', 20개씩 ' + (await roots()) + ', 요청 ' + sizeRequests.filter((r) => r.startsWith('wiki-tree')).join(' / '));
-      if (before !== 10 || !sizeRequests.includes('wiki-tree page=1 size=20')) throw new Error('트리 개수가 맞지 않음');
+      if (before !== 10 || !sizeRequests.includes('wiki-tree page=1 size=10') || !sizeRequests.includes('wiki-tree page=1 size=20')) throw new Error('트리 개수가 맞지 않음');
     });
-    await step('게시판(서버 나눔): 기본 10건, 20개로 바꾸면 size=20으로 한 쪽', async () => {
-      await page.goto(B + '/app/spaces/' + test01 + '/board?page=2');
+    await step('게시판(서버 나눔): 트리에서 고른 20을 이어 씀, 10개로 바꾸면 size=10으로 첫 쪽', async () => {
+      await page.goto(B + '/app/spaces/' + test01 + '/board');
       const table = page.getByRole('table', { name: '게시글 목록' });
       await table.waitFor();
-      await sizeOf().selectOption('20');
-      await page.waitForURL(/\/board$/);
-      await page.waitForFunction(() => document.querySelectorAll('table[aria-label="게시글 목록"] tbody tr').length > 10);
-      const rows = await table.locator('tbody tr').count();
-      console.log('     20개씩 ' + rows + '행, 요청 ' + sizeRequests.filter((r) => r.startsWith('posts')).join(' / '));
-      if (!sizeRequests.includes('posts page=2 size=10') || !sizeRequests.includes('posts page=1 size=20')) throw new Error('게시판 요청이 맞지 않음');
+      const before = await table.locator('tbody tr').count();
+      await sizeOf().selectOption('10');
+      await page.waitForFunction(() => document.querySelectorAll('table[aria-label="게시글 목록"] tbody tr').length === 10);
+      await Promise.all([page.waitForResponse((r) => r.url().includes('/posts?page=2&size=10')), page.getByRole('button', { name: '2페이지' }).click()]);
+      await page.waitForURL(/\/board\?page=2$/);
+      console.log('     20개씩 ' + before + '행 → 10개씩 10행, 요청 ' + sizeRequests.filter((r) => r.startsWith('posts')).join(' / '));
+      if (!sizeRequests.includes('posts page=1 size=20') || !sizeRequests.includes('posts page=1 size=10') || !sizeRequests.includes('posts page=2 size=10')) throw new Error('게시판 요청이 맞지 않음');
     });
-    await step('서버는 정한 값 밖의 size를 10으로 (게시판·트리 API)', async () => {
+    await step('서버는 size가 없거나 정한 값 밖이면 20 (게시판·트리 API)', async () => {
       const r = await page.evaluate(async (s) => {
         const a = await (await fetch('/api/spaces/' + s + '/posts?page=1&size=100000')).json();
         const b = await (await fetch('/api/spaces/' + s + '/wiki-tree?page=1&size=7')).json();
-        const c = await (await fetch('/api/spaces/' + s + '/posts?page=1&size=50')).json();
-        return [a.data.pageSize, a.data.items.length, b.data.pageSize, b.data.items.length, c.data.pageSize];
+        const c = await (await fetch('/api/spaces/' + s + '/posts?page=1')).json();
+        const d = await (await fetch('/api/spaces/' + s + '/posts?page=1&size=50')).json();
+        return [a.data.pageSize, a.data.items.length, b.data.pageSize, b.data.items.length, c.data.pageSize, d.data.pageSize];
       }, test01);
-      console.log('     posts size=100000 → pageSize ' + r[0] + '(' + r[1] + '건), wiki-tree size=7 → ' + r[2] + '(' + r[3] + '개), posts size=50 → ' + r[4]);
-      if (r[0] !== 10 || r[1] > 10 || r[2] !== 10 || r[3] > 10 || r[4] !== 50) throw new Error('size 거름이 맞지 않음');
+      console.log('     posts size=100000 → ' + r[0] + '(' + r[1] + '건), wiki-tree size=7 → ' + r[2] + '(' + r[3] + '개), posts size 없음 → ' + r[4] + ', posts size=50 → ' + r[5]);
+      if (r[0] !== 20 || r[1] > 20 || r[2] !== 20 || r[3] > 20 || r[4] !== 20 || r[5] !== 50) throw new Error('size 거름이 맞지 않음');
     });
   }
 

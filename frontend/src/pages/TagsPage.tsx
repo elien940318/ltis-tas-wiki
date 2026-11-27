@@ -47,7 +47,7 @@ export function TagsPage() {
 
 function TagWikis({ tag }: { tag: string }) {
   const result = useTagWikis(tag);
-  const paging = useClientPaging(result.data?.items, 'tagWikis', 20, tag);
+  const paging = useClientPaging(result.data?.items, tag);
   return (
     <Stack gap="sm">
       <Title order={3}>"{tag}" 키워드의 위키</Title>

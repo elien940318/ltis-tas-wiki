@@ -81,7 +81,7 @@ describe('공간 게시판 화면', () => {
         const q = new URLSearchParams(url.split('?')[1]);
         const page = Number(q.get('page'));
         const size = Number(q.get('size'));
-        return respond({ data: { page, pageSize: size, total: 12, totalPages: Math.ceil(12 / size), items: page === 1 ? items : [] } });
+        return respond({ data: { page, pageSize: size, total: 25, totalPages: Math.ceil(25 / size), items: page === 1 ? items : [] } });
       }
       if (url.startsWith('/api/spaces/9/posts?page=')) return respond({ error: { code: 'FORBIDDEN', message: '권한이 없습니다.' } }, 403);
       if (url === '/api/spaces/7/posts' && method === 'POST') return respond({ data: { postIdx: 40 } });
@@ -116,19 +116,27 @@ describe('공간 게시판 화면', () => {
 
     await user.click(screen.getByRole('button', { name: '2페이지' }));
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/spaces/7/board?page=2'));
-    expect(calls(fetchMock, '/api/spaces/7/posts?page=2&size=10', 'GET').length).toBe(1);
+    expect(calls(fetchMock, '/api/spaces/7/posts?page=2&size=20', 'GET').length).toBe(1);
   });
 
   it('목록: 한 번에 볼 개수를 바꾸면 그 개수로 첫 쪽부터 읽고 기억한다(56)', async () => {
     const user = userEvent.setup();
     renderAt('/spaces/7/board?page=2');
     const select = await screen.findByRole('combobox', { name: '한 번에 볼 개수' });
-    expect((select as HTMLSelectElement).value).toBe('10'); // 게시판 기본은 옛 화면과 같은 10
-    await user.selectOptions(select, '20');
+    expect((select as HTMLSelectElement).value).toBe('20'); // 처음은 20(57)
+    await user.selectOptions(select, '50');
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/spaces/7/board'));
-    expect(calls(fetchMock, '/api/spaces/7/posts?page=1&size=20', 'GET').length).toBe(1);
-    expect(screen.queryByRole('button', { name: '2페이지' })).toBeNull(); // 12건이 한 쪽에
-    expect(window.localStorage.getItem('taswiki.pageSize.board')).toBe('20');
+    expect(calls(fetchMock, '/api/spaces/7/posts?page=1&size=50', 'GET').length).toBe(1);
+    expect(screen.queryByRole('button', { name: '2페이지' })).toBeNull(); // 25건이 한 쪽에
+    expect(window.localStorage.getItem('taswiki.pageSize')).toBe('50'); // 모든 목록이 함께 쓰는 값(57)
+  });
+
+  it('목록: 다른 목록에서 마지막으로 고른 개수(브라우저 저장)로 읽는다(57)', async () => {
+    window.localStorage.setItem('taswiki.pageSize', '10');
+    renderAt('/spaces/7/board');
+    expect(((await screen.findByRole('combobox', { name: '한 번에 볼 개수' })) as HTMLSelectElement).value).toBe('10');
+    expect(calls(fetchMock, '/api/spaces/7/posts?page=1&size=10', 'GET').length).toBe(1);
+    expect(screen.getByRole('button', { name: '3페이지' })).toBeTruthy();
   });
 
   it('목록: 볼 권한이 없으면 403 안내, 글쓰기 없음', async () => {

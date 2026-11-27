@@ -59,7 +59,7 @@ public class SpaceApiController {
 		return ApiResponses.ok(data);
 	}
 
-	/** 위키 트리. 맨 위 문서 size개 단위(10·20·50·100, 기본 10, 56) */
+	/** 위키 트리. 맨 위 문서 size개 단위(10·20·50·100, 기본 20, 56·57) */
 	@RequestMapping(value = "/api/spaces/{spaceIdx}/wiki-tree", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> wikiTree(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,

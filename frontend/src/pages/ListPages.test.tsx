@@ -137,7 +137,7 @@ describe('위키 목록 화면', () => {
     expect(await screen.findByRole('link', { name: '문서 1' })).toBeTruthy();
     expect(screen.getByRole('link', { name: '문서 45' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: '2페이지' })).toBeNull();
-    expect(window.localStorage.getItem('taswiki.pageSize.myWikis')).toBe('50');
+    expect(window.localStorage.getItem('taswiki.pageSize')).toBe('50');
 
     view.unmount();
     renderAt('/my/wikis');

@@ -70,8 +70,8 @@ export function FavoritesPage() {
   return (
     <Stack gap="lg">
       <Title order={2}>즐겨찾기 목록</Title>
-      <FavoriteSection title="공간 목록" empty="즐겨찾기한 공간 목록이 없습니다." rows={spaces} pagingKey="favoriteSpaces" onDelete={setPending} />
-      <FavoriteSection title="위키 목록" empty="즐겨찾기한 위키 목록이 없습니다." rows={wikis} pagingKey="favoriteWikis" onDelete={setPending} />
+      <FavoriteSection title="공간 목록" empty="즐겨찾기한 공간 목록이 없습니다." rows={spaces} onDelete={setPending} />
+      <FavoriteSection title="위키 목록" empty="즐겨찾기한 위키 목록이 없습니다." rows={wikis} onDelete={setPending} />
 
       <Modal opened={pending !== null} onClose={() => setPending(null)} title="즐겨찾기 삭제" centered>
         <Stack>
@@ -94,16 +94,14 @@ function FavoriteSection({
   title,
   empty,
   rows,
-  pagingKey,
   onDelete,
 }: {
   title: string;
   empty: string;
   rows: Row[];
-  pagingKey: string;
   onDelete: (target: Target) => void;
 }) {
-  const paging = useClientPaging(rows, pagingKey);
+  const paging = useClientPaging(rows);
   return (
     <Paper withBorder p="md" component="section" aria-label={title}>
       <Title order={4} mb="sm">

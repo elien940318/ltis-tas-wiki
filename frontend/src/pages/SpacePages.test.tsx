@@ -107,7 +107,7 @@ describe('공간 화면', () => {
           page === 1
             ? [node(10, '<i>설계</i>', [node(11, '하위 문서', [node(12, '손자 문서')])]), node(20, '회의록')]
             : [node(30, '둘째 페이지 문서')];
-        return respond({ data: { page, pageSize: size, totalRoots: 12, totalPages: Math.ceil(12 / size), items } });
+        return respond({ data: { page, pageSize: size, totalRoots: 25, totalPages: Math.ceil(25 / size), items } });
       }
       return respond({ error: { code: 'NOT_FOUND', message: '없음' } }, 404);
     });
@@ -160,14 +160,14 @@ describe('공간 화면', () => {
     );
   });
 
-  it('메인: 맨 위 문서 10개 단위로 페이지를 넘긴다', async () => {
+  it('메인: 맨 위 문서 20개 단위(처음 값, 57)로 페이지를 넘긴다', async () => {
     const user = userEvent.setup();
     renderAt('/spaces/7');
     await screen.findByRole('link', { name: '회의록' });
-    expect(screen.getByText(/맨 위 문서 12건/)).toBeTruthy();
+    expect(screen.getByText(/맨 위 문서 25건/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: '2페이지' }));
     expect(await screen.findByRole('link', { name: '둘째 페이지 문서' })).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledWith('/api/spaces/7/wiki-tree?page=2&size=10', expect.anything());
+    expect(fetchMock).toHaveBeenCalledWith('/api/spaces/7/wiki-tree?page=2&size=20', expect.anything());
   });
 
   it('메인: 위키 목록의 한 번에 볼 개수를 바꾸면 첫 페이지부터 그 개수로 읽는다(56)', async () => {
@@ -176,11 +176,19 @@ describe('공간 화면', () => {
     await screen.findByRole('link', { name: '회의록' });
     await user.click(screen.getByRole('button', { name: '2페이지' }));
     await screen.findByRole('link', { name: '둘째 페이지 문서' });
-    await user.selectOptions(screen.getByRole('combobox', { name: '한 번에 볼 개수' }), '20');
+    await user.selectOptions(screen.getByRole('combobox', { name: '한 번에 볼 개수' }), '50');
     expect(await screen.findByRole('link', { name: '회의록' })).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledWith('/api/spaces/7/wiki-tree?page=1&size=20', expect.anything());
+    expect(fetchMock).toHaveBeenCalledWith('/api/spaces/7/wiki-tree?page=1&size=50', expect.anything());
     expect(screen.queryByRole('button', { name: '2페이지' })).toBeNull();
-    expect(window.localStorage.getItem('taswiki.pageSize.wikiTree')).toBe('20');
+    expect(window.localStorage.getItem('taswiki.pageSize')).toBe('50');
+  });
+
+  it('메인: 다른 목록에서 마지막으로 고른 개수(브라우저 저장)로 위키 트리를 읽는다(57)', async () => {
+    window.localStorage.setItem('taswiki.pageSize', '10');
+    renderAt('/spaces/7');
+    await screen.findByRole('link', { name: '회의록' });
+    expect(fetchMock).toHaveBeenCalledWith('/api/spaces/7/wiki-tree?page=1&size=10', expect.anything());
+    expect(screen.getByRole('button', { name: '3페이지' })).toBeTruthy();
   });
 
   it('메인: 관리자에게는 공간 설정·가입 관리, 신청할 수 있으면 가입 신청 버튼(실패하면 알림)', async () => {

@@ -52,7 +52,7 @@ export function SpacesPage() {
 
 function SpaceTable({ scope, empty }: { scope: SpaceScope; empty: string }) {
   const spaces = useSpaces(scope);
-  const paging = useClientPaging(spaces.data, 'spaces', 20, scope);
+  const paging = useClientPaging(spaces.data, scope);
   if (spaces.isPending) return <Loader aria-label="불러오는 중" />;
   if (spaces.isError) return <QueryError error={spaces.error} onRetry={() => void spaces.refetch()} />;
   if (spaces.data.length === 0) return <Text c="dimmed">{empty}</Text>;

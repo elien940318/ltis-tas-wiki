@@ -62,7 +62,7 @@ function useDeleteConfirm(onDone: () => void) {
 
 export function TemplatesPage() {
   const templates = useTemplates();
-  const paging = useClientPaging(templates.data, 'templates');
+  const paging = useClientPaging(templates.data);
   const del = useDeleteConfirm(() => {});
 
   return (

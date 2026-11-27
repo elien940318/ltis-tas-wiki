@@ -324,7 +324,7 @@ export function AdminSpacesPage() {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<number | null>(null);
   const spaces = useAdminSpaces(q);
-  const paging = useClientPaging(spaces.data, 'adminSpaces', 20, q);
+  const paging = useClientPaging(spaces.data, q);
   const detail = useAdminSpace(open);
 
   return (
@@ -406,7 +406,7 @@ export function AdminWikisPage() {
   const [checked, setChecked] = useState<number[]>([]);
   const [confirm, setConfirm] = useState(false);
   const wikis = useAdminWikis(filter);
-  const wikiPaging = useClientPaging(wikis.data, 'adminWikis', 20, filter);
+  const wikiPaging = useClientPaging(wikis.data, filter);
   const status = useUpdateWikiStatus();
   const remove = useDeleteWikis();
   const field = (key: keyof WikiFilter) => ({
@@ -636,7 +636,7 @@ export function AdminPostsPage() {
   const [open, setOpen] = useState<number | null>(null);
   const names = useSpaceNames();
   const posts = useAdminPosts(filter);
-  const postPaging = useClientPaging(posts.data, 'adminPosts', 20, filter);
+  const postPaging = useClientPaging(posts.data, filter);
   const post = useAdminPost(open);
   const field = (key: keyof PostFilter) => ({
     value: form[key] ?? '',

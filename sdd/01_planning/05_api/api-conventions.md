@@ -46,7 +46,7 @@
 - 새 API의 날짜: 쿼리가 이미 문자열로 만드는 값(`yyyy-MM-dd HH:mm:ss`)은 그대로 문자열로 둔다(`/api/me/favorites`의 `addedAt`). Jackson 전역 날짜 형식은 바꾸지 않았다.
 - 날짜는 Jackson 기본인 **epoch 밀리초**(숫자)다(1.9에서 2.15로 올린 뒤에도 같음, R-015). 화면은 `$.format.date`(숫자 지원)나 `new Date(값)`으로 다룬다. 5단계(Boot, Jackson 2)에서 ISO-8601 문자열로 바꿀지 정한다.
 - 페이지: `page`(1부터), `size`. 응답 `{"data": {"items": [...], "page": 1, "size": 20, "total": 123}}`. (지금 이 형식을 쓰는 API는 없다. 관리자 키워드 "더 보기"처럼 기존 방식이 있으면 그 방식을 유지하고 적어 둔다)
-- 한 번에 볼 개수 `size`(2026-11-27 56, R-055): 화면의 개수 선택과 같은 10·20·50·100만 받고, 없거나 다른 값이면 10이다(`PageSizes.of`, 큰 값으로 서버를 무겁게 하지 못하게). 응답의 `pageSize`가 실제로 쓴 값이다. 지금은 게시판(`posts`)과 위키 트리(`wiki-tree`)가 쓴다. 전부 돌려주는 목록은 화면이 나눈다(`frontend/src/components/ListPager.tsx`).
+- 한 번에 볼 개수 `size`(2026-11-27 56, R-055): 화면의 개수 선택과 같은 10·20·50·100만 받고, 없거나 다른 값이면 20이다(`PageSizes.of`, 큰 값으로 서버를 무겁게 하지 못하게. 57에서 10 → 20, 화면의 처음 값과 같음). 응답의 `pageSize`가 실제로 쓴 값이다. 지금은 게시판(`posts`)과 위키 트리(`wiki-tree`)가 쓴다. 전부 돌려주는 목록은 화면이 나눈다(`frontend/src/components/ListPager.tsx`).
 
 ## 서버 구현
 - 컨트롤러는 `com.ltis.taswiki.api`(관리자는 `com.ltis.taswiki.api.admin`)에 둔다. `@Controller` + `@ResponseBody`, 반환은 `ApiResponses.ok(...)`.
@@ -85,7 +85,7 @@
 | GET | `/api/tags/wikis?tag=` → `{query, items, truncated}` (태그가 지금 리비전에 붙은 위키, 최대 200건, 태그 1~100자) | 로그인 | — (2026-11-25 새, 34. JSP `/space/tag/{태그}` 대체) |
 | GET | `/api/spaces?scope=all\|joined\|owned` → `[{spaceIdx, name, viewPrivacy, editPrivacy, adminNick, createdAt, wikiCount, favorited}]` (`all` 볼 수 있는 공간, `owned` 내가 관리자, `joined` 권한 행으로 들어간 남의 공간. 다른 값 400) | 로그인 | — (2026-11-25 새, 35. JSP `/space`·`/space/entryList`·`/space/openList` 대체) |
 | GET | `/api/spaces/{spaceIdx}` → `{spaceIdx, name, description(원문), exposed, viewPrivacy, editPrivacy, adminIdx, adminNick, logoUrl(없으면 null), viewMembers·editMembers:[{type: GROUP\|USER, name}], favorited, canEdit, canManage, joinStatus(MEMBER\|REQUESTED\|INVITED\|ENDED\|NONE), canRequestJoin}` (사용 중이 아니면 404) | 공간 조회 | — (2026-11-25 새, 35. JSP `/space/main/{idx}`·`/space/{idx}` 대체) |
-| GET | `/api/spaces/{spaceIdx}/wiki-tree?page=&size=` → `{page, pageSize(size, 기본 10, 56), totalRoots, totalPages, items:[{wikiIdx, title, format, authorNick, updatedAt, commentCount, children:[…]}]}` (글타래로 묶어 맨 위 문서 10개 단위, 묶음 안 최근 변경 순) | 공간 조회 | — (2026-11-25 새, 35) |
+| GET | `/api/spaces/{spaceIdx}/wiki-tree?page=&size=` → `{page, pageSize(size, 기본 20, 56·57), totalRoots, totalPages, items:[{wikiIdx, title, format, authorNick, updatedAt, commentCount, children:[…]}]}` (글타래로 묶어 맨 위 문서 10개 단위, 묶음 안 최근 변경 순) | 공간 조회 | — (2026-11-25 새, 35) |
 | POST | `/api/spaces/{spaceIdx}/favorite` → `{added}` (지우기는 `DELETE /api/favorites/SPACE/{idx}`) | 공간 조회 | — (2026-11-25 새, 35. JSP `POST /space/addFavorite`와 같은 저장) |
 | POST | `/api/spaces/{spaceIdx}/join-requests` → `{message}` (볼 권한 없이 받는다. 전체 공개·관리자·구성원·이전 신청·초대 기록이 있으면 409, 없는 공간 404. 응답에 공간 내용 없음) | 로그인 | — (2026-11-25 새, 35. JSP `POST /space/joinRequest` 대체·삭제) |
 | POST | `/api/spaces` `{name(100자), description(800자), exposed, viewPrivacy, editPrivacy, viewGroups[], viewUsers[], editGroups[], editUsers[]}` → `{spaceIdx}` (만든 사람이 관리자. 같은 이름 409, 없는 그룹·회원 400. 그룹 공개는 그룹과 회원을 둘 다, 구성원 공개는 회원만, 전체 공개는 목록을 비움) | 등급 3 이상 | — (2026-11-25 새, 36. JSP `POST /space/create` 대체·삭제) |
@@ -96,7 +96,7 @@
 | GET | `/api/spaces/{spaceIdx}/joins` → `{requests:[{joinIdx, userIdx, nick, requestedAt}], invites:[{joinIdx, userIdx, nick, invitedAt, status}]}` | 공간 관리 | — (2026-11-25 새, 36. JSP `/space/joinManage/{idx}` 대체) |
 | PUT | `/api/spaces/{spaceIdx}/joins/{joinIdx}` `{action: approve\|reject}` (승인하면 회원 조회 권한 행. 다른 공간·초대 번호 404, 처리한 신청 409) | 공간 관리 | — (2026-11-25 새, 36. JSP `/space/entryApprove`·`entryReject` 대체·삭제) |
 | POST | `/api/spaces/{spaceIdx}/invites` `{userIdxs[]}` → `{invited, skipped}` (구성원·신청·초대 기록이 있는 회원은 건너뜀, 전체 공개 공간 409) | 공간 관리 | — (2026-11-25 새, 36. JSP `/space/inviteRequest` 대체·삭제) |
-| GET | `/api/spaces/{spaceIdx}/posts?page=&size=` → `{page, pageSize(size, 기본 10, 56), total, totalPages, items:[{postIdx, title, authorIdx, authorNick, createdAt, hitCount, commentCount}]}` (최근 글부터) | 공간 조회 | — (2026-11-25 새, 38. JSP `/space/{idx}/board` 대체·이동) |
+| GET | `/api/spaces/{spaceIdx}/posts?page=&size=` → `{page, pageSize(size, 기본 20, 56·57), total, totalPages, items:[{postIdx, title, authorIdx, authorNick, createdAt, hitCount, commentCount}]}` (최근 글부터) | 공간 조회 | — (2026-11-25 새, 38. JSP `/space/{idx}/board` 대체·이동) |
 | POST | `/api/spaces/{spaceIdx}/posts` `{title(1~200자), text(1~20000자, 일반 글자)}` → `{postIdx}` (작성자 번호·이름은 세션) | 공간 조회(사용자 결정) | — (2026-11-25 새, 38. JSP `POST /space/{idx}/board/create` 삭제) |
 | GET | `/api/spaces/{spaceIdx}/posts/{postIdx}` → `{postIdx, spaceIdx, title, text(원문), authorIdx, authorNick, createdAt, updatedAt, hitCount, canEdit}` (다른 공간·지운 글 404) | 공간 조회 | — (2026-11-25 새, 38) |
 | PUT·DELETE | `/api/spaces/{spaceIdx}/posts/{postIdx}` `{title, text}` (삭제는 사용 N) | 작성자·공간 개설자·등급 9 | — (2026-11-25 새, 38. JSP `PUT /space/{idx}/board/create`·`POST …/delete` 삭제) |

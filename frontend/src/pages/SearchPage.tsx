@@ -47,7 +47,7 @@ function SearchForm({ initial, onSearch }: { initial: string; onSearch: (q: stri
 
 function Results({ q }: { q: string }) {
   const result = useSearch(q);
-  const paging = useClientPaging(result.data?.items, 'search', 20, q);
+  const paging = useClientPaging(result.data?.items, q);
   if (result.isPending) return <Loader aria-label="검색하는 중" />;
   if (result.isError) return <QueryError error={result.error} onRetry={() => void result.refetch()} />;
   const { items, truncated } = result.data;

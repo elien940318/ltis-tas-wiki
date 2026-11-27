@@ -74,15 +74,15 @@ public class SpaceBoardTest {
 
 	@Test
 	public void 한_번에_볼_개수는_정한_값만_받는다() {
-		assertEquals(10, PageSizes.of(null));
+		assertEquals(20, PageSizes.of(null)); // 처음 값(57)
 		assertEquals(10, PageSizes.of(10));
 		assertEquals(20, PageSizes.of(20));
 		assertEquals(50, PageSizes.of(50));
 		assertEquals(100, PageSizes.of(100));
-		assertEquals(10, PageSizes.of(0));
-		assertEquals(10, PageSizes.of(-20));
-		assertEquals(10, PageSizes.of(30));
-		assertEquals(10, PageSizes.of(1000000));
+		assertEquals(20, PageSizes.of(0));
+		assertEquals(20, PageSizes.of(-20));
+		assertEquals(20, PageSizes.of(30));
+		assertEquals(20, PageSizes.of(1000000));
 	}
 
 	@Test

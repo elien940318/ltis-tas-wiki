@@ -6,7 +6,7 @@
 | 선행 작업 | `34-wiki-list-screens`, `29-react-foundation`, `23-space-permission` |
 | 계획 | `02_plan/02_screen/35-space-view-screens.md` |
 | 검증 | `04_verify/02_screen/35-space-view-screens.md` |
-| 이후 변경 | `36-space-manage-screens`(그룹 공개 공간도 회원 권한 행 인정(`SpaceView.granted`·`members`), 메인의 공간 설정·가입 관리·목록의 만들기 버튼을 React로, 브라우저 `spaces` 단계의 시험 공간을 새 만들기 API로), `38-space-board-screens`(메인의 게시판 버튼을 React 게시판으로), `56-list-paging`(공간 목록을 화면에서 20건씩 나눔, 위키 트리 API에 `size`(10·20·50·100)와 개수 선택) |
+| 이후 변경 | `36-space-manage-screens`(그룹 공개 공간도 회원 권한 행 인정(`SpaceView.granted`·`members`), 메인의 공간 설정·가입 관리·목록의 만들기 버튼을 React로, 브라우저 `spaces` 단계의 시험 공간을 새 만들기 API로), `38-space-board-screens`(메인의 게시판 버튼을 React 게시판으로), `56-list-paging`(공간 목록을 화면에서 20건씩 나눔, 위키 트리 API에 `size`(10·20·50·100)와 개수 선택), `57-page-size-global`(위키 트리 처음 값 20, 모든 목록이 마지막으로 고른 개수 하나를 씀) |
 | 날짜 | 2026-11-25 |
 
 ## 결과 요약

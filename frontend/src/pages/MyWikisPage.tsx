@@ -7,7 +7,7 @@ import { WikiGroups } from '../components/WikiGroups';
 // 내 위키 목록 (34, 전에는 JSP /wiki/mywiki). 내가 만든 사용 중인 위키를 공간별로. 지금 볼 수 없는 공간의 글은 빠진다(R-043).
 export function MyWikisPage() {
   const wikis = useMyWikis();
-  const paging = useClientPaging(wikis.data, 'myWikis');
+  const paging = useClientPaging(wikis.data);
 
   return (
     <Stack gap="lg">

@@ -220,7 +220,7 @@ export function AdminUsersPage() {
   const [filter, setFilter] = useState<UserFilter>({ status: 'all' });
   const [selected, setSelected] = useState<number | null>(null);
   const users = useAdminUsers(filter);
-  const paging = useClientPaging(users.data, 'adminUsers', 20, filter);
+  const paging = useClientPaging(users.data, filter);
   const set = (k: keyof UserFilter) => (e: { currentTarget: { value: string } }) => setForm({ ...form, [k]: e.currentTarget.value });
 
   return (

@@ -56,7 +56,7 @@ export function BoardListPage() {
   const { spaceIdx } = useIds();
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number(params.get('page')) || 1);
-  const [size, setSize] = usePageSize('board', 10);
+  const [size, setSize] = usePageSize();
   const posts = usePosts(spaceIdx, page, size);
 
   return (
