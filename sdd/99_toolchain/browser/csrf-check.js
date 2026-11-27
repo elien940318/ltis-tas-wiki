@@ -456,9 +456,10 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await page.locator('.markdown-body .mermaid-diagram svg').waitFor();
       const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'HTML 저장' }).click()]);
       const html = fs.readFileSync(await download.path(), 'utf8');
-      const r = { name: download.suggestedFilename(), svg: html.includes('<svg'), dataImage: html.includes('data:image/png;base64,'), script: html.includes('<script') };
+      // 59: 화면 전용 "크게 보기" 버튼은 파일에 넣지 않는다
+      const r = { name: download.suggestedFilename(), svg: html.includes('<svg'), dataImage: html.includes('data:image/png;base64,'), script: html.includes('<script'), zoomButton: html.includes('mermaid-zoom') };
       console.log('     ' + JSON.stringify(r));
-      if (!r.svg || !r.dataImage || r.script) throw new Error('HTML 파일 내용이 다름');
+      if (!r.svg || !r.dataImage || r.script || r.zoomButton) throw new Error('HTML 파일 내용이 다름');
     });
     await step('템플릿: 지금 본문을 템플릿으로 저장 → 넣기 → 지우기', async () => {
       await page.goto(B + '/app/spaces/1/wikis/new');
@@ -1478,6 +1479,40 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       const pv = await box('[aria-label="미리보기 영역"]');
       console.log('     전체 화면 편집기 아래 ' + ed.bottom + ', 미리보기 ' + pv.w + '×' + pv.h + '(아래 ' + pv.bottom + ')');
       if (Math.abs(ed.bottom - pv.bottom) > 4) throw new Error('전체 화면 높이가 맞지 않음');
+      await page.keyboard.press('Escape');
+    });
+    // 59 (R-057): 다이어그램 크게 보기. 보기 화면의 버튼, 수정 화면 미리보기의 그림 누르기
+    await step('보기 화면: 다이어그램의 크게 보기 → 창 너비에 맞춘 그림, 확대 두 번이면 150%, Esc로 닫힘', async () => {
+      await page.goto(B + '/app/wikis/' + wiki);
+      await page.locator('.markdown-body .mermaid-diagram svg').first().waitFor({ timeout: 30000 });
+      // 다이어그램은 차례로 그려진다. 그린 그림마다 버튼이 하나씩 있는지 본다
+      await page.waitForTimeout(3000);
+      const counts = await page.evaluate(() => [document.querySelectorAll('.markdown-body .mermaid-diagram').length, document.querySelectorAll('.markdown-body .mermaid-zoom').length]);
+      const buttons = counts[1];
+      const small = await page.evaluate(() => Math.round(document.querySelector('.markdown-body .mermaid-diagram svg').getBoundingClientRect().width));
+      await page.getByRole('button', { name: '다이어그램 크게 보기' }).first().click();
+      const dialog = page.getByRole('dialog', { name: '다이어그램 크게 보기' });
+      await dialog.waitFor();
+      const width = () => page.evaluate(() => Math.round(document.querySelector('[aria-label="크게 본 다이어그램"] svg').getBoundingClientRect().width));
+      const fit = await width();
+      await dialog.getByRole('button', { name: '확대' }).click();
+      await dialog.getByRole('button', { name: '확대' }).click();
+      const scale = await dialog.getByTestId('diagram-zoom-scale').innerText();
+      const zoomed = await width();
+      console.log('     그림 ' + counts[0] + '개·버튼 ' + buttons + '개, 본문 그림 너비 ' + small + ', 창 맞춤 ' + fit + ', ' + scale + ' ' + zoomed);
+      if (buttons < 1 || buttons !== counts[0] || fit <= small || scale !== '150%' || Math.abs(zoomed - fit * 1.5) > 4) throw new Error('크게 보기가 맞지 않음');
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+    });
+    await step('수정 화면 미리보기: 그림을 누르면 크게 보기 창', async () => {
+      await page.goto(B + '/app/wikis/' + wiki + '/edit');
+      await page.locator('[aria-label="보기 방식"]').waitFor();
+      await pick('분할 보기');
+      const figure = page.locator('[aria-label="미리보기 영역"] .mermaid-diagram').first();
+      await figure.waitFor({ timeout: 30000 });
+      await figure.click();
+      await page.getByRole('dialog', { name: '다이어그램 크게 보기' }).waitFor();
+      console.log('     창 열림');
       await page.keyboard.press('Escape');
     });
   }

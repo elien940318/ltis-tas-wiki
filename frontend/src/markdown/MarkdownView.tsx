@@ -1,13 +1,16 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Typography } from '@mantine/core';
+import { DiagramZoom } from './DiagramZoom';
 import './markdown.css';
 
 // 마크다운 본문 표시 (R-016, 31).
 // **dangerouslySetInnerHTML은 이 컴포넌트에서만, 서버가 새니타이즈한 html에만 쓴다**(CLAUDE.md React 규칙의 예외).
 // 원문(markdown)이나 다른 응답 값을 넣지 않는다. Mermaid 블록은 그 자리에서 그림으로 바꾼다.
+// 59: 그린 다이어그램이나 그 "크게 보기" 버튼을 누르면 창으로 크게 본다(DiagramZoom).
 
 export function MarkdownView({ html, label = '본문' }: { html: string; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [zoomed, setZoomed] = useState<SVGSVGElement | null>(null);
 
   useEffect(() => {
     const container = ref.current;
@@ -19,9 +22,19 @@ export function MarkdownView({ html, label = '본문' }: { html: string; label?:
     };
   }, [html]);
 
+  // 본문은 서버 html이라 버튼에 직접 처리기를 달 수 없어 감싼 요소에서 받는다
+  const onClick = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target as Element;
+    const block = target.closest('.mermaid-block');
+    if (!block || !(target.closest('.mermaid-zoom') || target.closest('.mermaid-diagram'))) return;
+    const svg = block.querySelector<SVGSVGElement>('.mermaid-diagram svg');
+    if (svg) setZoomed(svg);
+  };
+
   return (
     <Typography className="markdown-body">
-      <div ref={ref} aria-label={label} dangerouslySetInnerHTML={{ __html: html }} />
+      <div ref={ref} aria-label={label} onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />
+      <DiagramZoom svg={zoomed} onClose={() => setZoomed(null)} />
     </Typography>
   );
 }

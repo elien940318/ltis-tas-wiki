@@ -94,11 +94,20 @@ export async function inlineImages(root: HTMLElement, fetcher: typeof fetch = fe
   return count;
 }
 
+/**
+ * 복제한 본문에서 화면 전용인 것을 뺀다. 화면용 안내(그리지 못한 다이어그램의 안내 등)는 그대로 두고,
+ * 접근성 이름·안내 말풍선과 화면 전용 버튼(다이어그램 크게 보기, 59)을 지운다
+ */
+export function stripScreenOnly(root: HTMLElement): void {
+  root.querySelectorAll('.mermaid-zoom').forEach((el) => el.remove());
+  root.querySelectorAll('[aria-label]').forEach((el) => el.removeAttribute('aria-label'));
+  root.querySelectorAll('.mermaid-diagram[title]').forEach((el) => el.removeAttribute('title'));
+}
+
 /** 화면의 본문(MarkdownView가 그린 것)으로 HTML 파일을 만들어 내려받는다 */
 export async function downloadWikiHtml(body: HTMLElement, title: string, meta: string): Promise<void> {
   const clone = body.cloneNode(true) as HTMLElement;
-  // 화면용 안내(그리지 못한 다이어그램의 안내 등)는 그대로 두고, 화면 전용 속성만 뺀다
-  clone.querySelectorAll('[aria-label]').forEach((el) => el.removeAttribute('aria-label'));
+  stripScreenOnly(clone);
   await inlineImages(clone);
   const html = buildHtmlDocument(title, meta, clone.innerHTML);
   const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));

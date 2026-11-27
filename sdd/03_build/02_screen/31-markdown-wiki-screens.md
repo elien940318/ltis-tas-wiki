@@ -6,7 +6,7 @@
 | 선행 작업 | `30-markdown-engine`, `29-react-foundation` |
 | 계획 | `02_plan/02_screen/31-markdown-wiki-screens.md` |
 | 검증 | `04_verify/02_screen/31-markdown-wiki-screens.md` |
-| 이후 변경 | 32-markdown-wiki-extras(보기의 리비전 기록·인쇄 버튼을 React 리비전 화면·인쇄·PDF로, 하위 글 주소도 React 작성 화면으로, 작성·수정 요청에 첨부·부모), `35-space-view-screens`(보기·작성 화면의 공간 메인 링크·이동을 React 공간 메인으로), 38-space-board-screens(보기의 댓글 화면을 `components/CommentThread`·`api/comments.ts`로 빼서 게시판과 함께 씀), `43-author-wiki-delete`(삭제 버튼은 `canDelete`, 하위 글 안내), `47-legacy-wiki-removal`(옛 형식 문서도 React 보기·수정, 옛 위키 화면·저장 경로 삭제), `58-editor-view-modes`(미리보기 높이 고정·안에서 스크롤, 넓은 화면의 보기 방식(분할·편집만·미리보기만)) |
+| 이후 변경 | 32-markdown-wiki-extras(보기의 리비전 기록·인쇄 버튼을 React 리비전 화면·인쇄·PDF로, 하위 글 주소도 React 작성 화면으로, 작성·수정 요청에 첨부·부모), `35-space-view-screens`(보기·작성 화면의 공간 메인 링크·이동을 React 공간 메인으로), 38-space-board-screens(보기의 댓글 화면을 `components/CommentThread`·`api/comments.ts`로 빼서 게시판과 함께 씀), `43-author-wiki-delete`(삭제 버튼은 `canDelete`, 하위 글 안내), `47-legacy-wiki-removal`(옛 형식 문서도 React 보기·수정, 옛 위키 화면·저장 경로 삭제), `58-editor-view-modes`(미리보기 높이 고정·안에서 스크롤, 넓은 화면의 보기 방식(분할·편집만·미리보기만)), `59-diagram-zoom`(Mermaid 그림을 감싸고 크게 보기 버튼·창) |
 | 날짜 | 2026-11-25 |
 
 ## 결과 요약

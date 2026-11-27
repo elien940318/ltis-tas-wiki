@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **59**
+- 다음 작업 번호: **60**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -39,8 +39,8 @@
 | 28 | 06_iac | UI 개발용 MCP(Context7·Playwright)와 로컬 Node | R-048 | 완료 | — | [계획](06_iac/28-ui-dev-mcp.md) · [구현](../03_build/06_iac/28-ui-dev-mcp.md) · [검증](../04_verify/06_iac/28-ui-dev-mcp.md) |
 | 29 | 03_architecture | React 프런트엔드 기반 (7단계) | R-019 | 완료 | 34, 35, 39, 40, 41, 46, 49 | [계획](03_architecture/29-react-foundation.md) · [구현](../03_build/03_architecture/29-react-foundation.md) · [검증](../04_verify/03_architecture/29-react-foundation.md) |
 | 30 | 01_feature | 마크다운 엔진과 문서 API (8단계 1/3) | R-016 | 완료 | 31, 32 | [계획](01_feature/30-markdown-engine.md) · [구현](../03_build/01_feature/30-markdown-engine.md) · [검증](../04_verify/01_feature/30-markdown-engine.md) |
-| 31 | 02_screen | React 위키 화면 (8단계 2/3) | R-016, R-019 | 완료 | 32, 35, 38, 43, 47, 58 | [계획](02_screen/31-markdown-wiki-screens.md) · [구현](../03_build/02_screen/31-markdown-wiki-screens.md) · [검증](../04_verify/02_screen/31-markdown-wiki-screens.md) |
-| 32 | 02_screen | 마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 (8단계 3/3) | R-016, R-019 | 완료 | 34, 47, 58 | [계획](02_screen/32-markdown-wiki-extras.md) · [구현](../03_build/02_screen/32-markdown-wiki-extras.md) · [검증](../04_verify/02_screen/32-markdown-wiki-extras.md) |
+| 31 | 02_screen | React 위키 화면 (8단계 2/3) | R-016, R-019 | 완료 | 32, 35, 38, 43, 47, 58, 59 | [계획](02_screen/31-markdown-wiki-screens.md) · [구현](../03_build/02_screen/31-markdown-wiki-screens.md) · [검증](../04_verify/02_screen/31-markdown-wiki-screens.md) |
+| 32 | 02_screen | 마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 (8단계 3/3) | R-016, R-019 | 완료 | 34, 47, 58, 59 | [계획](02_screen/32-markdown-wiki-extras.md) · [구현](../03_build/02_screen/32-markdown-wiki-extras.md) · [검증](../04_verify/02_screen/32-markdown-wiki-extras.md) |
 | 33 | 01_feature | 옛 위키 문서 변환기 (8단계 8-1) | R-017, R-016 | 완료 | 34, 47 | [계획](01_feature/33-glider-converter.md) · [구현](../03_build/01_feature/33-glider-converter.md) · [검증](../04_verify/01_feature/33-glider-converter.md) |
 | 34 | 02_screen | 위키 목록 화면 React 전환과 원본 홍보 자료 제거 (9단계 9-1) | R-019, R-049, R-045, R-043 | 완료 | 35, 40, 46, 47, 56, 58 | [계획](02_screen/34-wiki-list-screens.md) · [구현](../03_build/02_screen/34-wiki-list-screens.md) · [검증](../04_verify/02_screen/34-wiki-list-screens.md) |
 | 35 | 02_screen | 공간 보기 화면 React 전환 (9단계 9-2, 1/3) | R-019, R-043 | 완료 | 36, 38, 56, 57 | [계획](02_screen/35-space-view-screens.md) · [구현](../03_build/02_screen/35-space-view-screens.md) · [검증](../04_verify/02_screen/35-space-view-screens.md) |
@@ -67,3 +67,4 @@
 | 56 | 02_screen | 목록 화면 페이지 나눔과 한 번에 볼 개수 선택 | R-055 | 완료 | 57 | [계획](02_screen/56-list-paging.md) · [구현](../03_build/02_screen/56-list-paging.md) · [검증](../04_verify/02_screen/56-list-paging.md) |
 | 57 | 02_screen | 한 번에 볼 개수: 처음 20건, 마지막으로 고른 값 하나를 모든 목록에 | R-055 | 완료 | — | [계획](02_screen/57-page-size-global.md) · [구현](../03_build/02_screen/57-page-size-global.md) · [검증](../04_verify/02_screen/57-page-size-global.md) |
 | 58 | 02_screen | 위키 편집기 보기 방식과 미리보기 높이 | R-056 | 완료 | — | [계획](02_screen/58-editor-view-modes.md) · [구현](../03_build/02_screen/58-editor-view-modes.md) · [검증](../04_verify/02_screen/58-editor-view-modes.md) |
+| 59 | 02_screen | 다이어그램 크게 보기 | R-057 | 완료 | — | [계획](02_screen/59-diagram-zoom.md) · [구현](../03_build/02_screen/59-diagram-zoom.md) · [검증](../04_verify/02_screen/59-diagram-zoom.md) |

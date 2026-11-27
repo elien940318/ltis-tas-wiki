@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buildHtmlDocument, exportFileName, inlineImages } from './exportHtml';
+import { buildHtmlDocument, exportFileName, inlineImages, stripScreenOnly } from './exportHtml';
 
 describe('HTML 저장', () => {
   it('제목·정보는 이스케이프하고 본문(이미 그린 html)은 그대로, 스크립트는 넣지 않는다', () => {
@@ -8,6 +8,21 @@ describe('HTML 저장', () => {
     expect(doc).toContain('<p class="export-meta">a &amp; b</p>');
     expect(doc).toContain('<article class="markdown-body"><p>본문</p><svg><g></g></svg></article>');
     expect(doc).not.toContain('<script');
+  });
+
+  it('화면 전용인 크게 보기 버튼·접근성 이름·안내 말풍선은 빼고 다이어그램·오류 안내는 남긴다(59)', () => {
+    const root = document.createElement('div');
+    root.innerHTML =
+      '<div class="mermaid-block"><div class="mermaid-diagram" role="img" aria-label="다이어그램" title="누르면 크게 봅니다"><svg></svg></div>' +
+      '<button type="button" class="mermaid-zoom no-print" aria-label="다이어그램 크게 보기">크게 보기</button></div>' +
+      '<div class="mermaid-error" role="note">다이어그램을 그리지 못했습니다</div><p class="no-print">본문 글</p>';
+    stripScreenOnly(root);
+    expect(root.querySelector('button')).toBeNull();
+    expect(root.querySelector('[aria-label]')).toBeNull();
+    expect(root.querySelector('[title]')).toBeNull();
+    expect(root.querySelector('.mermaid-diagram svg')).toBeTruthy();
+    expect(root.textContent).toContain('다이어그램을 그리지 못했습니다');
+    expect(root.textContent).toContain('본문 글'); // 본문의 같은 클래스 이름은 지우지 않는다
   });
 
   it('파일 이름에 못 쓰는 글자는 뺀다', () => {

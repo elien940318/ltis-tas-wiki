@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MantineProvider } from '@mantine/core';
 import { MarkdownView } from './MarkdownView';
 
@@ -49,5 +50,34 @@ describe('마크다운 본문', () => {
     expect(screen.getByRole('note').textContent).toBe('다이어그램을 그리지 못했습니다: Parse error on line 1');
     expect(screen.getByText('잘못된 문법')).toBeTruthy();
     expect(screen.getByText('int a;')).toBeTruthy();
+  });
+
+  it('다이어그램의 크게 보기 버튼이나 그림을 누르면 창으로 크게 보고, 확대·축소·맞춤을 할 수 있다(59)', async () => {
+    render_.mockResolvedValue({ svg: '<svg data-testid="diagram" viewBox="0 0 100 50" style="max-width: 100px"><text>A</text></svg>' });
+    const user = userEvent.setup();
+    view('<pre><code class="language-mermaid">graph TD\nA--&gt;B</code></pre>');
+    const figure = await screen.findByRole('img', { name: '다이어그램' });
+    await user.click(screen.getByRole('button', { name: '다이어그램 크게 보기' }));
+    const dialog = await screen.findByRole('dialog', { name: '다이어그램 크게 보기' });
+    const big = within(dialog).getByRole('img', { name: '크게 본 다이어그램' });
+    const clone = big.querySelector('svg')!;
+    expect(clone).toBeTruthy();
+    expect(clone).not.toBe(figure.querySelector('svg')); // 복제본(본문 그림은 그대로)
+    expect(clone.getAttribute('width')).toBe('100%');
+    expect(clone.style.maxWidth).toBe('none');
+    expect(within(dialog).getByTestId('diagram-zoom-scale').textContent).toBe('100%');
+    await user.click(within(dialog).getByRole('button', { name: '확대' }));
+    await user.click(within(dialog).getByRole('button', { name: '확대' }));
+    expect(within(dialog).getByTestId('diagram-zoom-scale').textContent).toBe('150%');
+    expect(big.style.width).toBe('150%');
+    await user.click(within(dialog).getByRole('button', { name: '축소' }));
+    expect(within(dialog).getByTestId('diagram-zoom-scale').textContent).toBe('125%');
+    await user.click(within(dialog).getByRole('button', { name: '화면에 맞춤' }));
+    expect(within(dialog).getByTestId('diagram-zoom-scale').textContent).toBe('100%');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '다이어그램 크게 보기' })).toBeNull());
+
+    await user.click(figure.querySelector('svg')!); // 그림을 눌러도 연다
+    expect(await screen.findByRole('dialog', { name: '다이어그램 크게 보기' })).toBeTruthy();
   });
 });

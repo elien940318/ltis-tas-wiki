@@ -49,10 +49,36 @@
 .markdown-body .markdown-alert-warning { --alert-color: var(--mantine-color-yellow-8); }
 .markdown-body .markdown-alert-caution { --alert-color: var(--mantine-color-red-7); }
 
+/* 59: 다이어그램 크게 보기. 그림을 누르거나 그림 위 오른쪽 버튼으로 연다(버튼은 그림을 가리지 않게 따로 한 줄) */
+.markdown-body .mermaid-block {
+  display: flex;
+  flex-direction: column;
+}
+
 .markdown-body .mermaid-diagram {
   margin: 0 0 1em;
   overflow-x: auto;
   text-align: center;
+  cursor: zoom-in;
+}
+
+.markdown-body .mermaid-zoom {
+  order: -1;
+  align-self: flex-end;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-gray-7);
+  background: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-gray-4);
+  border-radius: var(--mantine-radius-sm);
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.markdown-body .mermaid-zoom:hover,
+.markdown-body .mermaid-zoom:focus-visible {
+  opacity: 1;
 }
 
 .markdown-body .mermaid-diagram svg {

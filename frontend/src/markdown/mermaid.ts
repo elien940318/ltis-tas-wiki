@@ -36,8 +36,18 @@ export async function renderMermaidBlocks(container: HTMLElement, isCancelled: (
       figure.className = 'mermaid-diagram';
       figure.setAttribute('role', 'img');
       figure.setAttribute('aria-label', '다이어그램');
+      figure.title = '누르면 크게 봅니다';
       figure.innerHTML = svg; // strict 모드에서 mermaid가 거른 SVG
-      pre.replaceWith(figure);
+      // 59: 크게 보기 버튼. 누르면 MarkdownView가 창(DiagramZoom)을 연다. 인쇄·HTML 저장에서는 뺀다
+      const zoom = document.createElement('button');
+      zoom.type = 'button';
+      zoom.className = 'mermaid-zoom no-print';
+      zoom.textContent = '크게 보기';
+      zoom.setAttribute('aria-label', '다이어그램 크게 보기');
+      const block = document.createElement('div');
+      block.className = 'mermaid-block';
+      block.append(figure, zoom);
+      pre.replaceWith(block);
     } catch (error) {
       if (isCancelled() || !pre.isConnected) return;
       const note = document.createElement('div');
