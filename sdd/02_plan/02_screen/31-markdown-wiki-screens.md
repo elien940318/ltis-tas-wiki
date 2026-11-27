@@ -9,7 +9,7 @@
 | 작성일 | 2026-11-25 |
 | 구현 기록 | `03_build/02_screen/31-markdown-wiki-screens.md` |
 | 검증 기록 | `04_verify/02_screen/31-markdown-wiki-screens.md` |
-| 이후 변경 | 32-markdown-wiki-extras(보기의 리비전 기록·인쇄 버튼을 React 리비전 화면·인쇄·PDF로, 하위 글 주소도 React 작성 화면으로, 작성·수정 요청에 첨부·부모), `35-space-view-screens`(보기·작성 화면의 공간 메인 링크·이동을 React 공간 메인으로), 38-space-board-screens(보기의 댓글 화면을 `components/CommentThread`·`api/comments.ts`로 빼서 게시판과 함께 씀), `43-author-wiki-delete`(삭제 버튼은 `canDelete`, 하위 글 안내), `47-legacy-wiki-removal`(옛 형식 문서도 React 보기·수정, 옛 위키 화면·저장 경로 삭제) |
+| 이후 변경 | 32-markdown-wiki-extras(보기의 리비전 기록·인쇄 버튼을 React 리비전 화면·인쇄·PDF로, 하위 글 주소도 React 작성 화면으로, 작성·수정 요청에 첨부·부모), `35-space-view-screens`(보기·작성 화면의 공간 메인 링크·이동을 React 공간 메인으로), 38-space-board-screens(보기의 댓글 화면을 `components/CommentThread`·`api/comments.ts`로 빼서 게시판과 함께 씀), `43-author-wiki-delete`(삭제 버튼은 `canDelete`, 하위 글 안내), `47-legacy-wiki-removal`(옛 형식 문서도 React 보기·수정, 옛 위키 화면·저장 경로 삭제), `58-editor-view-modes`(미리보기 높이 고정·안에서 스크롤, 넓은 화면의 보기 방식(분할·편집만·미리보기만)) |
 
 ## 사용자 결정 (2026-11-24~25)
 - 편집기 CodeMirror 6(원문 편집) + Mantine 툴바 + 서버 렌더링 미리보기. 화면 편집기(WYSIWYG)는 두지 않음

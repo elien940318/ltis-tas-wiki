@@ -9,6 +9,7 @@ import {
   Loader,
   Modal,
   Paper,
+  SegmentedControl,
   SimpleGrid,
   Stack,
   Tabs,
@@ -41,6 +42,7 @@ import { attachmentMarkdown } from '../markdown/markdownCommands';
 // 위키 작성·수정 (R-016 8단계, 31). 원문 편집기 + 서버 렌더링 미리보기(보기 화면과 같은 결과).
 // 수정은 편집을 시작한 리비전(baseRevision)으로 저장하고, 다른 사람이 먼저 저장했으면 서버가 409를 준다.
 // 32: 첨부(올린 파일은 저장할 때 이 위키에 붙는다), 템플릿, 하위 글(?parent=), 전체 화면.
+// 58: 넓은 화면의 보기 방식(분할·편집만·미리보기만, 브라우저에 기억). 미리보기는 편집기와 같은 높이에 고정하고 안에서 스크롤한다.
 
 const TITLE_MAX = 200;
 const TAG_MAX = 20;
@@ -49,6 +51,37 @@ const TEMPLATE_NAME_MAX = 100;
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : '다시 시도하세요.';
+}
+
+/** 넓은 화면의 보기 방식 (58). 좁은 화면은 편집·미리보기 탭 */
+type EditorView = 'split' | 'edit' | 'preview';
+export const EDITOR_VIEW_STORAGE_KEY = 'taswiki.editorView';
+const VIEW_OPTIONS: { value: EditorView; label: string }[] = [
+  { value: 'split', label: '분할 보기' },
+  { value: 'edit', label: '편집만' },
+  { value: 'preview', label: '미리보기만' },
+];
+
+function readEditorView(): EditorView {
+  try {
+    const saved = window.localStorage.getItem(EDITOR_VIEW_STORAGE_KEY);
+    return saved === 'edit' || saved === 'preview' ? saved : 'split';
+  } catch {
+    return 'split';
+  }
+}
+
+function useEditorView(): [EditorView, (view: EditorView) => void] {
+  const [view, setView] = useState<EditorView>(readEditorView);
+  const change = (next: EditorView) => {
+    setView(next);
+    try {
+      window.localStorage.setItem(EDITOR_VIEW_STORAGE_KEY, next);
+    } catch {
+      // 기억하지 못해도 이번 화면에서는 고른 방식으로 보인다
+    }
+  };
+  return [view, change];
 }
 
 export function WikiNewPage() {
@@ -148,10 +181,14 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
   const [conflict, setConflict] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [view, setView] = useEditorView();
   // 이번 화면에서 올린 임시 첨부의 저장 이름. 저장할 때 본문에 남아 있는 것만 보낸다
   const uploads = useRef<string[]>([]);
   const [debounced] = useDebouncedValue(markdown, 500);
-  const preview = useRenderPreview(debounced);
+  // 편집만 볼 때는 미리보기를 서버에 요청하지 않는다(58)
+  const showEditor = !wide || view !== 'preview';
+  const showPreview = !wide || view !== 'edit';
+  const preview = useRenderPreview(debounced, showPreview);
 
   const dirty = title !== initial.title || markdown !== initial.markdown || tags.join('\n') !== initial.tags.join('\n');
 
@@ -220,10 +257,19 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
     }
   };
 
-  const editorHeight = full ? 'calc(100vh - 140px)' : '60vh';
-  const editor = <MarkdownEditor value={markdown} onChange={setMarkdown} height={editorHeight} onFiles={onFiles} />;
+  // 58: 미리보기도 편집기와 같은 높이에 고정한다(전에는 최소 높이만 있어 다이어그램이 길면 화면이 한없이 길어졌다)
+  const paneHeight = full ? 'calc(100vh - 140px)' : '60vh';
+  const editor = <MarkdownEditor value={markdown} onChange={setMarkdown} height={paneHeight} onFiles={onFiles} />;
+  // 분할 보기에서는 편집기 칸(도구 모음 + 글 상자) 높이에 맞춰 늘어나고, 혼자 보일 때는 편집기 글 상자와 같은 높이다
+  const split = wide && showEditor && showPreview;
   const previewPane = (
-    <Paper withBorder p="md" mih={full ? undefined : '60vh'} h={full ? 'calc(100vh - 100px)' : undefined} style={{ overflow: 'auto' }} aria-label="미리보기 영역">
+    <Paper
+      withBorder
+      p="md"
+      h={split ? undefined : paneHeight}
+      style={split ? { flex: '1 1 0', minHeight: 0, overflow: 'auto' } : { overflow: 'auto' }}
+      aria-label="미리보기 영역"
+    >
       {preview.isError ? (
         <QueryError error={preview.error} />
       ) : preview.data ? (
@@ -234,10 +280,15 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
     </Paper>
   );
 
+  // 숨긴 칸도 지우지 않는다(편집기의 되돌리기 기록·커서가 남는다)
   const workArea = wide ? (
-    <SimpleGrid cols={2}>
-      {editor}
-      {previewPane}
+    <SimpleGrid cols={split ? 2 : 1}>
+      <Box data-pane="editor" style={showEditor ? undefined : { display: 'none' }}>
+        {editor}
+      </Box>
+      <Box data-pane="preview" style={showPreview ? { display: 'flex', flexDirection: 'column' } : { display: 'none' }}>
+        {previewPane}
+      </Box>
     </SimpleGrid>
   ) : (
     <Tabs defaultValue="edit" keepMounted>
@@ -253,6 +304,10 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
       </Tabs.Panel>
     </Tabs>
   );
+
+  const viewSwitch = wide ? (
+    <SegmentedControl size="xs" aria-label="보기 방식" value={view} onChange={(v) => setView(v as EditorView)} data={VIEW_OPTIONS} />
+  ) : null;
 
   return (
     <Stack gap="sm">
@@ -271,6 +326,7 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
       <TextInput label="제목" required value={title} maxLength={TITLE_MAX} onChange={(e) => setTitle(e.currentTarget.value)} />
       <TagsInput label="태그" value={tags} onChange={setTags} maxTags={TAG_MAX} clearable placeholder="입력 뒤 Enter" />
       <Group gap="xs" justify="flex-end">
+        {!full && viewSwitch}
         <Button size="xs" variant="default" onClick={() => setTemplatesOpen(true)}>
           템플릿
         </Button>
@@ -293,6 +349,7 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
               {title || '(제목 없음)'}
             </Text>
             <Group gap="xs">
+              {viewSwitch}
               <Button size="xs" onClick={() => void save()} loading={saving}>
                 저장
               </Button>

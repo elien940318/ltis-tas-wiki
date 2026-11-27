@@ -102,6 +102,7 @@
 | R-019 | 프런트엔드를 React로 전환 (7단계 기반, 9단계 9-1~9-5 모든 화면 전환과 JSP·SiteMesh·jQuery 제거) | 아키텍처 | 사용자 | 2026-11-26 | `c1b4d6b` | `*/03_architecture/29-react-foundation.md`, `*/02_screen/34-wiki-list-screens.md`, `*/02_screen/35-space-view-screens.md`, `*/02_screen/36-space-manage-screens.md`, `*/02_screen/38-space-board-screens.md`, `*/02_screen/39-dashboard-screen.md`, `*/02_screen/40-my-info-screens.md`, `*/02_screen/41-login-join-screens.md`, `*/02_screen/42-admin-content-screens.md`, `*/02_screen/45-admin-member-screens.md`, `*/02_screen/46-admin-system-screens.md`, `*/02_screen/47-legacy-wiki-removal.md`, `*/02_screen/48-jsp-sitemesh-removal.md`, `*/03_architecture/49-war-webapp-cleanup.md` |
 | R-053 | 화면·성능 시험용 대량 시험 데이터 도구(`99_toolchain/testdata`, API로 공간 20개·위키 700개·게시글 300개·댓글 200개, 개발 DB에 실행) | 개발환경 | 사용자 | 2026-11-27 | (이 커밋) | `*/10_test/54-bulk-test-data.md` |
 | R-055 | 목록 화면 페이지 나눔과 한 번에 볼 개수 선택(페이지 번호 맨 오른쪽, 10·20·50·100). 처음 20건, 어느 목록에서든 마지막으로 고른 값 하나를 브라우저에 두고 모든 목록에 씀(57). 내 위키·공간 목록·검색·키워드·즐겨찾기·템플릿·관리자 목록은 화면에서 나누고 게시판·위키 트리는 API `size`(기본 20) | UI | 사용자 | 2026-11-27 | `be66b60`, (이 커밋) | `*/02_screen/56-list-paging.md`, `*/02_screen/57-page-size-global.md` |
+| R-056 | 위키 편집기에서 결과가 길면 화면이 늘어나는 문제: 미리보기 높이 고정·안에서 스크롤(분할 보기는 편집기 칸에 맞춤), 넓은 화면의 보기 방식(분할 보기·편집만·미리보기만, 브라우저에 기억, 편집만이면 미리보기 요청 안 함), 새 템플릿 미리보기 높이 고정 | UI | 사용자 | 2026-11-27 | (이 커밋) | `*/02_screen/58-editor-view-modes.md` |
 
 ## 3. 보류·폐기·대체
 | ID | 요구사항 | 상태 | 날짜 | 이유·다시 꺼낼 조건 |
@@ -372,3 +373,4 @@
 | 2026-11-27 | R-055 | 등록(사용자): 목록 페이지 나눔과 한 번에 볼 개수 선택 상자. 선택지·기본값·기억 방식은 사용자가 진행을 맡겨 10·20·50·100, 기본 20(게시판·위키 트리 10), 화면마다 기억으로 정함. 상태 진행 | 사용자 |
 | 2026-11-27 | R-055 | 완료(56). 공통 부품 `ListPager`(페이지 번호 + 오른쪽 개수 선택, 10건 이하면 숨김), 화면에서 나누는 목록 11곳, 게시판·위키 트리 API `size`(정한 값 밖은 10). B4 자바 154·화면 104, 브라우저 `paging` 단계 FAIL 0 | `56-list-paging` |
 | 2026-11-27 | R-055 | 변경(사용자, 57): 처음 값은 모든 목록 20건(게시판·위키 트리·서버 기본도 10 → 20), 화면마다 기억하던 개수를 마지막으로 고른 값 하나(`localStorage` `taswiki.pageSize`)로 합쳐 모든 목록이 씀. B4 자바 154·화면 108, 브라우저 `paging`·목록 단계 FAIL 0 | `57-page-size-global` |
+| 2026-11-27 | R-056 | 등록·완료(사용자, 58): 편집기의 미리보기가 다이어그램 등으로 길어지면 화면 전체가 늘어남. 사용자가 Gemini에게 받은 대안 중 Claude가 추천한 둘(미리보기 높이 고정·보기 방식 전환)을 진행. 블록 단위 미리보기·위아래 배치·단축키는 넣지 않음, 다이어그램 크게 보기는 나중에. B4 화면 109, 브라우저 `editorview` FAIL 0 | 사용자 |

@@ -194,12 +194,14 @@ export function useWiki(wikiIdx: number) {
 }
 
 /** 미리보기(입력이 멈춘 뒤의 원문을 넘긴다). 새 결과가 올 때까지 이전 결과를 보여 준다 */
-export function useRenderPreview(markdown: string) {
+/** enabled가 false면 요청하지 않는다(편집기의 "편집만" 보기, 58) */
+export function useRenderPreview(markdown: string, enabled = true) {
   return useQuery({
     queryKey: wikiKeys.render(markdown),
     queryFn: () => api.post<Rendered>('/api/markdown/render', { markdown }),
     placeholderData: keepPreviousData,
     staleTime: Infinity,
+    enabled,
   });
 }
 

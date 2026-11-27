@@ -218,6 +218,59 @@ describe('위키 화면', () => {
     expect(await screen.findByRole('heading', { level: 1, name: '<b>설계</b> 문서' })).toBeTruthy();
   });
 
+  it('수정(넓은 화면): 보기 방식 분할·편집만·미리보기만, 미리보기는 편집기와 같은 높이, 고른 방식을 기억한다(58)', async () => {
+    window.localStorage.clear();
+    const original = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('min-width'),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    const pane = (name: string) => document.querySelector(`[data-pane="${name}"]`) as HTMLElement;
+    const hidden = (name: string) => pane(name).style.display === 'none';
+    const renders = () => calls.filter((c) => c.url === '/api/markdown/render').length;
+    try {
+      const user = userEvent.setup();
+      const view = renderAt('/wikis/7/edit');
+      const box = await screen.findByRole('textbox', { name: '본문(마크다운)' });
+      await screen.findByRole('radio', { name: '분할 보기' });
+      expect((screen.getByRole('radio', { name: '분할 보기' }) as HTMLInputElement).checked).toBe(true);
+      expect(hidden('editor') || hidden('preview')).toBe(false);
+      expect(screen.getByLabelText('미리보기 영역').style.flex).toBe('1 1 0px'); // 분할: 편집기 칸 높이에 맞춤(내부 스크롤)
+      await waitFor(() => expect(renders()).toBeGreaterThan(0));
+
+      await user.click(screen.getByRole('radio', { name: '편집만' }));
+      expect(hidden('preview')).toBe(true);
+      expect(hidden('editor')).toBe(false);
+      expect(window.localStorage.getItem('taswiki.editorView')).toBe('edit');
+      const before = renders();
+      await user.type(box, ' 추가');
+      await new Promise((r) => setTimeout(r, 800));
+      expect(renders()).toBe(before); // 편집만 볼 때는 미리보기를 요청하지 않는다
+
+      await user.click(screen.getByRole('radio', { name: '미리보기만' }));
+      expect(hidden('editor')).toBe(true);
+      expect(hidden('preview')).toBe(false);
+      expect(screen.getByLabelText('미리보기 영역').style.height).toBe('60vh'); // 혼자 보일 때는 고정 높이
+      await waitFor(() => expect(screen.getByText(/미리보기:.* 추가/)).toBeTruthy());
+      expect((screen.getByRole('textbox', { name: '본문(마크다운)', hidden: true }) as HTMLTextAreaElement).value).toContain(' 추가'); // 숨겨도 내용이 남음
+
+      view.unmount();
+      renderAt('/wikis/7/edit');
+      await screen.findByRole('radio', { name: '미리보기만' });
+      expect((screen.getByRole('radio', { name: '미리보기만' }) as HTMLInputElement).checked).toBe(true);
+      expect(hidden('editor')).toBe(true);
+    } finally {
+      window.matchMedia = original;
+      window.localStorage.clear();
+    }
+  });
+
   it('수정: 다른 사람이 먼저 저장했으면(409) 안내하고 쓴 내용은 남긴다', async () => {
     putStatus = 409;
     const user = userEvent.setup();

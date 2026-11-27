@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -1415,6 +1415,70 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       }, test01);
       console.log('     posts size=100000 → ' + r[0] + '(' + r[1] + '건), wiki-tree size=7 → ' + r[2] + '(' + r[3] + '개), posts size 없음 → ' + r[4] + ', posts size=50 → ' + r[5]);
       if (r[0] !== 20 || r[1] > 20 || r[2] !== 20 || r[3] > 20 || r[4] !== 20 || r[5] !== 50) throw new Error('size 거름이 맞지 않음');
+    });
+  }
+
+  if (phase === 'editorview') {
+    // 58 (2026-11-27, R-056): 위키 편집기 보기 방식(분할·편집만·미리보기만)과 미리보기 높이 고정. 시험 데이터(55)의
+    // "Mermaid 7: 다이어그램 30개(성능)" 위키 수정 화면을 연다. 저장하지 않아 DB를 바꾸지 않는다. 창 1280×720(넓은 화면)
+    track(page, 'admin');
+    let wiki = 0;
+    // Mantine 보기 방식 선택의 라디오는 0×0으로 숨겨져 있어 글자(label)를 누르고, 선택 여부만 라디오로 읽는다
+    const radio = (name) => page.getByRole('radio', { name });
+    const pick = (name, scope = page) => scope.locator('[aria-label="보기 방식"] label', { hasText: name }).click();
+    const box = (sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom), sh: e.scrollHeight, ch: e.clientHeight, shown: getComputedStyle(e.closest('[data-pane]') || e).display !== 'none' }; }, sel);
+    await step('로그인', () => login(page, 'admin@taswiki.local'));
+    await step('다이어그램 30개 위키 찾기 (검색 API)', async () => {
+      wiki = await page.evaluate(async () => {
+        const r = await (await fetch('/api/search/wikis?q=' + encodeURIComponent('다이어그램 30개'))).json();
+        const w = r.data.items.find((x) => x.title.startsWith('Mermaid 7'));
+        return w ? w.wikiIdx : 0;
+      });
+      console.log('     위키 ' + wiki);
+      if (!wiki) throw new Error('시험 데이터(55)의 다이어그램 30개 위키가 없음');
+    });
+    await step('분할 보기(처음 값): 미리보기 아래 끝이 편집기와 같음, 안에서 스크롤, 화면이 길어지지 않음', async () => {
+      await page.goto(B + '/app/wikis/' + wiki + '/edit');
+      await page.locator('[aria-label="보기 방식"]').waitFor();
+      await page.locator('[aria-label="미리보기 영역"] svg').first().waitFor({ timeout: 30000 });
+      await page.waitForTimeout(2000);
+      const ed = await box('[data-pane="editor"] .cm-editor');
+      const pv = await box('[aria-label="미리보기 영역"]');
+      const top = await box('[data-pane="editor"] > *');
+      const pvTop = await page.evaluate(() => Math.round(document.querySelector('[aria-label="미리보기 영역"]').getBoundingClientRect().top));
+      const doc = await page.evaluate(() => ({ sh: document.documentElement.scrollHeight, vh: window.innerHeight }));
+      const checked = await radio('분할 보기').isChecked();
+      console.log('     선택 ' + checked + ', 편집기 칸 ' + top.w + '×' + top.h + '(아래 ' + ed.bottom + '), 미리보기 ' + pv.w + '×' + pv.h + '(위 ' + pvTop + '·아래 ' + pv.bottom + ', 내용 높이 ' + pv.sh + '), 문서 높이 ' + doc.sh + '(창 ' + doc.vh + ')');
+      if (!checked || Math.abs(ed.bottom - pv.bottom) > 4 || Math.abs(top.h - pv.h) > 4 || pv.sh <= pv.ch || doc.sh > doc.vh * 3) throw new Error('높이가 맞지 않음');
+    });
+    await step('편집만: 미리보기를 숨기고 편집기가 넓어짐', async () => {
+      await pick('편집만');
+      const ed = await box('[data-pane="editor"] .cm-editor');
+      const pv = await box('[aria-label="미리보기 영역"]');
+      console.log('     편집기 ' + ed.w + '×' + ed.h + ', 미리보기 보임 ' + pv.shown);
+      if (pv.shown || ed.w < 900) throw new Error('편집만이 아님');
+    });
+    await step('미리보기만: 편집기를 숨기고 미리보기가 넓어짐, 다시 열어도 미리보기만', async () => {
+      await pick('미리보기만');
+      const ed = await box('[data-pane="editor"] .cm-editor');
+      const pv = await box('[aria-label="미리보기 영역"]');
+      console.log('     미리보기 ' + pv.w + '×' + pv.h + '(편집기 글 상자와 같은 60vh), 편집기 보임 ' + ed.shown);
+      if (ed.shown || pv.w < 900) throw new Error('미리보기만이 아님');
+      await page.reload();
+      await page.locator('[aria-label="보기 방식"]').waitFor();
+      const kept = await radio('미리보기만').isChecked();
+      console.log('     다시 열기: 미리보기만 ' + kept + ', 저장 ' + (await page.evaluate(() => localStorage.getItem('taswiki.editorView'))));
+      if (!kept) throw new Error('고른 방식을 기억하지 못함');
+    });
+    await step('전체 화면: 같은 보기 방식 선택이 머리줄에 있고, 분할로 되돌림', async () => {
+      await page.getByRole('button', { name: '전체 화면' }).click();
+      const dialog = page.getByRole('dialog', { name: '전체 화면 편집' });
+      await pick('분할 보기', dialog);
+      const ed = await box('[data-pane="editor"] .cm-editor');
+      const pv = await box('[aria-label="미리보기 영역"]');
+      console.log('     전체 화면 편집기 아래 ' + ed.bottom + ', 미리보기 ' + pv.w + '×' + pv.h + '(아래 ' + pv.bottom + ')');
+      if (Math.abs(ed.bottom - pv.bottom) > 4) throw new Error('전체 화면 높이가 맞지 않음');
+      await page.keyboard.press('Escape');
     });
   }
 

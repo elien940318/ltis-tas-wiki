@@ -53,7 +53,7 @@ export function TemplateNewPage() {
 
   const editor = <MarkdownEditor value={markdown} onChange={setMarkdown} />;
   const previewPane = (
-    <Paper withBorder p="md" mih="60vh" style={{ overflow: 'auto' }} aria-label="미리보기 영역">
+    <Paper withBorder p="md" h="60vh" style={{ overflow: 'auto' }} aria-label="미리보기 영역">
       {debounced.trim().length === 0 ? null : preview.isError ? (
         <QueryError error={preview.error} />
       ) : preview.data ? (
