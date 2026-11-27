@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -1515,6 +1515,36 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       console.log('     창 열림');
       await page.keyboard.press('Escape');
     });
+  }
+
+  if (phase === 'loginlayout') {
+    // 60 (2026-11-27, R-058): 로그인 화면의 안내 자리 고정. 안내가 없을 때·승인 대기(error=disabled)·틀림(error=bad)에서
+    // 로그인 버튼 자리가 같고 회색 상자 안에 있는지 넓은 화면(1280)과 좁은 화면(800)에서 본다. 로그인하지 않아 DB를 바꾸지 않는다
+    track(page, 'guest');
+    const measure = (path) => async () => {
+      await page.goto(B + path);
+      await page.getByRole('button', { name: '로그인', exact: true }).waitFor();
+      return page.evaluate(() => {
+        const btn = document.querySelector('.tw-login-btn').getBoundingClientRect();
+        const box = document.querySelector('.tw-box-top').getBoundingClientRect();
+        const msg = document.querySelector('.tw-login-msg');
+        const m = msg.getBoundingClientRect();
+        return { btnTop: Math.round(btn.top), btnBottom: Math.round(btn.bottom), boxBottom: Math.round(box.bottom), msgH: Math.round(m.height), msgFits: msg.scrollHeight <= msg.clientHeight + 1, text: msg.textContent };
+      });
+    };
+    for (const width of [1280, 800]) {
+      await step(`창 ${width}: 안내 유무와 관계없이 로그인 버튼 자리가 같고 상자 안`, async () => {
+        await page.setViewportSize({ width, height: 900 });
+        const none = await measure('/app/login')();
+        const disabled = await measure('/app/login?error=disabled')();
+        const bad = await measure('/app/login?error=bad')();
+        const line = (n, r) => `${n} 버튼 위 ${r.btnTop}·아래 ${r.btnBottom}/상자 아래 ${r.boxBottom}, 안내 높이 ${r.msgH} 넘침 없음 ${r.msgFits}`;
+        console.log('     ' + line('없음', none) + '\n     ' + line('승인 대기', disabled) + ' "' + disabled.text + '"\n     ' + line('틀림', bad));
+        const all = [none, disabled, bad];
+        if (all.some((r) => r.btnTop !== none.btnTop || r.btnBottom > r.boxBottom || !r.msgFits)) throw new Error('자리가 바뀌거나 상자를 넘음');
+        if (!disabled.text.includes('관리자 승인') || !bad.text.includes('올바르지 않습니다') || none.text !== '') throw new Error('안내 문구가 다름');
+      });
+    }
   }
 
   if (phase === 'markdown') {

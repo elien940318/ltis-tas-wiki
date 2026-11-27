@@ -170,11 +170,10 @@ export function LoginPage() {
           <input type="hidden" name="_csrf" defaultValue="" />
           {/* 실패하면 서버가 이 화면으로 돌려보내며 이유를 붙인다(error=bad|disabled) */}
           <input type="hidden" name="spring-security-fail-redirect" value="/app/login" />
-          {error && (
-            <Alert color="red" role="alert" p="xs" mb="xs" maw={256}>
-              {error}
-            </Alert>
-          )}
+          {/* 60: 안내 자리는 늘 비워 둔다(안내가 생겨도 아래 요소가 밀리지 않게, 두 줄까지) */}
+          <div className="tw-login-msg" role="alert">
+            {error}
+          </div>
           <div className="tw-chk">
             <Checkbox size="xs" label="아이디 저장" checked={saveId} onChange={(e) => setSaveId(e.currentTarget.checked)} />
             <Checkbox
@@ -187,10 +186,10 @@ export function LoginPage() {
             />
           </div>
           <div className="tw-row">
-            <TextInput size="xs" w={256} aria-label="아이디" title="아이디입력" name="j_username" autoComplete="username" value={userId} onChange={(e) => setUserId(e.currentTarget.value)} />
+            <TextInput size="xs" w={256} aria-label="아이디" title="아이디입력" name="j_username" autoComplete="username" value={userId} onChange={(e) => { setUserId(e.currentTarget.value); setInvalid(null); }} />
           </div>
           <div className="tw-row">
-            <PasswordInput size="xs" w={256} aria-label="비밀번호" title="비밀번호입력" name="j_password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.currentTarget.value)} />
+            <PasswordInput size="xs" w={256} aria-label="비밀번호" title="비밀번호입력" name="j_password" autoComplete="current-password" value={password} onChange={(e) => { setPassword(e.currentTarget.value); setInvalid(null); }} />
           </div>
           <div className="tw-util">
             <button type="button" onClick={() => setFindOpen(true)}>

@@ -114,6 +114,19 @@ describe('로그인 전 화면', () => {
     expect(screen.getByRole('alert').textContent).toContain('아이디 또는 비밀번호가 올바르지 않습니다.');
   });
 
+  it('안내 자리는 안내가 없어도 늘 있어 아래 요소가 밀리지 않고, 입력을 고치면 입력 안내는 지운다(60)', async () => {
+    const user = userEvent.setup();
+    renderAt('/login');
+    const msg = screen.getByRole('alert');
+    expect(msg.className).toBe('tw-login-msg');
+    expect(msg.textContent).toBe('');
+    await user.click(screen.getByRole('button', { name: '로그인' }));
+    expect(screen.getByRole('alert').textContent).toBe('아이디를 입력하세요.');
+    expect(screen.getByRole('alert')).toBe(msg); // 같은 자리에 글자만 바뀐다
+    await user.type(screen.getByLabelText('아이디'), 'a');
+    expect(screen.getByRole('alert').textContent).toBe('');
+  });
+
   it('아이디 찾기: 맞으면 가린 아이디, 아니면 안내', async () => {
     const user = userEvent.setup();
     renderAt('/login');

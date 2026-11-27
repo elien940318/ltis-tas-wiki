@@ -9,6 +9,7 @@
 | 작성일 | 2026-11-26 |
 | 구현 기록 | `03_build/02_screen/50-legacy-look-header.md` |
 | 검증 기록 | `04_verify/02_screen/50-legacy-look-header.md` |
+| 이후 변경 | `60-login-message-slot`(로그인 상자를 flex로 바꿔 폼 높이만큼 늘어남, 안내 자리 고정) |
 
 ## 사용자 결정 (2026-11-26)
 - 사용자가 불편하지 않도록 옛 JSP 화면 구조와 최대한 비슷하게 맞춘다.

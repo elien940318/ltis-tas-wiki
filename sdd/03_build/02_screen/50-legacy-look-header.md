@@ -7,6 +7,7 @@
 | 계획 | `02_plan/02_screen/50-legacy-look-header.md` |
 | 검증 | `04_verify/02_screen/50-legacy-look-header.md` |
 | 날짜 | 2026-11-26 |
+| 이후 변경 | `60-login-message-slot`(로그인 상자를 flex로 바꿔 폼 높이만큼 늘어남, 안내 자리 고정) |
 
 ## 결과 요약
 사용자 결정대로 헤더·메뉴·로그인 화면을 옛 JSP 화면과 같은 배치·색으로 맞췄다. 본문(카드)은 그대로 두고 폭만 옛 화면과 같은 980px로 했다.

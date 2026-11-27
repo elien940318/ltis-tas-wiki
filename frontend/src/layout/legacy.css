@@ -44,13 +44,16 @@
 /* 로그인 화면 */
 .tw-guest { min-height: 100vh; background-color: #fff; color: #222; font-family: "맑은 고딕", "Malgun Gothic", "나눔고딕", NanumGothic, "돋움", Dotum, sans-serif; font-size: 12px; line-height: 1.5; }
 .tw-guest-body { padding: 40px 0 30px; }
-.tw-box-top { position: relative; min-height: 330px; border: 1px solid #d7d7d7; background-color: #f4f4f4; }
+/* 60: 로그인 폼을 흐름 안에 두어(전에는 absolute) 상자가 폼 높이만큼 늘어난다 */
+.tw-box-top { position: relative; display: flex; justify-content: space-between; align-items: flex-start; min-height: 330px; border: 1px solid #d7d7d7; background-color: #f4f4f4; }
 .tw-about { margin: 20px; width: 500px; max-width: calc(100% - 40px); }
 .tw-about h2 { background-color: #47a4d7; margin: 0 0 20px; padding: 5px 10px; border-radius: 5px; font-size: 14px; color: #fff; }
 .tw-about p { padding: 0 10px; margin: 0 0 8px; color: #555; }
 /* 옛 값은 width 300 + padding-left 50(content-box). Mantine 전역 border-box라 합친 350으로 둔다 */
-.tw-login { position: absolute; right: 0; top: 0; width: 350px; padding: 0 0 30px 50px; }
-.tw-login-art { height: 100px; margin: 0 0 20px -50px; background: url(../assets/legacy/img-top.gif) no-repeat 100% 0; border-bottom: 1px solid #47a4d7; }
+.tw-login { flex: 0 0 350px; width: 350px; padding: 0 0 30px 50px; }
+.tw-login-art { height: 100px; margin: 0 0 8px -50px; background: url(../assets/legacy/img-top.gif) no-repeat 100% 0; border-bottom: 1px solid #47a4d7; }
+/* 60: 안내 자리(두 줄 높이 고정). 비어 있어도 자리를 차지한다 */
+.tw-login-msg { height: 36px; max-width: 256px; margin: 0 0 6px; overflow: hidden; color: #e03131; font-size: 12px; line-height: 18px; }
 .tw-login .tw-chk { display: flex; gap: 14px; margin-bottom: 6px; }
 .tw-login .tw-row { margin-bottom: 5px; }
 .tw-login .tw-util { margin: 4px 0 10px; }
@@ -79,7 +82,8 @@
   .tw-navi .tw-bar { padding: 0 2px; }
   .tw-main { height: auto; }
   .tw-main .tw-wrap { height: auto; flex-wrap: wrap; padding-bottom: 10px; }
-  .tw-login { position: static; width: auto; padding: 0 20px 20px; }
+  .tw-box-top { flex-direction: column; align-items: stretch; }
+  .tw-login { flex: none; width: auto; padding: 0 20px 20px; }
   .tw-login-art { margin-left: -20px; }
   .tw-wrap-box { flex-direction: column; }
   .tw-left, .tw-right { width: auto; }
