@@ -49,6 +49,7 @@ Do not use this skill for:
 ### 1. Inspect Planning First
 
 - Identify the impacted planning area before editing code.
+- In this repo (R-060), the context pack `sdd/01_planning/00_context/` holds the cross-cutting rules with IDs (C2 code, C3 common modules, C4 response/errors, C5 data, C6 security, C8 actors/boundary). C2–C6 and C8 are auto-loaded through `@` lines in `CLAUDE.md`; read C7 (reference implementation) before building a new screen or API, and reuse C3 modules instead of writing new ones. Refer to rules by ID in plans, reviews, and verify notes. A rule change is a requirement of its own: edit the context file and its README change log, never paste rule text back into `CLAUDE.md`.
 - Open only the relevant artifacts in `sdd/01_planning`:
   - feature
   - screen

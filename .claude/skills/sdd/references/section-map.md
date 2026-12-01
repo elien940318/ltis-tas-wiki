@@ -2,6 +2,8 @@
 
 ## Planning
 
+- `sdd/01_planning/00_context`
+  - context pack (R-060): cross-cutting rules with IDs `C<n>-NN` (C2 code, C3 common modules, C4 response/errors, C5 data, C6 security, C7 reference implementation, C8 actors/boundary), index and change log in `README.md`. Auto-loaded files are imported by `CLAUDE.md`.
 - `sdd/01_planning/01_feature`
   - domain or service feature specifications
 - `sdd/01_planning/02_screen`

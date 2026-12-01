@@ -14,7 +14,7 @@ model: sonnet
 입력이 모자라면 추측하지 말고 보고서 맨 위 "확인 못 한 것"에 적는다.
 
 ## 먼저 읽는다
-- `CLAUDE.md` "꼭 지킬 것" (공간 권한·트랜잭션·보안 경로 규칙)
+- `CLAUDE.md` "꼭 지킬 것"이 가져오는 컨텍스트 팩 `sdd/01_planning/00_context/`(R-060): C2~C6 규칙(공간 권한·트랜잭션·보안 경로 등), C3 공통모듈 계약(바꾸는 심볼이 여기 있으면 영향이 넓다), C7 레퍼런스 구현. 보고서에서 관련 규칙은 ID(`C6-03` 등)로 적는다
 - `sdd/02_plan/10_test/regression_verification.md` (회귀 ID)
 - `sdd/02_plan/README.md` (번호순 작업 목록)와 `sdd/01_planning/01_feature/requirements.md` (요구사항 대장)
 

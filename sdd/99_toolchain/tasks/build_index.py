@@ -7,6 +7,7 @@
   - 헤더 표: 요구사항(세 폴더), 상태(02_plan), 이후 변경(02_plan·03_build에 같은 내용)
   - 기준 문서(헤더 '문서 성격 | 기준 문서')는 02_plan에만 있다
   - 61번 작업부터: 02_plan '## 완료 기준'의 AC 표(R-NNN-ACn), 04_verify '## AC 판정'의 AC별 판정 (R-059)
+  - 컨텍스트 팩(sdd/01_planning/00_context): 색인 C1~C8 행, 규칙 ID(C<n>-NN), CLAUDE.md '@' 가져오기, C3·C7 경로 (R-060)
 
 실행 (저장소 루트, 로컬에 Python이 없어도 된다. Git Bash는 MSYS_NO_PATHCONV=1):
   docker run --rm -v "$(pwd -W 2>/dev/null || pwd)":/repo -w /repo python:3-alpine \
@@ -37,6 +38,18 @@ AC_VERIFY_SECTION = "AC 판정"
 VERDICTS = ("통과", "실패", "미구현", "제외")
 OPEN_VERDICTS = ("실패", "미구현")
 EMPTY = ("", "—", "-")
+
+# R-060: 컨텍스트 팩(sdd/01_planning/00_context). CLAUDE.md가 '@경로' 줄로 규칙 파일을 가져온다.
+CONTEXT_DIR = "sdd/01_planning/00_context"
+CONTEXT_ITEMS = tuple("C%d" % n for n in range(1, 9))
+CONTEXT_FILE = re.compile(r"^(C[1-8])-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+RULE_DEF = re.compile(r"^(?:- \*\*|\| )(C\d+-\d+)(?:\*\*| \|)")
+RULE_ID = re.compile(r"^(C[1-8])-\d{2}$")
+CONTEXT_STATUS = ("승인", "초안")
+CONTEXT_AUTOLOAD = ("예", "아니오")
+CONTEXT_PATH_FILES = ("C3", "C7")  # 계약·레퍼런스: 적은 저장소 경로가 실제로 있어야 한다
+REPO_PATH = re.compile(r"`((?:src|frontend|sdd|docker|converter)/[^`\s*{}]+)`")
+IMPORT = re.compile(r"^@(\S+)\s*$")
 
 
 def read(path):
@@ -257,6 +270,91 @@ def check(tasks):
     return errors
 
 
+def claude_imports(text):
+    """CLAUDE.md의 '@경로' 줄(코드 블록 밖) → 경로 목록."""
+    out, fenced = [], False
+    for line in text.split("\n"):
+        if line.startswith("```"):
+            fenced = not fenced
+            continue
+        m = IMPORT.match(line)
+        if m and not fenced:
+            out.append(m.group(1))
+    return out
+
+
+def check_context(root=ROOT):
+    """R-060 컨텍스트 팩 검사: 색인(README) 행, 규칙 ID, CLAUDE.md 가져오기, C3·C7의 저장소 경로."""
+    errors = []
+    cdir = os.path.join(root, *CONTEXT_DIR.split("/"))
+    readme = os.path.join(cdir, "README.md")
+    if not os.path.isfile(readme):
+        return ["%s/README.md(컨텍스트 팩 색인)가 없음" % CONTEXT_DIR]
+
+    rows = {}
+    for line in read(readme).split("\n"):
+        cells = split_row(line) if line.startswith("|") else []
+        if cells and cells[0] in CONTEXT_ITEMS:
+            if cells[0] in rows:
+                errors.append("컨텍스트 팩 색인: %s 행이 두 번 있음" % cells[0])
+            rows[cells[0]] = cells
+    for item in CONTEXT_ITEMS:
+        cells = rows.get(item)
+        if cells is None:
+            errors.append("컨텍스트 팩 색인: %s 행이 없음" % item)
+            continue
+        if len(cells) < 5 or any(c in EMPTY for c in cells[1:5]):
+            errors.append("컨텍스트 팩 색인: %s 행에 위치·생성 주체·상태·자동 로드가 다 있지 않음" % item)
+            continue
+        if cells[3].strip("*") not in CONTEXT_STATUS:
+            errors.append("컨텍스트 팩 색인: %s 상태 '%s'가 %s 중 하나가 아님" % (item, cells[3], "·".join(CONTEXT_STATUS)))
+        if cells[4] not in CONTEXT_AUTOLOAD:
+            errors.append("컨텍스트 팩 색인: %s 자동 로드 '%s'가 예·아니오가 아님" % (item, cells[4]))
+
+    claude = os.path.join(root, "CLAUDE.md")
+    imports = claude_imports(read(claude)) if os.path.isfile(claude) else []
+    for path in imports:
+        if not os.path.isfile(os.path.join(root, *path.split("/"))):
+            errors.append("CLAUDE.md: 가져오는 파일 %s가 없음" % path)
+
+    owners = {}
+    for path in sorted(glob.glob(os.path.join(cdir, "C*.md"))):
+        base = os.path.basename(path)
+        rel = "%s/%s" % (CONTEXT_DIR, base)
+        m = CONTEXT_FILE.match(base)
+        if not m:
+            errors.append("%s: 파일 이름이 C<n>-<이름>.md 형식이 아님" % rel)
+            continue
+        item = m.group(1)
+        cells = rows.get(item)
+        if cells is None or len(cells) < 5 or base not in cells[1]:
+            errors.append("%s: 색인의 %s 행 위치에 이 파일이 없음" % (rel, item))
+        elif cells[4] == "예" and rel not in imports:
+            errors.append("%s: 색인은 자동 로드 '예'인데 CLAUDE.md가 가져오지 않음 (@%s)" % (rel, rel))
+        elif cells[4] == "아니오" and rel in imports:
+            errors.append("%s: 색인은 자동 로드 '아니오'인데 CLAUDE.md가 가져옴" % rel)
+        text = read(path)
+        for line in text.split("\n"):
+            d = RULE_DEF.match(line)
+            if not d:
+                continue
+            rid = d.group(1)
+            r = RULE_ID.match(rid)
+            if not r:
+                errors.append("%s: 규칙 ID 형식이 틀림 '%s' (C<n>-NN)" % (rel, rid))
+            elif r.group(1) != item:
+                errors.append("%s: 규칙 ID %s가 파일 항목 %s와 다름" % (rel, rid, item))
+            elif rid in owners:
+                errors.append("%s: 규칙 ID %s를 두 번 정의함 (%s)" % (rel, rid, owners[rid]))
+            else:
+                owners[rid] = base
+        if item in CONTEXT_PATH_FILES:
+            for p in sorted(set(REPO_PATH.findall(text))):
+                if not os.path.exists(os.path.join(root, *p.rstrip("/").split("/"))):
+                    errors.append("%s: 적은 저장소 경로 %s가 없음" % (rel, p))
+    return errors
+
+
 def ac_summary(num, docs):
     """작업 목록의 AC 칸: 판정 뒤 '통과 n/m'(제외가 있으면 함께), 판정 전 'm개', 대상 아니면 '—'."""
     if not needs_ac(num, docs) or "02_plan" not in docs:
@@ -315,7 +413,7 @@ def render(tasks):
 def main():
     check_only = "--check" in sys.argv[1:]
     tasks = collect()
-    errors = check(tasks)
+    errors = check(tasks) + check_context()
     content = render(tasks)
     current = read(INDEX) if os.path.exists(INDEX) else None
 

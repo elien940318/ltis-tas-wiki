@@ -17,7 +17,7 @@
 
 | 폴더 | 용도 |
 |---|---|
-| `01_planning/` | 기능, 화면, 아키텍처, 데이터, API, IaC, 연동, 비기능, 보안, 테스트 기획 (현재 기준 설계) |
+| `01_planning/` | 기능, 화면, 아키텍처, 데이터, API, IaC, 연동, 비기능, 보안, 테스트 기획 (현재 기준 설계). `00_context/`는 컨텍스트 팩(공통 규칙 C1~C8, R-060) |
 | `02_plan/<section>/` | 작업 단위 실행 계획 (범위, 가정, 완료 기준(61번부터 AC ID), 체크리스트, 검증). 번호순 작업 목록은 `02_plan/README.md` |
 | `03_build/` | 작업 단위 구현 기록 (**작업이 끝난 시점** 기준. 지금 상태는 `01_planning`) |
 | `04_verify/` | 작업 단위 검증 근거, AC 판정(61번부터), 회귀 범위, 남은 위험 |
@@ -31,7 +31,7 @@
 ### 문서의 성격: 현재 기준과 작업 기록
 | 성격 | 문서 | 고치는 방식 |
 |---|---|---|
-| **현재 기준** (지금 시스템이 어떤가) | `01_planning/` 전체(특히 `03_architecture/runtime-architecture.md`), 요구사항 대장, `02_plan/10_test/regression_verification.md`, `04_verify/10_test/README.md`, `99_toolchain/*/README.md`, 기준 문서 `02_plan/03_architecture/00-refactoring-baseline.md`·`06-refactoring-roadmap.md` | 바뀔 때마다 고친다 |
+| **현재 기준** (지금 시스템이 어떤가) | `01_planning/` 전체(특히 `03_architecture/runtime-architecture.md`, 컨텍스트 팩 `00_context/`), 요구사항 대장, `02_plan/10_test/regression_verification.md`, `04_verify/10_test/README.md`, `99_toolchain/*/README.md`, 기준 문서 `02_plan/03_architecture/00-refactoring-baseline.md`·`06-refactoring-roadmap.md` | 바뀔 때마다 고친다 |
 | **작업 기록** (그 작업에서 왜·무엇을·어떻게 했나) | `02_plan`·`03_build`·`04_verify`의 `NN-<topic>.md` | 작업이 끝나면 본문을 고치지 않는다. 뒤 작업이 결과를 바꾸면 헤더에 `이후 변경` 행만 추가한다 |
 
 작업 기록의 `03_build`는 **작업이 끝난 시점의 상태**다. 지금 상태를 알려면 `01_planning`을 보고, 작업 기록은 `이후 변경` 행을 따라가며 읽는다.
@@ -108,7 +108,7 @@
 
 ### 작업 목록과 규칙 검사
 - `02_plan/README.md`는 `99_toolchain/tasks/build_index.py`가 만드는 번호순 작업 목록이다. 직접 고치지 않는다. `AC` 열은 61번부터 `통과 n/m`(판정 뒤) 또는 `m개`(판정 전)를 보인다.
-- 작업 문서를 만들거나 헤더를 고치면 목록을 다시 만들고, 커밋 전에 `--check`로 규칙(번호 중복, 섹션·이름 일치, 헤더 행, 완료 작업의 짝 문서, 이후 변경 일치, 61번부터의 AC 표·판정, 목록이 최신인지)을 검사한다. 명령은 `99_toolchain/tasks/README.md`.
+- 작업 문서를 만들거나 헤더를 고치면 목록을 다시 만들고, 커밋 전에 `--check`로 규칙(번호 중복, 섹션·이름 일치, 헤더 행, 완료 작업의 짝 문서, 이후 변경 일치, 61번부터의 AC 표·판정, 컨텍스트 팩, 목록이 최신인지)을 검사한다. 명령은 `99_toolchain/tasks/README.md`.
 
 ## 요구사항
 - 모든 요구사항은 **`01_planning/01_feature/requirements.md`**(요구사항 대장)에 `R-NNN`으로 등록한다. 진행·예정, 완료, 보류·폐기와 변경 이력이 한 문서에 있다. 끝난 요구사항도 지우지 않는다.
@@ -128,5 +128,6 @@
 - 앱 컨테이너는 다시 시작할 때마다 `mvn clean package`로 새로 빌드한다(지운 클래스가 남지 않도록, 2026-11-23).
 - **sdd 문서 체계**(R-047, 2026-11-24): 위 "문서 체계" 절. 작업 기록은 끝난 뒤 고치지 않고 `이후 변경` 행으로 잇는다. 작업 목록 `02_plan/README.md`와 규칙 검사 `99_toolchain/tasks/`(커밋 전 `--check`). 대시보드 갱신 이력도 같은 이유로 작업 기록(`04_verify/06_iac/12-…`)이 아니라 `99_toolchain/dashboard/README.md`에 적는다.
 - **수용조건(AC) ID**(R-059, 2026-12-01): 61번 작업부터 02_plan 완료 기준의 AC마다 `R-NNN-ACn`, 04_verify에 AC별 판정. 위 "수용조건(AC) ID" 절, `--check`가 검사한다.
+- **컨텍스트 팩**(R-060, 2026-12-01): 공통 규칙은 `01_planning/00_context/`에 항목(C2 코드·C3 공통모듈·C4 응답·오류·C5 데이터·C6 보안·C7 레퍼런스 구현·C8 액터·경계)별로 ID(`C2-01` 등)를 붙여 둔다. CLAUDE.md "꼭 지킬 것"은 `@` 줄로 가져오기만 한다. 규칙을 바꾸면 그 파일과 README 변경 이력을 고친다. `--check`가 ID·가져오기·C3·C7 경로를 검사한다.
 - **서브에이전트**(R-046, 2026-11-24): 조사 `sdd-researcher`, 규칙 리뷰 `sdd-reviewer`, 검증 실행 `sdd-verifier`(`.claude/agents/`). 보고만 하고, 위임 기준은 SKILL.md "Delegation Points".
 - **다음 작업**: 5단계 5-3 Flyway(R-039).

@@ -202,5 +202,126 @@ class AcTest(unittest.TestCase):
         self.assertEqual(rows["62"].split("|")[6].strip(), "2개")
 
 
+CTX_ROWS = {
+    "C1": "| C1 | 아키텍처: `../03_architecture/runtime-architecture.md` | 사람 작성 | 승인 | 아니오 |",
+    "C2": "| C2 | [C2-code.md](C2-code.md) | 사람 작성 | 승인 | 예 |",
+    "C3": "| C3 | [C3-mod.md](C3-mod.md) | AI 추출 | 승인 | 예 |",
+    "C4": "| C4 | 없음(시험) | 사람 작성 | 승인 | 아니오 |",
+    "C5": "| C5 | 없음(시험) | 사람 작성 | 승인 | 아니오 |",
+    "C6": "| C6 | 없음(시험) | 사람 작성 | 승인 | 아니오 |",
+    "C7": "| C7 | [C7-ref.md](C7-ref.md) | AI 추출 | **초안** | 아니오 |",
+    "C8": "| C8 | 없음(시험) | AI 추출 | 초안 | 아니오 |",
+}
+
+
+class ContextTree:
+    """임시 저장소: CLAUDE.md + sdd/01_planning/00_context (R-060)."""
+
+    def __init__(self):
+        self.root = tempfile.mkdtemp()
+        self.dir = os.path.join(self.root, "sdd", "01_planning", "00_context")
+        os.makedirs(self.dir)
+        os.makedirs(os.path.join(self.root, "src", "main"))
+        self.write("src/main/Real.java", "class Real {}\n")
+        self.rows = dict(CTX_ROWS)
+        self.files = {
+            "C2-code.md": "# C2\n\n- **C2-01** 규칙 하나.\n- **C2-02** 규칙 둘.\n",
+            "C3-mod.md": "# C3\n\n- **C3-01** `Real`(`src/main/Real.java`): 쓴다.\n",
+            "C7-ref.md": "# C7\n\n| ID | 파일 |\n|---|---|\n| C7-01 | `src/main/Real.java` |\n",
+        }
+        self.imports = ["sdd/01_planning/00_context/C2-code.md", "sdd/01_planning/00_context/C3-mod.md"]
+
+    def write(self, rel, text):
+        path = os.path.join(self.root, *rel.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def errors(self):
+        readme = "# 컨텍스트 팩\n\n| 항목 | 위치 | 생성 주체 | 상태 | 자동 로드 |\n|---|---|---|---|---|\n"
+        readme += "\n".join(r for r in self.rows.values() if r) + "\n"
+        self.write("sdd/01_planning/00_context/README.md", readme)
+        for name in os.listdir(self.dir):
+            if name != "README.md":
+                os.remove(os.path.join(self.dir, name))
+        for name, text in self.files.items():
+            self.write("sdd/01_planning/00_context/" + name, text)
+        claude = "# CLAUDE.md\n\n```\n@not/imported/in-fence.md\n```\n\n" + "\n\n".join("@" + p for p in self.imports) + "\n"
+        self.write("CLAUDE.md", claude)
+        return bi.check_context(self.root)
+
+    def close(self):
+        shutil.rmtree(self.root)
+
+
+class ContextTest(unittest.TestCase):
+    def setUp(self):
+        self.t = ContextTree()
+
+    def tearDown(self):
+        self.t.close()
+
+    def assertViolation(self, fragment):
+        errors = self.t.errors()
+        self.assertTrue(any(fragment in e for e in errors), "'%s' 위반이 없음: %s" % (fragment, errors))
+
+    def test_valid_pack(self):
+        self.assertEqual(self.t.errors(), [])
+
+    # R-060-AC3
+    def test_ac3_bad_rule_id(self):
+        self.t.files["C2-code.md"] += "- **C2-1** 형식 틀림.\n"
+        self.assertViolation("규칙 ID 형식이 틀림 'C2-1'")
+
+    def test_ac3_rule_id_other_item(self):
+        self.t.files["C2-code.md"] += "- **C3-09** 다른 항목.\n"
+        self.assertViolation("규칙 ID C3-09가 파일 항목 C2와 다름")
+
+    def test_ac3_duplicate_rule_id(self):
+        self.t.files["C2-code.md"] += "- **C2-01** 다시.\n"
+        self.assertViolation("규칙 ID C2-01를 두 번 정의함")
+
+    def test_ac3_table_rule_id_in_c7(self):
+        self.t.files["C7-ref.md"] += "| C7-01 | `src/main/Real.java` |\n"
+        self.assertViolation("규칙 ID C7-01를 두 번 정의함")
+
+    # R-060-AC4
+    def test_ac4_missing_import_target(self):
+        self.t.imports.append("sdd/01_planning/00_context/C9-none.md")
+        self.assertViolation("가져오는 파일 sdd/01_planning/00_context/C9-none.md가 없음")
+
+    def test_ac4_import_in_code_fence_ignored(self):
+        self.assertFalse(any("in-fence" in e for e in self.t.errors()))
+
+    def test_ac4_autoload_not_imported(self):
+        self.t.imports.remove("sdd/01_planning/00_context/C3-mod.md")
+        self.assertViolation("자동 로드 '예'인데 CLAUDE.md가 가져오지 않음")
+
+    def test_ac4_not_autoload_but_imported(self):
+        self.t.imports.append("sdd/01_planning/00_context/C7-ref.md")
+        self.assertViolation("자동 로드 '아니오'인데 CLAUDE.md가 가져옴")
+
+    def test_ac4_index_row_missing(self):
+        self.t.rows["C5"] = None
+        self.assertViolation("C5 행이 없음")
+
+    def test_ac4_file_not_in_index(self):
+        self.t.files["C4-extra.md"] = "# C4\n\n- **C4-01** 색인에 없음.\n"
+        self.assertViolation("C4-extra.md: 색인의 C4 행 위치에 이 파일이 없음")
+
+    def test_ac4_contract_path_missing(self):
+        self.t.files["C3-mod.md"] += "- **C3-02** `Gone`(`src/main/Gone.java`): 옮겨짐.\n"
+        self.assertViolation("적은 저장소 경로 src/main/Gone.java가 없음")
+
+    def test_ac4_reference_path_missing(self):
+        self.t.files["C7-ref.md"] += "| C7-02 | `frontend/src/none.tsx` |\n"
+        self.assertViolation("적은 저장소 경로 frontend/src/none.tsx가 없음")
+
+    def test_ac4_bad_status_and_autoload(self):
+        self.t.rows["C8"] = "| C8 | 없음(시험) | AI 추출 | 검토 중 | 모름 |"
+        self.assertViolation("C8 상태 '검토 중'")
+        self.assertViolation("C8 자동 로드 '모름'")
+
+
 if __name__ == "__main__":
     unittest.main()

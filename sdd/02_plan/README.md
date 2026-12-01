@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **62**
+- 다음 작업 번호: **63**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 - AC는 61번부터의 수용조건 판정이다(R-059). `통과 n/m`은 04_verify "AC 판정" 기준, `m개`는 판정 전이다.
@@ -34,8 +34,8 @@
 | 22 | 09_security | CSRF 보호 | R-026 | 완료 | — | 24, 34, 45, 47, 48 | [계획](09_security/22-csrf.md) · [구현](../03_build/09_security/22-csrf.md) · [검증](../04_verify/09_security/22-csrf.md) |
 | 23 | 09_security | 공간 권한의 서버 검사 | R-043 | 완료 | — | 24, 27, 29, 34, 35, 36, 38, 39, 45, 47, 48 | [계획](09_security/23-space-permission.md) · [구현](../03_build/09_security/23-space-permission.md) · [검증](../04_verify/09_security/23-space-permission.md) |
 | 24 | 03_architecture | Spring Boot 2.7.18 전환 (5단계) | R-015, R-030, R-039, R-020, R-044 | 완료 | — | 27, 29, 45, 48, 49, 51 | [계획](03_architecture/24-spring-boot.md) · [구현](../03_build/03_architecture/24-spring-boot.md) · [검증](../04_verify/03_architecture/24-spring-boot.md) |
-| 25 | 06_iac | 서브에이전트 도입 (조사·리뷰·검증 위임) | R-046 | 완료 | — | 61 | [계획](06_iac/25-subagents.md) · [구현](../03_build/06_iac/25-subagents.md) · [검증](../04_verify/06_iac/25-subagents.md) |
-| 26 | 03_architecture | sdd 문서 체계 정리 (문서 성격, 번호·섹션 규칙, 이후 변경, 작업 목록) | R-047 | 완료 | — | 61 | [계획](03_architecture/26-sdd-doc-rules.md) · [구현](../03_build/03_architecture/26-sdd-doc-rules.md) · [검증](../04_verify/03_architecture/26-sdd-doc-rules.md) |
+| 25 | 06_iac | 서브에이전트 도입 (조사·리뷰·검증 위임) | R-046 | 완료 | — | 61, 62 | [계획](06_iac/25-subagents.md) · [구현](../03_build/06_iac/25-subagents.md) · [검증](../04_verify/06_iac/25-subagents.md) |
+| 26 | 03_architecture | sdd 문서 체계 정리 (문서 성격, 번호·섹션 규칙, 이후 변경, 작업 목록) | R-047 | 완료 | — | 61, 62 | [계획](03_architecture/26-sdd-doc-rules.md) · [구현](../03_build/03_architecture/26-sdd-doc-rules.md) · [검증](../04_verify/03_architecture/26-sdd-doc-rules.md) |
 | 27 | 09_security | 비밀번호 BCrypt 전환과 자체 계정 정리 (6단계) | R-018, R-034 | 완료 | — | 40, 41, 45 | [계획](09_security/27-bcrypt-account.md) · [구현](../03_build/09_security/27-bcrypt-account.md) · [검증](../04_verify/09_security/27-bcrypt-account.md) |
 | 28 | 06_iac | UI 개발용 MCP(Context7·Playwright)와 로컬 Node | R-048 | 완료 | — | — | [계획](06_iac/28-ui-dev-mcp.md) · [구현](../03_build/06_iac/28-ui-dev-mcp.md) · [검증](../04_verify/06_iac/28-ui-dev-mcp.md) |
 | 29 | 03_architecture | React 프런트엔드 기반 (7단계) | R-019 | 완료 | — | 34, 35, 39, 40, 41, 46, 49 | [계획](03_architecture/29-react-foundation.md) · [구현](../03_build/03_architecture/29-react-foundation.md) · [검증](../04_verify/03_architecture/29-react-foundation.md) |
@@ -71,3 +71,4 @@
 | 59 | 02_screen | 다이어그램 크게 보기 | R-057 | 완료 | — | — | [계획](02_screen/59-diagram-zoom.md) · [구현](../03_build/02_screen/59-diagram-zoom.md) · [검증](../04_verify/02_screen/59-diagram-zoom.md) |
 | 60 | 02_screen | 로그인 화면 안내 자리 고정 | R-058 | 완료 | — | — | [계획](02_screen/60-login-message-slot.md) · [구현](../03_build/02_screen/60-login-message-slot.md) · [검증](../04_verify/02_screen/60-login-message-slot.md) |
 | 61 | 03_architecture | 수용조건(AC) ID와 AC별 판정 | R-059 | 완료 | 통과 7/7 | — | [계획](03_architecture/61-acceptance-criteria-ids.md) · [구현](../03_build/03_architecture/61-acceptance-criteria-ids.md) · [검증](../04_verify/03_architecture/61-acceptance-criteria-ids.md) |
+| 62 | 03_architecture | 컨텍스트 팩 (C1~C8 항목별 규칙 파일과 ID) | R-060 | 완료 | 통과 7/7 | — | [계획](03_architecture/62-context-pack.md) · [구현](../03_build/03_architecture/62-context-pack.md) · [검증](../04_verify/03_architecture/62-context-pack.md) |

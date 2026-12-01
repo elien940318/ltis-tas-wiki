@@ -6,7 +6,7 @@
 | 로드맵 | 단계 밖(문서). 사용자 결정(2026-11-24): R-046보다 먼저 |
 | 상태 | 완료 (2026-11-24) |
 | 작성일 | 2026-11-24 |
-| 이후 변경 | `61-acceptance-criteria-ids`(AC ID 규칙, `build_index.py` AC 검사·작업 목록 AC 열) |
+| 이후 변경 | `61-acceptance-criteria-ids`(AC ID 규칙, `build_index.py` AC 검사·작업 목록 AC 열), `62-context-pack`(`build_index.py` 컨텍스트 팩 검사) |
 | 구현 기록 | `03_build/03_architecture/26-sdd-doc-rules.md` |
 | 검증 기록 | `04_verify/03_architecture/26-sdd-doc-rules.md` |
 
