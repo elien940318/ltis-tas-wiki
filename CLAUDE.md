@@ -17,6 +17,7 @@
 - 개발 작업은 `.claude/skills/sdd/SKILL.md` 순서를 따른다: 기획 확인(`sdd/01_planning`) → 계획(`sdd/02_plan/<section>/NN-<topic>.md`) → 구현 → 구현 기록(`sdd/03_build`) → 검증 기록(`sdd/04_verify`) → 커밋·푸시.
 - 같은 작업은 02_plan, 03_build, 04_verify에서 같은 섹션, 같은 파일 이름을 쓴다. **번호는 섹션과 상관없는 sdd 전체 일련번호**이고 다음 번호는 작업 목록 `sdd/02_plan/README.md` 맨 위에 있다. 섹션은 작업이 주로 바꾸는 대상 하나로 고른다. 규칙은 `sdd/README.md` "문서 체계"(R-047).
 - **작업 기록(`NN-<topic>.md`)은 작업이 끝난 시점의 기록이다. 끝난 뒤 본문을 고치지 않는다.** 지금 상태는 `01_planning`에 둔다. 뒤 작업이 앞 작업의 결과를 바꾸면 앞 작업의 02_plan·03_build 헤더에 `| 이후 변경 | NN-topic(무엇) |` 행을 추가한다.
+- **완료 기준은 수용조건(AC)마다 ID를 붙이고 AC별로 판정한다(R-059, 61번 작업부터).** 02_plan `## 완료 기준`에 `| AC | 수용조건 | 확인 방법 |` 표(`R-NNN-ACn`, 요구사항 안에서 일련번호, 다시 쓰지 않음)를 두고, 04_verify `## AC 판정`에 AC마다 판정(`통과`·`실패`·`미구현`·`제외`)과 증거를 적는다. 완료 작업에 실패·미구현이 없어야 한다. 규칙은 `sdd/README.md` "수용조건(AC) ID", 검사는 `build_index.py --check`.
 - 작업 문서를 만들거나 헤더를 고치면 `sdd/99_toolchain/tasks/build_index.py`로 작업 목록을 다시 만들고, 커밋 전에 `--check`를 통과시킨다(명령은 그 폴더의 README).
 - **서브에이전트(R-046)**: 영향 범위 조사는 `sdd-researcher`, 구현 뒤 규칙 리뷰는 `sdd-reviewer`, 검증 실행은 `sdd-verifier`에 맡길 수 있다(`.claude/agents/`). 세 에이전트는 보고만 하고, 계획·구현·sdd 기록·커밋은 메인 세션이 한다. 검증은 개발 DB가 하나라 한 번에 하나만 돌리고, 04_verify에는 에이전트가 보고한 판정 줄 원문만 증거로 쓴다. 위임 기준은 SKILL.md "Delegation Points".
 - `docs/` 폴더를 만들지 않는다. 문서는 모두 `sdd/`에 둔다.

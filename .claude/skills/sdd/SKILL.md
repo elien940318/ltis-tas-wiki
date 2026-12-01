@@ -72,6 +72,7 @@ Do not use this skill for:
   - scope
   - assumptions
   - acceptance criteria
+    - In this repo (task 61 onward, R-059): a table `| AC | 수용조건 | 확인 방법 |` as the first table under `## 완료 기준`, one row per criterion with ID `R-NNN-ACn` (numbered within the requirement, never reused; a later task on the same requirement continues the numbering). Write each AC so it can be judged (input/action → expected result; normal, boundary, and failure cases as separate rows) and name a re-runnable check (regression ID, unit test, `99_toolchain` script). Rules: `sdd/README.md` "수용조건(AC) ID".
   - execution checklist
   - current notes
   - validation
@@ -127,6 +128,7 @@ Do not use this skill for:
   - `04_verify/02_screen` for screen verification summaries
   - `04_verify/03_architecture`, `06_iac`, `10_test` for current retained checks and residual risk
 - Never claim completion without command-level validation evidence.
+- In this repo (task 61 onward, R-059): add `## AC 판정` with a table `| AC | 판정 | 증거 |` covering every AC of the 02_plan exactly once. Verdict is one of `통과`·`실패`·`미구현`·`제외`; evidence is a verbatim verdict line or a result-table ID in the same doc; `제외` needs the reason and who decided. A task whose status is 완료 must have no `실패`/`미구현`. `build_index.py --check` enforces this.
 - For staged DEV -> PROD rollout, verification must use the same retained full-layer validation surface in both environments.
   - Run the full-layer validation in DEV after deployment and treat it as a hard gate before PROD promotion.
   - After PROD deployment, rerun the same retained validation surface in PROD.
@@ -167,7 +169,7 @@ This repo defines three read/report-only subagents in `.claude/agents/`. They re
 | Verification run (B1, B4, B2, B3, F scenarios, `99_toolchain`) | `sdd-verifier` | after review. **One at a time**: there is a single dev DB and port, and some tools mutate the DB |
 | 03_build, 04_verify, ledger, task index, commit, push | main | always |
 
-- Subagents start cold. Always pass: R-NNN, the task doc path, the target symbols or diff range, and (for the verifier) the regression IDs and baseline numbers.
+- Subagents start cold. Always pass: R-NNN, the task doc path, the target symbols or diff range, and (for the verifier) the regression IDs, baseline numbers, and the AC list with each AC's check method (task 61 onward).
 - Use as evidence in `04_verify` only the verbatim verdict lines a subagent reports (e.g. `Tests run: 33, Failures: 0, ...`). A report that says "passed" without them is not evidence; re-run in main.
 - Do not delegate tiny tasks (a one-line doc fix, a ledger update). The researcher and reviewer pay off on multi-file code changes; the verifier pays off whenever the run produces long logs.
 - Do not run implementation in parallel subagents: one working tree, one dev environment, and the 02/03/04 records must stay consistent.
@@ -199,6 +201,7 @@ By the end of an implementation task, the expected trail is:
 - plan file updated,
 - build summary written,
 - verification summary written, including selected regression scope and residual risk,
+- in this repo (task 61 onward), every AC `R-NNN-ACn` in the plan judged in 04_verify `## AC 판정`, none left `실패`/`미구현` when the task is 완료,
 - operate status updated if rollout occurred,
 - in this repo, task index regenerated and `sdd/99_toolchain/tasks/build_index.py --check` passing,
 - coherent git commit created and pushed,

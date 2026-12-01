@@ -7,6 +7,7 @@
 | 계획 | `02_plan/06_iac/25-subagents.md` |
 | 검증 | `04_verify/06_iac/25-subagents.md` |
 | 날짜 | 2026-11-24 |
+| 이후 변경 | `61-acceptance-criteria-ids`(리뷰 에이전트 AC 내용 점검, 검증 에이전트 AC별 보고) |
 
 ## 결과 요약
 SDD 흐름 중 결과만 필요한 세 단계를 맡는 서브에이전트를 `.claude/agents/`에 정의하고, SKILL.md와 CLAUDE.md에 언제 누구에게 맡기는지(위임 지점)를 적었다. 세 에이전트는 보고만 하고, 계획·구현·sdd 기록·커밋은 메인 세션이 한다. 앱 코드는 바꾸지 않았다.

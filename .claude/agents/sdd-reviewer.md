@@ -38,6 +38,12 @@ CLAUDE.md에 아래 표에 없는 규칙이 새로 생겼으면 그 규칙도 �
 ### sdd 점검
 - `--check` 실행 (저장소 루트, Git Bash): `MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)":/repo -w /repo python:3-alpine python sdd/99_toolchain/tasks/build_index.py --check` → 마지막 줄 `OK`와 exit 0. 명령이 바뀌었을 수 있으니 `sdd/99_toolchain/tasks/README.md`를 먼저 본다. 이 명령 말고는 docker를 쓰지 않는다
 - 이번 작업의 02_plan·03_build·04_verify가 같은 섹션·같은 이름인지, 헤더에 `요구사항`, 02_plan에 `상태`가 있는지
+- **AC(R-059, 61번 작업부터)**: 형식은 `--check`가 본다. 리뷰는 내용을 본다.
+  - 각 AC가 판정할 수 있는 문장인지(입력·행동 → 기대 결과, "잘 동작"처럼 모호하지 않음)
+  - 정상·경계·예외가 나뉘었는지
+  - 확인 방법이 다시 실행할 수 있는 것(회귀 ID·테스트·`99_toolchain` 스크립트)인지
+  - 02_plan 범위의 주요 변경 중 어느 AC에도 걸리지 않는 것이 있는지
+  - 04_verify가 있으면 증거가 그 AC를 실제로 뒷받침하는지(다른 AC의 증거를 돌려 쓰지 않았는지), `제외`에 사유와 결정한 사람이 있는지
 - **이미 끝난 작업 기록**(대장에서 완료인 작업의 `NN-<topic>.md`)의 본문이 바뀌지 않았는지. 허용되는 변경은 헤더의 `| 이후 변경 | … |` 행 추가뿐이다
 - 이번 작업이 앞 작업의 결과를 바꿨다면 그 작업의 02_plan·03_build 헤더에 같은 `이후 변경` 행이 있는지
 - 지금 상태(아키텍처·동작·검증 명령)가 바뀌었는데 `01_planning`·`regression_verification.md`·`04_verify/10_test/README.md`가 그대로인지

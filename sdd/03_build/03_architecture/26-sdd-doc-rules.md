@@ -6,6 +6,7 @@
 | 계획 | `02_plan/03_architecture/26-sdd-doc-rules.md` |
 | 검증 | `04_verify/03_architecture/26-sdd-doc-rules.md` |
 | 날짜 | 2026-11-24 |
+| 이후 변경 | `61-acceptance-criteria-ids`(AC ID 규칙, `build_index.py` AC 검사·작업 목록 AC 열) |
 
 ## 결과 요약
 폴더 구조와 파일 위치는 그대로 두고(A안), 문서 성격·번호·섹션·헤더 규칙을 `sdd/README.md`에 적었다. 기존 작업 기록에 뒤 작업으로 가는 연결(`이후 변경`)을 채우고, 번호순 작업 목록과 규칙 검사 스크립트를 더했다. 앱 코드는 바꾸지 않았다.

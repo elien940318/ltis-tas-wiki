@@ -7,6 +7,7 @@
 | 상태 | 완료 (2026-11-24) |
 | 선행 작업 | `26-sdd-doc-rules`(R-047: 리뷰·조사 에이전트가 이 문서 체계를 기준으로 삼는다) |
 | 작성일 | 2026-11-24 |
+| 이후 변경 | `61-acceptance-criteria-ids`(리뷰 에이전트 AC 내용 점검, 검증 에이전트 AC별 보고) |
 | 구현 기록 | `03_build/06_iac/25-subagents.md` |
 | 검증 기록 | `04_verify/06_iac/25-subagents.md` |
 
