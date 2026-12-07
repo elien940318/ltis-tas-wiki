@@ -1515,6 +1515,80 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       console.log('     창 열림');
       await page.keyboard.press('Escape');
     });
+    // 63 (2026-12-07, R-061): 분할 보기에서 미리보기가 편집기 커서를 따라감. 문서는 "## 1"~"## 30" 제목 아래 다이어그램이 하나씩 있다
+    const pvSel = '[aria-label="미리보기 영역"]';
+    // 편집기에서 그 제목 줄을 화면에 보이게 하고(CodeMirror는 보이는 줄만 그린다) 줄 끝을 누른다
+    const clickLine = async (text) => {
+      const at = await page.evaluate(async (t) => {
+        const scroller = document.querySelector('[data-pane="editor"] .cm-scroller');
+        scroller.scrollTop = 0;
+        for (let i = 0; i < 400; i++) {
+          await new Promise((r) => requestAnimationFrame(() => r()));
+          const line = Array.from(scroller.querySelectorAll('.cm-line')).find((l) => l.textContent === t);
+          if (line) {
+            line.scrollIntoView({ block: 'center' });
+            await new Promise((r) => setTimeout(r, 200));
+            const r = line.getBoundingClientRect();
+            return { x: Math.round(r.left + Math.min(r.width - 2, 120)), y: Math.round(r.top + r.height / 2) };
+          }
+          scroller.scrollTop += scroller.clientHeight * 0.8;
+        }
+        return null;
+      }, text);
+      if (!at) throw new Error('편집기에서 줄을 찾지 못함: ' + text);
+      await page.mouse.click(at.x, at.y);
+      await page.waitForTimeout(1500); // 부드러운 스크롤이 끝날 때까지
+      return at;
+    };
+    // 미리보기 칸 안에서 그 제목의 위치(칸 위에서 잰 px)와 편집기 칸 안의 커서 줄 위치
+    const where = (text) => page.evaluate(([sel, t]) => {
+      const pv = document.querySelector(sel);
+      const h = Array.from(pv.querySelectorAll('h2')).find((e) => e.textContent.trim() === t.replace(/^## /, ''));
+      const line = Array.from(document.querySelectorAll('[data-pane="editor"] .cm-line')).find((l) => l.textContent === t);
+      const sc = document.querySelector('[data-pane="editor"] .cm-scroller');
+      return {
+        scrollTop: Math.round(pv.scrollTop), max: pv.scrollHeight - pv.clientHeight, height: pv.clientHeight,
+        heading: h ? Math.round(h.getBoundingClientRect().top - pv.getBoundingClientRect().top) : null,
+        cursor: line ? Math.round(line.getBoundingClientRect().top - sc.getBoundingClientRect().top) : null,
+      };
+    }, [pvSel, text]);
+    const followed = (w) => w.heading !== null && w.heading >= 0 && w.heading <= w.height && Math.abs(w.heading - w.cursor) <= 80;
+    await step('따라가기: 분할 보기에서 뒤쪽 제목 줄(## 25)을 누르면 미리보기가 그 제목을 커서와 같은 높이에 보여 줌', async () => {
+      await page.goto(B + '/app/wikis/' + wiki + '/edit');
+      await page.locator('[aria-label="보기 방식"]').waitFor();
+      await pick('분할 보기');
+      await page.locator(pvSel + ' .mermaid-diagram svg').first().waitFor({ timeout: 30000 });
+      await page.waitForTimeout(3000); // 다이어그램 30개가 다 그려질 때까지
+      await clickLine('## 25');
+      const w = await where('## 25');
+      console.log('     미리보기 스크롤 ' + w.scrollTop + '/' + w.max + ', 제목 위치 ' + w.heading + '(칸 높이 ' + w.height + '), 편집기 커서 줄 위치 ' + w.cursor);
+      if (w.scrollTop < w.max * 0.5 || !followed(w)) throw new Error('미리보기가 따라가지 않음');
+    });
+    await step('따라가기: 앞쪽 제목 줄(## 3)을 누르면 미리보기도 앞쪽으로 돌아감', async () => {
+      await clickLine('## 3');
+      const w = await where('## 3');
+      console.log('     미리보기 스크롤 ' + w.scrollTop + '/' + w.max + ', 제목 위치 ' + w.heading + ', 편집기 커서 줄 위치 ' + w.cursor);
+      if (w.scrollTop > w.max * 0.3 || !followed(w)) throw new Error('미리보기가 앞쪽으로 돌아가지 않음');
+    });
+    await step('따라가기: 미리보기를 직접 스크롤하면 멈추고(창 크기가 바뀌어도 되돌리지 않음), 편집기 줄을 누르면 다시 따라감', async () => {
+      const pv = await page.locator(pvSel).boundingBox();
+      await page.mouse.move(pv.x + pv.width / 2, pv.y + pv.height / 2);
+      await page.mouse.wheel(0, 3000);
+      await page.waitForTimeout(800);
+      const scrolled = (await where('## 3')).scrollTop;
+      // 창 너비를 바꾸면 미리보기 내용 크기가 바뀐다(따라가는 중이면 커서 쪽으로 되돌린다)
+      await page.setViewportSize({ width: 1360, height: 720 });
+      await page.waitForTimeout(1500);
+      const after = (await where('## 3')).scrollTop;
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.waitForTimeout(1000);
+      console.log('     직접 스크롤 ' + scrolled + ', 창 크기 바꾼 뒤 ' + after);
+      if (scrolled < 1500 || after < scrolled * 0.7) throw new Error('직접 스크롤했는데 따라가기가 되돌림');
+      await clickLine('## 3');
+      const w = await where('## 3');
+      console.log('     다시 누른 뒤 미리보기 스크롤 ' + w.scrollTop + ', 제목 위치 ' + w.heading + ', 편집기 커서 줄 위치 ' + w.cursor);
+      if (!followed(w)) throw new Error('다시 따라가지 않음');
+    });
   }
 
   if (phase === 'loginlayout') {

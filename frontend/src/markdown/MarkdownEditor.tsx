@@ -22,6 +22,7 @@ import {
 // 마크다운 원문 편집기 (R-016, 31). CodeMirror 6 + Mantine 툴바. 원문을 그대로 다룬다(원문 보존).
 // 코드 블록 언어 강조는 @codemirror/language-data가 그 언어를 처음 만날 때 불러온다.
 // 첨부(32): 툴바 "첨부", 파일 끌어 놓기, 이미지 붙여 넣기 → onFiles가 올리고 돌려준 문법을 그 자리에 넣는다.
+// 63: onCursor로 커서 줄과 칸 안의 높이를 알린다(분할 보기의 미리보기 따라가기).
 
 interface Props {
   value: string;
@@ -29,13 +30,28 @@ interface Props {
   height?: string;
   /** 파일을 올리고 본문에 넣을 글자를 돌려준다(32). 없으면 첨부 기능을 숨긴다 */
   onFiles?: (files: File[]) => Promise<string>;
+  /**
+   * 편집기에 포커스가 있을 때 커서가 움직이거나 내용이 바뀌면 부른다(63, 미리보기 따라가기).
+   * line은 커서 줄(0부터), ratio는 편집기 보이는 칸에서 커서의 세로 위치(0~1)
+   */
+  onCursor?: (cursor: EditorCursor) => void;
 }
 
-export function MarkdownEditor({ value, onChange, height = '60vh', onFiles }: Props) {
+export interface EditorCursor {
+  line: number;
+  ratio: number;
+}
+
+// 여러 번 바뀌어도 한 프레임에 한 번만 잰다(requestMeasure는 같은 key의 요청을 바꿔 넣는다)
+const CURSOR_MEASURE = {};
+
+export function MarkdownEditor({ value, onChange, height = '60vh', onFiles, onCursor }: Props) {
   const ref = useRef<ReactCodeMirrorRef>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const onFilesRef = useRef(onFiles);
   onFilesRef.current = onFiles;
+  const onCursorRef = useRef(onCursor);
+  onCursorRef.current = onCursor;
 
   const apply = (view: EditorView, edit: Edit) => {
     view.dispatch({
@@ -68,12 +84,39 @@ export function MarkdownEditor({ value, onChange, height = '60vh', onFiles }: Pr
   const insertFilesRef = useRef(insertFiles);
   insertFilesRef.current = insertFiles;
 
+  /** 커서 줄과 칸 안의 높이를 onCursor로 알린다(63). 화면 위치는 업데이트 중에 읽을 수 없어 requestMeasure로 읽는다 */
+  const reportCursor = (view: EditorView) => {
+    if (!onCursorRef.current) return;
+    view.requestMeasure({
+      key: CURSOR_MEASURE,
+      read: (v) => {
+        const head = v.state.selection.main.head;
+        const line = v.state.doc.lineAt(head).number - 1;
+        let ratio = 0.3;
+        try {
+          const coords = v.coordsAtPos(head);
+          const box = v.scrollDOM.getBoundingClientRect();
+          if (coords && box.height > 0) ratio = Math.min(1, Math.max(0, (coords.top - box.top) / box.height));
+        } catch {
+          // 위치를 잴 수 없으면(화면 밖 등) 칸의 위쪽 1/3에 맞춘다
+        }
+        return { line, ratio };
+      },
+      write: (cursor) => onCursorRef.current?.(cursor),
+    });
+  };
+
   const extensions = useMemo(
     () => [
       markdown({ base: markdownLanguage, codeLanguages: languages }),
       EditorView.lineWrapping,
       // 입력 영역(contenteditable)의 이름. 화면 낭독기와 브라우저 확인 도구가 이것으로 찾는다
       EditorView.contentAttributes.of({ 'aria-label': '본문(마크다운)' }),
+      // 63: 커서 위치를 알린다. 커서가 그대로인 줄을 다시 눌러도(미리보기를 직접 스크롤한 뒤) 알린다
+      EditorView.updateListener.of((update) => {
+        if (!update.view.hasFocus) return;
+        if (update.selectionSet || update.docChanged || update.focusChanged) reportCursor(update.view);
+      }),
       EditorView.domEventHandlers({
         drop(event, view) {
           const files = Array.from(event.dataTransfer?.files ?? []);
@@ -82,6 +125,10 @@ export function MarkdownEditor({ value, onChange, height = '60vh', onFiles }: Pr
           const pos = view.posAtCoords({ x: event.clientX, y: event.clientY }) ?? undefined;
           void insertFilesRef.current(files, pos);
           return true;
+        },
+        mouseup(_event, view) {
+          reportCursor(view);
+          return false;
         },
         paste(event) {
           const files = Array.from(event.clipboardData?.files ?? []);

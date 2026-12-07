@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **61**
+- 다음 작업 번호: **64**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -66,6 +66,7 @@
 | 55 | 10_test | 시험 데이터의 다양한 경우 | R-053, R-054 | 완료 | — | [계획](10_test/55-varied-test-cases.md) · [구현](../03_build/10_test/55-varied-test-cases.md) · [검증](../04_verify/10_test/55-varied-test-cases.md) |
 | 56 | 02_screen | 목록 화면 페이지 나눔과 한 번에 볼 개수 선택 | R-055 | 완료 | 57 | [계획](02_screen/56-list-paging.md) · [구현](../03_build/02_screen/56-list-paging.md) · [검증](../04_verify/02_screen/56-list-paging.md) |
 | 57 | 02_screen | 한 번에 볼 개수: 처음 20건, 마지막으로 고른 값 하나를 모든 목록에 | R-055 | 완료 | — | [계획](02_screen/57-page-size-global.md) · [구현](../03_build/02_screen/57-page-size-global.md) · [검증](../04_verify/02_screen/57-page-size-global.md) |
-| 58 | 02_screen | 위키 편집기 보기 방식과 미리보기 높이 | R-056 | 완료 | — | [계획](02_screen/58-editor-view-modes.md) · [구현](../03_build/02_screen/58-editor-view-modes.md) · [검증](../04_verify/02_screen/58-editor-view-modes.md) |
+| 58 | 02_screen | 위키 편집기 보기 방식과 미리보기 높이 | R-056 | 완료 | 63 | [계획](02_screen/58-editor-view-modes.md) · [구현](../03_build/02_screen/58-editor-view-modes.md) · [검증](../04_verify/02_screen/58-editor-view-modes.md) |
 | 59 | 02_screen | 다이어그램 크게 보기 | R-057 | 완료 | — | [계획](02_screen/59-diagram-zoom.md) · [구현](../03_build/02_screen/59-diagram-zoom.md) · [검증](../04_verify/02_screen/59-diagram-zoom.md) |
 | 60 | 02_screen | 로그인 화면 안내 자리 고정 | R-058 | 완료 | — | [계획](02_screen/60-login-message-slot.md) · [구현](../03_build/02_screen/60-login-message-slot.md) · [검증](../04_verify/02_screen/60-login-message-slot.md) |
+| 63 | 02_screen | 분할 보기에서 미리보기가 편집 위치를 따라감 | R-061 | 완료 | — | [계획](02_screen/63-editor-preview-follow.md) · [구현](../03_build/02_screen/63-editor-preview-follow.md) · [검증](../04_verify/02_screen/63-editor-preview-follow.md) |

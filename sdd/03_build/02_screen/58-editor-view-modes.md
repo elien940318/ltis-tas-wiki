@@ -6,6 +6,7 @@
 | 계획 | `02_plan/02_screen/58-editor-view-modes.md` |
 | 검증 기록 | `04_verify/02_screen/58-editor-view-modes.md` |
 | 작성일 | 2026-11-27 |
+| 이후 변경 | `63-editor-preview-follow`(분할 보기에서 미리보기가 편집기 커서를 따라 스크롤) |
 
 ## 결과 요약
 - 위키 작성·수정 화면의 미리보기는 높이가 고정이고 안에서 스크롤된다. 다이어그램이 많은 문서에서도 화면이 길어지지 않는다.

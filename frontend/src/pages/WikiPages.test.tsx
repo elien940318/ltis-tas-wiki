@@ -16,13 +16,20 @@ vi.mock('../markdown/MarkdownEditor', () => ({
     value,
     onChange,
     onFiles,
+    onCursor,
   }: {
     value: string;
     onChange: (v: string) => void;
     onFiles?: (files: File[]) => Promise<string>;
+    onCursor?: (cursor: { line: number; ratio: number }) => void;
   }) => (
     <div>
       <textarea aria-label="본문(마크다운)" value={value} onChange={(e) => onChange(e.currentTarget.value)} />
+      {onCursor && (
+        <button type="button" onClick={() => onCursor({ line: 50, ratio: 0 })}>
+          커서 이동(시험)
+        </button>
+      )}
       {onFiles && (
         <button
           type="button"
@@ -265,6 +272,44 @@ describe('위키 화면', () => {
       await screen.findByRole('radio', { name: '미리보기만' });
       expect((screen.getByRole('radio', { name: '미리보기만' }) as HTMLInputElement).checked).toBe(true);
       expect(hidden('editor')).toBe(true);
+    } finally {
+      window.matchMedia = original;
+      window.localStorage.clear();
+    }
+  });
+
+  it('수정(넓은 화면): 분할 보기에서만 미리보기가 편집기 커서를 따라 스크롤한다(63)', async () => {
+    window.localStorage.clear();
+    const original = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('min-width'),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    try {
+      const user = userEvent.setup();
+      renderAt('/wikis/7/edit');
+      await screen.findByRole('radio', { name: '분할 보기' });
+      await screen.findByText(/미리보기:/);
+      const pane = screen.getByLabelText('미리보기 영역');
+      // jsdom에는 화면 배치가 없어 내용 높이·칸 높이를 정해 준다
+      Object.defineProperty(pane, 'scrollHeight', { value: 1000 });
+      Object.defineProperty(pane, 'clientHeight', { value: 200 });
+      const scrollTo = vi.fn();
+      pane.scrollTo = scrollTo as typeof pane.scrollTo;
+
+      await user.click(screen.getByRole('button', { name: '커서 이동(시험)' }));
+      expect(scrollTo).toHaveBeenCalledWith({ top: 800, behavior: 'smooth' }); // 문서 끝 줄 → 내용 끝(칸 높이만큼 뺌)
+
+      scrollTo.mockClear();
+      await user.click(screen.getByRole('radio', { name: '편집만' }));
+      await user.click(screen.getByRole('button', { name: '커서 이동(시험)' }));
+      expect(scrollTo).not.toHaveBeenCalled(); // 편집만이면 따라가지 않는다
     } finally {
       window.matchMedia = original;
       window.localStorage.clear();

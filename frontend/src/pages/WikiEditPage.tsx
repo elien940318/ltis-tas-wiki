@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   Alert,
@@ -35,14 +35,16 @@ import {
   wikiKeys,
 } from '../api/wiki';
 import { QueryError } from '../components/QueryError';
-import { MarkdownEditor } from '../markdown/MarkdownEditor';
+import { type EditorCursor, MarkdownEditor } from '../markdown/MarkdownEditor';
 import { MarkdownView } from '../markdown/MarkdownView';
 import { attachmentMarkdown } from '../markdown/markdownCommands';
+import { followTop, previewAnchors, sourceAnchors } from '../markdown/previewFollow';
 
 // 위키 작성·수정 (R-016 8단계, 31). 원문 편집기 + 서버 렌더링 미리보기(보기 화면과 같은 결과).
 // 수정은 편집을 시작한 리비전(baseRevision)으로 저장하고, 다른 사람이 먼저 저장했으면 서버가 409를 준다.
 // 32: 첨부(올린 파일은 저장할 때 이 위키에 붙는다), 템플릿, 하위 글(?parent=), 전체 화면.
 // 58: 넓은 화면의 보기 방식(분할·편집만·미리보기만, 브라우저에 기억). 미리보기는 편집기와 같은 높이에 고정하고 안에서 스크롤한다.
+// 63: 분할 보기에서는 미리보기가 편집기 커서 쪽으로 따라간다(markdown/previewFollow.ts). 미리보기를 직접 스크롤하면 멈춘다.
 
 const TITLE_MAX = 200;
 const TAG_MAX = 20;
@@ -189,6 +191,51 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
   const showEditor = !wide || view !== 'preview';
   const showPreview = !wide || view !== 'edit';
   const preview = useRenderPreview(debounced, showPreview);
+  const split = wide && showEditor && showPreview;
+
+  // 63: 분할 보기에서 미리보기가 편집기 커서를 따라간다
+  const previewRef = useRef<HTMLDivElement>(null);
+  const cursor = useRef<EditorCursor | null>(null);
+  const following = useRef(false);
+  const splitRef = useRef(split);
+  splitRef.current = split;
+  // 지금 보이는 미리보기를 만든 원문(입력 중에는 이전 미리보기가 보인다)
+  const renderedSource = useRef(initial.markdown);
+  useEffect(() => {
+    if (preview.data && !preview.isPlaceholderData) renderedSource.current = debounced;
+  }, [preview.data, preview.isPlaceholderData, debounced]);
+
+  const followCursor = useCallback(() => {
+    const scroller = previewRef.current;
+    const at = cursor.current;
+    if (!splitRef.current || !following.current || !scroller || !at) return;
+    const top = followTop(sourceAnchors(renderedSource.current), previewAnchors(scroller), at.line, at.ratio, scroller.clientHeight);
+    if (Math.abs(scroller.scrollTop - top) > 2) scroller.scrollTo({ top, behavior: 'smooth' });
+  }, []);
+
+  const onCursor = useCallback(
+    (at: EditorCursor) => {
+      cursor.current = at;
+      following.current = true;
+      followCursor();
+    },
+    [followCursor],
+  );
+
+  // 미리보기가 새로 그려지거나 다이어그램이 그려져 높이가 바뀌면 마지막 커서 위치로 다시 맞춘다
+  const previewHtml = preview.data?.html;
+  useEffect(() => {
+    const content = previewRef.current?.firstElementChild;
+    if (!split || !content) return;
+    const observer = new ResizeObserver(() => followCursor());
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [split, previewHtml, followCursor]);
+
+  // 미리보기를 직접 스크롤하면(휠·터치·스크롤 막대) 따라가기를 멈춘다. 편집기에서 커서를 움직이면 다시 따라간다
+  const stopFollowing = () => {
+    following.current = false;
+  };
 
   const dirty = title !== initial.title || markdown !== initial.markdown || tags.join('\n') !== initial.tags.join('\n');
 
@@ -259,16 +306,21 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
 
   // 58: 미리보기도 편집기와 같은 높이에 고정한다(전에는 최소 높이만 있어 다이어그램이 길면 화면이 한없이 길어졌다)
   const paneHeight = full ? 'calc(100vh - 140px)' : '60vh';
-  const editor = <MarkdownEditor value={markdown} onChange={setMarkdown} height={paneHeight} onFiles={onFiles} />;
+  const editor = (
+    <MarkdownEditor value={markdown} onChange={setMarkdown} height={paneHeight} onFiles={onFiles} onCursor={onCursor} />
+  );
   // 분할 보기에서는 편집기 칸(도구 모음 + 글 상자) 높이에 맞춰 늘어나고, 혼자 보일 때는 편집기 글 상자와 같은 높이다
-  const split = wide && showEditor && showPreview;
   const previewPane = (
     <Paper
+      ref={previewRef}
       withBorder
       p="md"
       h={split ? undefined : paneHeight}
       style={split ? { flex: '1 1 0', minHeight: 0, overflow: 'auto' } : { overflow: 'auto' }}
       aria-label="미리보기 영역"
+      onWheel={stopFollowing}
+      onTouchStart={stopFollowing}
+      onPointerDown={stopFollowing}
     >
       {preview.isError ? (
         <QueryError error={preview.error} />
