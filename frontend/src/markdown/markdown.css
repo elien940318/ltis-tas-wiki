@@ -62,6 +62,11 @@
   cursor: zoom-in;
 }
 
+/* 64(R-065): 본문 이미지를 누르면 크게 본다(MarkdownView). 링크로 감싼 이미지는 링크가 먼저라 뺀다 */
+.markdown-body img:not(a img) {
+  cursor: zoom-in;
+}
+
 .markdown-body .mermaid-zoom {
   order: -1;
   align-self: flex-end;

@@ -3,6 +3,7 @@ import {
   alertBlock,
   attachmentMarkdown,
   codeBlock,
+  detailsBlock,
   type Edit,
   heading,
   insertBlock,
@@ -51,6 +52,16 @@ describe('편집기 툴바 명령', () => {
   it('알림 블록은 내용 자리를, 코드 블록은 선택한 글자를 감싼다', () => {
     expect(apply('', 0, 0, (s) => alertBlock(s, 'WARNING'))).toEqual({ out: '> [!WARNING]\n> 내용\n', selected: '내용' });
     expect(apply('x = 1', 0, 5, codeBlock).out).toBe('```\nx = 1\n```\n');
+  });
+
+  it('접기(64, R-063): <details> 틀을 넣고 "제목"을 선택한다. 선택한 글이 있으면 내용으로 감싼다', () => {
+    // </details> 뒤에 늘 빈 줄을 남긴다(바로 다음 줄의 마크다운이 HTML 블록에 먹히지 않게)
+    expect(apply('', 0, 0, detailsBlock)).toEqual({ out: '<details><summary>제목</summary>\n\n내용\n\n</details>\n\n', selected: '제목' });
+    expect(apply('위\n로그 1\n로그 2', 2, 11, detailsBlock)).toEqual({
+      out: '위\n\n<details><summary>제목</summary>\n\n로그 1\n로그 2\n\n</details>\n\n',
+      selected: '제목',
+    });
+    expect(apply('로그\n아래 글', 0, 2, detailsBlock).out).toBe('<details><summary>제목</summary>\n\n로그\n\n</details>\n\n\n아래 글');
   });
 
   it('첨부는 이미지면 ![이름](주소), 아니면 [이름](주소)로 커서 자리에 넣는다', () => {

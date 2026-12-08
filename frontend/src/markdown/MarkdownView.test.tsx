@@ -80,4 +80,46 @@ describe('마크다운 본문', () => {
     await user.click(figure.querySelector('svg')!); // 그림을 눌러도 연다
     expect(await screen.findByRole('dialog', { name: '다이어그램 크게 보기' })).toBeTruthy();
   });
+
+  it('본문 이미지를 누르면 창에 맞춘 크기로 크게 보고, 원본·확대·축소를 할 수 있다. 링크 이미지는 열지 않는다(64, R-065)', async () => {
+    const user = userEvent.setup();
+    view('<p><img src="/api/files/big.png" alt="증적 캡처"></p><p><a href="/app/wikis/1"><img src="/api/files/logo.png" alt="링크 그림"></a></p>');
+    const img = screen.getByRole('img', { name: '증적 캡처' }) as HTMLImageElement;
+    Object.defineProperty(img, 'naturalWidth', { value: 2000 }); // jsdom은 이미지를 받지 않는다
+    await user.click(img);
+    const dialog = await screen.findByRole('dialog', { name: '이미지 크게 보기' });
+    const big = within(dialog).getByRole('img', { name: '증적 캡처' });
+    expect(big).not.toBe(img); // 같은 주소로 새로 만든 img
+    expect(big.getAttribute('src')).toBe(img.src); // 본문 이미지의 주소 그대로(절대 주소)
+    expect(img.src.endsWith('/api/files/big.png')).toBe(true);
+    // jsdom 창 너비 1024 - 여백 48 = 976 → 2000px 원본의 49%
+    expect(within(dialog).getByTestId('image-zoom-scale').textContent).toBe('원본의 49%');
+    expect(big.style.width).toBe('976px');
+    await user.click(within(dialog).getByRole('button', { name: '확대' }));
+    expect(within(dialog).getByTestId('image-zoom-scale').textContent).toBe('원본의 50%');
+    await user.click(within(dialog).getByRole('button', { name: '원본 크기' }));
+    expect(big.style.width).toBe('2000px');
+    await user.click(within(dialog).getByRole('button', { name: '축소' }));
+    expect(within(dialog).getByTestId('image-zoom-scale').textContent).toBe('원본의 75%');
+    await user.click(within(dialog).getByRole('button', { name: '화면에 맞춤' }));
+    expect(within(dialog).getByTestId('image-zoom-scale').textContent).toBe('원본의 49%');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '이미지 크게 보기' })).toBeNull());
+
+    const linked = screen.getByRole('img', { name: '링크 그림' });
+    linked.closest('a')!.addEventListener('click', (e) => e.preventDefault()); // jsdom 이동 막기
+    await user.click(linked);
+    expect(screen.queryByRole('dialog', { name: '이미지 크게 보기' })).toBeNull();
+  });
+
+  it('작은 이미지는 창에 맞춰도 원본보다 키우지 않는다(64)', async () => {
+    const user = userEvent.setup();
+    view('<p><img src="/api/files/icon.png" alt="아이콘"></p>');
+    const img = screen.getByRole('img', { name: '아이콘' });
+    Object.defineProperty(img, 'naturalWidth', { value: 120 });
+    await user.click(img);
+    const dialog = await screen.findByRole('dialog', { name: '이미지 크게 보기' });
+    expect(within(dialog).getByTestId('image-zoom-scale').textContent).toBe('원본의 100%');
+    expect(within(dialog).getByRole('img', { name: '아이콘' }).style.width).toBe('120px');
+  });
 });

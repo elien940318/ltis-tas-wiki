@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { logout } from '../api/client';
 import { useMe } from '../api/me';
 import { menuTarget, useHeaderMenus, type HeaderMenu } from '../api/menus';
+import { clearAllDrafts } from '../markdown/wikiDraft';
 import './legacy.css';
 
 // React 화면 공통 레이아웃 (R-019).
@@ -59,7 +60,13 @@ export function AppLayout() {
                   </>
                 )}
                 <li>
-                  <button type="button" onClick={() => void logout()}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearAllDrafts(); // 64(R-062): 같은 PC를 여럿이 쓸 수 있어 위키 임시 저장본을 지운다
+                      void logout();
+                    }}
+                  >
                     로그아웃
                   </button>
                 </li>

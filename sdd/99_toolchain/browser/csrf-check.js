@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -1619,6 +1619,99 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
         if (!disabled.text.includes('관리자 승인') || !bad.text.includes('올바르지 않습니다') || none.text !== '') throw new Error('안내 문구가 다름');
       });
     }
+  }
+
+  if (phase === 'persona64') {
+    // 64 (2026-12-08 R-062~R-065): 페르소나 검토의 화면 개선. 회원이 공간 1에 새 위키를 쓴다(DB 백업 뒤 실행)
+    track(page, 'user');
+    await page.setViewportSize({ width: 1400, height: 900 });
+    const editor = p => p.getByRole('textbox', { name: '본문(마크다운)' });
+    const NEW = B + '/app/spaces/1/wikis/new';
+    let wiki;
+    await step('회원 로그인 → 새 위키', async () => {
+      await login(page, 'user@taswiki.local');
+      await page.goto(NEW);
+      await page.getByRole('heading', { name: '새 위키' }).waitFor();
+    });
+    await step('태그 자동완성(R-064): 글자를 치면 기존 태그가 문서 수와 함께 제안되고, 고르면 들어감', async () => {
+      const tag = page.getByPlaceholder('입력 뒤 Enter');
+      await tag.click();
+      await tag.fill('a');
+      const options = page.getByRole('option');
+      await options.first().waitFor();
+      const first = (await options.first().innerText()).replace(/\s+/g, ' ');
+      console.log(`     제안 ${await options.count()}개, 첫 제안 "${first}"`);
+      if (!/\d+건$/.test(first)) throw new Error('문서 수가 없음');
+      await options.first().click();
+      await page.keyboard.press('Escape');
+    });
+    await step('접기 버튼(R-063): 선택한 줄을 <details>로 감싸고 "제목"을 선택 → 고쳐 쓰면 미리보기에 접기 블록', async () => {
+      await page.getByRole('textbox', { name: '제목' }).fill('r064 브라우저 문서');
+      await editor(page).click();
+      await editor(page).fill('로그 1\n로그 2');
+      await page.keyboard.press('Control+A');
+      await page.getByRole('button', { name: '접기 블록' }).click();
+      await page.keyboard.type('배치 로그');
+      const text = await page.locator('.cm-content').innerText();
+      if (!text.includes('<details><summary>배치 로그</summary>') || !text.includes('로그 2')) throw new Error('원문: ' + text.slice(0, 120));
+      await page.getByLabel('미리보기 영역').locator('details summary', { hasText: '배치 로그' }).waitFor();
+    });
+    await step('큰 이미지 첨부(1400px 캡처)', async () => {
+      await page.keyboard.press('Control+End');
+      const png = await page.screenshot({ clip: { x: 0, y: 0, width: 1400, height: 600 }, scale: 'css' });
+      await Promise.all([waitRes(page, '/api/uploads'), page.locator('input[type=file]').setInputFiles({ name: 'r064-capture.png', mimeType: 'image/png', buffer: png })]);
+      await page.locator('.cm-content').getByText('/api/files/').waitFor();
+    });
+    await step('임시 저장(R-062): 저장하지 않고 다른 화면으로 갔다 다시 열면 안내 → 불러오기로 되살림', async () => {
+      await page.getByTestId('draft-saved').waitFor();
+      await page.goto(B + '/app/dashboard');
+      await page.goto(NEW);
+      const notice = page.getByRole('status', { name: /임시 저장본/ });
+      await notice.waitFor();
+      if ((await page.locator('.cm-content').innerText()).includes('배치 로그')) throw new Error('고르기 전에 본문이 바뀜');
+      await notice.getByRole('button', { name: '불러오기' }).click();
+      await page.locator('.cm-content').getByText('배치 로그').waitFor();
+      const title = await page.getByRole('textbox', { name: '제목' }).inputValue();
+      const tags = await page.getByPlaceholder('입력 뒤 Enter').locator('xpath=ancestor::div[contains(@class,"TagsInput")][1]').innerText().catch(() => '');
+      console.log(`     되살린 제목 "${title}", 태그 칸 "${tags.replace(/\s+/g, ' ').trim()}"`);
+      if (title !== 'r064 브라우저 문서') throw new Error('제목이 돌아오지 않음');
+    });
+    await step('저장 → 첨부가 붙고, 다시 새 위키를 열면 안내가 없음(임시 저장본 지움)', async () => {
+      const [res] = await Promise.all([waitRes(page, '/api/spaces/1/wikis'), page.getByRole('button', { name: '저장', exact: true }).click()]);
+      wiki = (await res.json()).data.wikiIdx;
+      await page.waitForURL('**/app/wikis/' + wiki);
+      await page.getByLabel('첨부', { exact: true }).getByRole('link', { name: 'r064-capture.png' }).waitFor();
+      await page.goto(NEW);
+      await page.getByRole('heading', { name: '새 위키' }).waitFor();
+      await page.waitForTimeout(800);
+      if (await page.getByRole('status', { name: /임시 저장본/ }).count()) throw new Error('저장 뒤에도 안내가 남음');
+      console.log('     위키 ' + wiki);
+    });
+    await step('이미지 크게 보기(R-065): 본문 이미지를 누르면 창에 맞춘 크기 → 원본 100% → Esc', async () => {
+      await page.goto(B + '/app/wikis/' + wiki);
+      const img = page.locator('.markdown-body img[src*="/api/files/"]').first();
+      await img.waitFor();
+      await page.waitForFunction(() => { const i = document.querySelector('.markdown-body img[src*="/api/files/"]'); return i && i.complete && i.naturalWidth > 0; });
+      const shown = await img.evaluate(i => `${Math.round(i.getBoundingClientRect().width)}px(원본 ${i.naturalWidth}px), 커서 ${getComputedStyle(i).cursor}`);
+      await img.click();
+      const dialog = page.getByRole('dialog', { name: '이미지 크게 보기' });
+      await dialog.waitFor();
+      const scale = await dialog.getByTestId('image-zoom-scale').innerText();
+      const big = dialog.locator('img');
+      const fitW = await big.evaluate(i => Math.round(i.getBoundingClientRect().width));
+      await dialog.getByRole('button', { name: '원본 크기' }).click();
+      const fullW = await big.evaluate(i => Math.round(i.getBoundingClientRect().width));
+      console.log(`     본문 ${shown}, 창 처음 ${scale}·${fitW}px, 원본 ${await dialog.getByTestId('image-zoom-scale').innerText()}·${fullW}px`);
+      if (!(fitW > 730 && fullW >= 1400)) throw new Error('창의 크기가 기대와 다름');
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+    });
+    await step('보기 화면: 접기 블록이 접힌 채 보이고, 누르면 펼쳐짐', async () => {
+      const details = page.locator('.markdown-body details').first();
+      if (await details.evaluate(d => d.open)) throw new Error('처음부터 펼쳐짐');
+      await details.locator('summary').click();
+      if (!(await details.evaluate(d => d.open))) throw new Error('펼쳐지지 않음');
+    });
   }
 
   if (phase === 'markdown') {

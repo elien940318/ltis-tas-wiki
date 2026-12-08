@@ -9,6 +9,7 @@ import {
   TABLE_TEMPLATE,
   alertBlock,
   codeBlock,
+  detailsBlock,
   type Edit,
   type EditorState,
   heading,
@@ -23,6 +24,7 @@ import {
 // 코드 블록 언어 강조는 @codemirror/language-data가 그 언어를 처음 만날 때 불러온다.
 // 첨부(32): 툴바 "첨부", 파일 끌어 놓기, 이미지 붙여 넣기 → onFiles가 올리고 돌려준 문법을 그 자리에 넣는다.
 // 63: onCursor로 커서 줄과 칸 안의 높이를 알린다(분할 보기의 미리보기 따라가기).
+// 64: 툴바 "접기"(<details> 블록, R-063).
 
 interface Props {
   value: string;
@@ -191,6 +193,7 @@ export function MarkdownEditor({ value, onChange, height = '60vh', onFiles, onCu
           </Menu.Dropdown>
         </Menu>
         {tool('다이어그램', 'Mermaid 다이어그램', (s) => insertBlock(s, MERMAID_TEMPLATE))}
+        {tool('접기', '접기 블록', detailsBlock)}
         {tool('―', '가로줄', (s) => insertBlock(s, '---'))}
         {onFiles && (
           <>

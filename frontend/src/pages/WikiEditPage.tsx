@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   Alert,
@@ -34,22 +34,39 @@ import {
   useWiki,
   wikiKeys,
 } from '../api/wiki';
+import { useTags } from '../api/lists';
+import { useMe } from '../api/me';
 import { QueryError } from '../components/QueryError';
 import { type EditorCursor, MarkdownEditor } from '../markdown/MarkdownEditor';
 import { MarkdownView } from '../markdown/MarkdownView';
 import { attachmentMarkdown } from '../markdown/markdownCommands';
 import { followTop, previewAnchors, sourceAnchors } from '../markdown/previewFollow';
+import { type WikiDraft, draftKey, readDraft, removeDraft, writeDraft } from '../markdown/wikiDraft';
 
 // 위키 작성·수정 (R-016 8단계, 31). 원문 편집기 + 서버 렌더링 미리보기(보기 화면과 같은 결과).
 // 수정은 편집을 시작한 리비전(baseRevision)으로 저장하고, 다른 사람이 먼저 저장했으면 서버가 409를 준다.
 // 32: 첨부(올린 파일은 저장할 때 이 위키에 붙는다), 템플릿, 하위 글(?parent=), 전체 화면.
 // 58: 넓은 화면의 보기 방식(분할·편집만·미리보기만, 브라우저에 기억). 미리보기는 편집기와 같은 높이에 고정하고 안에서 스크롤한다.
 // 63: 분할 보기에서는 미리보기가 편집기 커서 쪽으로 따라간다(markdown/previewFollow.ts). 미리보기를 직접 스크롤하면 멈춘다.
+// 64: 바뀐 내용을 이 브라우저에 임시 저장하고 다시 열면 불러오기·버리기를 묻는다(R-062, markdown/wikiDraft.ts).
+//     태그 칸은 기존 태그를 문서 수와 함께 제안하고, 대소문자만 다르면 기존 표기로 넣는다(R-064).
 
 const TITLE_MAX = 200;
 const TAG_MAX = 20;
 const REASON_MAX = 100;
 const TEMPLATE_NAME_MAX = 100;
+/** 입력을 멈추고 이만큼 지나면 임시 저장한다(64) */
+const DRAFT_DELAY_MS = 1000;
+const TAG_SUGGEST_LIMIT = 10;
+
+function formatTime(ms: number) {
+  const d = new Date(ms);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
+type Content = { title: string; markdown: string; tags: string[] };
+const sameContent = (a: Content, b: Content) => a.title === b.title && a.markdown === b.markdown && a.tags.join('\n') === b.tags.join('\n');
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : '다시 시도하세요.';
@@ -237,7 +254,91 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
     following.current = false;
   };
 
-  const dirty = title !== initial.title || markdown !== initial.markdown || tags.join('\n') !== initial.tags.join('\n');
+  const dirty = !sameContent({ title, markdown, tags }, initial);
+
+  // 64(R-064): 기존 태그 제안(볼 수 있는 공간의 지금 문서 기준, 문서 수가 많은 순)
+  const tagList = useTags();
+  const tagOptions = useMemo(
+    () => [...(tagList.data ?? [])].sort((a, b) => b.wikiCount - a.wikiCount || a.tag.localeCompare(b.tag)),
+    [tagList.data],
+  );
+  const tagCounts = useMemo(() => new Map(tagOptions.map((t) => [t.tag, t.wikiCount])), [tagOptions]);
+  /** 대소문자만 다른 태그는 기존 표기로 바꾸고, 그렇게 겹친 태그는 하나만 남긴다 */
+  const changeTags = (next: string[]) => {
+    const known = new Map(tagOptions.map((t) => [t.tag.toLowerCase(), t.tag]));
+    const out: string[] = [];
+    for (const tag of next) {
+      const value = known.get(tag.toLowerCase()) ?? tag;
+      if (!out.some((o) => o.toLowerCase() === value.toLowerCase())) out.push(value);
+    }
+    setTags(out);
+  };
+
+  // 64(R-062): 임시 저장. 회원 번호를 알아야 키를 만든다
+  const userIdx = useMe().data?.userIdx;
+  const parentIdx = parent?.wikiIdx;
+  const key = useMemo(() => {
+    if (userIdx === undefined) return null;
+    return draftKey(userIdx, mode === 'edit' ? { kind: 'edit', wikiIdx: wikiIdx! } : { kind: 'new', spaceIdx, parentIdx });
+  }, [userIdx, mode, wikiIdx, spaceIdx, parentIdx]);
+  const initialRef = useRef(initial);
+  // 열 때 찾은 임시 저장본. 불러오기·버리기를 고르기 전에는 임시 저장을 멈춘다(처음 내용이 옛 임시 저장본을 덮지 않게)
+  const [pendingDraft, setPendingDraft] = useState<WikiDraft | null>(null);
+  const [draftChecked, setDraftChecked] = useState(false);
+  const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null);
+  const finished = useRef(false); // 저장·취소 뒤에는 다시 쓰지 않는다
+  useEffect(() => {
+    if (!key || draftChecked) return;
+    const found = readDraft(key);
+    if (found && sameContent(found, initialRef.current)) removeDraft(key);
+    else if (found) setPendingDraft(found);
+    setDraftChecked(true);
+  }, [key, draftChecked]);
+
+  // 지금 내용을 임시 저장한다(처음 내용과 같으면 지움). 입력을 멈춘 뒤·화면을 떠날 때·창을 닫을 때 부른다
+  const persist = useRef<() => void>(() => {});
+  persist.current = () => {
+    if (!key || !draftChecked || pendingDraft || finished.current) return;
+    if (!dirty) {
+      removeDraft(key);
+      return;
+    }
+    const used = uploads.current.filter((name, i, all) => all.indexOf(name) === i && markdown.includes(name));
+    const savedAt = Date.now();
+    if (writeDraft(key, { title, markdown, tags, uploads: used, baseRevision, savedAt })) setDraftSavedAt(savedAt);
+  };
+  useEffect(() => {
+    if (!key || !draftChecked || pendingDraft) return;
+    const timer = window.setTimeout(() => persist.current(), DRAFT_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [key, draftChecked, pendingDraft, title, markdown, tags]);
+  useEffect(() => {
+    const flush = () => persist.current();
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush(); // 화면 안 이동(메뉴·링크)으로 떠날 때 마지막 입력까지 남긴다
+    };
+  }, []);
+
+  const restoreDraft = () => {
+    if (!pendingDraft) return;
+    setTitle(pendingDraft.title);
+    setMarkdown(pendingDraft.markdown);
+    setTags(pendingDraft.tags);
+    uploads.current = [...pendingDraft.uploads];
+    setPendingDraft(null);
+  };
+  const discardDraft = () => {
+    if (key) removeDraft(key);
+    setPendingDraft(null);
+  };
+  /** 취소: 쓴 내용을 버리겠다는 뜻이라 임시 저장본도 지운다 */
+  const leave = (to: string) => {
+    finished.current = true;
+    if (key) removeDraft(key);
+    navigate(to);
+  };
 
   useEffect(() => {
     if (!dirty) return;
@@ -290,6 +391,8 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
         uploads: uploads.current.filter((name, i, all) => all.indexOf(name) === i && markdown.includes(name)),
       };
       const result = mode === 'new' ? await createWiki(spaceIdx, input) : await updateWiki(wikiIdx!, input);
+      finished.current = true;
+      if (key) removeDraft(key);
       await queryClient.invalidateQueries({ queryKey: ['wiki', result.wikiIdx] });
       notifications.show({ color: 'teal', message: '저장했습니다.' });
       navigate(`/wikis/${result.wikiIdx}`);
@@ -375,8 +478,48 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
           </Anchor>
         </Text>
       )}
+      {pendingDraft && (
+        <Alert color="blue" title="저장하지 않은 임시 저장본이 있습니다" role="status">
+          <Stack gap={6}>
+            <Text size="sm">
+              {formatTime(pendingDraft.savedAt)}에 이 브라우저에 임시 저장한 내용입니다. 불러오면 지금 화면의 제목·본문·태그를 바꿉니다.
+            </Text>
+            {mode === 'edit' && pendingDraft.baseRevision !== undefined && pendingDraft.baseRevision !== baseRevision && (
+              <Text size="sm" c="red">
+                임시 저장한 뒤 다른 사람이 문서를 고쳤습니다(리비전 {pendingDraft.baseRevision} → {baseRevision}). 불러와 저장하면 그 변경을
+                덮어쓸 수 있으니 리비전 기록과 비교한 뒤 저장하세요.
+              </Text>
+            )}
+            <Group gap="xs">
+              <Button size="xs" onClick={restoreDraft}>
+                불러오기
+              </Button>
+              <Button size="xs" variant="default" onClick={discardDraft}>
+                버리기
+              </Button>
+            </Group>
+          </Stack>
+        </Alert>
+      )}
       <TextInput label="제목" required value={title} maxLength={TITLE_MAX} onChange={(e) => setTitle(e.currentTarget.value)} />
-      <TagsInput label="태그" value={tags} onChange={setTags} maxTags={TAG_MAX} clearable placeholder="입력 뒤 Enter" />
+      <TagsInput
+        label="태그"
+        value={tags}
+        onChange={changeTags}
+        data={tagOptions.map((t) => t.tag)}
+        limit={TAG_SUGGEST_LIMIT}
+        renderOption={({ option }) => (
+          <Group justify="space-between" w="100%" wrap="nowrap">
+            <span>{option.value}</span>
+            <Text size="xs" c="dimmed">
+              {tagCounts.get(option.value) ?? 0}건
+            </Text>
+          </Group>
+        )}
+        maxTags={TAG_MAX}
+        clearable
+        placeholder="입력 뒤 Enter (기존 태그를 제안합니다)"
+      />
       <Group gap="xs" justify="flex-end">
         {!full && viewSwitch}
         <Button size="xs" variant="default" onClick={() => setTemplatesOpen(true)}>
@@ -425,15 +568,14 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
         />
       )}
       <Group justify="flex-end">
+        {draftSavedAt !== null && dirty && (
+          <Text size="xs" c="dimmed" aria-live="polite" data-testid="draft-saved">
+            이 브라우저에 임시 저장함 {formatTime(draftSavedAt).slice(11)}
+          </Text>
+        )}
         <Button
           variant="default"
-          onClick={() =>
-            mode === 'edit'
-              ? navigate(`/wikis/${wikiIdx}`)
-              : parent
-                ? navigate(`/wikis/${parent.wikiIdx}`)
-                : navigate(`/spaces/${spaceIdx}`)
-          }
+          onClick={() => leave(mode === 'edit' ? `/wikis/${wikiIdx}` : parent ? `/wikis/${parent.wikiIdx}` : `/spaces/${spaceIdx}`)}
         >
           취소
         </Button>

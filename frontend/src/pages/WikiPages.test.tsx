@@ -145,6 +145,14 @@ describe('위키 화면', () => {
       if (url === '/api/wikis/7/revisions/2')
         return respond({ data: { wikiIdx: 7, revision: 2, title: '설계', format: 'MARKDOWN', markdown: '가\n다', html: '<p>r2</p>' } });
       if (url === '/api/wikis/7/revisions/2/restore') return respond({ data: { wikiIdx: 7, revision: 4 } });
+      if (url === '/api/tags')
+        return respond({
+          data: [
+            { tag: '설계', wikiCount: 3 },
+            { tag: 'SR', wikiCount: 152 },
+            { tag: '체납', wikiCount: 4 },
+          ],
+        });
       return respond({ error: { code: 'NOT_FOUND', message: '없음' } }, 404);
     });
     vi.stubGlobal('fetch', fetchMock);
@@ -152,6 +160,7 @@ describe('위키 화면', () => {
 
   afterEach(() => {
     cleanup();
+    window.localStorage.clear(); // 64: 임시 저장본이 다음 시험에 남지 않게
     notifications.clean();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -338,6 +347,71 @@ describe('위키 화면', () => {
     await user.click(screen.getByRole('button', { name: '저장' }));
     await waitFor(() => expect(calls.some((c) => c.url === '/api/spaces/1/wikis')).toBe(true));
     expect(calls.find((c) => c.url === '/api/spaces/1/wikis')!.body).toEqual({ title: '새 문서', markdown: '내용', tags: [], uploads: [] });
+  });
+
+  it('임시 저장(64, R-062): 쓰다가 나간 뒤 다시 열면 안내, 불러오기로 되살리고 저장하면 지운다', async () => {
+    const user = userEvent.setup();
+    const KEY = 'taswiki.draft.2.wiki-7';
+    renderAt('/wikis/7/edit');
+    const box = await screen.findByRole('textbox', { name: '본문(마크다운)' });
+    await user.clear(box);
+    await user.type(box, '쓰던 본문');
+    await waitFor(() => expect(screen.getByTestId('draft-saved')).toBeTruthy(), { timeout: 3000 });
+    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toMatchObject({ markdown: '쓰던 본문', baseRevision: 3, tags: ['설계'] });
+    cleanup(); // 저장하지 않고 나감
+
+    renderAt('/wikis/7/edit');
+    const notice = await screen.findByRole('status', { name: /임시 저장본/ });
+    expect(within(notice).queryByText(/다른 사람이 문서를 고쳤습니다/)).toBeNull(); // 같은 리비전
+    expect((screen.getByRole('textbox', { name: '본문(마크다운)' }) as HTMLTextAreaElement).value).toBe('# 개요\n\n<script>alert(1)</script>');
+    await user.click(within(notice).getByRole('button', { name: '불러오기' }));
+    expect((screen.getByRole('textbox', { name: '본문(마크다운)' }) as HTMLTextAreaElement).value).toBe('쓰던 본문');
+    expect(screen.queryByRole('status', { name: /임시 저장본/ })).toBeNull();
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/wikis/7' && c.method === 'PUT')).toBe(true));
+    expect(calls.find((c) => c.method === 'PUT')!.body).toMatchObject({ markdown: '쓰던 본문', baseRevision: 3 });
+    await screen.findByRole('heading', { level: 1, name: '<b>설계</b> 문서' });
+    expect(window.localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it('임시 저장(64): 그 뒤 리비전이 바뀌었으면 덮어쓰기를 경고하고, 버리기를 누르면 지운다. 다른 회원 것은 보이지 않는다', async () => {
+    const user = userEvent.setup();
+    const draft = { title: '옛 제목', markdown: '옛 본문', tags: [], uploads: [], baseRevision: 2, savedAt: Date.now() };
+    window.localStorage.setItem('taswiki.draft.2.wiki-7', JSON.stringify(draft));
+    window.localStorage.setItem('taswiki.draft.9.wiki-7', JSON.stringify({ ...draft, baseRevision: 3 }));
+    renderAt('/wikis/7/edit');
+    const notice = await screen.findByRole('status', { name: /임시 저장본/ });
+    expect(within(notice).getByText(/다른 사람이 문서를 고쳤습니다\(리비전 2 → 3\)/)).toBeTruthy();
+    await user.click(within(notice).getByRole('button', { name: '버리기' }));
+    expect(screen.queryByRole('status', { name: /임시 저장본/ })).toBeNull();
+    expect(window.localStorage.getItem('taswiki.draft.2.wiki-7')).toBeNull();
+    expect(window.localStorage.getItem('taswiki.draft.9.wiki-7')).not.toBeNull(); // 다른 회원(9번)의 것은 건드리지 않음
+    expect((screen.getByRole('textbox', { name: '본문(마크다운)' }) as HTMLTextAreaElement).value).toBe('# 개요\n\n<script>alert(1)</script>');
+  });
+
+  it('임시 저장(64): 새 글은 공간별로 두고, 취소하면 지운다', async () => {
+    const user = userEvent.setup();
+    renderAt('/spaces/1/wikis/new');
+    await user.type(await screen.findByRole('textbox', { name: '본문(마크다운)' }), '새 글 메모');
+    await waitFor(() => expect(window.localStorage.getItem('taswiki.draft.2.new-1-0')).not.toBeNull(), { timeout: 3000 });
+    await user.click(screen.getByRole('button', { name: '취소' }));
+    expect(window.localStorage.getItem('taswiki.draft.2.new-1-0')).toBeNull();
+  });
+
+  it('태그 자동완성(64, R-064): 기존 태그를 문서 수와 함께 제안하고, 대소문자만 다르면 기존 표기로 넣는다', async () => {
+    current = wiki({ wikiIdx: 8, title: '새 문서', tags: [] });
+    const user = userEvent.setup();
+    renderAt('/spaces/1/wikis/new');
+    await user.type(await screen.findByRole('textbox', { name: '제목' }), '새 문서');
+    const tagBox = screen.getByPlaceholderText(/입력 뒤 Enter/);
+    await user.type(tagBox, 'sr{Enter}');
+    await user.type(tagBox, '체');
+    const option = await screen.findByRole('option', { name: /체납/ });
+    expect(option.textContent).toContain('4건');
+    await user.click(option);
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/spaces/1/wikis')).toBe(true));
+    expect((calls.find((c) => c.url === '/api/spaces/1/wikis')!.body as { tags: string[] }).tags).toEqual(['SR', '체납']);
   });
 
   it('첨부: 올린 파일을 본문에 넣고, 저장할 때 본문에 남은 첨부만 보낸다', async () => {

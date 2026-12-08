@@ -107,6 +107,17 @@ export function alertBlock(state: EditorState, type: string): Edit {
   return insertBlock(state, `> [!${type}]\n> 내용`, '내용');
 }
 
+/**
+ * 접기 블록(64, R-063). 표준 HTML `<details>`(서버 새니타이저가 허용)로 넣고 "제목"을 선택한다.
+ * 선택한 글이 있으면 내용으로 감싼다. 안의 마크다운이 그려지도록 앞뒤에 빈 줄을 둔다.
+ * `</details>` 뒤에도 늘 빈 줄을 남긴다. HTML 블록은 빈 줄까지 이어져서, 바로 다음 줄에 쓴 마크다운(첨부 이미지 등)이
+ * 그려지지 않고 글자로 남기 때문이다(64 브라우저 확인에서 발견)
+ */
+export function detailsBlock(state: EditorState): Edit {
+  const selected = state.doc.slice(state.from, state.to);
+  return insertBlock(state, `<details><summary>제목</summary>\n\n${selected || '내용'}\n\n</details>\n`, '제목');
+}
+
 export const TABLE_TEMPLATE = '| 제목 | 제목 |\n| --- | --- |\n| 내용 | 내용 |';
 
 export const MERMAID_TEMPLATE = '```mermaid\nflowchart TD\n    시작 --> 처리\n    처리 --> 끝\n```';
