@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64 | wikimove   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -1712,6 +1712,118 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await details.locator('summary').click();
       if (!(await details.evaluate(d => d.open))) throw new Error('펼쳐지지 않음');
     });
+  }
+
+  if (phase === 'wikimove') {
+    // 65 (2026-12-08 R-066): 위키 이동. 회원이 하위 글이 있는 자기 문서를 다른 공간의 문서 아래로 옮긴다(DB 백업 뒤 실행)
+    track(page, 'user');
+    const api = (p, method, body) => page.evaluate(async ([p, method, body]) => {
+      const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+      const r = await fetch(p, { method, headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+      const text = await r.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch (e) { /* 본문이 JSON이 아님 */ }
+      return { status: r.status, json, text: text.slice(0, 120) };
+    }, [p, method, body]);
+    const create = async (spaceIdx, title, extra = {}) => {
+      const r = await api(`/api/spaces/${spaceIdx}/wikis`, 'POST', { title, markdown: title + ' 본문', tags: ['r066'], ...extra });
+      if (r.status !== 200) throw new Error(`${title} ${r.status} ${r.text}`);
+      return r.json.data.wikiIdx;
+    };
+    const find = (nodes, idx) => { for (const n of nodes) { if (n.wikiIdx === idx) return n; const c = find(n.children, idx); if (c) return c; } return null; };
+    const tree = async spaceIdx => (await api(`/api/spaces/${spaceIdx}/wiki-tree?page=1&size=100`, 'GET')).json.data.items;
+    let P, C, G, T, target;
+    await step('회원: 공간 1에 문서 P ─ 하위 C ─ 하위 G, P에 댓글·즐겨찾기 (API)', async () => {
+      await login(page, 'user@taswiki.local');
+      P = await create(1, 'r066 옮길 문서');
+      C = await create(1, 'r066 하위', { parentIdx: P });
+      G = await create(1, 'r066 하위의 하위', { parentIdx: C });
+      if ((await api(`/api/wikis/${P}/comments`, 'POST', { text: 'r066 댓글' })).status !== 200) throw new Error('댓글');
+      if ((await api(`/api/wikis/${P}/favorite`, 'POST')).status !== 200) throw new Error('즐겨찾기');
+      const spaces = (await api(`/api/wikis/${P}/move/spaces`, 'GET')).json.data;
+      target = spaces.find(s => !s.current);
+      if (!target) throw new Error('옮길 다른 공간이 없음');
+      T = await create(target.spaceIdx, 'r066 새 부모');
+      console.log(`     P ${P}, C ${C}, G ${G}, 옮길 공간 ${target.spaceIdx}(${target.name}, 후보 ${spaces.length}개), 새 부모 ${T}`);
+    });
+    await step('화면: 이동 → 창에 하위 글 안내 → 공간·부모 고르기 → 옮기기 → 공간 이름이 바뀜', async () => {
+      await page.goto(B + '/app/wikis/' + P);
+      await page.getByRole('heading', { name: 'r066 옮길 문서' }).waitFor();
+      await page.getByRole('button', { name: '이동', exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: '위키 이동' });
+      await dialog.getByText('하위 글 2개도 함께 옮겨집니다').waitFor();
+      await dialog.getByLabel('공간', { exact: true }).first().click();
+      await page.getByRole('option', { name: target.name, exact: true }).click();
+      const parentBox = dialog.getByLabel('부모 문서', { exact: true }).first();
+      await parentBox.click();
+      await parentBox.fill('r066 새');
+      await page.getByRole('option', { name: 'r066 새 부모' }).click();
+      const [res] = await Promise.all([waitRes(page, `/api/wikis/${P}/move`), dialog.getByRole('button', { name: '옮기기' }).click()]);
+      if (res.status() !== 200) throw new Error('이동 ' + res.status());
+      await page.getByText('하위 글 2개와 함께 옮겼습니다.').waitFor();
+      await page.getByRole('link', { name: target.name }).first().waitFor();
+    });
+    await step('새 공간 트리: 새 부모 ─ P ─ C ─ G, 원래 공간 트리에는 없음', async () => {
+      const t = find(await tree(target.spaceIdx), T);
+      const p = t && t.children.find(n => n.wikiIdx === P);
+      const c = p && p.children.find(n => n.wikiIdx === C);
+      const g = c && c.children.find(n => n.wikiIdx === G);
+      if (!g) throw new Error('새 공간 트리 모양이 다름: ' + JSON.stringify(t).slice(0, 200));
+      if (find(await tree(1), P) || find(await tree(1), C)) throw new Error('원래 공간에 남음');
+    });
+    await step('딸린 데이터: 댓글·태그·리비전·즐겨찾기가 따라감', async () => {
+      const w = (await api(`/api/wikis/${P}`, 'GET')).json.data;
+      const comments = (await api(`/api/wikis/${P}/comments`, 'GET')).json.data;
+      const revisions = (await api(`/api/wikis/${P}/revisions`, 'GET')).json.data;
+      const fav = (await api('/api/me/favorites', 'GET')).json.data.wikis.find(f => f.wikiIdx === P);
+      const g = (await api(`/api/wikis/${G}`, 'GET')).json.data;
+      console.log(`     공간 ${w.spaceIdx}, 댓글 ${comments.length}, 태그 ${w.tags.join(',')}, 리비전 ${revisions.length}, 즐겨찾기 공간 ${fav && fav.spaceIdx}, G 공간 ${g.spaceIdx}`);
+      if (w.spaceIdx !== target.spaceIdx || g.spaceIdx !== target.spaceIdx || comments.length !== 1 || !w.tags.includes('r066') || revisions.length < 1 || !fav || fav.spaceIdx !== target.spaceIdx) throw new Error('따라가지 않은 것이 있음');
+    });
+    await step('막는 경우: 자기 하위 글 아래·지금 자리 400', async () => {
+      const a = await api(`/api/wikis/${P}/move`, 'POST', { spaceIdx: target.spaceIdx, parentIdx: G });
+      const b = await api(`/api/wikis/${P}/move`, 'POST', { spaceIdx: target.spaceIdx, parentIdx: T });
+      console.log(`     하위 글 아래 ${a.status}, 지금 자리 ${b.status}`);
+      if (a.status !== 400 || b.status !== 400) throw new Error('400이 아님');
+    });
+    await step('맨 위로: 공간 1의 맨 위로 옮기면 P가 맨 위 묶음이 되고 C·G가 그 아래', async () => {
+      const r = await api(`/api/wikis/${P}/move`, 'POST', { spaceIdx: 1, parentIdx: null });
+      if (r.status !== 200 || r.json.data.moved !== 3) throw new Error(r.status + ' ' + r.text);
+      const roots = await tree(1);
+      const p = roots.find(n => n.wikiIdx === P);
+      if (!p || !find(p.children, G)) throw new Error('맨 위 묶음이 아님');
+      if (find(await tree(target.spaceIdx), P)) throw new Error('옮길 공간에 남음');
+    });
+    const ctx2 = await browser.newContext();
+    const admin = await ctx2.newPage();
+    admin.setDefaultTimeout(15000);
+    track(admin, 'admin');
+    await step('권한: 남의 글은 이동 버튼 없음·403, 관리자는 남의 글도, 수정 권한 없는 공간으로는 403', async () => {
+      await login(admin, 'admin@taswiki.local');
+      const adminApi = (p, method, body) => admin.evaluate(async ([p, method, body]) => {
+        const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+        const r = await fetch(p, { method, headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+        return { status: r.status, json: await r.json().catch(() => null) };
+      }, [p, method, body]);
+      const x = (await adminApi('/api/spaces/1/wikis', 'POST', { title: 'r066 관리자 글', markdown: 'x', tags: [] })).json.data.wikiIdx;
+      const view = (await api(`/api/wikis/${x}`, 'GET')).json.data;
+      const denied = await api(`/api/wikis/${x}/move`, 'POST', { spaceIdx: target.spaceIdx, parentIdx: null });
+      const deniedList = await api(`/api/wikis/${x}/move/spaces`, 'GET');
+      await page.goto(B + '/app/wikis/' + x);
+      await page.getByRole('heading', { name: 'r066 관리자 글' }).waitFor();
+      const button = await page.getByRole('button', { name: '이동', exact: true }).count();
+      const byAdmin = await adminApi(`/api/wikis/${C}/move`, 'POST', { spaceIdx: 1, parentIdx: x });
+      // 관리자는 모든 공간을 고칠 수 있다. 회원 목록에 없는 공간이 회원이 수정 권한이 없는 공간이다
+      const all = (await adminApi(`/api/wikis/${x}/move/spaces`, 'GET')).json.data;
+      const mine = (await api(`/api/wikis/${P}/move/spaces`, 'GET')).json.data.map(s => s.spaceIdx);
+      const closed = all.find(s => !mine.includes(s.spaceIdx));
+      const noEdit = closed ? (await api(`/api/wikis/${P}/move`, 'POST', { spaceIdx: closed.spaceIdx, parentIdx: null })).status : '공간 없음';
+      console.log(`     남의 글 canMove ${view.canMove}, 버튼 ${button}, 이동 ${denied.status}, 후보 ${deniedList.status} / 관리자가 회원 글 이동 ${byAdmin.status} / 수정 권한 없는 공간(${closed ? closed.spaceIdx : '-'}) ${noEdit}`);
+      if (view.canMove || button || denied.status !== 403 || deniedList.status !== 403 || byAdmin.status !== 200) throw new Error('권한 판정이 기대와 다름');
+      if (closed && noEdit !== 403) throw new Error('수정 권한 없는 공간으로 옮겨짐');
+    });
+    // 403은 일부러 낸 것이라 오류에서 뺀다
+    for (let i = errors.length - 1; i >= 0; i--) if (/status of (403|400)/.test(errors[i])) errors.splice(i, 1);
   }
 
   if (phase === 'markdown') {

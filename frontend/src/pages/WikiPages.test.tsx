@@ -90,6 +90,7 @@ function wiki(over: Partial<Wiki> = {}): Wiki {
     canManage: false,
     canDelete: false,
     childCount: 0,
+    canMove: false,
     tags: ['설계'],
     markdown: '# 개요\n\n<script>alert(1)</script>',
     html: '<h1 id="개요">개요</h1><p>본문 문단</p><h2 id="다음">다음</h2>',
@@ -145,6 +146,25 @@ describe('위키 화면', () => {
       if (url === '/api/wikis/7/revisions/2')
         return respond({ data: { wikiIdx: 7, revision: 2, title: '설계', format: 'MARKDOWN', markdown: '가\n다', html: '<p>r2</p>' } });
       if (url === '/api/wikis/7/revisions/2/restore') return respond({ data: { wikiIdx: 7, revision: 4 } });
+      if (url === '/api/wikis/7/move/spaces')
+        return respond({
+          data: [
+            { spaceIdx: 1, name: '기본공간', current: true },
+            { spaceIdx: 2, name: '운영', current: false },
+          ],
+        });
+      if (url === '/api/wikis/7/move/parents?spaceIdx=1') return respond({ data: [{ wikiIdx: 3, title: '상위 문서', level: 0 }] });
+      if (url === '/api/wikis/7/move/parents?spaceIdx=2')
+        return respond({
+          data: [
+            { wikiIdx: 9, title: '운영 문서', level: 0 },
+            { wikiIdx: 10, title: '운영 하위', level: 1 },
+          ],
+        });
+      if (url === '/api/wikis/7/move' && method === 'POST') {
+        if (body.parentIdx === null) return respond({ error: { code: 'BAD_REQUEST', message: '지금과 같은 위치입니다.' } }, 400);
+        return respond({ data: { wikiIdx: 7, spaceIdx: 2, parentIdx: 9, moved: 3 } });
+      }
       if (url === '/api/tags')
         return respond({
           data: [
@@ -196,6 +216,35 @@ describe('위키 화면', () => {
     await user.click(within(dialog).getByRole('button', { name: '지우기' }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith('/app/spaces/1'));
     expect(calls.filter((c) => c.method === 'DELETE').map((c) => c.url)).toEqual(['/api/wikis/7?revision=3']);
+  });
+
+  it('이동(65, R-066): 옮길 수 있으면 버튼, 공간·부모를 골라 하위 글과 함께 옮기고, 서버 거부는 창에 보인다', async () => {
+    const user = userEvent.setup();
+    renderAt('/wikis/7');
+    await screen.findByRole('heading', { name: '<b>설계</b> 문서' });
+    expect(screen.queryByRole('button', { name: '이동' })).toBeNull(); // canMove false
+    cleanup();
+    current = wiki({ canMove: true, childCount: 2 });
+    renderAt('/wikis/7');
+    await user.click(await screen.findByRole('button', { name: '이동' }));
+    const dialog = await screen.findByRole('dialog', { name: '위키 이동' });
+    expect(within(dialog).getByText('하위 글 2개도 함께 옮겨집니다')).toBeTruthy();
+    // 처음은 지금 공간, 부모는 맨 위. 그대로 옮기면 서버가 400으로 거부하고 창에 보인다
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/wikis/7/move/parents?spaceIdx=1')).toBe(true));
+    await user.click(within(dialog).getByRole('button', { name: '옮기기' }));
+    expect(await within(dialog).findByText('지금과 같은 위치입니다.')).toBeTruthy();
+    // 다른 공간을 고르면 그 공간의 문서가 부모 후보가 된다
+    await user.click(within(dialog).getAllByLabelText('공간')[0]);
+    await user.click(await screen.findByRole('option', { name: '운영' }));
+    await waitFor(() => expect(calls.some((c) => c.url === '/api/wikis/7/move/parents?spaceIdx=2')).toBe(true));
+    await user.click(within(dialog).getAllByLabelText('부모 문서')[0]);
+    await user.click(await screen.findByRole('option', { name: '운영 문서' }));
+    await user.click(within(dialog).getByRole('button', { name: '옮기기' }));
+    expect(await screen.findByText('하위 글 2개와 함께 옮겼습니다.')).toBeTruthy();
+    expect(calls.filter((c) => c.url === '/api/wikis/7/move').map((c) => c.body)).toEqual([
+      { spaceIdx: 1, parentIdx: null },
+      { spaceIdx: 2, parentIdx: 9 },
+    ]);
   });
 
   it('보기: 옛 형식 문서는 변환 안내와 원문(글자)을 보여 준다(47)', async () => {

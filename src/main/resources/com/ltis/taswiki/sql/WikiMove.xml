@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!--
+  위키 이동 (65-wiki-move, R-066). 위키 상하위는 글타래(WE_WIKI_PARENT_IDX)·순서·깊이로 저장된다(WikiTree 주석).
+  첨부·댓글·태그·리비전은 위키 번호로만 이어져 고치지 않는다. 공간 번호를 가진 WE_WIKI·WE_FAVORITE·WE_ALARM_INFO만 고친다.
+-->
+<mapper namespace="WikiMove">
+
+	<!-- 사용 중인 위키의 공간·처음 쓴 사람·글타래 위치 -->
+	<select id="WikiMove.info" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT WE_WIKI_IDX        AS wikiIdx
+		     , WE_SPACE_IDX       AS spaceIdx
+		     , WE_INS_USER        AS authorIdx
+		     , WE_WIKI_PARENT_IDX AS threadIdx
+		     , WE_WIKI_ORDER_IDX  AS orderIdx
+		     , WE_WIKI_DEPTH_IDX  AS depthIdx
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_IDX = #{wikiIdx} AND WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 글타래 맨 위 행을 잠근다(번호 순으로 부른다) -->
+	<select id="WikiMove.lock" parameterType="int" resultType="int">
+		SELECT WE_WIKI_IDX FROM WE_WIKI WHERE WE_WIKI_IDX = #{wikiIdx} FOR UPDATE
+	</select>
+
+	<!-- 같은 글타래의 사용 중인 문서(순서대로, WikiTree와 같은 정렬) -->
+	<select id="WikiMove.threadRows" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT WE_WIKI_IDX       AS wikiIdx
+		     , WE_WIKI_ORDER_IDX AS orderIdx
+		     , WE_WIKI_DEPTH_IDX AS depthIdx
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_PARENT_IDX = #{threadIdx} AND WE_USE_YN = 'Y'
+		 ORDER BY WE_WIKI_ORDER_IDX, WE_WIKI_IDX
+	</select>
+
+	<!-- 글타래에서 옮길 문서를 뺀 행(지운 행 포함)의 가장 큰 순서. 없으면 null -->
+	<select id="WikiMove.maxOrderExcept" parameterType="java.util.HashMap" resultType="java.lang.Integer">
+		SELECT MAX(WE_WIKI_ORDER_IDX)
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_PARENT_IDX = #{threadIdx}
+		   AND WE_WIKI_IDX NOT IN
+		<foreach collection="wikiIdxs" item="idx" open="(" separator="," close=")">#{idx}</foreach>
+	</select>
+
+	<!-- 끼워 넣을 자리부터 뒤의 순서를 count칸 민다(지운 행 포함, MarkdownWiki.shiftOrders와 같은 기준) -->
+	<update id="WikiMove.shiftOrders" parameterType="java.util.HashMap">
+		<![CDATA[
+		UPDATE WE_WIKI SET WE_WIKI_ORDER_IDX = WE_WIKI_ORDER_IDX + #{count}
+		 WHERE WE_WIKI_PARENT_IDX = #{threadIdx}
+		   AND WE_WIKI_ORDER_IDX >= #{fromOrder}
+		]]>
+	</update>
+
+	<!-- 한 문서의 새 공간·글타래·순서·깊이. 수정 시각·리비전은 바꾸지 않는다(내용이 그대로다) -->
+	<update id="WikiMove.updatePosition" parameterType="java.util.HashMap">
+		UPDATE WE_WIKI
+		   SET WE_SPACE_IDX       = #{spaceIdx}
+		     , WE_WIKI_PARENT_IDX = #{threadIdx}
+		     , WE_WIKI_ORDER_IDX  = #{orderIdx}
+		     , WE_WIKI_DEPTH_IDX  = #{depthIdx}
+		 WHERE WE_WIKI_IDX = #{wikiIdx}
+	</update>
+
+	<!-- 위키 즐겨찾기 행의 공간 번호(공간 즐겨찾기 행은 그대로) -->
+	<update id="WikiMove.moveFavorites" parameterType="java.util.HashMap">
+		UPDATE WE_FAVORITE SET WE_SPACE_IDX = #{spaceIdx}
+		 WHERE WE_FAVORITE_TYPE = 'WIKI'
+		   AND WE_WIKI_IDX IN
+		<foreach collection="wikiIdxs" item="idx" open="(" separator="," close=")">#{idx}</foreach>
+	</update>
+
+	<!-- 알림 행의 공간 번호(알림 기능은 R-004로 없앴고 테이블만 남아 있다, 52) -->
+	<update id="WikiMove.moveAlarms" parameterType="java.util.HashMap">
+		UPDATE WE_ALARM_INFO SET WE_SPACE_IDX = #{spaceIdx}
+		 WHERE WE_WIKI_IDX IN
+		<foreach collection="wikiIdxs" item="idx" open="(" separator="," close=")">#{idx}</foreach>
+	</update>
+
+	<!-- 사용 중인 공간(이름순). 수정 권한은 서비스가 거른다 -->
+	<select id="WikiMove.spaces" resultType="java.util.LinkedHashMap">
+		SELECT WE_SPACE_IDX  AS spaceIdx
+		     , WE_SPACE_NAME AS name
+		  FROM WE_SPACE
+		 WHERE WE_USE_YN = 'Y'
+		 ORDER BY WE_SPACE_NAME, WE_SPACE_IDX
+	</select>
+</mapper>

@@ -53,6 +53,7 @@
 		<mapper resource="com/ltis/taswiki/sql/Account.xml" />
 		<mapper resource="com/ltis/taswiki/sql/AdminContent.xml" />
 		<mapper resource="com/ltis/taswiki/sql/WikiDelete.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WikiMove.xml" />
 		<mapper resource="com/ltis/taswiki/sql/AdminMember.xml" />
 		<mapper resource="com/ltis/taswiki/sql/AdminSystem.xml" />
 		<mapper resource="com/ltis/taswiki/sql/MarkdownWiki.xml" />

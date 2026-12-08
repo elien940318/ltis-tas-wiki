@@ -29,8 +29,10 @@ export interface Wiki {
   canManage: boolean;
   /** 삭제 버튼: 공간 수정 권한 + (등급 3·8·9 또는 처음 쓴 사람), R-051 */
   canDelete: boolean;
-  /** 하위 글 수(삭제 확인 창 안내) */
+  /** 하위 글 수(삭제·이동 창 안내) */
   childCount: number;
+  /** 이동 버튼: 공간 수정 권한 + (처음 쓴 사람 또는 등급 9), R-066 */
+  canMove: boolean;
   tags: string[];
   /** 원문. HTML로 넣지 않는다(글자로만 다룬다) */
   markdown?: string;
@@ -241,6 +243,48 @@ export function lockWiki(wikiIdx: number) {
 
 export function deleteWiki(wikiIdx: number, revision: number) {
   return api.del<{ flag?: string; msg?: string }>(`/api/wikis/${wikiIdx}?revision=${revision}`);
+}
+
+// ===== 위키 이동 (R-066, 65). 처음 쓴 사람·등급 9 + 원래·옮길 공간 수정 권한(서버가 검사) =====
+export interface MoveSpace {
+  spaceIdx: number;
+  name: string;
+  current: boolean;
+}
+
+/** 부모 후보(트리 순서). level은 트리에서의 깊이(맨 위 0) */
+export interface MoveParent {
+  wikiIdx: number;
+  title: string;
+  level: number;
+}
+
+export interface MoveResult {
+  wikiIdx: number;
+  spaceIdx: number;
+  parentIdx: number | null;
+  moved: number;
+}
+
+export function useMoveSpaces(wikiIdx: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ['wiki', wikiIdx, 'move', 'spaces'],
+    queryFn: () => api.get<MoveSpace[]>(`/api/wikis/${wikiIdx}/move/spaces`),
+    enabled,
+  });
+}
+
+export function useMoveParents(wikiIdx: number, spaceIdx: number | null) {
+  return useQuery({
+    queryKey: ['wiki', wikiIdx, 'move', 'parents', spaceIdx],
+    queryFn: () => api.get<MoveParent[]>(`/api/wikis/${wikiIdx}/move/parents?spaceIdx=${spaceIdx}`),
+    enabled: spaceIdx !== null,
+  });
+}
+
+/** parentIdx가 null이면 그 공간의 맨 위 */
+export function moveWiki(wikiIdx: number, spaceIdx: number, parentIdx: number | null) {
+  return api.post<MoveResult>(`/api/wikis/${wikiIdx}/move`, { spaceIdx, parentIdx });
 }
 
 export function useComments(wikiIdx: number) {

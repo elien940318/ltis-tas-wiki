@@ -1,0 +1,253 @@
+package com.ltis.taswiki.web.wiki.move;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+import static org.mockito.Matchers.anyInt;
+import static org.mockito.Matchers.anyList;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.Before;
+import org.junit.Test;
+
+import com.ltis.taswiki.api.ApiException;
+import com.ltis.taswiki.api.WikiTreeNodeVo;
+import com.ltis.taswiki.framework.exception.SpaceAccessDeniedException;
+import com.ltis.taswiki.web.domain.WeSpace;
+import com.ltis.taswiki.web.space.service.SpacePermissionService;
+import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiDao;
+
+/** 위키 이동: 권한, 하위 글 범위, 새 자리·깊이, 막는 경우 (65-wiki-move, R-066) */
+public class WikiMoveServiceTest {
+
+	private WikiMoveService service;
+	private WikiMoveDao dao;
+	private MarkdownWikiDao markdownWikiDao;
+	private SpacePermissionService permission;
+
+	private static MemberSessionVo user(int idx, int grade) {
+		MemberSessionVo vo = new MemberSessionVo(idx, "u" + idx, "회원" + idx);
+		vo.setWeGrade(grade);
+		return vo;
+	}
+
+	private static Map<String, Object> row(int wikiIdx, int order, int depth) {
+		Map<String, Object> r = new LinkedHashMap<String, Object>();
+		r.put("wikiIdx", wikiIdx);
+		r.put("orderIdx", order);
+		r.put("depthIdx", depth);
+		return r;
+	}
+
+	private static Map<String, Object> info(int wikiIdx, int space, int author, int thread, int order, int depth) {
+		Map<String, Object> r = row(wikiIdx, order, depth);
+		r.put("spaceIdx", space);
+		r.put("authorIdx", author);
+		r.put("threadIdx", thread);
+		return r;
+	}
+
+	private static WeSpace space(int idx) {
+		WeSpace s = new WeSpace(idx);
+		s.setWe_use_yn("Y");
+		return s;
+	}
+
+	/** 공간 1의 글타래 10: 10(0) ─ 11(1) ─ 12(2), 13(1). 10·11은 회원 5, 12는 회원 7이 썼다. 공간 2에 맨 위 문서 20 */
+	@Before
+	public void setUp() throws Throwable {
+		dao = mock(WikiMoveDao.class);
+		markdownWikiDao = mock(MarkdownWikiDao.class);
+		permission = mock(SpacePermissionService.class);
+		service = new WikiMoveService();
+		service.dao = dao;
+		service.markdownWikiDao = markdownWikiDao;
+		service.spacePermissionService = permission;
+
+		when(dao.info(99)).thenReturn(null); // Mockito 1.x는 Map도 기본값이 빈 맵이다
+		when(dao.info(10)).thenReturn(info(10, 1, 5, 10, 0, 0));
+		when(dao.info(11)).thenReturn(info(11, 1, 5, 10, 1, 1));
+		when(dao.info(12)).thenReturn(info(12, 1, 7, 10, 2, 2));
+		when(dao.info(20)).thenReturn(info(20, 2, 7, 20, 0, 0));
+		// Mockito 1.x는 Integer를 돌려주는 메서드도 기본값이 0이라 "없음(null)"을 명시한다
+		when(markdownWikiDao.nextSiblingOrder(anyInt(), anyInt(), anyInt())).thenReturn(null);
+		when(dao.maxOrderExcept(anyInt(), anyList())).thenReturn(null);
+		when(dao.threadRows(10)).thenReturn(Arrays.asList(row(10, 0, 0), row(11, 1, 1), row(12, 2, 2), row(13, 3, 1)));
+		when(permission.requireEdit(org.mockito.Matchers.any(MemberSessionVo.class), org.mockito.Matchers.eq(1))).thenReturn(space(1));
+		when(permission.requireEdit(org.mockito.Matchers.any(MemberSessionVo.class), org.mockito.Matchers.eq(2))).thenReturn(space(2));
+	}
+
+	@Test
+	public void 처음_쓴_사람과_등급_9만_옮길_수_있다() {
+		assertTrue(WikiMoveService.canMove(user(5, 1), 5, true));
+		assertTrue(WikiMoveService.canMove(user(5, 1), Long.valueOf(5), true)); // DB 숫자 형식이 달라도
+		assertTrue(WikiMoveService.canMove(user(6, 9), 5, true));
+		assertFalse(WikiMoveService.canMove(user(5, 1), 5, false)); // 원래 공간 수정 권한이 없으면
+		assertFalse(WikiMoveService.canMove(user(6, 9), 5, false));
+		for (int grade : new int[] { 1, 2, 3, 8 }) { // 삭제(43)와 달리 등급 3·8은 남의 글을 옮기지 못한다
+			assertFalse(WikiMoveService.canMove(user(6, grade), 5, true));
+		}
+		assertFalse(WikiMoveService.canMove(user(6, 1), null, true));
+		assertFalse(WikiMoveService.canMove(MemberSessionVo.GUEST_USER, 0, true));
+	}
+
+	@Test
+	public void 범위는_뒤에_이어지는_더_깊은_문서까지() {
+		List<Map<String, Object>> rows = Arrays.asList(row(10, 0, 0), row(11, 1, 1), row(12, 2, 2), row(13, 3, 1));
+		assertEquals(4, WikiMoveService.subtree(10, rows).size());
+		assertEquals(2, WikiMoveService.subtree(11, rows).size());
+		assertEquals(1, WikiMoveService.subtree(13, rows).size());
+		assertEquals(0, WikiMoveService.subtree(99, rows).size());
+	}
+
+	@Test
+	public void 지금_부모는_앞의_가장_가까운_얕은_문서() {
+		// 10(0) ─ 12(2): 깊이 1 문서가 지워져 12는 트리에서 10 아래에 보인다(WikiTree와 같은 기준)
+		List<Map<String, Object>> rows = Arrays.asList(row(10, 0, 0), row(11, 1, 1), row(14, 2, 2), row(13, 3, 1));
+		assertNull(WikiMoveService.currentParent(10, rows));
+		assertEquals(Integer.valueOf(10), WikiMoveService.currentParent(11, rows));
+		assertEquals(Integer.valueOf(11), WikiMoveService.currentParent(14, rows));
+		assertEquals(Integer.valueOf(10), WikiMoveService.currentParent(13, rows));
+		assertEquals(Integer.valueOf(10), WikiMoveService.currentParent(12, Arrays.asList(row(10, 0, 0), row(12, 2, 2))));
+	}
+
+	@Test
+	public void 새_자리는_시작_순서부터_상대_깊이를_유지한다() {
+		List<int[]> p = WikiMoveService.positions(Arrays.asList(row(11, 1, 1), row(12, 2, 2), row(15, 3, 3), row(16, 4, 2)), 7, 3);
+		assertArrayEquals(new int[] { 11, 7, 3 }, p.get(0));
+		assertArrayEquals(new int[] { 12, 8, 4 }, p.get(1));
+		assertArrayEquals(new int[] { 15, 9, 5 }, p.get(2));
+		assertArrayEquals(new int[] { 16, 10, 4 }, p.get(3));
+	}
+
+	@Test
+	public void 다른_공간의_문서_아래로_하위_글과_함께_옮긴다() throws Throwable {
+		when(markdownWikiDao.nextSiblingOrder(20, 0, 0)).thenReturn(null);
+		when(markdownWikiDao.lastOrder(20)).thenReturn(3);
+		Map<String, Object> data = service.move(user(5, 1), 11, 2, 20);
+		assertEquals(2, data.get("spaceIdx"));
+		assertEquals(2, data.get("moved"));
+		verify(dao).updatePosition(11, 2, 20, 4, 1);
+		verify(dao).updatePosition(12, 2, 20, 5, 2);
+		verify(dao, never()).shiftOrders(anyInt(), anyInt(), anyInt());
+		verify(dao).moveSpaceRows(Arrays.asList(11, 12), 2);
+		verify(permission).requireEdit(org.mockito.Matchers.any(MemberSessionVo.class), org.mockito.Matchers.eq(2));
+		verify(dao).lock(10);
+		verify(dao).lock(20);
+	}
+
+	@Test
+	public void 부모_뒤에_형제가_있으면_옮길_수만큼_민다() throws Throwable {
+		when(markdownWikiDao.nextSiblingOrder(20, 0, 0)).thenReturn(5);
+		service.move(user(5, 1), 11, null, 20);
+		verify(dao).shiftOrders(20, 5, 2);
+		verify(dao).updatePosition(11, 2, 20, 5, 1);
+		verify(dao).updatePosition(12, 2, 20, 6, 2);
+	}
+
+	@Test
+	public void 맨_위로_옮기면_새_글타래의_맨_위가_된다() throws Throwable {
+		when(dao.maxOrderExcept(11, Arrays.asList(11, 12))).thenReturn(null);
+		Map<String, Object> data = service.move(user(5, 1), 11, 1, null);
+		assertEquals(1, data.get("spaceIdx"));
+		verify(dao).updatePosition(11, 1, 11, 0, 0);
+		verify(dao).updatePosition(12, 1, 11, 1, 1);
+		verify(dao, never()).moveSpaceRows(anyList(), anyInt()); // 같은 공간이면 즐겨찾기는 그대로
+	}
+
+	@Test
+	public void 맨_위였던_문서는_남은_지운_행_뒤에서_시작한다() throws Throwable {
+		when(dao.maxOrderExcept(11, Arrays.asList(11, 12))).thenReturn(6);
+		service.move(user(5, 1), 11, 2, null);
+		verify(dao).updatePosition(11, 2, 11, 7, 0);
+		verify(dao).moveSpaceRows(Arrays.asList(11, 12), 2);
+	}
+
+	@Test
+	public void 자기_하위_글_아래나_지금_자리는_400() throws Throwable {
+		assertStatus(400, 11, 1, 12);
+		assertStatus(400, 11, 1, 11);
+		assertStatus(400, 11, 1, 10); // 지금 부모
+		assertStatus(400, 10, 1, null); // 이미 맨 위
+		assertStatus(400, 11, 2, 10); // 부모가 고른 공간에 없음
+		assertStatus(400, 11, null, null); // 공간 없음
+		verify(dao, never()).updatePosition(anyInt(), anyInt(), anyInt(), anyInt(), anyInt());
+	}
+
+	@Test
+	public void 처음_쓴_사람도_관리자도_아니면_403() throws Throwable {
+		assertStatus(403, 12, 2, 20); // 12는 회원 7이 썼다
+		try {
+			service.move(user(8, 3), 11, 2, 20);
+			fail();
+		} catch (ApiException e) {
+			assertEquals(403, e.getStatus());
+		}
+		service.move(user(9, 9), 12, 2, 20); // 관리자는 남의 글도
+		verify(dao).updatePosition(12, 2, 20, 1, 1);
+	}
+
+	@Test(expected = SpaceAccessDeniedException.class)
+	public void 옮길_공간에_수정_권한이_없으면_거부() throws Throwable {
+		when(permission.requireEdit(org.mockito.Matchers.any(MemberSessionVo.class), org.mockito.Matchers.eq(2)))
+				.thenThrow(new SpaceAccessDeniedException("no"));
+		service.move(user(5, 1), 11, 2, 20);
+	}
+
+	@Test
+	public void 없거나_지운_문서는_404() throws Throwable {
+		try {
+			service.move(user(5, 1), 99, 1, null);
+			fail();
+		} catch (ApiException e) {
+			assertEquals(404, e.getStatus());
+		}
+	}
+
+	@Test
+	public void 부모_후보는_트리_순서이고_옮기는_문서와_그_아래는_뺀다() {
+		WikiTreeNodeVo a = node(10, "A");
+		WikiTreeNodeVo b = node(11, "B");
+		WikiTreeNodeVo c = node(12, "C");
+		WikiTreeNodeVo d = node(13, "D");
+		a.getChildren().add(b);
+		b.getChildren().add(c);
+		a.getChildren().add(d);
+		List<Map<String, Object>> out = new ArrayList<Map<String, Object>>();
+		WikiMoveService.flatten(Arrays.asList(a), 0, 11, out);
+		assertEquals(2, out.size());
+		assertEquals(10, out.get(0).get("wikiIdx"));
+		assertEquals(0, out.get(0).get("level"));
+		assertEquals(13, out.get(1).get("wikiIdx"));
+		assertEquals(1, out.get(1).get("level"));
+	}
+
+	private static WikiTreeNodeVo node(int idx, String title) {
+		WikiTreeNodeVo n = new WikiTreeNodeVo();
+		n.setWikiIdx(idx);
+		n.setTitle(title);
+		return n;
+	}
+
+	private void assertStatus(int status, int wikiIdx, Integer spaceIdx, Integer parentIdx) throws Throwable {
+		try {
+			service.move(user(5, 1), wikiIdx, spaceIdx, parentIdx);
+			fail("예외가 나야 한다: " + wikiIdx + " → " + spaceIdx + "/" + parentIdx);
+		} catch (ApiException e) {
+			assertEquals(status, e.getStatus());
+		}
+	}
+}

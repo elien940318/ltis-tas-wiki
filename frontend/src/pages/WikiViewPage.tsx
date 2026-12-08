@@ -36,6 +36,7 @@ import {
   wikiKeys,
 } from '../api/wiki';
 import { CommentThread } from '../components/CommentThread';
+import { WikiMoveDialog } from '../components/WikiMoveDialog';
 import { QueryError } from '../components/QueryError';
 import { useQueryClient } from '@tanstack/react-query';
 import { MarkdownView, scrollToHeading } from '../markdown/MarkdownView';
@@ -74,6 +75,7 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
   const articleRef = useRef<HTMLDivElement>(null);
   const [confirm, setConfirm] = useState<'delete' | 'report' | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [moving, setMoving] = useState(false);
   const headings = wiki.headings ?? [];
   const glider = wiki.format === 'GLIDER';
 
@@ -206,6 +208,12 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
             잠금
           </Button>
         )}
+        {/* 65(R-066): 처음 쓴 사람·등급 9 + 공간 수정 권한. 옮길 공간 권한은 서버가 검사 */}
+        {wiki.canMove && (
+          <Button size="xs" variant="default" onClick={() => setMoving(true)}>
+            이동
+          </Button>
+        )}
         {/* 43(R-051): 처음 쓴 사람도 지울 수 있다(공간 수정 권한 필요) */}
         {wiki.canDelete && (
           <Button size="xs" color="red" variant="light" onClick={() => setConfirm('delete')}>
@@ -247,6 +255,7 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
         )}
       </Grid>
 
+      <WikiMoveDialog wiki={wiki} opened={moving} onClose={() => setMoving(false)} onMoved={onChanged} />
       <Attachments wikiIdx={wiki.wikiIdx} canEdit={wiki.canEdit} />
       <Divider className="no-print" />
       <Comments wikiIdx={wiki.wikiIdx} />

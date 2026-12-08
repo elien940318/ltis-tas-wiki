@@ -26,6 +26,7 @@ import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiService;
 import com.ltis.taswiki.web.wiki.markdown.RenderedMarkdown;
 import com.ltis.taswiki.web.wiki.markdown.WikiDraft;
 import com.ltis.taswiki.web.wiki.delete.WikiDeleteService;
+import com.ltis.taswiki.web.wiki.move.WikiMoveService;
 
 /**
  * 마크다운 위키 문서 API (R-016 8단계, 30-markdown-engine). React 위키 화면(31)이 쓴다.
@@ -101,6 +102,8 @@ public class MarkdownWikiApiController {
 		// 삭제 버튼: 공간 수정 권한 + (등급 3·8·9 또는 처음 쓴 사람), 하위 글 수는 확인 창 안내용(R-051 43)
 		data.put("canDelete", WikiDeleteService.canDelete(loginUser, row.get("authorIdx"), canEdit));
 		data.put("childCount", wikiDeleteService.childCount(wikiIdx));
+		// 이동 버튼: 공간 수정 권한 + (처음 쓴 사람 또는 등급 9)(R-066 65). 옮길 공간 권한은 이동 API가 검사한다
+		data.put("canMove", WikiMoveService.canMove(loginUser, row.get("authorIdx"), canEdit));
 		List<String> tags = new ArrayList<String>();
 		for (WeWikiTag tag : markdownWikiService.getTags(wikiIdx, revision)) {
 			tags.add(tag.getWe_tag());
