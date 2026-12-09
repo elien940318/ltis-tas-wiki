@@ -22,6 +22,19 @@ img { max-width: 100%; height: auto; }
 .mermaid-diagram { text-align: center; margin: 16px 0; }
 .mermaid-diagram svg { max-width: 100%; height: auto; }
 .contains-task-list { list-style: none; padding-left: 8px; }
+/* 69(R-070): 코드 강조·diff 줄 색. markdown.css와 같은 색 */
+.hljs-keyword, .hljs-selector-tag, .hljs-doctag { color: #cf222e; }
+.hljs-title, .hljs-title.function_, .hljs-title.class_, .hljs-section { color: #8250df; }
+.hljs-string, .hljs-regexp, .hljs-meta .hljs-string { color: #0a3069; }
+.hljs-number, .hljs-literal, .hljs-attr, .hljs-attribute, .hljs-variable.constant_ { color: #0550ae; }
+.hljs-comment, .hljs-quote { color: #6e7781; font-style: italic; }
+.hljs-meta, .hljs-type, .hljs-built_in, .hljs-symbol { color: #953800; }
+.hljs-name, .hljs-tag { color: #116329; }
+pre > code.hljs { display: block; }
+.diff-line { display: block; margin: 0 -12px; padding: 0 12px; }
+.diff-line.diff-add { background: #dafbe1; color: #116329; }
+.diff-line.diff-del { background: #ffebe9; color: #82071e; }
+.diff-line.diff-hunk { background: #ddf4ff; color: #0550ae; }
 `;
 
 export function escapeHtml(value: string): string {
@@ -96,10 +109,11 @@ export async function inlineImages(root: HTMLElement, fetcher: typeof fetch = fe
 
 /**
  * 복제한 본문에서 화면 전용인 것을 뺀다. 화면용 안내(그리지 못한 다이어그램의 안내 등)는 그대로 두고,
- * 접근성 이름·안내 말풍선과 화면 전용 버튼(다이어그램 크게 보기, 59)을 지운다
+ * 접근성 이름·안내 말풍선과 화면 전용 버튼(다이어그램 크게 보기, 59. 코드 복사 버튼·언어 이름, 69)을 지운다
  */
 export function stripScreenOnly(root: HTMLElement): void {
-  root.querySelectorAll('.mermaid-zoom').forEach((el) => el.remove());
+  root.querySelectorAll('.mermaid-zoom, .code-copy, .code-lang').forEach((el) => el.remove());
+  root.querySelectorAll('[data-highlighted]').forEach((el) => el.removeAttribute('data-highlighted'));
   root.querySelectorAll('[aria-label]').forEach((el) => el.removeAttribute('aria-label'));
   root.querySelectorAll('.mermaid-diagram[title]').forEach((el) => el.removeAttribute('title'));
 }

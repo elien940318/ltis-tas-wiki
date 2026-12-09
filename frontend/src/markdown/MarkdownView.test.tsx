@@ -122,4 +122,15 @@ describe('마크다운 본문', () => {
     expect(within(dialog).getByTestId('image-zoom-scale').textContent).toBe('원본의 100%');
     expect(within(dialog).getByRole('img', { name: '아이콘' }).style.width).toBe('120px');
   });
+
+  it('코드 블록을 강조하고, 복사 버튼을 누르면 코드 글자가 클립보드로 간다(69, R-070)', async () => {
+    const user = userEvent.setup(); // user-event가 클립보드를 흉내 낸다
+    Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
+    view('<pre><code class="language-sql">SELECT 1\nFROM t\n</code></pre>');
+    const button = await screen.findByRole('button', { name: '코드 복사' });
+    expect(document.querySelector('.hljs-keyword')?.textContent).toBe('SELECT');
+    await user.click(button);
+    await waitFor(() => expect(button.textContent).toBe('복사됨'));
+    expect(await navigator.clipboard.readText()).toBe('SELECT 1\nFROM t'); // 서버가 붙인 끝 줄바꿈은 뺀다
+  });
 });

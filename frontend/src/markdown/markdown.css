@@ -141,3 +141,53 @@
 .line-diff tr.del {
   background: var(--mantine-color-red-light);
 }
+
+/* 코드 블록 강조·diff 줄 색·언어 이름·복사 버튼(69, R-070). 색은 GitHub 밝은 테마 계열(사용자 결정 2026-12-09).
+   같은 색을 HTML 내보내기(exportHtml.ts의 CODE_CSS)에도 쓴다 */
+.markdown-body pre.code-block {
+  --code-pad: 12px;
+  position: relative;
+  padding: var(--code-pad);
+}
+/* 인라인 코드용 여백·배경이 블록 안 code에 붙으면 첫 줄만 밀리고, diff 줄(블록) 위아래에 빈 줄이 생긴다 */
+.markdown-body pre.code-block > code {
+  display: block;
+  padding: 0;
+  background: none;
+}
+.markdown-body pre.code-block .code-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 2px 8px;
+  border: 1px solid var(--mantine-color-gray-4);
+  border-radius: 4px;
+  background: var(--mantine-color-white);
+  color: var(--mantine-color-gray-7);
+  cursor: pointer;
+}
+.markdown-body pre.code-block .code-copy:hover {
+  background: var(--mantine-color-gray-0);
+}
+.markdown-body pre.code-block .code-lang {
+  position: absolute;
+  top: 8px;
+  right: 58px;
+  font-size: 11px;
+  color: var(--mantine-color-gray-5);
+  user-select: none;
+}
+.hljs-keyword, .hljs-selector-tag, .hljs-doctag { color: #cf222e; }
+.hljs-title, .hljs-title.function_, .hljs-title.class_, .hljs-section { color: #8250df; }
+.hljs-string, .hljs-regexp, .hljs-meta .hljs-string { color: #0a3069; }
+.hljs-number, .hljs-literal, .hljs-attr, .hljs-attribute, .hljs-variable.constant_ { color: #0550ae; }
+.hljs-comment, .hljs-quote { color: #6e7781; font-style: italic; }
+.hljs-meta, .hljs-type, .hljs-built_in, .hljs-symbol { color: #953800; }
+.hljs-name, .hljs-tag { color: #116329; }
+.hljs-subst, .hljs-params { color: inherit; }
+.diff-line { display: block; margin: 0 calc(-1 * var(--code-pad, 12px)); padding: 0 var(--code-pad, 12px); }
+.diff-line.diff-add { background: #dafbe1; color: #116329; }
+.diff-line.diff-del { background: #ffebe9; color: #82071e; }
+.diff-line.diff-hunk { background: #ddf4ff; color: #0550ae; }

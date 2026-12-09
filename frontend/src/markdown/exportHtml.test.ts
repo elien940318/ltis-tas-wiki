@@ -25,6 +25,20 @@ describe('HTML 저장', () => {
     expect(root.textContent).toContain('본문 글'); // 본문의 같은 클래스 이름은 지우지 않는다
   });
 
+  it('코드 블록의 복사 버튼·언어 이름은 빼고 강조는 남기며, 강조 색을 CSS에 넣는다(69)', () => {
+    const root = document.createElement('div');
+    root.innerHTML =
+      '<pre class="code-block" data-highlighted=""><code class="hljs language-java"><span class="hljs-keyword">int</span> a;</code><span class="code-lang">java</span><button class="code-copy">복사</button></pre>';
+    stripScreenOnly(root);
+    expect(root.querySelector('.code-copy')).toBeNull();
+    expect(root.querySelector('.code-lang')).toBeNull();
+    expect(root.querySelector('[data-highlighted]')).toBeNull();
+    expect(root.querySelector('.hljs-keyword')?.textContent).toBe('int');
+    const doc = buildHtmlDocument('t', 'm', root.innerHTML);
+    expect(doc).toContain('.hljs-keyword');
+    expect(doc).toContain('.diff-line.diff-add');
+  });
+
   it('파일 이름에 못 쓰는 글자는 뺀다', () => {
     expect(exportFileName('a/b:c?')).toBe('a b c.html');
     expect(exportFileName('   ')).toBe('wiki.html');

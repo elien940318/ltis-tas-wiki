@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64 | wikimove | groupaccess | tablepaste   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64 | wikimove | groupaccess | tablepaste | codehighlight   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -2022,6 +2022,72 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       const d = await doc();
       console.log(`     업로드 ${res.status()}, ${JSON.stringify(d)}`);
       if (res.status() !== 200 || !d.startsWith('![')) throw new Error('그림 업로드가 되지 않음');
+    });
+  }
+
+  if (phase === 'codehighlight') {
+    // 69 (2026-12-09 R-070): 보기 화면 코드 강조·diff 줄 색·복사 버튼, HTML 저장에 강조가 남음(DB 백업 뒤 실행: 위키를 하나 만든다)
+    track(page, 'user');
+    const fence = '```';
+    const md = [
+      fence + 'java', '@Transactional(readOnly = true)', 'public List<WikiVo> findBySpace(int spaceIdx) {', '    // 공간의 사용 중인 위키만', '    return wikiDao.selectList("Wiki.bySpace", spaceIdx);', '}', fence, '',
+      fence + 'sql', 'SELECT w.WE_WIKI_IDX AS wikiIdx', '  FROM WE_WIKI w', " WHERE w.WE_USE_YN = 'Y';", fence, '',
+      fence + 'diff', '@@ -12,7 +12,8 @@ public class LoginService {', '     String id = normalize(input);', '-    if (user.getPwd().equals(pwd)) {', '+    if (passwordService.matches(pwd, user.getPwd())) {', '         return user;', fence, '',
+      fence, '언어를 적지 않은 블록 <b>글자</b>', fence, '',
+    ].join('\n');
+    let W;
+    const bg = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).backgroundColor : null; }, sel);
+    await step('회원: 코드 블록 4개가 든 위키 만들기 (API) → 보기 화면', async () => {
+      await login(page, 'user@taswiki.local');
+      W = await page.evaluate(async (md) => {
+        const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+        const r = await fetch('/api/spaces/1/wikis', { method: 'POST', headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'r070 코드 강조', markdown: md, tags: [] }) });
+        return (await r.json()).data.wikiIdx;
+      }, md);
+      await page.goto(B + '/app/wikis/' + W);
+      await page.locator('.markdown-body pre.code-block').first().waitFor();
+      console.log('     위키 ' + W);
+    });
+    await step('Java·SQL 강조, 언어 이름, 언어 없는 블록은 글자 그대로(복사 버튼만)', async () => {
+      const r = await page.evaluate(() => {
+        const q = (s) => document.querySelector(s);
+        const plain = document.querySelectorAll('.markdown-body pre')[3];
+        return {
+          javaKw: Array.from(document.querySelectorAll('.markdown-body code.language-java .hljs-keyword')).map((e) => e.textContent).join(','),
+          javaType: q('.markdown-body code.language-java .hljs-type')?.textContent,
+          javaStr: q('.markdown-body code.language-java .hljs-string')?.textContent,
+          javaComment: q('.markdown-body code.language-java .hljs-comment')?.textContent,
+          sqlKw: Array.from(document.querySelectorAll('.markdown-body code.language-sql .hljs-keyword')).map((e) => e.textContent).join(','),
+          langs: Array.from(document.querySelectorAll('.markdown-body .code-lang')).map((e) => e.textContent).join(','),
+          copies: document.querySelectorAll('.markdown-body .code-copy').length,
+          plainSpans: plain.querySelectorAll('code span').length,
+          plainText: plain.querySelector('code').textContent,
+          bold: plain.querySelector('b') !== null,
+          kwColor: getComputedStyle(q('.markdown-body .hljs-keyword')).color,
+        };
+      });
+      console.log('     ' + JSON.stringify(r));
+      if (r.javaKw !== 'public,return' || r.javaType !== 'int' || r.javaStr !== '"Wiki.bySpace"' || r.javaComment !== '// 공간의 사용 중인 위키만' || !r.sqlKw.includes('SELECT') || r.langs !== 'java,sql,diff'
+        || r.copies !== 4 || r.plainSpans !== 0 || !r.plainText.includes('<b>글자</b>') || r.bold || r.kwColor !== 'rgb(207, 34, 46)') throw new Error('강조가 기대와 다름');
+    });
+    await step('diff: + 초록, - 빨강, @@ 파랑 배경, 그 밖은 배경 없음', async () => {
+      const r = { add: await bg('.diff-add'), del: await bg('.diff-del'), hunk: await bg('.diff-hunk'), ctx: await bg('.diff-line:not(.diff-add):not(.diff-del):not(.diff-hunk)') };
+      console.log('     ' + JSON.stringify(r));
+      if (r.add !== 'rgb(218, 251, 225)' || r.del !== 'rgb(255, 235, 233)' || r.hunk !== 'rgb(221, 244, 255)' || r.ctx !== 'rgba(0, 0, 0, 0)') throw new Error('diff 줄 색이 다름');
+    });
+    await step('복사 버튼: 누르면 "복사됨"(http 주소라 execCommand 경로)', async () => {
+      const button = page.locator('.markdown-body code.language-sql').locator('xpath=..').locator('.code-copy');
+      await button.click();
+      await page.waitForFunction(() => Array.from(document.querySelectorAll('.code-copy')).some((b) => b.textContent === '복사됨'));
+      const secure = await page.evaluate(() => window.isSecureContext);
+      console.log('     보안 컨텍스트 ' + secure + ', 버튼 "복사됨"');
+    });
+    await step('HTML 저장: 강조 span·diff 줄과 색 CSS가 남고, 복사 버튼·언어 이름은 없음', async () => {
+      const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'HTML 저장' }).click()]);
+      const html = fs.readFileSync(await download.path(), 'utf8');
+      const r = { keyword: html.includes('class="hljs-keyword"'), diff: html.includes('class="diff-line diff-add"'), css: html.includes('.diff-line.diff-add'), copy: html.includes('code-copy'), lang: html.includes('code-lang'), script: html.includes('<script') };
+      console.log('     ' + JSON.stringify(r));
+      if (!r.keyword || !r.diff || !r.css || r.copy || r.lang || r.script) throw new Error('내보내기가 기대와 다름');
     });
   }
 
