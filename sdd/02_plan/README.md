@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **74**
+- 다음 작업 번호: **75**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -80,3 +80,4 @@
 | 71 | 03_architecture | 코드 지도(기능 지도·자동 코드 목록·코드 안 설명 규칙) | R-072 | 완료 | — | [계획](03_architecture/71-code-map.md) · [구현](../03_build/03_architecture/71-code-map.md) · [검증](../04_verify/03_architecture/71-code-map.md) |
 | 72 | 03_architecture | 운영·유지보수 문서(권한 표·데이터 사전·용어집·운영 절차서·설정·의존성·알려진 제약·관리자 안내) | R-073 | 완료 | — | [계획](03_architecture/72-maintenance-docs.md) · [구현](../03_build/03_architecture/72-maintenance-docs.md) · [검증](../04_verify/03_architecture/72-maintenance-docs.md) |
 | 73 | 10_test | 최근 개선 시험 문서(시험 데이터 `MODE=recent`) | R-074 | 완료 | — | [계획](10_test/73-recent-test-data.md) · [구현](../03_build/10_test/73-recent-test-data.md) · [검증](../04_verify/10_test/73-recent-test-data.md) |
+| 74 | 10_test | 권한이 다른 시험 계정 10개(시험 데이터 `MODE=accounts`) | R-075 | 완료 | — | [계획](10_test/74-test-accounts.md) · [구현](../03_build/10_test/74-test-accounts.md) · [검증](../04_verify/10_test/74-test-accounts.md) |
