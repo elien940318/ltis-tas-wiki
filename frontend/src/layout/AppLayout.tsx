@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { Container, Menu, Text } from '@mantine/core';
+import { Container, Menu, Text, useComputedColorScheme, useMantineColorScheme } from '@mantine/core';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { logout } from '../api/client';
 import { useMe } from '../api/me';
@@ -12,6 +12,7 @@ import './legacy.css';
 // 46: 주 메뉴는 메뉴 데이터(/api/menus, 관리자 메뉴 관리)로 그린다(사용자 결정). 로고·검색·관리자 링크·로그아웃은 코드에 둔다.
 // 50 (R-052, 사용자 결정): 헤더는 옛 JSP 화면처럼 파란 2단이다. 윗줄은 로고·주 메뉴(말풍선 펼침)·검색,
 // 아랫줄(오른쪽 정렬)은 내 닉네임·관리자(관리자만)·로그아웃만 둔다. 본문은 그대로.
+// 70 (R-071): 아랫줄 로그아웃 앞에 "어둡게 보기"/"밝게 보기"(다크 모드 전환).
 export function AppLayout() {
   const me = useMe();
 
@@ -60,6 +61,12 @@ export function AppLayout() {
                   </>
                 )}
                 <li>
+                  <ColorSchemeToggle />
+                </li>
+                <li className="tw-bar" aria-hidden>
+                  |
+                </li>
+                <li>
                   <button
                     type="button"
                     onClick={() => {
@@ -82,6 +89,17 @@ export function AppLayout() {
         </Container>
       </main>
     </>
+  );
+}
+
+/** 70 (R-071): 밝게·어둡게 보기 전환. 지금 보이는 모드(처음은 PC 설정)의 반대로 바꾸고 이 브라우저에 저장한다 */
+function ColorSchemeToggle() {
+  const { setColorScheme } = useMantineColorScheme();
+  const dark = useComputedColorScheme('light', { getInitialValueInEffect: false }) === 'dark';
+  return (
+    <button type="button" onClick={() => setColorScheme(dark ? 'light' : 'dark')}>
+      {dark ? '밝게 보기' : '어둡게 보기'}
+    </button>
   );
 }
 

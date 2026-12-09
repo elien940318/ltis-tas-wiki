@@ -1,8 +1,8 @@
-import { lazy, Suspense } from 'react';
-import { Loader, MantineProvider } from '@mantine/core';
+import { lazy, Suspense, useEffect } from 'react';
+import { Loader, localStorageColorSchemeManager, MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { ApiError } from './api/client';
 import { AppLayout } from './layout/AppLayout';
 import { AdminHomePage, AdminKeywordsPage, AdminLayout, AdminPostsPage, AdminSpacesPage, AdminWikisPage } from './pages/AdminPages';
@@ -101,9 +101,46 @@ export function AppRoutes() {
   );
 }
 
+// 70 (R-071): 다크 모드. 처음은 PC 설정(auto), 헤더에서 고른 값은 이 브라우저에 저장한다(서버에 두지 않음)
+const colorSchemeManager = localStorageColorSchemeManager({ key: 'taswiki-color-scheme' });
+
+/** 로그인·가입 화면은 옛 화면 그림(흰 바탕 GIF·JPG) 때문에 밝게 고정한다(70) */
+export function isGuestPath(pathname: string): boolean {
+  return /^\/(login|join)\/?$/.test(pathname);
+}
+
+/** 인쇄(PDF)하는 동안만 밝게. 저장한 선택은 바꾸지 않고 끝나면 되돌린다(70) */
+function PrintInLight() {
+  useEffect(() => {
+    const root = document.documentElement;
+    let previous: string | null = null;
+    const before = () => {
+      previous = root.getAttribute('data-mantine-color-scheme');
+      root.setAttribute('data-mantine-color-scheme', 'light');
+    };
+    const after = () => {
+      if (previous) root.setAttribute('data-mantine-color-scheme', previous);
+      previous = null;
+    };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, []);
+  return null;
+}
+
 export function App({ queryClient }: { queryClient: QueryClient }) {
+  const { pathname } = useLocation();
   return (
-    <MantineProvider>
+    <MantineProvider
+      colorSchemeManager={colorSchemeManager}
+      defaultColorScheme="auto"
+      forceColorScheme={isGuestPath(pathname) ? 'light' : undefined}
+    >
+      <PrintInLight />
       <Notifications position="top-right" />
       <QueryClientProvider client={queryClient}>
         <AppRoutes />

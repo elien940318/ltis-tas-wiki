@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **70**
+- 다음 작업 번호: **71**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -58,7 +58,7 @@
 | 47 | 02_screen | 옛 위키 화면·옛 태그 파서 제거와 옛 형식 문서의 React 처리 (9단계 9-5, 1/3) | R-019, R-016, R-017 | 완료 | 52 | [계획](02_screen/47-legacy-wiki-removal.md) · [구현](../03_build/02_screen/47-legacy-wiki-removal.md) · [검증](../04_verify/02_screen/47-legacy-wiki-removal.md) |
 | 48 | 02_screen | JSP·SiteMesh·jQuery·태그 라이브러리 제거와 오류 화면 교체 (9단계 9-5, 2/3) | R-019, R-044, R-025, R-036 | 완료 | — | [계획](02_screen/48-jsp-sitemesh-removal.md) · [구현](../03_build/02_screen/48-jsp-sitemesh-removal.md) · [검증](../04_verify/02_screen/48-jsp-sitemesh-removal.md) |
 | 49 | 03_architecture | 실행형 WAR 유지와 webapp 의존 정리 (9단계 9-5, 3/3) | R-015, R-019 | 완료 | — | [계획](03_architecture/49-war-webapp-cleanup.md) · [구현](../03_build/03_architecture/49-war-webapp-cleanup.md) · [검증](../04_verify/03_architecture/49-war-webapp-cleanup.md) |
-| 50 | 02_screen | 헤더·메뉴·로그인 화면을 옛 JSP 화면 구조로 | R-052 | 완료 | 60 | [계획](02_screen/50-legacy-look-header.md) · [구현](../03_build/02_screen/50-legacy-look-header.md) · [검증](../04_verify/02_screen/50-legacy-look-header.md) |
+| 50 | 02_screen | 헤더·메뉴·로그인 화면을 옛 JSP 화면 구조로 | R-052 | 완료 | 60, 70 | [계획](02_screen/50-legacy-look-header.md) · [구현](../03_build/02_screen/50-legacy-look-header.md) · [검증](../04_verify/02_screen/50-legacy-look-header.md) |
 | 51 | 06_iac | 운영용 Docker 이미지와 시크릿 분리 (10단계) | R-020, R-028 | 완료 | — | [계획](06_iac/51-production-image.md) · [구현](../03_build/06_iac/51-production-image.md) · [검증](../04_verify/06_iac/51-production-image.md) |
 | 52 | 04_data | 쓰지 않는 테이블 삭제 (11단계 일부) | R-029 | 완료 | — | [계획](04_data/52-drop-unused-tables.md) · [구현](../03_build/04_data/52-drop-unused-tables.md) · [검증](../04_verify/04_data/52-drop-unused-tables.md) |
 | 53 | 03_architecture | 원본 이름(GLiDER)을 metanet으로 바꾸기 | R-032 | 완료 | — | [계획](03_architecture/53-metanet-naming.md) · [구현](../03_build/03_architecture/53-metanet-naming.md) · [검증](../04_verify/03_architecture/53-metanet-naming.md) |
@@ -75,4 +75,5 @@
 | 66 | 01_feature | 위키 이동 권한: 등급 3·8 그룹 관리자는 관리하는 그룹 공간의 문서도 | R-067 | 완료 | — | [계획](01_feature/66-wiki-move-group-manager.md) · [구현](../03_build/01_feature/66-wiki-move-group-manager.md) · [검증](../04_verify/01_feature/66-wiki-move-group-manager.md) |
 | 67 | 09_security | 지운 그룹·뺀 그룹 회원이 공간 권한을 계속 받는 문제 | R-068 | 완료 | — | [계획](09_security/67-inactive-group-access.md) · [구현](../03_build/09_security/67-inactive-group-access.md) · [검증](../04_verify/09_security/67-inactive-group-access.md) |
 | 68 | 02_screen | 위키 편집기: 엑셀·HTML 표 붙여 넣기를 마크다운 표로 | R-069 | 완료 | — | [계획](02_screen/68-table-paste.md) · [구현](../03_build/02_screen/68-table-paste.md) · [검증](../04_verify/02_screen/68-table-paste.md) |
-| 69 | 02_screen | 위키 보기 화면 코드 강조·diff 줄 색·복사 버튼 | R-070 | 완료 | — | [계획](02_screen/69-code-highlight.md) · [구현](../03_build/02_screen/69-code-highlight.md) · [검증](../04_verify/02_screen/69-code-highlight.md) |
+| 69 | 02_screen | 위키 보기 화면 코드 강조·diff 줄 색·복사 버튼 | R-070 | 완료 | 70 | [계획](02_screen/69-code-highlight.md) · [구현](../03_build/02_screen/69-code-highlight.md) · [검증](../04_verify/02_screen/69-code-highlight.md) |
+| 70 | 02_screen | 다크 모드(밝게·어둡게 보기 전환) | R-071 | 완료 | — | [계획](02_screen/70-dark-mode.md) · [구현](../03_build/02_screen/70-dark-mode.md) · [검증](../04_verify/02_screen/70-dark-mode.md) |

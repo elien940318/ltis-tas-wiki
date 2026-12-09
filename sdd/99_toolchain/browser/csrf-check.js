@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64 | wikimove | groupaccess | tablepaste | codehighlight   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64 | wikimove | groupaccess | tablepaste | codehighlight | darkmode   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -2089,6 +2089,80 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       console.log('     ' + JSON.stringify(r));
       if (!r.keyword || !r.diff || !r.css || r.copy || r.lang || r.script) throw new Error('내보내기가 기대와 다름');
     });
+  }
+
+  if (phase === 'darkmode') {
+    // 70 (2026-12-09 R-071): 다크 모드. PC 설정이 어두운 브라우저(colorScheme dark)로 시작한다(DB 백업 뒤 실행: 위키를 하나 만든다)
+    const ctxDark = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1280, height: 900 } });
+    const dp = await ctxDark.newPage();
+    dp.setDefaultTimeout(15000);
+    track(dp, 'user');
+    const attr = (p) => p.evaluate(() => document.documentElement.getAttribute('data-mantine-color-scheme'));
+    const style = (p, sel, prop) => p.evaluate(([s, pr]) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[pr] : null; }, [sel, prop]);
+    let W;
+    await step('PC 설정이 어두우면 처음부터 어둡게: 바탕·헤더 색, 버튼 "밝게 보기"', async () => {
+      await login(dp, 'user@taswiki.local');
+      await dp.getByRole('button', { name: '밝게 보기' }).waitFor();
+      const r = { attr: await attr(dp), body: await style(dp, 'body', 'backgroundColor'), header: await style(dp, '.tw-main', 'backgroundColor'), sub: await style(dp, '.tw-sub', 'backgroundColor') };
+      console.log('     ' + JSON.stringify(r));
+      if (r.attr !== 'dark' || r.body !== 'rgb(36, 36, 36)' || r.header !== 'rgb(31, 78, 110)' || r.sub !== 'rgb(23, 63, 90)') throw new Error('어둡게 시작하지 않음');
+    });
+    await step('버튼으로 밝게 → 새로 열어도 밝게(PC 설정보다 고른 값), 다시 어둡게', async () => {
+      await dp.getByRole('button', { name: '밝게 보기' }).click();
+      await dp.getByRole('button', { name: '어둡게 보기' }).waitFor();
+      const saved = await dp.evaluate(() => localStorage.getItem('taswiki-color-scheme'));
+      await dp.reload();
+      await dp.getByRole('button', { name: '어둡게 보기' }).waitFor();
+      const r = { saved, attr: await attr(dp), body: await style(dp, 'body', 'backgroundColor'), header: await style(dp, '.tw-main', 'backgroundColor') };
+      console.log('     ' + JSON.stringify(r));
+      if (saved !== 'light' || r.attr !== 'light' || r.body !== 'rgb(255, 255, 255)' || r.header !== 'rgb(71, 164, 215)') throw new Error('밝게 유지되지 않음');
+      await dp.getByRole('button', { name: '어둡게 보기' }).click();
+      await dp.getByRole('button', { name: '밝게 보기' }).waitFor();
+    });
+    await step('위키 보기(어둡게): 표 머리글·코드 강조·diff 어두운 색, Mermaid는 흰 바탕', async () => {
+      const fence = '```';
+      const md = ['| 항목 | 값 |', '| --- | --- |', '| a | 1 |', '', fence + 'java', 'public class A { String s = "x"; }', fence, '', fence + 'diff', '+추가', '-삭제', fence, '', fence + 'mermaid', 'graph TD', '  A --> B', fence, ''].join('\n');
+      W = await dp.evaluate(async (md) => {
+        const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+        const r = await fetch('/api/spaces/1/wikis', { method: 'POST', headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'r071 다크 모드', markdown: md, tags: [] }) });
+        return (await r.json()).data.wikiIdx;
+      }, md);
+      await dp.goto(B + '/app/wikis/' + W);
+      await dp.locator('.markdown-body .mermaid-diagram svg').waitFor({ timeout: 30000 });
+      await dp.locator('.markdown-body .hljs-keyword').first().waitFor();
+      const r = {
+        th: await style(dp, '.markdown-body th', 'backgroundColor'),
+        kw: await style(dp, '.markdown-body .hljs-keyword', 'color'),
+        add: await style(dp, '.markdown-body .diff-add', 'color'),
+        copy: await style(dp, '.markdown-body .code-copy', 'backgroundColor'),
+        mermaid: await style(dp, '.markdown-body .mermaid-diagram', 'backgroundColor'),
+      };
+      console.log('     위키 ' + W + ' ' + JSON.stringify(r));
+      if (r.th !== 'rgb(46, 46, 46)' || r.kw !== 'rgb(255, 123, 114)' || r.add !== 'rgb(175, 245, 180)' || r.copy !== 'rgb(46, 46, 46)' || r.mermaid !== 'rgb(255, 255, 255)') throw new Error('어두운 본문 색이 다름');
+    });
+    await step('인쇄 중에는 밝게, 끝나면 어둡게. HTML 저장은 밝은 색', async () => {
+      const during = await dp.evaluate(() => { window.dispatchEvent(new Event('beforeprint')); return [document.documentElement.getAttribute('data-mantine-color-scheme'), getComputedStyle(document.body).backgroundColor]; });
+      const after = await dp.evaluate(() => { window.dispatchEvent(new Event('afterprint')); return document.documentElement.getAttribute('data-mantine-color-scheme'); });
+      const [download] = await Promise.all([dp.waitForEvent('download'), dp.getByRole('button', { name: 'HTML 저장' }).click()]);
+      const html = fs.readFileSync(await download.path(), 'utf8');
+      const r = { during, after, lightCss: html.includes('#cf222e'), darkCss: html.includes('#ff7b72') };
+      console.log('     ' + JSON.stringify(r));
+      if (during[0] !== 'light' || during[1] !== 'rgb(255, 255, 255)' || after !== 'dark' || !r.lightCss || r.darkCss) throw new Error('인쇄·저장이 밝지 않음');
+    });
+    await step('로그인 화면: 어둡게 저장해 두어도 밝게', async () => {
+      const ctx3 = await browser.newContext({ colorScheme: 'dark' });
+      const gp = await ctx3.newPage();
+      track(gp, 'guest');
+      await gp.goto(B + '/app/login');
+      await gp.evaluate(() => localStorage.setItem('taswiki-color-scheme', 'dark'));
+      await gp.reload();
+      await gp.locator('.tw-guest').waitFor();
+      const r = { attr: await attr(gp), guest: await style(gp, '.tw-guest', 'backgroundColor'), input: await gp.getByLabel('아이디', { exact: true }).evaluate((e) => getComputedStyle(e).backgroundColor) };
+      console.log('     ' + JSON.stringify(r));
+      await ctx3.close();
+      if (r.attr !== 'light' || r.guest !== 'rgb(255, 255, 255)' || r.input !== 'rgb(255, 255, 255)') throw new Error('로그인 화면이 밝지 않음');
+    });
+    await ctxDark.close();
   }
 
   if (phase === 'markdown') {

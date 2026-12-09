@@ -191,3 +191,36 @@
 .diff-line.diff-add { background: #dafbe1; color: #116329; }
 .diff-line.diff-del { background: #ffebe9; color: #82071e; }
 .diff-line.diff-hunk { background: #ddf4ff; color: #0550ae; }
+
+/* 70 (R-071): 어둡게 보기. 밝은 값은 위 그대로, 여기서 어두운 값만 덮는다.
+   Mermaid 그림은 밝은 그림(배경 투명)이라 흰 바탕 상자에 넣는다(HTML 저장이 화면 그림을 그대로 쓰므로 어두운 그림을 만들지 않는다) */
+[data-mantine-color-scheme='dark'] .markdown-body th,
+[data-mantine-color-scheme='dark'] .markdown-body td { border-color: var(--mantine-color-dark-4); }
+[data-mantine-color-scheme='dark'] .markdown-body th { background: var(--mantine-color-dark-6); }
+[data-mantine-color-scheme='dark'] .markdown-body .markdown-alert { background: var(--mantine-color-dark-6); }
+[data-mantine-color-scheme='dark'] .markdown-body .markdown-alert-note { --alert-color: var(--mantine-color-blue-4); }
+[data-mantine-color-scheme='dark'] .markdown-body .markdown-alert-tip { --alert-color: var(--mantine-color-teal-4); }
+[data-mantine-color-scheme='dark'] .markdown-body .markdown-alert-important { --alert-color: var(--mantine-color-violet-4); }
+[data-mantine-color-scheme='dark'] .markdown-body .markdown-alert-warning { --alert-color: var(--mantine-color-yellow-5); }
+[data-mantine-color-scheme='dark'] .markdown-body .markdown-alert-caution { --alert-color: var(--mantine-color-red-5); }
+[data-mantine-color-scheme='dark'] .markdown-body .mermaid-diagram,
+[data-mantine-color-scheme='dark'] .diagram-zoom-canvas { background: #fff; border-radius: var(--mantine-radius-sm); padding: 8px; }
+[data-mantine-color-scheme='dark'] .markdown-body .mermaid-zoom { color: var(--mantine-color-dark-0); border-color: var(--mantine-color-dark-4); }
+[data-mantine-color-scheme='dark'] .markdown-body .mermaid-error { color: var(--mantine-color-red-5); }
+[data-mantine-color-scheme='dark'] .markdown-body .footnotes { color: var(--mantine-color-dimmed); }
+[data-mantine-color-scheme='dark'] .markdown-body pre.code-block .code-copy {
+  background: var(--mantine-color-dark-6); border-color: var(--mantine-color-dark-4); color: var(--mantine-color-dark-0);
+}
+[data-mantine-color-scheme='dark'] .markdown-body pre.code-block .code-copy:hover { background: var(--mantine-color-dark-5); }
+[data-mantine-color-scheme='dark'] .markdown-body pre.code-block .code-lang { color: var(--mantine-color-dark-2); }
+/* 코드 강조: GitHub 어두운 테마 계열 */
+[data-mantine-color-scheme='dark'] .hljs-keyword, [data-mantine-color-scheme='dark'] .hljs-selector-tag, [data-mantine-color-scheme='dark'] .hljs-doctag { color: #ff7b72; }
+[data-mantine-color-scheme='dark'] .hljs-title, [data-mantine-color-scheme='dark'] .hljs-title.function_, [data-mantine-color-scheme='dark'] .hljs-title.class_, [data-mantine-color-scheme='dark'] .hljs-section { color: #d2a8ff; }
+[data-mantine-color-scheme='dark'] .hljs-string, [data-mantine-color-scheme='dark'] .hljs-regexp, [data-mantine-color-scheme='dark'] .hljs-meta .hljs-string { color: #a5d6ff; }
+[data-mantine-color-scheme='dark'] .hljs-number, [data-mantine-color-scheme='dark'] .hljs-literal, [data-mantine-color-scheme='dark'] .hljs-attr, [data-mantine-color-scheme='dark'] .hljs-attribute, [data-mantine-color-scheme='dark'] .hljs-variable.constant_ { color: #79c0ff; }
+[data-mantine-color-scheme='dark'] .hljs-comment, [data-mantine-color-scheme='dark'] .hljs-quote { color: #8b949e; }
+[data-mantine-color-scheme='dark'] .hljs-meta, [data-mantine-color-scheme='dark'] .hljs-type, [data-mantine-color-scheme='dark'] .hljs-built_in, [data-mantine-color-scheme='dark'] .hljs-symbol { color: #ffa657; }
+[data-mantine-color-scheme='dark'] .hljs-name, [data-mantine-color-scheme='dark'] .hljs-tag { color: #7ee787; }
+[data-mantine-color-scheme='dark'] .diff-line.diff-add { background: rgba(46, 160, 67, 0.25); color: #aff5b4; }
+[data-mantine-color-scheme='dark'] .diff-line.diff-del { background: rgba(248, 81, 73, 0.25); color: #ffdcd7; }
+[data-mantine-color-scheme='dark'] .diff-line.diff-hunk { background: rgba(56, 139, 253, 0.2); color: #a5d6ff; }

@@ -5,6 +5,7 @@
 | 요구사항 | R-070 (`01_planning/01_feature/requirements.md`) |
 | 계획 | `02_plan/02_screen/69-code-highlight.md` |
 | 검증 기록 | `04_verify/02_screen/69-code-highlight.md` |
+| 이후 변경 | `70-dark-mode`(어둡게 보기의 코드 강조·diff·복사 버튼 색, R-071) |
 | 작성일 | 2026-12-09 |
 
 ## 결과 요약

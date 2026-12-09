@@ -88,3 +88,21 @@
   .tw-wrap-box { flex-direction: column; }
   .tw-left, .tw-right { width: auto; }
 }
+
+/* 70 (R-071): 어둡게 보기. 파란 2단 모양은 그대로 두고 톤만 낮춘다. 로그인·가입 화면(.tw-guest)은 밝게 고정이라 고치지 않는다 */
+[data-mantine-color-scheme='dark'] .tw-header { box-shadow: 0 0 16px rgba(0, 0, 0, 0.8); }
+[data-mantine-color-scheme='dark'] .tw-main { background-color: #1f4e6e; }
+[data-mantine-color-scheme='dark'] .tw-navi .tw-item:hover,
+[data-mantine-color-scheme='dark'] .tw-navi .tw-item[data-expanded],
+[data-mantine-color-scheme='dark'] .tw-navi .tw-item.active,
+[data-mantine-color-scheme='dark'] .tw-navi .tw-item:focus-visible { background-color: #143a54; }
+[data-mantine-color-scheme='dark'] .tw-search input { background-color: #2b6488; border-color: #2f6c92; }
+[data-mantine-color-scheme='dark'] .tw-search button { background-color: #143a54; }
+[data-mantine-color-scheme='dark'] .tw-sub { background-color: #173f5a; }
+[data-mantine-color-scheme='dark'] .tw-sub .tw-navi a:hover,
+[data-mantine-color-scheme='dark'] .tw-sub .tw-navi button:hover { color: #9fd3ef; }
+[data-mantine-color-scheme='dark'] .tw-layer { background-color: var(--mantine-color-dark-6); border-color: #2f6c92 !important; }
+[data-mantine-color-scheme='dark'] .tw-layer-arrow { border-color: #2f6c92 !important; }
+[data-mantine-color-scheme='dark'] .tw-layer-item { color: var(--mantine-color-dark-0) !important; }
+[data-mantine-color-scheme='dark'] .tw-layer-item:hover,
+[data-mantine-color-scheme='dark'] .tw-layer-item[data-hovered] { color: #ff8fab !important; }

@@ -48,7 +48,8 @@ export function DiagramZoom({ svg, onClose }: { svg: SVGSVGElement | null; onClo
         </Text>
       </Group>
       <div style={{ overflow: 'auto', height: 'calc(100vh - 140px)' }} aria-label="크게 본 다이어그램 영역">
-        <div ref={attach} role="img" aria-label="크게 본 다이어그램" style={{ width: `${scale * 100}%`, margin: '0 auto' }} />
+        {/* 70: diagram-zoom-canvas는 어둡게 보기에서 흰 바탕(밝은 Mermaid 그림, markdown.css) */}
+        <div ref={attach} role="img" aria-label="크게 본 다이어그램" className="diagram-zoom-canvas" style={{ width: `${scale * 100}%`, margin: '0 auto' }} />
       </div>
     </Modal>
   );
