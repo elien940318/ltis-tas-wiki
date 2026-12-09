@@ -7,6 +7,15 @@ export interface HomeStats {
   todayVisits: number;
   wikiCount: number;
   tagCount: number;
+  /** R-076: 개발 환경(서버 설정 taswiki.dev-login-accounts)에서만 온다. 운영에는 없다 */
+  devAccounts?: DevAccount[];
+}
+
+/** 로그인 화면에 보여 줄 개발용 시험 계정(R-076). password가 빈 계정은 비밀번호를 따로 받는다 */
+export interface DevAccount {
+  userId: string;
+  password: string;
+  role: string;
 }
 
 export interface JoinInput {

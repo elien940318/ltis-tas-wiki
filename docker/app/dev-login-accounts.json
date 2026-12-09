@@ -1,0 +1,15 @@
+[
+  { "userId": "admin@taswiki.local", "password": "taswiki1234", "role": "관리자(등급 9). 모든 공간 수정·관리, 관리자 화면" },
+  { "userId": "user@taswiki.local", "password": "taswiki1234", "role": "일반 회원(등급 1). 개발 기본 계정" },
+  { "userId": "tester1@taswiki.local", "password": "taswiki1234", "role": "그룹관리자(등급 3). [시험] 최근 개선 그룹 관리자" },
+  { "userId": "t01.operator@taswiki.local", "password": "taswiki1234", "role": "사이트운영자(등급 8). 그룹 없음" },
+  { "userId": "t02.devlead@taswiki.local", "password": "taswiki1234", "role": "개발팀 관리자(등급 3). 권한 2 개발팀 공간 관리자" },
+  { "userId": "t03.opslead@taswiki.local", "password": "taswiki1234", "role": "운영팀 관리자(등급 3)" },
+  { "userId": "t04.dev@taswiki.local", "password": "taswiki1234", "role": "개발팀(등급 1). 권한 4 지정 구성원 공간 수정" },
+  { "userId": "t05.ops@taswiki.local", "password": "taswiki1234", "role": "운영팀(등급 1). 권한 4 공간은 보기만" },
+  { "userId": "t06.both@taswiki.local", "password": "taswiki1234", "role": "개발팀·운영팀 겸직(등급 1)" },
+  { "userId": "t07.viewer@taswiki.local", "password": "taswiki1234", "role": "그룹 없음(등급 1). 권한 4 공간 보기만" },
+  { "userId": "t08.staff@taswiki.local", "password": "taswiki1234", "role": "그룹 없음(등급 1). 팀 공간이 안 보임" },
+  { "userId": "t09.reset@taswiki.local", "password": "", "role": "비밀번호 초기화됨. 임시 비밀번호는 관리자 화면에서 다시 초기화해 받음. 로그인하면 비밀번호 변경만" },
+  { "userId": "t10.pending@taswiki.local", "password": "taswiki1234", "role": "승인 대기. 로그인하면 승인 대기 안내" }
+]

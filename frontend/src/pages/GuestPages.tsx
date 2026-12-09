@@ -19,6 +19,7 @@ import {
 } from '@mantine/core';
 import { ApiError } from '../api/client';
 import {
+  type DevAccount,
   NAME_MAX,
   NICK_MAX,
   PASSWORD_MIN,
@@ -80,6 +81,42 @@ function HomeStatsPanel() {
           <div>{d ? String(d.tagCount) : '-'}</div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * R-076: 개발용 시험 계정 목록. 서버가 개발 설정일 때만 devAccounts를 보내므로 운영에서는 아무것도 그리지 않는다.
+ * 행을 누르면 로그인 칸에 채운다(값은 JSX 글자로만 넣는다, R-025)
+ */
+function DevAccountsPanel({ onPick }: { onPick: (account: DevAccount) => void }) {
+  const accounts = useHomeStats().data?.devAccounts;
+  if (!accounts || accounts.length === 0) return null;
+  return (
+    <div className="tw-dev-accounts" role="region" aria-label="개발용 시험 계정">
+      <h3>개발용 시험 계정 (개발 환경에서만 보입니다. 누르면 로그인 칸에 채웁니다)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">아이디</th>
+            <th scope="col">비밀번호</th>
+            <th scope="col">권한</th>
+          </tr>
+        </thead>
+        <tbody>
+          {accounts.map((a) => (
+            <tr key={a.userId}>
+              <td>
+                <button type="button" onClick={() => onPick(a)} title="로그인 칸에 채우기">
+                  {a.userId}
+                </button>
+              </td>
+              <td>{a.password || '—'}</td>
+              <td>{a.role}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -164,6 +201,13 @@ export function LoginPage() {
         <div className="tw-about">
           <h2>TAS Wiki</h2>
           <p>함께 쓰고 나누는 사내 위키입니다. 계정이 없으면 가입 신청 뒤 관리자 승인을 받아 쓸 수 있습니다.</p>
+          <DevAccountsPanel
+            onPick={(a) => {
+              setUserId(a.userId);
+              setPassword(a.password);
+              setInvalid(null);
+            }}
+          />
         </div>
         <form className="tw-login" ref={formRef} method="post" action="/user/login" aria-label="로그인" onSubmit={submit}>
           <div className="tw-login-art" aria-hidden />

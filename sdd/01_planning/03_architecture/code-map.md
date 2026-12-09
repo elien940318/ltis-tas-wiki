@@ -1,6 +1,6 @@
 # 기능 지도 (어느 기능을 고치려면 어느 파일을 보는가)
 
-최종 갱신: 2026-12-09 (R-072, `02_plan/03_architecture/71-code-map.md`)
+최종 갱신: 2026-12-09 (R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-072 `02_plan/03_architecture/71-code-map.md`)
 
 - 기능마다 화면부터 DB까지 거쳐 가는 파일을 적는다. 클래스 하나하나의 설명과 상태(`옛 구조`·`지울 후보`)는 자동 생성 목록 `code-index.md`를 본다.
 - 표기
@@ -13,7 +13,7 @@
 | 기능 | 화면 | API | 서비스 | DAO·매퍼 | 테이블 | 권한 |
 |---|---|---|---|---|---|---|
 | 로그인·로그아웃·자동 로그인 | `pages/GuestPages.tsx`(LoginPage), `layout/AppLayout.tsx`(로그아웃) | 폼 `POST /user/login`, `POST /logout`(Spring Security, `applicationContext-web-security.xml`) | `MetanetAuthenticationProvider`, `UserIdPasswordAuthenticationService`, `MetanetUserDetailService`, `PasswordService`, `RememberMeKey`, 성공·실패·로그아웃 처리기 | `LoginDao`·`MemberManage.xml` | `WE_USER`, `WE_PROFILE` | 비로그인 |
-| 가입·아이디 찾기·로그인 화면 통계 | `pages/GuestPages.tsx`(JoinPage), `api/account.ts` | `/api/account/join`·`find-id`·`home`(`AccountApiController`) | `AccountService`, `PasswordService`, `MainService`(통계), `VisitCounter` | `AccountDao`·`Account.xml`, `MemberManage.xml`(가입) | `WE_USER`, `WE_PROFILE` | 비로그인 |
+| 가입·아이디 찾기·로그인 화면 통계 | `pages/GuestPages.tsx`(JoinPage), `api/account.ts` | `/api/account/join`·`find-id`·`home`(`AccountApiController`) | `AccountService`, `DevLoginAccounts`(개발용 시험 계정 목록, R-076), `PasswordService`, `MainService`(통계), `VisitCounter` | `AccountDao`·`Account.xml`, `MemberManage.xml`(가입) | `WE_USER`, `WE_PROFILE` | 비로그인 |
 | 비밀번호 변경·초기화 뒤 변경 강제 | `pages/MyInfoPages.tsx`(MyPasswordPage) | `/api/me/password`(`MyInfoApiController`) | `MyInfoService`, `LoginService`, `PasswordService`, `PasswordChangeRequiredInterceptor` | `LoginDao`·`MemberManage.xml` | `WE_USER` | 본인 |
 | 내 정보(프로필·사진·탈퇴·공간 가입·인맥) | `pages/MyInfoPages.tsx`, `api/myinfo.ts` | `/api/me/profile`·`photo`·`away`·`space-joins`·`friends`(`MyInfoApiController`) | `MyInfoService`, `UserProfileService`(탈퇴), `FileUploader`, `UploadedImage` | `MyInfoDao`·`MyInfo.xml`, `UserProfileDao`·`MemberManage.xml` | `WE_PROFILE`, `WE_USER`, `WE_ADD_FRIEND`, `WE_SPACE_JOIN` | 본인 |
 | 인맥 추가·삭제 | `components/UserNameMenu.tsx`, `pages/MyInfoPages.tsx` | `/api/friends`(`UserApiController`) | `MyInfoService`, `CommonService` | `MyInfo.xml`, `CommonManage.xml` | `WE_ADD_FRIEND` | 본인 |

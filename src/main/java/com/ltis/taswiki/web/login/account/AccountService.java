@@ -39,6 +39,9 @@ public class AccountService {
 	@Resource(name = "mainService")
 	private MainService mainService;
 
+	@Resource(name = "devLoginAccounts")
+	private DevLoginAccounts devLoginAccounts;
+
 	/** 옛 첫 화면의 통계(사용자 결정 2026-11-26: 그대로 둔다). 방문은 옛 VisitCounter가 세션마다 한 번 센다 */
 	public Map<String, Object> homeStats(HttpServletRequest request) {
 		Map<String, Integer> visits = mainService.getVisitCount(request);
@@ -47,6 +50,10 @@ public class AccountService {
 		data.put("todayVisits", visits.get("todayVisitCount"));
 		data.put("wikiCount", mainService.getWikiCount());
 		data.put("tagCount", mainService.getTagCount());
+		// R-076: 개발 환경에서만(설정이 있을 때) 시험 계정 목록을 함께 내려 준다
+		if (devLoginAccounts != null && devLoginAccounts.enabled()) {
+			data.put("devAccounts", devLoginAccounts.list());
+		}
 		return data;
 	}
 

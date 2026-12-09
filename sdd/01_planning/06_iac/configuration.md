@@ -1,6 +1,6 @@
 # 설정·환경 변수 목록
 
-최종 갱신: 2026-12-09 (R-073, `02_plan/03_architecture/72-maintenance-docs.md`)
+최종 갱신: 2026-12-09 (R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
 
 - 설정은 `src/main/resources/application.yml` 한 파일이다. 값은 환경 변수로 덮어쓴다. 프로필은 `local`(기본, 개발)과 `prod`(운영 이미지가 켬)다.
 - 운영 값은 `docker/prod/.env`(저장소에 올리지 않음, 예시 `docker/prod/.env.example`)로 넘긴다. 시크릿을 저장소·이미지에 넣지 않는다(R-028).
@@ -24,6 +24,7 @@
 | `TASWIKI_IMAGE`·`APP_PORT` | — | 운영 compose | 실행할 이미지 태그, 호스트 포트 |
 | `TZ` | — | 이미지가 `Asia/Seoul` | 시간대(DB 접속 URL도 `serverTimezone=Asia/Seoul`) |
 | `TASWIKI_SKIP_FRONTEND` | — | 개발 전용 | `true`면 Maven 빌드에서 React 화면 빌드를 건너뛴다(`/app`은 404) |
+| `TASWIKI_DEV_LOGIN_ACCOUNTS` | 없음(개발 compose는 `/src/docker/app/dev-login-accounts.json`) | 개발 전용 | 로그인 화면에 보여 줄 시험 계정·비밀번호 JSON 파일(R-076). 비우면 보이지 않는다. `prod` 프로필은 값이 있어도 무시한다 |
 
 - `prod`에서 필수 값이 없거나 비면 앱이 기동하지 않는다. `application.yml`의 기본값 없는 자리 표시자와 `ProdConfigCheck`(빈 값, 32자 미만 키)가 막는다. 메시지에는 이름만 나온다.
 - Spring Boot의 표준 환경 변수(예: `SPRING_DATASOURCE_URL`)로도 덮어쓸 수 있다. 위 이름을 쓰는 것을 권한다.

@@ -51,6 +51,8 @@ taswiki:
   security:
     # 자동 로그인(remember-me) 쿠키 서명 키(R-018). 32자 이상. 없으면 기동마다 무작위(재시작하면 자동 로그인이 풀림)
     remember-me-key: ${TASWIKI_REMEMBER_ME_KEY:}
+  # 로그인 화면에 보여 줄 개발용 시험 계정 JSON 파일(R-076). 비우면(기본) 보이지 않는다. 개발 compose만 지정한다
+  dev-login-accounts: ${TASWIKI_DEV_LOGIN_ACCOUNTS:}
 
 management:
   endpoints:
@@ -83,6 +85,8 @@ taswiki:
   security:
     # 없으면 기동하지 않는다(재시작할 때마다 자동 로그인이 풀리지 않게). 32자 이상
     remember-me-key: ${TASWIKI_REMEMBER_ME_KEY}
+  # 운영에서는 환경 변수가 있어도 시험 계정 목록을 보여 주지 않는다(R-076)
+  dev-login-accounts: ""
 logging:
   level:
     com.ltis.taswiki: warn

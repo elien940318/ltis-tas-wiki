@@ -49,6 +49,18 @@
 .tw-about { margin: 20px; width: 500px; max-width: calc(100% - 40px); }
 .tw-about h2 { background-color: #47a4d7; margin: 0 0 20px; padding: 5px 10px; border-radius: 5px; font-size: 14px; color: #fff; }
 .tw-about p { padding: 0 10px; margin: 0 0 8px; color: #555; }
+/* R-076: 개발용 시험 계정 목록(개발 환경에서만) */
+.tw-dev-accounts { margin: 12px 0 0; padding: 8px 10px; border: 1px dashed #e8a33d; border-radius: 5px; background: #fffaf0; font-size: 12px; }
+.tw-dev-accounts h3 { margin: 0 0 6px; font-size: 12px; color: #b5651d; }
+.tw-dev-accounts table { width: 100%; border-collapse: collapse; }
+.tw-dev-accounts th, .tw-dev-accounts td { padding: 2px 4px; border-bottom: 1px solid #f0e0c0; text-align: left; vertical-align: top; color: #444; }
+.tw-dev-accounts td:nth-child(2) { font-family: monospace; white-space: nowrap; }
+.tw-dev-accounts button { padding: 0; border: 0; background: none; color: #1c6ea4; cursor: pointer; font: inherit; text-align: left; white-space: nowrap; }
+.tw-dev-accounts button:hover { text-decoration: underline; }
+[data-mantine-color-scheme='dark'] .tw-dev-accounts { background: #2b2412; border-color: #8a6420; }
+[data-mantine-color-scheme='dark'] .tw-dev-accounts h3 { color: #e8a33d; }
+[data-mantine-color-scheme='dark'] .tw-dev-accounts th, [data-mantine-color-scheme='dark'] .tw-dev-accounts td { color: #ccc; border-color: #4a3d1e; }
+[data-mantine-color-scheme='dark'] .tw-dev-accounts button { color: #6cb4e4; }
 /* 옛 값은 width 300 + padding-left 50(content-box). Mantine 전역 border-box라 합친 350으로 둔다 */
 .tw-login { flex: 0 0 350px; width: 350px; padding: 0 0 30px 50px; }
 .tw-login-art { height: 100px; margin: 0 0 8px -50px; background: url(../assets/legacy/img-top.gif) no-repeat 100% 0; border-bottom: 1px solid #47a4d7; }

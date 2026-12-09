@@ -63,7 +63,7 @@
 | 방식 | 경로 | 권한 | 대체한 DWR |
 |---|---|---|---|
 | POST | `/api/account/find-id` `{nick, password}` → `{maskedId}`(가린 아이디. 맞지 않으면 닉네임이 없든 비밀번호가 틀리든 같은 404, 2026-11-26 41에서 HTML 문장 응답을 바꿈) | 누구나 | `LoginService.findUserIdDWR` |
-| GET | `/api/account/home` → `{totalVisits, todayVisits, wikiCount, tagCount}`(로그인 화면 통계, 방문은 세션마다 한 번 센다) | 누구나 | — (2026-11-26 새, 41. 옛 첫 화면 JSP 대체) |
+| GET | `/api/account/home` → `{totalVisits, todayVisits, wikiCount, tagCount}`(로그인 화면 통계, 방문은 세션마다 한 번 센다. 개발 설정일 때만 `devAccounts: [{userId, password, role}]`, R-076) | 누구나 | — (2026-11-26 새, 41. 옛 첫 화면 JSP 대체) |
 | POST | `/api/account/join` `{userId, name, nick, password}` → `{message}`(관리자 승인 전 계정. 아이디 규칙·이름·닉네임 1~30자·비밀번호 6자 400, 아이디·닉네임 중복 409) | 누구나 | — (2026-11-26 새, 41. JSP `/registUser`·`/checkUesrId`·`/checkUesrNick` 대체·삭제) |
 | GET | `/api/menus` → `[{menuIdx, name, url\|null, children:[{menuIdx, name, url\|null}]}]`(사용 중이고 접근 레벨이 내 등급 이하인 헤더 메뉴. 안전하지 않은 주소는 null) | 로그인 | — (2026-11-26 새, 46. React 헤더) |
 | GET | `/api/me` → `{userIdx, userId, nick, grade, admin, passwordChangeRequired}` | 로그인 | — (2026-11-24 새, React 공통 레이아웃) |

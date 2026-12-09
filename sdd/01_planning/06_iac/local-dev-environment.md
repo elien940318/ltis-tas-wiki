@@ -58,6 +58,7 @@ docker-compose.yml
 ## React 화면 (R-019, 2026-11-24)
 - 앱 컨테이너의 빌드(`mvn clean package`)에 React 화면 빌드가 들어 있다(`frontend-maven-plugin`, Node 26.13.1). 처음에는 Node와 npm 패키지를 내려받아 몇 분 걸리고, 이후에는 볼륨 `m2-cache`의 캐시를 쓴다(`npm ci` + 빌드 수십 초). 앱 이미지(`docker/app/Dockerfile`)에 Node 26이 쓰는 `libatomic1`을 넣었다(2026-11-24, 이미지를 다시 만들어야 함: `docker compose --profile app build app` 뒤 `up -d`).
 - 자바만 고칠 때는 `.env`에 `TASWIKI_SKIP_FRONTEND=true`를 두면 재시작할 때 화면 빌드를 건너뛴다(이때 `/app`은 404).
+- 로그인 화면 안내 문구 아래에 개발용 시험 계정·비밀번호 목록이 보인다(R-076, 누르면 로그인 칸에 채움). 목록은 `docker/app/dev-login-accounts.json`이고 계정을 늘리면 이 파일도 고친다(재시작 없이 다음 요청부터). 끄려면 `.env`에 `TASWIKI_DEV_LOGIN_ACCOUNTS=` 뒤 `docker compose --profile app up -d app`.
 - 화면 개발은 PC의 **Vite 개발 서버**로 한다(앱은 컨테이너로 떠 있어야 함):
   ```
   cd frontend

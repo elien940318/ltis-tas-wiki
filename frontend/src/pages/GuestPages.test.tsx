@@ -168,4 +168,36 @@ describe('로그인 전 화면', () => {
     expect(JSON.parse(call[1].body as string)).toEqual({ userId: 'newuser', name: '새 회원', nick: '새닉', password: 'taswiki1234' });
     expect(call[1].headers['X-XSRF-TOKEN']).toBe('tok123');
   });
+
+  it('개발용 시험 계정(R-076): 서버가 보내지 않으면 그리지 않는다', async () => {
+    renderAt('/login');
+    expect(await screen.findByText('120 / 3')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: '개발용 시험 계정' })).toBeNull();
+  });
+
+  it('개발용 시험 계정(R-076): 목록을 글자로 보여 주고, 누르면 로그인 칸에 채운다', async () => {
+    fetchMock.mockImplementation((url: string) =>
+      url === '/api/account/home'
+        ? respond({
+            data: {
+              totalVisits: 1, todayVisits: 1, wikiCount: 1, tagCount: 1,
+              devAccounts: [
+                { userId: 'admin@taswiki.local', password: 'taswiki1234', role: '관리자' },
+                { userId: 't09.reset@taswiki.local', password: '', role: '<b>초기화</b>' },
+              ],
+            },
+          })
+        : respond({ error: { code: 'NOT_FOUND', message: url } }, 404),
+    );
+    const user = userEvent.setup();
+    renderAt('/login');
+    const region = await screen.findByRole('region', { name: '개발용 시험 계정' });
+    expect(within(region).getByText('<b>초기화</b>')).toBeTruthy();
+    expect(region.querySelector('b')).toBeNull();
+    await user.click(within(region).getByRole('button', { name: 'admin@taswiki.local' }));
+    expect((screen.getByLabelText('아이디') as HTMLInputElement).value).toBe('admin@taswiki.local');
+    expect((screen.getByLabelText('비밀번호') as HTMLInputElement).value).toBe('taswiki1234');
+    await user.click(screen.getByRole('button', { name: '로그인' }));
+    expect(submitted!.fields.j_username).toBe('admin@taswiki.local');
+  });
 });
