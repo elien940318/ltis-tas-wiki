@@ -1,6 +1,6 @@
 # REST API 규칙 (현재 기준)
 
-최종 갱신: 2026-11-25 (R-019 9-3 40: 내 정보 API, 옛 /user/updateUserProfile·profileUpload·awayUser·POST /user/password와 /api/users·/api/groups 삭제. R-019 9-3 39: 대시보드 API, 옛 /moreitem·/delFavorite·/space/addFavorite 삭제. R-019 9-2 38: 공간 게시판 API(글·조회수·댓글), 옛 게시판 폼·AJAX 주소 삭제. R-019 9-2 36: 공간 만들기·설정·로고·가입 관리·초대 API, 옛 공간 권한 목록 API 2개 삭제, 초대 수락 고침. 35: 공간 목록·정보·위키 트리·즐겨찾기·가입 신청 API(35). 그 전 R-019 9-1: 내 위키·검색·키워드 목록 API, 템플릿 목록에 작성일. 그 전 R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
+최종 갱신: 2026-12-09 (R-066 65: 위키 이동 API 3개와 조회의 `canMove`. R-067 66: 이동 권한에 관리하는 그룹 공간의 등급 3·8. 이전 2026-11-25: R-019 9-3 40: 내 정보 API, 옛 /user/updateUserProfile·profileUpload·awayUser·POST /user/password와 /api/users·/api/groups 삭제. R-019 9-3 39: 대시보드 API, 옛 /moreitem·/delFavorite·/space/addFavorite 삭제. R-019 9-2 38: 공간 게시판 API(글·조회수·댓글), 옛 게시판 폼·AJAX 주소 삭제. R-019 9-2 36: 공간 만들기·설정·로고·가입 관리·초대 API, 옛 공간 권한 목록 API 2개 삭제, 초대 수락 고침. 35: 공간 목록·정보·위키 트리·즐겨찾기·가입 신청 API(35). 그 전 R-019 9-1: 내 위키·검색·키워드 목록 API, 템플릿 목록에 작성일. 그 전 R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
 
 화면(React, 2026-11-24 7단계부터 옮김. JSP·jQuery 화면은 2026-11-26 48에서 모두 지움)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 

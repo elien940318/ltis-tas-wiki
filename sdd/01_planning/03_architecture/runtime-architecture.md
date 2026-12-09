@@ -1,6 +1,6 @@
 # 런타임 아키텍처 (현재 기준)
 
-최종 갱신: 2026-11-25 (내 정보 화면 React 전환 R-019 9-3 `02_plan/02_screen/40-my-info-screens.md`; 대시보드 React 전환 R-019 9-3 `02_plan/02_screen/39-dashboard-screen.md`; 공간 게시판 React 전환 R-019 9-2 `02_plan/02_screen/38-space-board-screens.md`; 공간 관리 화면 React 전환과 그룹 공개 공간의 회원 권한 R-019 9-2 `02_plan/02_screen/36-space-manage-screens.md`; 공간 보기 화면 React 전환 R-019 9-2 `02_plan/02_screen/35-space-view-screens.md`; 위키 목록 화면 React 전환·원본 홍보 자료와 시험 주소 제거 R-019 9-1·R-049 `02_plan/02_screen/34-wiki-list-screens.md`; 옛 위키 문서 변환기 R-017 8-1 `02_plan/01_feature/33-glider-converter.md`; 마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 R-016 8단계 `02_plan/02_screen/32-markdown-wiki-extras.md`; React 위키 화면 R-016 8단계 `02_plan/02_screen/31-markdown-wiki-screens.md`; 마크다운 위키 엔진 `02_plan/01_feature/30-markdown-engine.md`; React 화면 기반 R-019 7단계 `02_plan/03_architecture/29-react-foundation.md`; 비밀번호 BCrypt·계정 R-018·R-034 `02_plan/09_security/27-bcrypt-account.md`; Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
+최종 갱신: 2026-12-09 (위키 이동 R-066·R-067 `02_plan/01_feature/65-wiki-move.md`·`66-wiki-move-group-manager.md`; 지운 그룹·뺀 그룹 회원의 공간 권한 회수 R-068 `02_plan/09_security/67-inactive-group-access.md`; 표 붙여 넣기 R-069 `02_plan/02_screen/68-table-paste.md`; 코드 강조 R-070 `02_plan/02_screen/69-code-highlight.md`; 다크 모드 R-071 `02_plan/02_screen/70-dark-mode.md`; 회원 등급별 역할 정리. 이전 2026-11-25: 내 정보 화면 React 전환 R-019 9-3 `02_plan/02_screen/40-my-info-screens.md`; 대시보드 React 전환 R-019 9-3 `02_plan/02_screen/39-dashboard-screen.md`; 공간 게시판 React 전환 R-019 9-2 `02_plan/02_screen/38-space-board-screens.md`; 공간 관리 화면 React 전환과 그룹 공개 공간의 회원 권한 R-019 9-2 `02_plan/02_screen/36-space-manage-screens.md`; 공간 보기 화면 React 전환 R-019 9-2 `02_plan/02_screen/35-space-view-screens.md`; 위키 목록 화면 React 전환·원본 홍보 자료와 시험 주소 제거 R-019 9-1·R-049 `02_plan/02_screen/34-wiki-list-screens.md`; 옛 위키 문서 변환기 R-017 8-1 `02_plan/01_feature/33-glider-converter.md`; 마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 R-016 8단계 `02_plan/02_screen/32-markdown-wiki-extras.md`; React 위키 화면 R-016 8단계 `02_plan/02_screen/31-markdown-wiki-screens.md`; 마크다운 위키 엔진 `02_plan/01_feature/30-markdown-engine.md`; React 화면 기반 R-019 7단계 `02_plan/03_architecture/29-react-foundation.md`; 비밀번호 BCrypt·계정 R-018·R-034 `02_plan/09_security/27-bcrypt-account.md`; Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
 
 ## 스택
 | 항목 | 버전·구성 | 근거 |
@@ -103,7 +103,7 @@
 
 ## 출력 이스케이프 (2026-11-23, R-025 3단계 몫)
 - 저장할 때는 이스케이프하지 않는다(DB에는 원문). **출력할 때 위치에 맞게 이스케이프한다.**
-- 화면(React)은 값을 JSX로 넣는다(React가 이스케이프). HTML 문자열을 넣는 곳은 서버가 새니타이즈한 마크다운 HTML의 `MarkdownView`뿐이다(아래 "프런트엔드", "마크다운 위키").
+- 화면(React)은 값을 JSX로 넣는다(React가 이스케이프). HTML 문자열을 넣는 곳은 서버가 새니타이즈한 마크다운 HTML의 `MarkdownView`뿐이다(아래 "프런트엔드", "마크다운 위키"). 예외는 코드 강조(`markdown/highlight.ts`, 2026-12-09 R-070)로, 코드 글자(`textContent`)를 highlight.js가 이스케이프해 만든 강조 HTML만 그 코드 요소에 넣는다.
 - 서버가 HTML을 직접 만드는 곳은 오류 화면(`ErrorPageController`, `HtmlUtils.htmlEscape`)과 HTML 저장 파일뿐이다. JSP 규칙(`fn:escapeXml`·`gf:js`)과 `GliderWiki.Utils.escapeHtml`은 2026-11-26 48에서 JSP·`wiki.js`와 함께 없어졌다.
 
 ## 공간 권한 (2026-11-23, R-043)
