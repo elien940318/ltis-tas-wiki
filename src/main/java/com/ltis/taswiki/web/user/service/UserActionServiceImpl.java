@@ -32,6 +32,8 @@ import org.springframework.stereotype.Service;
 
 
 /**
+ * [옛 구조] UserActionService 구현.
+ *
  * @author yion
  *
  */

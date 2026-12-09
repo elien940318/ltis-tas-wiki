@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 /**
+ * 옛 템플릿 주소를 React 템플릿 화면(/app/templates)으로 이동시킨다.
+ *
  * @author yion
  */
 @Controller

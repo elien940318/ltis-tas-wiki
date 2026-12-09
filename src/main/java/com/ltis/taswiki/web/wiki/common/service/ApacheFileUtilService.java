@@ -16,6 +16,8 @@ import org.apache.commons.io.FileUtils;
 import org.springframework.stereotype.Service;
 
 /**
+ * [지울 후보] 파일 복사 서비스. 쓰는 곳이 없다.
+ *
  * @author bluepoet
  *
  */

@@ -18,6 +18,8 @@ import org.springframework.security.web.access.expression.DefaultWebSecurityExpr
 
 
 /**
+ * leastLevel 표현식을 쓰게 하는 보안 표현식 처리기.
+ *
  * @author bluepoet
  *
  */

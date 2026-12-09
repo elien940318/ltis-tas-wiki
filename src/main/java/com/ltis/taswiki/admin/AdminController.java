@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 /**
+ * 옛 관리자 첫 화면·관리자 로그인 주소를 React 화면(/app/admin, /app/login)으로 이동시킨다.
+ *
  * @author yion
  */
 @Controller

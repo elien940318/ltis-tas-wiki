@@ -21,6 +21,8 @@ import org.springframework.stereotype.Repository;
 
 
 /**
+ * [옛 구조] AdminWikiDao 구현.
+ *
  * @author yion
  *
  */

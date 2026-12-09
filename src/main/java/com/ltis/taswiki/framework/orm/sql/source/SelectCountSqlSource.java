@@ -5,6 +5,9 @@ import com.ltis.taswiki.framework.orm.sql.builder.DynamicSqlBuilder;
 import com.ltis.taswiki.framework.orm.sql.util.AnnotationUtil;
 import com.ltis.taswiki.framework.orm.sql.util.ParserUtil;
 
+/**
+ * [옛 구조] 자체 ORM: 엔티티의 COUNT SQL.
+ */
 public class SelectCountSqlSource extends DynamicSqlBuilder {
 	
 	public SelectCountSqlSource(SqlSourceBuilder sqlSourceParser, Class<?> clazz) {

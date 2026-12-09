@@ -15,6 +15,8 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 
 /**
+ * [옛 구조] 로그인 회원 조회·비밀번호 변경·마지막 방문 시각 서비스 인터페이스. 비밀번호 저장 값은 getLoginPassword로 따로 읽는다.
+ *
  * @author yion
  *
  */

@@ -13,6 +13,8 @@ import com.ltis.taswiki.framework.orm.sql.annotation.Column;
 import com.ltis.taswiki.web.domain.FavorityType;
 
 /**
+ * [옛 구조] 즐겨찾기 위키 한 줄(MemberManage.xml).
+ *
  * @author yion
  *
  */

@@ -2,6 +2,9 @@ package com.ltis.taswiki.web.vo;
 
 import org.springframework.web.multipart.MultipartFile;
 
+/**
+ * [지울 후보] 옛 업로드 값. 쓰는 곳이 없다.
+ */
 public class UploadFileVo {
 	private String fileNm;
 	private MultipartFile fileData;

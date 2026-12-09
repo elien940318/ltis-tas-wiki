@@ -33,6 +33,8 @@ import org.springframework.stereotype.Service;
 
 
 /**
+ * [옛 구조] WikiFunctionService 구현.
+ *
  * @author ganji
  *
  */

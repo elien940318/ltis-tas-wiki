@@ -17,6 +17,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 
 /**
+ * [지울 후보] 엔티티: WE_USER_INFO. 쓰는 곳이 없다.
+ *
  * @author yion
  *
  */

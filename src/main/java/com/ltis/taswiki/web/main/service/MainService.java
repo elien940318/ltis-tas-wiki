@@ -28,6 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 
 /**
+ * [옛 구조] 첫 화면 통계와 방문 수 서비스. 로그인 화면과 관리자 첫 화면이 쓴다.
+ *
  * @author bluepoet
  *
  */

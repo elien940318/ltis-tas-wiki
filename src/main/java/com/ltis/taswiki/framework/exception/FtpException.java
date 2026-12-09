@@ -3,6 +3,8 @@ package com.ltis.taswiki.framework.exception;
 import com.ltis.taswiki.framework.util.FtpReply;
 
 /**
+ * [지울 후보] FTP 응답 오류 예외. FTP 업로드(FtpFileUploader)를 쓰는 곳이 없다.
+ *
  * Exception thrown when unexpected or negative reply is received from the
  * server.
  * 

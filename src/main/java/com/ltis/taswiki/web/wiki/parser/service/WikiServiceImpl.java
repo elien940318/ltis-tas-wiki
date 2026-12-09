@@ -18,6 +18,9 @@ import com.ltis.taswiki.web.domain.FavorityType;
 import com.ltis.taswiki.web.domain.WeFavorite;
 import com.ltis.taswiki.web.wiki.common.service.CommonService;
 
+/**
+ * [옛 구조] WikiService 구현.
+ */
 @Service("wikiRegistService")
 public class WikiServiceImpl implements WikiService {
 

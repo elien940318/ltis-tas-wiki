@@ -16,6 +16,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.google.gson.annotations.Expose;
 
 /**
+ * [옛 구조] 엔티티: WE_FILE(위키 저장 전 임시 첨부).
+ *
  * @author yion
  *
  */

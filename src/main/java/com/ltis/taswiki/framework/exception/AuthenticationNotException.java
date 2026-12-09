@@ -10,6 +10,8 @@
 package com.ltis.taswiki.framework.exception;
 
 /**
+ * [옛 구조] 로그인 인증 실패(승인 전 계정 등)를 알리는 예외.
+ *
  * @author bluepoet
  *
  */

@@ -10,6 +10,8 @@
 package com.ltis.taswiki.web.domain;
 
 /**
+ * [지울 후보] 옛 첨부 분류. Attachment만 쓴다.
+ *
  * 첨부파일관련 enum 클래스
  * @author bluepoet
  *

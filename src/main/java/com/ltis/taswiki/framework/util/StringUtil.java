@@ -16,6 +16,9 @@ import java.util.regex.Pattern;
 
 import javax.servlet.http.HttpServletRequest;
 
+/**
+ * [옛 구조] 문자열 도우미(빈 값 처리, 태그 제거 등).
+ */
 public class StringUtil {
 
     // 여부 상수

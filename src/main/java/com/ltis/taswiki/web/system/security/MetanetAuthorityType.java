@@ -10,6 +10,8 @@
 package com.ltis.taswiki.web.system.security;
 
 /**
+ * 보안 역할: ROLE_USER·ROLE_SPACE_ADMIN(등급 3)·ROLE_MANAGER(8)·ROLE_SUPER_ADMIN(9).
+ *
  * @author bluepoet
  *
  */

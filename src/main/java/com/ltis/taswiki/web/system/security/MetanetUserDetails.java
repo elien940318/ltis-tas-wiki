@@ -17,6 +17,8 @@ import org.springframework.security.core.userdetails.User;
 
 
 /**
+ * Spring Security 로그인 정보에 로그인 회원(MemberSessionVo)을 담는다.
+ *
  * @author bluepoet
  *
  */

@@ -25,6 +25,8 @@ import org.springframework.stereotype.Service;
 
 
 /**
+ * [옛 구조] AdminSpaceService 구현.
+ *
  * @author yion
  *
  */

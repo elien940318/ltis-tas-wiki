@@ -15,6 +15,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 
 /**
+ * [옛 구조] 엔티티: WE_WIKI_TAG(위키 태그, 리비전마다).
+ *
  * @author yion
  *
  */

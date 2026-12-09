@@ -5,6 +5,9 @@ import org.apache.ibatis.mapping.SqlSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * [옛 구조] 자체 ORM: 값이 있는 필드로만 조건을 만드는 SQL 생성기의 부모.
+ */
 public abstract class DynamicSqlBuilder implements SqlSource {
 
 	private static Logger logger = LoggerFactory.getLogger(DynamicSqlBuilder.class);

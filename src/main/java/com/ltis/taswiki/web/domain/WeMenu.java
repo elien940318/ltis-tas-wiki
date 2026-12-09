@@ -18,6 +18,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 
 /**
+ * [옛 구조] 엔티티: WE_MENU(헤더 메뉴).
+ *
  * @author yion
  *
  */

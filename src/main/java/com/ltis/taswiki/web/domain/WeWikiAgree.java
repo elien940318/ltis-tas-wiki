@@ -17,6 +17,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 
 /**
+ * [옛 구조] 엔티티: WE_WIKI_AGREE(위키 공감).
+ *
  * @author yion
  *
  */

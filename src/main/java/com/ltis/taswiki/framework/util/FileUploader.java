@@ -43,6 +43,9 @@ import org.springframework.web.multipart.MultipartFile;
  * @author Q u i c K
  */
 
+/**
+ * [옛 구조] 업로드 파일을 데이터 폴더의 임시·저장 위치에 쓰고 썸네일을 만든다. 위키 첨부와 프로필 사진이 쓴다.
+ */
 public class FileUploader {
 	
 	static Logger logger = LoggerFactory.getLogger(FileUploader.class);

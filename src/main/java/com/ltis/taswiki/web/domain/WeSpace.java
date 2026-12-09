@@ -22,6 +22,8 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 
 /**
+ * [옛 구조] 엔티티: WE_SPACE(공간: 이름·공개 범위·관리자).
+ *
  * @author bluepoet
  *
  */

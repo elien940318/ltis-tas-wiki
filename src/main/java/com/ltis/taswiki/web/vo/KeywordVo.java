@@ -12,6 +12,8 @@ package com.ltis.taswiki.web.vo;
 import java.util.Date;
 
 /**
+ * [옛 구조] 키워드(태그) 관리 값(AdminManage.xml).
+ *
  * @author yion
  *
  */

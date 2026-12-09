@@ -13,6 +13,8 @@ import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WeWikiAgree;
 
 /**
+ * [옛 구조] 위키 공감·신고·잠금 서비스 인터페이스. 위키 기능 API가 쓴다.
+ *
  * @author ganji
  *
  */

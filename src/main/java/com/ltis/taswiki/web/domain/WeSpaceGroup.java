@@ -18,6 +18,8 @@ import com.ltis.taswiki.framework.orm.sql.annotation.Table;
 
 
 /**
+ * [지울 후보] 엔티티: WE_SPACE_GROUP(공간 그룹 권한 행). 엔티티는 쓰지 않고 매퍼가 직접 다룬다.
+ *
  * @author bluepoet
  *
  */

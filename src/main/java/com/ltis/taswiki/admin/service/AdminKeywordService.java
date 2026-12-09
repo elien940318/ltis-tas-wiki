@@ -15,6 +15,8 @@ import com.ltis.taswiki.web.vo.KeywordVo;
 
 
 /**
+ * [옛 구조] 키워드(태그) 삭제 서비스 인터페이스. 관리자 콘텐츠 서비스가 쓴다.
+ *
  * @author yion
  *
  */

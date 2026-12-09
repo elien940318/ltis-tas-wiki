@@ -18,6 +18,8 @@ import com.ltis.taswiki.web.domain.WeWikiLog;
 
 
 /**
+ * [옛 구조] 위키 리비전 백업, 파생 데이터(링크·목차·각주·태그) 삭제, 활동 기록 쿼리 인터페이스(WikiManage.xml). 마크다운 저장이 쓴다.
+ *
  * @author yion
  *
  */

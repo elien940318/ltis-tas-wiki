@@ -1,0 +1,804 @@
+# 코드 목록 (자동 생성)
+
+> 이 파일은 `sdd/99_toolchain/codemap/build_codemap.py`가 만든다. 직접 고치지 않는다. 설명을 바꾸려면 코드 안 주석을 고친다(규칙은 그 스크립트와 README).
+> 기능별로 어느 파일을 보는지는 `code-map.md`(기능 지도)를 본다.
+
+- 자바 클래스 267개(패키지 63개), 매퍼 19개, 화면 파일 58개
+- 상태: `옛 구조` 101개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 35개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
+
+## 자바
+
+### (루트)
+
+앱 시작점과 Boot 설정(필터·리스너·오류 페이지·업로드 파일 경로).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `TasWikiApplication` | 기타 | TAS Wiki 시작점 (R-015 5단계, sdd/02_plan/03_architecture/24-spring-boot.md). |  |
+| `TasWikiWebConfig` | 설정 | 전에 web.xml에 있던 필터·리스너·오류 페이지 (R-015 5단계). |  |
+
+### admin
+
+옛 관리자 화면 주소를 React 관리자 화면(/app/admin/...)으로 이동시키는 컨트롤러.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminController` | 컨트롤러 | 옛 관리자 첫 화면·관리자 로그인 주소를 React 화면(/app/admin, /app/login)으로 이동시킨다. |  |
+| `ContentController` | 컨트롤러 | 옛 관리자 공간·위키·키워드·게시판 주소를 React 관리자 화면(/app/admin/...)으로 이동시킨다. |  |
+| `GroupController` | 컨트롤러 | 옛 관리자 그룹·회원 주소를 React 관리자 화면(/app/admin/groups, /app/admin/users)으로 이동시킨다. |  |
+| `SystemController` | 컨트롤러 | 옛 관리자 메뉴·접근 제어 주소를 React 관리자 화면(/app/admin/menus, /app/admin/access)으로 이동시킨다. |  |
+
+### admin.content
+
+관리자 첫 화면과 공간·위키·키워드·게시판 관리(새 구조: 서비스 + DAO + AdminContent.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminContentDao` | DAO | 관리자 첫 화면·콘텐츠 조회(AdminContent.xml, 42-admin-content-screens) |  |
+| `AdminContentService` | 서비스 | 관리자 첫 화면·콘텐츠 관리 (42-admin-content-screens, R-019 9-4). |  |
+
+### admin.dao
+
+[옛 구조] 관리자 공간·위키·키워드 변경 DAO(인터페이스 + Impl, AdminManage.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminKeywordDao` | 인터페이스 | 관리자 키워드(태그)와 위키 연결 삭제 쿼리 인터페이스(AdminManage.xml). | 옛 구조 |
+| `AdminKeywordDaoImpl` | DAO | AdminKeywordDao 구현. | 옛 구조 |
+| `AdminSpaceDao` | 인터페이스 | 관리자 공간 수정과 공간 위키 사용 안 함 쿼리 인터페이스(AdminManage.xml). | 옛 구조 |
+| `AdminSpaceDaoImpl` | DAO | AdminSpaceDao 구현. | 옛 구조 |
+| `AdminWikiDao` | 인터페이스 | 관리자 위키 상태 변경 쿼리 인터페이스(AdminManage.xml). | 옛 구조 |
+| `AdminWikiDaoImpl` | DAO | AdminWikiDao 구현. | 옛 구조 |
+| `MenuDao` | 인터페이스 | 옛 권한별 하위 메뉴 쿼리 인터페이스. | 지울 후보 |
+| `MenuDaoImpl` | DAO | MenuDao 구현. | 지울 후보 |
+
+### admin.member
+
+관리자 회원·그룹 관리(새 구조: 서비스 + DAO + AdminMember.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminMemberDao` | DAO | 관리자 회원·그룹 관리(AdminMember.xml, 45-admin-member-screens) |  |
+| `AdminMemberService` | 서비스 | 관리자 회원·그룹 관리 (45-admin-member-screens, R-019 9-4). |  |
+
+### admin.service
+
+[옛 구조] 관리자 공간·위키·키워드 서비스(인터페이스 + Impl).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminKeywordService` | 인터페이스 | 키워드(태그) 삭제 서비스 인터페이스. | 옛 구조 |
+| `AdminKeywordServiceImpl` | 서비스 | AdminKeywordService 구현. | 옛 구조 |
+| `AdminMainService` | 기타 | 내용이 없는 옛 관리자 서비스. | 지울 후보 |
+| `AdminSpaceService` | 인터페이스 | 관리자 공간 수정·삭제 서비스 인터페이스. | 옛 구조 |
+| `AdminSpaceServiceImpl` | 서비스 | AdminSpaceService 구현. | 옛 구조 |
+| `AdminWikiService` | 인터페이스 | 위키 삭제(여러 개·한 개)와 상태 변경 서비스 인터페이스. | 옛 구조 |
+| `AdminWikiServiceImpl` | 서비스 | AdminWikiService 구현. | 옛 구조 |
+
+### admin.system
+
+관리자 헤더 메뉴·접근 제어(IP 차단) 관리(새 구조: 서비스 + DAO + AdminSystem.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AccessControlService` | 서비스 | 접근 제어(IP 차단) 관리 (46-admin-system-screens, R-019 9-4). |  |
+| `AdminSystemDao` | DAO | 헤더 메뉴·접근 제어(AdminSystem.xml, 46-admin-system-screens) |  |
+| `MenuManageService` | 서비스 | 헤더 메뉴(맨 위 M과 그 하위 C) 조회·관리 (46-admin-system-screens, R-019 9-4. |  |
+
+### api
+
+React 화면이 부르는 REST API(/api/**) 컨트롤러와 응답 전용 값·공통 도우미.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AccountApiController` | 컨트롤러 | 로그인 전 계정 기능 (R-022: DWR LoginService 대체, 41-login-join-screens: 첫 화면 통계·가입). |  |
+| `ApiException` | 예외 | REST API(/api/**) 오류. |  |
+| `ApiResponses` | 기타 | REST API(/api/**) 응답과 공통 검사. |  |
+| `DashboardApiController` | 컨트롤러 | 대시보드 API (39-dashboard-screen, R-019 9-3). |  |
+| `FavoritesVo` | 값 | 내 즐겨찾기 (GET /api/me/favorites, R-019). |  |
+| `MarkdownTemplateApiController` | 컨트롤러 | 마크다운 템플릿 API (32-markdown-wiki-extras). |  |
+| `MarkdownWikiApiController` | 컨트롤러 | 마크다운 위키 문서 API (R-016 8단계, 30-markdown-engine). |  |
+| `MeApiController` | 컨트롤러 | 로그인한 회원 자신의 정보 (R-019 7단계, React 화면용). |  |
+| `MeVo` | 값 | 로그인 회원 요약 (GET /api/me, R-019). |  |
+| `MenuApiController` | 컨트롤러 | React 헤더 메뉴 (46-admin-system-screens, 사용자 결정: 헤더가 메뉴 데이터를 읽는다). |  |
+| `MyInfoApiController` | 컨트롤러 | 내 정보 API (40-my-info-screens, R-019 9-3). |  |
+| `PageSizes` | 기타 | 서버에서 나누는 목록의 한 번에 볼 개수 (56-list-paging, R-055). |  |
+| `SpaceApiController` | 컨트롤러 | 공간 보기 API (35-space-view-screens, R-019 9-2). |  |
+| `SpaceBoardApiController` | 컨트롤러 | 공간 게시판 API (38-space-board-screens, R-019 9-2). |  |
+| `SpaceListItemVo` | 값 | 공간 목록 한 줄 (35-space-view-screens). |  |
+| `SpaceSettingsApiController` | 컨트롤러 | 공간 관리 API (36-space-manage-screens, R-019 9-2). |  |
+| `TagCountVo` | 값 | 키워드 목록의 한 줄 (GET /api/tags, 34-wiki-list-screens). |  |
+| `UploadedImage` | 기타 | 올린 그림 검사(36 공간 로고에서 빼냄, 40 프로필 사진): 확장자 png·jpg·jpeg·gif, 2MB까지, 실제 그림(ImageIO가 읽음). |  |
+| `UserApiController` | 컨트롤러 | 회원·인맥·즐겨찾기·공간 가입 (R-022: DWR CommonService·UserActionService·WikiFunctionService 일부 대체). |  |
+| `WikiApiController` | 컨트롤러 | 위키 기능 버튼 (R-022: DWR WikiFunctionService·AdminWikiService.entityDeleteWiki 대체. |  |
+| `WikiFileApiController` | 컨트롤러 | 마크다운 위키 첨부 API (32-markdown-wiki-extras). |  |
+| `WikiListApiController` | 컨트롤러 | 여러 공간을 가로지르는 위키 목록 API (34-wiki-list-screens, R-019 9-1). |  |
+| `WikiListItemVo` | 값 | 여러 공간을 가로지르는 위키 목록의 한 줄 (34-wiki-list-screens): 내 위키, 검색, 태그의 위키. |  |
+| `WikiMoveApiController` | 컨트롤러 | 위키 이동 API (65-wiki-move, R-066). |  |
+| `WikiPageApiController` | 컨트롤러 | React 위키 보기 화면의 동작 (31): 조회수, 즐겨찾기, 댓글. |  |
+| `WikiTreeNodeVo` | 값 | 공간 메인의 위키 트리 한 칸 (35-space-view-screens). |  |
+
+### api.admin
+
+관리자 REST API(/api/admin/**, 등급 9만).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminApiSupport` | 기타 | 관리자 API 공통 도우미. |  |
+| `AdminContentApiController` | 컨트롤러 | 관리자 첫 화면·공간·위키·키워드·게시판 관리 (R-022: DWR 대체. |  |
+| `AdminSystemApiController` | 컨트롤러 | 관리자 헤더 메뉴·접근 제어 (46-admin-system-screens, R-019 9-4. |  |
+| `AdminUserApiController` | 컨트롤러 | 관리자 회원·그룹 관리 (R-022: DWR 대체. |  |
+
+### framework.exception
+
+앱 공통 예외와 화면 요청 예외 처리기.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AuthenticationNotException` | 예외 | 로그인 인증 실패(승인 전 계정 등)를 알리는 예외. | 옛 구조 |
+| `DBHandleException` | 예외 | DB 처리 실패를 감싸는 실행 예외. | 옛 구조 |
+| `FilePermitMsgException` | 예외 | 업로드 파일을 받을 수 없음(확장자·크기)을 알리는 예외. |  |
+| `FtpException` | 예외 | FTP 응답 오류 예외. | 지울 후보 |
+| `MetanetException` | 예외 | 앱 공통 실행 예외의 부모. |  |
+| `MetanetHandlerExceptionResolver` | 기타 | 화면 요청의 예외를 상태 코드로 바꿔 오류 화면(/error)으로 넘기는 예외 처리기(안내 문구는 요청 속성 message). |  |
+| `MsgException` | 예외 | 안내 문구를 담는 옛 예외. | 지울 후보 |
+| `PageMoveException` | 예외 | 화면 이동용 옛 예외. | 지울 후보 |
+| `PasswordMismatchException` | 예외 | 로그인 비밀번호가 맞지 않음을 알리는 예외. | 옛 구조 |
+| `ResourceNotFoundException` | 예외 | 찾는 자원(위키·공간·글 등)이 없을 때 던지는 예외. |  |
+| `SpaceAccessDeniedException` | 예외 | 공간의 조회·수정·관리 권한이 없을 때 (R-043). |  |
+| `UserNotFoundException` | 예외 | 로그인할 때 회원을 찾지 못함을 알리는 예외. |  |
+
+### framework.filter
+
+요청 단위 안전망 필터(트랜잭션 누수 정리).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `TransactionLeakGuardFilter` | 기타 | 요청이 끝났는데 작업 스레드에 트랜잭션 자원이 남아 있으면 정리하는 안전망 (R-040). |  |
+
+### framework.mybatis
+
+MyBatis 공통 부품(DAO 부모 클래스, 날짜 타입 처리기).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AutowiredSqlSessionDaoSupport` | 기타 | DAO 공통 부모. |  |
+| `LegacyDateTimeTypeHandler` | 기타 | DATETIME 컬럼을 예전처럼 java.sql.Timestamp(java.util.Date)로 돌려준다 (R-015 5단계). |  |
+
+### framework.orm.sql
+
+[옛 구조] 자체 ORM: @Table·@Column 엔티티로 SQL을 만들어 MyBatis로 실행한다.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `EntityManager` | 기타 | 자체 ORM: @Table·@Column 엔티티로 넣기·고치기·지우기·조회 SQL을 만들어 MyBatis로 실행한다. | 옛 구조 |
+
+### framework.orm.sql.annotation
+
+[옛 구조] 자체 ORM의 엔티티 어노테이션(@Table·@Column).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `Column` | 어노테이션 | 자체 ORM: 엔티티 필드와 DB 컬럼을 잇는 어노테이션. | 옛 구조 |
+| `Table` | 어노테이션 | 자체 ORM: 엔티티 클래스와 DB 테이블을 잇는 어노테이션. | 옛 구조 |
+
+### framework.orm.sql.builder
+
+[옛 구조] 자체 ORM의 SQL 생성기 부모 클래스.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `DynamicSqlBuilder` | 기타 | 자체 ORM: 값이 있는 필드로만 조건을 만드는 SQL 생성기의 부모. | 옛 구조 |
+| `StaticSqlBuilder` | 기타 | 자체 ORM: 모든 컬럼을 쓰는 SQL 생성기(INSERT·UPDATE)의 부모. | 옛 구조 |
+
+### framework.orm.sql.source
+
+[옛 구조] 자체 ORM의 SQL 종류별 생성기(INSERT·UPDATE·DELETE·SELECT·COUNT).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `DeleteSqlSource` | 기타 | 자체 ORM: 엔티티의 DELETE SQL. | 옛 구조 |
+| `InsertSqlSource` | 기타 | 자체 ORM: 엔티티의 INSERT SQL(모든 컬럼). | 옛 구조 |
+| `SelectCountSqlSource` | 기타 | 자체 ORM: 엔티티의 COUNT SQL. | 옛 구조 |
+| `SelectListSqlSource` | 기타 | 자체 ORM: 엔티티 목록 SELECT SQL(조건·정렬). | 옛 구조 |
+| `SelectOneSqlSource` | 기타 | 자체 ORM: 엔티티 하나 SELECT SQL. | 옛 구조 |
+| `SelectSqlSource` | 기타 | 자체 ORM: SELECT SQL 생성기의 부모. | 옛 구조 |
+| `UpdateSqlSource` | 기타 | 자체 ORM: 엔티티의 UPDATE SQL(모든 컬럼). | 옛 구조 |
+
+### framework.orm.sql.util
+
+[옛 구조] 자체 ORM 도우미(어노테이션 읽기, SQL 조각 잇기, 조회 조건).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AnnotationUtil` | 기타 | 자체 ORM: 엔티티의 @Table·@Column 정보를 읽는 도우미. | 옛 구조 |
+| `ParserUtil` | 기타 | 자체 ORM: SQL 조각을 잇는 도우미. | 옛 구조 |
+| `Search` | 기타 | 자체 ORM: 목록 조회의 조건·정렬 값. | 옛 구조 |
+
+### framework.util
+
+공통 도우미: 업로드 파일 쓰기·썸네일, 날짜·문자열, 트랜잭션 정리.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `Base64Coder` | 기타 | Base64 인코더·디코더(외부 공개 코드). |  |
+| `ByteUtils` | 기타 | 바이트 변환 도우미(옛 코드). | 지울 후보 |
+| `DateUtil` | 기타 | 날짜 문자열 만들기·더하기 도우미. | 옛 구조 |
+| `FileUploader` | 기타 | 업로드 파일을 데이터 폴더의 임시·저장 위치에 쓰고 썸네일을 만든다. | 옛 구조 |
+| `FtpFileUploader` | 기타 | FTP 업로드 도우미. | 지울 후보 |
+| `FtpReply` | 기타 | FTP 서버 응답(외부 공개 코드). | 지울 후보 |
+| `GetThumbImage` | 기타 | 그림을 줄여 썸네일 파일을 만든다(FileUploader가 쓴다). |  |
+| `StringUtil` | 기타 | 문자열 도우미(빈 값 처리, 태그 제거 등). | 옛 구조 |
+| `TransactionUtil` | 기타 | 프로그램 방식 트랜잭션(tx.getTransaction()) 도우미 (R-040). |  |
+
+### framework.util.constant
+
+업로드 허용 확장자 등 상수.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `FtpConstant` | 기타 | 업로드 허용 확장자 목록과 옛 FTP 상수. | 옛 구조 |
+
+### install
+
+설치 대신 기동할 때 하는 일(처음 관리자 계정 만들기).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `InitialAdminCreator` | 서비스 | 초기 관리자 계정을 만든다 (웹 인스톨러를 대체, R-023). |  |
+
+### install.migration
+
+자바로 쓴 Flyway 마이그레이션(SQL 마이그레이션은 src/main/resources/db/migration).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `V2__bcrypt_passwords` | 부품 | Flyway V2: 비밀번호를 BCrypt로 바꾼다 (R-018, 2026-11-24). |  |
+
+### util
+
+[옛 구조] 요청·세션 도우미.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `PageNavigation` | 기타 | 옛 게시판 페이지 번호 도우미. | 지울 후보 |
+| `RequestManager` | 기타 | 요청에서 접속 IP(X-forwarded-for 포함)와 세션 값을 읽는 도우미. | 옛 구조 |
+| `SessionUtil` | 기타 | 세션 값 도우미. | 지울 후보 |
+
+### web.common
+
+[옛 구조] 공통 기능.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `DownLoadAction` | 기타 | 옛 파일 내려받기 처리. | 지울 후보 |
+
+### web.common.dao
+
+[옛 구조] 자체 ORM 엔티티 공통 DAO.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `EntityDao` | 인터페이스 | 자체 ORM 엔티티의 넣기·고치기·지우기·조회 DAO 인터페이스. | 옛 구조 |
+| `EntityDaoImpl` | DAO | EntityDao 구현(EntityManager로 SQL을 만든다). | 옛 구조 |
+
+### web.common.service
+
+[옛 구조] 자체 ORM 엔티티 공통 서비스(엔티티 하나 읽기 getRowEntity 등).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `EntityService` | 인터페이스 | 자체 ORM 엔티티 공통 서비스 인터페이스. | 옛 구조 |
+| `EntityServiceImpl` | 서비스 | EntityService 구현. | 옛 구조 |
+
+### web.domain
+
+[옛 구조] 자체 ORM 엔티티(WE_* 테이블 한 행)와 업무 열거형.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `Attachment` | 엔티티 | 옛 첨부 엔티티(attachments). | 지울 후보 |
+| `AttachmentCategory` | 열거형 | 옛 첨부 분류. | 지울 후보 |
+| `AttachmentType` | 열거형 | 옛 첨부 보기·내려받기 구분. | 지울 후보 |
+| `AuthorityType` | 열거형 | 공간 공개 범위: ALLGROUP(로그인한 모두)·GROUP(지정 그룹)·USER(지정 회원). |  |
+| `FavorityType` | 열거형 | 즐겨찾기 종류: SPACE(공간)·WIKI(위키). |  |
+| `ImageInfo` | 기타 | 그림 크기 정보. | 지울 후보 |
+| `JoinStatus` | 열거형 | 공간 가입 신청·초대 상태: APPROVE·REQUEST·CANCEL·REJECT·REAPPLICATION. |  |
+| `JoinType` | 열거형 | 공간 가입 구분: INVITE(초대)·REQUEST(가입 신청). |  |
+| `Temp` | 엔티티 | 옛 시험용 엔티티(TEMP). | 지울 후보 |
+| `VisitCounter` | 기타 | 방문 수(오늘·전체) 집계. |  |
+| `WeAddFriend` | 엔티티 | 엔티티: WE_ADD_FRIEND(인맥). | 옛 구조 |
+| `WeBbs` | 엔티티 | 엔티티: WE_BBS(공간 게시판 글). | 옛 구조 |
+| `WeCategory` | 엔티티 | 엔티티: WE_CATEGORY(옛 분류). | 지울 후보 |
+| `WeFavorite` | 엔티티 | 엔티티: WE_FAVORITE(공간·위키 즐겨찾기). | 옛 구조 |
+| `WeFile` | 엔티티 | 엔티티: WE_FILE(위키 저장 전 임시 첨부). | 옛 구조 |
+| `WeGroupInfo` | 엔티티 | 엔티티: WE_GROUP_INFO(그룹. | 옛 구조 |
+| `WeGroupUser` | 엔티티 | 엔티티: WE_GROUP_USER(그룹 회원. | 옛 구조 |
+| `WeMenu` | 엔티티 | 엔티티: WE_MENU(헤더 메뉴). | 옛 구조 |
+| `WePoint` | 열거형 | 회원 포인트 종류와 점수(위키 등록 등). |  |
+| `WeProfile` | 엔티티 | 엔티티: WE_PROFILE(회원 프로필: 등급·포인트·사진). | 옛 구조 |
+| `WeSpace` | 엔티티 | 엔티티: WE_SPACE(공간: 이름·공개 범위·관리자). | 옛 구조 |
+| `WeSpaceAuthority` | 기타 | 옛 공간 권한 값. | 지울 후보 |
+| `WeSpaceGroup` | 엔티티 | 엔티티: WE_SPACE_GROUP(공간 그룹 권한 행). | 지울 후보 |
+| `WeSpaceImage` | 엔티티 | 엔티티: WE_SPACE_IMAGE(공간 로고). | 지울 후보 |
+| `WeSpaceJoin` | 엔티티 | 엔티티: WE_SPACE_JOIN(공간 가입 신청·초대). | 옛 구조 |
+| `WeSpaceUser` | 엔티티 | 엔티티: WE_SPACE_USER(공간 회원 권한 행). | 지울 후보 |
+| `WeTemplate` | 엔티티 | 엔티티: WE_TEMPLATE(위키 템플릿). | 옛 구조 |
+| `WeTmpFile` | 엔티티 | 엔티티: WE_TMP_FILE(옛 임시 파일). | 지울 후보 |
+| `WeUser` | 엔티티 | 엔티티: WE_USER(회원 계정). | 옛 구조 |
+| `WeUserInfo` | 엔티티 | 엔티티: WE_USER_INFO. | 지울 후보 |
+| `WeWiki` | 엔티티 | 엔티티: WE_WIKI(위키 문서). | 옛 구조 |
+| `WeWikiAgree` | 엔티티 | 엔티티: WE_WIKI_AGREE(위키 공감). | 옛 구조 |
+| `WeWikiBak` | 엔티티 | 엔티티: WE_WIKI_BAK(위키 리비전 기록). | 옛 구조 |
+| `WeWikiComment` | 엔티티 | 엔티티: WE_WIKI_COMMENT(위키 댓글). | 옛 구조 |
+| `WeWikiFile` | 엔티티 | 엔티티: WE_WIKI_FILE(위키에 붙은 첨부). | 옛 구조 |
+| `WeWikiLink` | 엔티티 | 엔티티: WE_WIKI_LINK(위키 안 링크). | 옛 구조 |
+| `WeWikiLog` | 기타 | 위키 활동 기록 한 줄(WikiManage.insertWikiLog). | 옛 구조 |
+| `WeWikiNote` | 엔티티 | 엔티티: WE_WIKI_NOTE(위키 각주). | 옛 구조 |
+| `WeWikiSummary` | 엔티티 | 엔티티: WE_WIKI_SUMMARY(위키 목차). | 옛 구조 |
+| `WeWikiTag` | 엔티티 | 엔티티: WE_WIKI_TAG(위키 태그, 리비전마다). | 옛 구조 |
+
+### web.error
+
+오류 화면 /error 하나(화면 요청은 안내, /api/** 요청은 JSON).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `ErrorPageController` | 컨트롤러 | 오류 화면 (48, R-044). |  |
+
+### web.frontend
+
+React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `FrontendController` | 컨트롤러 | React 화면의 시작 파일 (R-019 7단계). |  |
+
+### web.login.account
+
+로그인 전 계정 기능: 첫 화면 통계, 가입, 아이디 찾기(새 구조, Account.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AccountDao` | DAO | 로그인 전 계정 쿼리(Account.xml, 41-login-join-screens) |  |
+| `AccountService` | 서비스 | 로그인 전 계정 기능 (41-login-join-screens, R-019 9-3): 첫 화면 통계, 가입, 아이디 찾기. |  |
+
+### web.login.controller
+
+옛 가입 주소를 React 가입 화면으로 이동시키는 컨트롤러.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `LoginController` | 컨트롤러 | 옛 가입 주소(/join)를 React 가입 화면(/app/join)으로 이동시킨다. |  |
+
+### web.login.dao
+
+[옛 구조] 로그인·비밀번호 쿼리 DAO(인터페이스 + Impl, MemberManage.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `LoginDao` | 인터페이스 | 로그인 회원·비밀번호 저장 값 조회와 비밀번호 변경 쿼리 인터페이스(MemberManage.xml). | 옛 구조 |
+| `LoginDaoImpl` | DAO | LoginDao 구현. | 옛 구조 |
+
+### web.login.service
+
+로그인 회원 조회(옛 구조)와 비밀번호 저장·비교·아이디 규칙(PasswordService).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `LoginService` | 인터페이스 | 로그인 회원 조회·비밀번호 변경·마지막 방문 시각 서비스 인터페이스. | 옛 구조 |
+| `LoginServiceImpl` | 서비스 | LoginService 구현. | 옛 구조 |
+| `PasswordService` | 서비스 | 비밀번호 저장·비교와 아이디 규칙 (R-018, R-034). |  |
+
+### web.main.controller
+
+옛 첫 화면·검색·대시보드 주소를 React 화면으로 이동시키는 컨트롤러.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MainController` | 컨트롤러 | 첫 화면·검색·대시보드 옛 주소. |  |
+
+### web.main.dao
+
+[옛 구조] 첫 화면 통계 쿼리(MainManage.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MainDao` | DAO | 첫 화면 통계(위키·태그 수)와 내 활동 쿼리(MainManage.xml). | 옛 구조 |
+
+### web.main.dashboard
+
+대시보드(새 구조: 서비스 + DAO + Dashboard.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `DashboardDao` | DAO | 대시보드 쿼리(Dashboard.xml, 39-dashboard-screen). |  |
+| `DashboardService` | 서비스 | 대시보드 (39-dashboard-screen, R-019 9-3). |  |
+
+### web.main.service
+
+[옛 구조] 첫 화면 통계와 방문 수 서비스.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MainService` | 서비스 | 첫 화면 통계와 방문 수 서비스. | 옛 구조 |
+
+### web.space.board
+
+공간 게시판(새 구조: 서비스 + DAO + SpaceBoard.xml, 요청 값).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `PostForm` | 값 | 게시글 쓰기·수정 본문 {title, text} (38-space-board-screens). |  |
+| `SpaceBoardDao` | DAO | 공간 게시판 쿼리(SpaceBoard.xml, 38-space-board-screens) |  |
+| `SpaceBoardService` | 서비스 | 공간 게시판 (38-space-board-screens, R-019 9-2). |  |
+
+### web.space.controller
+
+옛 공간·게시판 화면 주소를 React 화면으로 이동시키는 컨트롤러.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `BoardController` | 컨트롤러 | 옛 공간 게시판 화면 주소. |  |
+| `SpaceController` | 컨트롤러 | 옛 공간 화면 주소. |  |
+
+### web.space.dao
+
+공간 권한 행 조회 DAO(SpaceManage.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SpaceDao` | DAO | 공간 권한 행 조회(SpaceManage.xml): 내가 그룹·회원 권한 행에 있는지. |  |
+
+### web.space.service
+
+공간 권한의 서버 판정(SpacePermissionService).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AuthorityProcessor` | 인터페이스 | 옛 공간 권한 처리 인터페이스. | 지울 후보 |
+| `SpacePermissionService` | 서비스 | 공간 권한의 서버 판정 (R-043, sdd/02_plan/09_security/23-space-permission.md). |  |
+
+### web.space.settings
+
+공간 만들기·설정·로고·가입 관리(새 구조: 서비스 + DAO + SpaceSettings.xml, 요청 값).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SpaceForm` | 값 | 공간 만들기·수정 요청 본문 (36-space-manage-screens). |  |
+| `SpaceSettingsDao` | DAO | 공간 관리 쿼리(SpaceSettings.xml, 36-space-manage-screens) |  |
+| `SpaceSettingsService` | 서비스 | 공간 만들기·설정·로고·가입 관리 (36-space-manage-screens, R-019 9-2). |  |
+
+### web.space.view
+
+공간 목록·공간 메인·위키 트리(새 구조: 서비스 + DAO + SpaceView.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SpaceViewDao` | DAO | 공간 보기 쿼리(SpaceView.xml, 35-space-view-screens). |  |
+| `SpaceViewService` | 서비스 | 공간 보기 (35-space-view-screens, R-019 9-2). |  |
+| `WikiTree` | 기타 | 공간 위키를 상하위 관계로 묶고 맨 위 문서 단위로 페이지를 나눈다 (35-space-view-screens, 사용자 결정 2026-11-25). |  |
+
+### web.system
+
+시스템 부품: 데이터 폴더 경로, 운영 설정 검사, 옛 상수·세션 도우미.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `ProdConfigCheck` | 부품 | 운영(prod 프로필) 필수 설정 검사 (R-028, 2026-11-26 51). |  |
+| `SessionService` | 기타 | 보안 표현식에서 로그인 회원의 역할을 확인하는 도우미. | 옛 구조 |
+| `SystemConst` | 기타 | 설정 파일(config.properties) 값과 공통 상수. | 옛 구조 |
+| `TasWikiPaths` | 부품 | 앱이 쓰는 파일의 위치 (R-030, 5단계). |  |
+
+### web.system.argumentresolver
+
+컨트롤러 인자 @LoginUser에 로그인 회원을 넣는 부품.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `LoginUser` | 어노테이션 | 로그인 사용자 웹 객체를 컨트롤러의 인자로 받게 해준다. |  |
+| `LoginUserWebArgumentResolver` | 기타 | LoginUser 어노테이션이 있는 컨트롤러 메소드에 로그인 사용자 객체를 주입해준다. |  |
+
+### web.system.interceptor
+
+MVC 인터셉터(관리자가 비밀번호를 초기화한 회원의 다른 요청 막기).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `PasswordChangeRequiredInterceptor` | 기타 | 관리자가 비밀번호를 초기화한 회원은 비밀번호를 바꾸기 전까지 다른 기능을 쓸 수 없다 (R-034, 2026-11-24 사용자 결정 "첫 로그인 때 바꾸도록"). |  |
+
+### web.system.security
+
+Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현식, 로그인 성공·실패·로그아웃 처리, 401·403 응답, IP 차단 필터, 자동 로그인 키.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `ApiAwareAuthenticationEntryPoint` | 기타 | 로그인하지 않은 사용자가 보호된 경로를 요청했을 때. |  |
+| `AuthenticationService` | 인터페이스 | 아이디·비밀번호 로그인 인증 인터페이스. | 옛 구조 |
+| `AuthenticationUtils` | 기타 | 지금 로그인한 회원(MemberSessionVo)과 역할을 보안 컨텍스트에서 꺼내는 도우미. |  |
+| `IPRestrictFilter` | 기타 | 접근 제어(IP 차단) 목록에 있는 주소의 요청을 막는 필터. |  |
+| `MetanetAccessDeniedHandler` | 기타 | 권한 없는 요청(403) 처리: /api/**는 JSON, 화면 요청은 오류 화면. |  |
+| `MetanetAuthenticationProvider` | 기타 | 로그인 인증 제공자: 아이디·비밀번호를 확인하고 로그인 회원 정보를 만든다. |  |
+| `MetanetAuthorityType` | 열거형 | 보안 역할: ROLE_USER·ROLE_SPACE_ADMIN(등급 3)·ROLE_MANAGER(8)·ROLE_SUPER_ADMIN(9). |  |
+| `MetanetLogoutHandler` | 기타 | 로그아웃 성공 처리: 세션을 끝내고 정해진 주소로 이동한다. |  |
+| `MetanetSecurityExpressionRoot` | 기타 | 보안 설정의 leastLevel(n) 표현식(회원 등급이 n 이상). |  |
+| `MetanetUserDetailService` | 기타 | 아이디로 회원을 읽어 등급별 보안 역할을 붙인 로그인 정보를 만든다. |  |
+| `MetanetUserDetails` | 기타 | Spring Security 로그인 정보에 로그인 회원(MemberSessionVo)을 담는다. |  |
+| `MetanetWebSecurityExpressionHandler` | 기타 | leastLevel 표현식을 쓰게 하는 보안 표현식 처리기. |  |
+| `RememberMeKey` | 기타 | 자동 로그인(remember-me) 쿠키 서명 키 (R-018, 2026-11-24). |  |
+| `UserAuthenticationFailureHandler` | 기타 | 로그인 실패 처리: 실패 이동 주소를 이 앱 안의 경로로만 허용한다. |  |
+| `UserAuthenticationSuccessHandler` | 기타 | 로그인 성공 처리: 저장해 둔 원래 주소(없으면 기본 주소)로 이동한다. |  |
+| `UserIdPasswordAuthenticationService` | 서비스 | AuthenticationService 구현: 아이디로 회원을 찾고 비밀번호를 PasswordService로 비교한다. | 옛 구조 |
+
+### web.user.controller
+
+옛 내 정보 화면 주소를 React 화면으로 이동시키는 컨트롤러.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MyInfoController` | 컨트롤러 | 옛 내 정보 화면 주소. |  |
+
+### web.user.dao
+
+[옛 구조] 회원 활동·즐겨찾기·탈퇴 DAO(인터페이스 + Impl).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `UserActionDao` | 인터페이스 | 회원 활동 기록과 공간 가입 상태 쿼리 인터페이스. | 옛 구조 |
+| `UserActionDaoImpl` | DAO | UserActionDao 구현. | 옛 구조 |
+| `UserFavorDao` | 인터페이스 | 내 즐겨찾기(공간·위키) 목록 쿼리 인터페이스(MemberManage.xml). | 옛 구조 |
+| `UserFavorDaoImpl` | DAO | UserFavorDao 구현. | 옛 구조 |
+| `UserProfileDao` | 인터페이스 | 회원 탈퇴(사용 안 함) 쿼리 인터페이스. | 옛 구조 |
+| `UserProfileDaoImpl` | DAO | UserProfileDao 구현. | 옛 구조 |
+
+### web.user.myinfo
+
+내 정보: 프로필·사진·비밀번호·탈퇴·공간 가입·인맥(새 구조: 서비스 + DAO + MyInfo.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MyInfoDao` | DAO | 내 정보 쿼리(MyInfo.xml, 40-my-info-screens). |  |
+| `MyInfoService` | 서비스 | 내 정보 (40-my-info-screens, R-019 9-3). |  |
+
+### web.user.service
+
+[옛 구조] 회원 활동·즐겨찾기·탈퇴 서비스(인터페이스 + Impl).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `UserActionService` | 인터페이스 | 공간 가입 신청·초대 상태 변경 서비스 인터페이스. | 옛 구조 |
+| `UserActionServiceImpl` | 서비스 | UserActionService 구현. | 옛 구조 |
+| `UserFavorService` | 인터페이스 | 내 즐겨찾기 목록 서비스 인터페이스. | 옛 구조 |
+| `UserFavorServiceImpl` | 서비스 | UserFavorService 구현. | 옛 구조 |
+| `UserProfileService` | 인터페이스 | 회원 탈퇴 서비스 인터페이스. | 옛 구조 |
+| `UserProfileServiceImpl` | 서비스 | UserProfileService 구현. | 옛 구조 |
+
+### web.vo
+
+로그인 회원 세션 값(MemberSessionVo)과 옛 조회 결과 값.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `BaseObjectBean` | 기타 | 엔티티·값 객체의 공통 부모(toString·equals와 옛 결과 칸). |  |
+| `JsonResponse` | 기타 | 옛 AJAX 응답 묶음. | 지울 후보 |
+| `KeywordVo` | 값 | 키워드(태그) 관리 값(AdminManage.xml). | 옛 구조 |
+| `MemberSessionVo` | 값 | 로그인 회원 세션 값(번호·아이디·닉네임·등급 등). |  |
+| `ProfileVo` | 값 | 회원 프로필 값(탈퇴 처리). | 옛 구조 |
+| `SpaceInfoVo` | 값 | 공간 정보 값. | 지울 후보 |
+| `TempUploadVo` | 값 | 업로드한 파일 정보(저장 이름·경로·크기). |  |
+| `TempVo` | 값 | 옛 임시 값. | 지울 후보 |
+| `UploadFileVo` | 값 | 옛 업로드 값. | 지울 후보 |
+| `WikiFavoriteVo` | 값 | 즐겨찾기 위키 한 줄(MemberManage.xml). | 옛 구조 |
+| `WikiLogVo` | 값 | 위키 활동 기록 한 줄. | 옛 구조 |
+| `WikiTagVo` | 값 | 태그와 위키 한 줄. | 옛 구조 |
+| `WikiVo` | 값 | 위키 목록 한 줄(옛 검색·태그 쿼리). | 옛 구조 |
+
+### web.wiki.common.dao
+
+[옛 구조] 즐겨찾기·인맥·포인트 쿼리 DAO(CommonManage.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `CommonDao` | 인터페이스 | 즐겨찾기·인맥 삭제와 포인트 쿼리 인터페이스(CommonManage.xml). | 옛 구조 |
+| `CommonDaoImpl` | DAO | CommonDao 구현. | 옛 구조 |
+
+### web.wiki.common.service
+
+[옛 구조] 즐겨찾기·인맥·임시 첨부·포인트 서비스와 접근 제어 IP 목록.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `ApacheFileUtilService` | 서비스 | 파일 복사 서비스. | 지울 후보 |
+| `CommonService` | 인터페이스 | 즐겨찾기 추가·삭제, 인맥 삭제, 임시 첨부, 포인트 서비스 인터페이스. | 옛 구조 |
+| `CommonServiceImpl` | 서비스 | CommonService 구현. | 옛 구조 |
+| `FileService` | 인터페이스 | 파일 복사 인터페이스. | 지울 후보 |
+| `RestrictIpService` | 기타 | 접근 제어 IP 목록을 DB에서 읽어 두고 IPRestrictFilter가 확인하게 한다. |  |
+
+### web.wiki.delete
+
+위키 삭제(처음 쓴 사람·등급 3·8·9, 하위 글 수)(새 구조, WikiDelete.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `WikiDeleteDao` | DAO | 위키 삭제 권한·하위 글 조회(WikiDelete.xml, 43-author-wiki-delete) |  |
+| `WikiDeleteService` | 서비스 | 위키 삭제 (43-author-wiki-delete, R-051 사용자 결정 2026-11-26). |  |
+
+### web.wiki.keyword.controller
+
+옛 키워드(태그) 화면 주소를 React 화면으로 이동시키는 컨트롤러.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `TagController` | 컨트롤러 | 키워드 화면은 React(34-wiki-list-screens, R-019 9-1, 데이터는 GET /api/tags·/api/tags/wikis). |  |
+
+### web.wiki.keyword.dao
+
+[지울 후보] 옛 태그 목록 DAO.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `TagDao` | 인터페이스 | 옛 태그 목록 쿼리 인터페이스. | 지울 후보 |
+| `TagDaoImpl` | DAO | TagDao 구현. | 지울 후보 |
+
+### web.wiki.keyword.service
+
+[지울 후보] 옛 태그 서비스.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `TagService` | 인터페이스 | 옛 태그 서비스 인터페이스. | 지울 후보 |
+| `TagServiceImpl` | 서비스 | TagService 구현. | 지울 후보 |
+
+### web.wiki.list
+
+여러 공간을 가로지르는 위키 목록: 내 위키·검색·키워드(새 구조, WikiList.xml)와 옛 목록 주소 이동.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `LegacyRedirects` | 기타 | 옛 목록 주소(JSP 헤더 검색창, 태그 구름 링크, 메뉴)를 React 화면 주소로 바꾼다 (34-wiki-list-screens). |  |
+| `WikiListDao` | DAO | 여러 공간을 가로지르는 위키 목록 쿼리(WikiList.xml). |  |
+| `WikiListService` | 서비스 | 내 위키·검색·키워드 목록 (34-wiki-list-screens, R-019 9-1). |  |
+
+### web.wiki.markdown
+
+마크다운 위키: 렌더러·새니타이저, 문서 저장·리비전, 첨부, 템플릿, 댓글(MarkdownWiki.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MarkdownFileService` | 서비스 | 마크다운 위키 첨부 (R-016 8단계, 32-markdown-wiki-extras). |  |
+| `MarkdownHtmlPolicy` | 기타 | 마크다운 렌더링 결과에 쓰는 HTML 허용 목록 (R-016 8단계, R-025). |  |
+| `MarkdownRenderer` | 부품 | 위키 마크다운 렌더러 (R-016 8단계). |  |
+| `MarkdownTemplateService` | 서비스 | 마크다운 템플릿 (R-016 8단계, 32-markdown-wiki-extras). |  |
+| `MarkdownTooLongException` | 예외 | 마크다운 원문이 MarkdownRenderer#MAX_LENGTH를 넘음 |  |
+| `MarkdownWikiDao` | DAO | 마크다운 위키 쿼리(MarkdownWiki.xml). |  |
+| `MarkdownWikiService` | 서비스 | 마크다운 위키 문서 저장 (R-016 8단계, 30-markdown-engine). |  |
+| `RenderedMarkdown` | 기타 | 마크다운 렌더링 결과 (R-016 8단계). |  |
+| `WikiCommentService` | 서비스 | 위키 댓글 (31, React 보기 화면). |  |
+| `WikiDraft` | 기타 | 저장할 마크다운 위키 값(검사를 마친 값). |  |
+
+### web.wiki.move
+
+위키 이동(다른 문서 아래·공간 맨 위로, 하위 글 함께)(새 구조, WikiMove.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `WikiMoveDao` | DAO | 위키 이동 쿼리(WikiMove.xml, 65-wiki-move, R-066) |  |
+| `WikiMoveService` | 서비스 | 위키 이동 (65-wiki-move, R-066 사용자 결정 2026-12-08). |  |
+
+### web.wiki.parser.controller
+
+옛 위키·템플릿 주소를 React 화면으로 이동시키는 컨트롤러.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `TemplateController` | 컨트롤러 | 옛 템플릿 주소를 React 템플릿 화면(/app/templates)으로 이동시킨다. |  |
+| `WikiController` | 컨트롤러 | 옛 위키 주소. |  |
+
+### web.wiki.parser.dao
+
+[옛 구조] 위키 리비전 백업·파생 데이터·활동 기록·공감·보호 쿼리 DAO(WikiManage.xml).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `WikiDao` | 인터페이스 | 위키 리비전 백업, 파생 데이터(링크·목차·각주·태그) 삭제, 활동 기록 쿼리 인터페이스(WikiManage.xml). | 옛 구조 |
+| `WikiDaoImpl` | DAO | WikiDao 구현. | 옛 구조 |
+| `WikiFunctionDao` | 인터페이스 | 위키 공감과 보호 상태 변경 쿼리 인터페이스(WikiManage.xml). | 옛 구조 |
+| `WikiFunctionDaoImpl` | DAO | WikiFunctionDao 구현. | 옛 구조 |
+
+### web.wiki.parser.service
+
+[옛 구조] 위키 공감·신고·잠금·즐겨찾기 서비스.
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `WikiFunctionService` | 인터페이스 | 위키 공감·신고·잠금 서비스 인터페이스. | 옛 구조 |
+| `WikiFunctionServiceImpl` | 서비스 | WikiFunctionService 구현. | 옛 구조 |
+| `WikiService` | 인터페이스 | 위키 즐겨찾기 추가 서비스 인터페이스. | 옛 구조 |
+| `WikiServiceImpl` | 서비스 | WikiService 구현. | 옛 구조 |
+
+## MyBatis 매퍼 (`src/main/resources/com/ltis/taswiki/sql`)
+
+| 파일 | 설명 |
+|---|---|
+| `Account.xml` | 로그인 전 계정 API (41-login-join-screens, R-019 9-3). |
+| `AdminContent.xml` | 관리자 첫 화면·콘텐츠 관리 조회 (42-admin-content-screens, R-019 9-4). |
+| `AdminManage.xml` | 관리자 공간·위키·키워드 변경 (옛 서비스가 부른다). |
+| `AdminMember.xml` | 관리자 회원·그룹 관리 (45-admin-member-screens, R-019 9-4). |
+| `AdminSystem.xml` | 헤더 메뉴(M·하위 C)와 접근 제어(IP 차단) (46-admin-system-screens, R-019 9-4). |
+| `CommonManage.xml` | [옛 구조] 옛 공통 쿼리: 태그·태그 위키 목록, 즐겨찾기·인맥 삭제, 포인트, 위키 검색. |
+| `Dashboard.xml` | 대시보드 API (39-dashboard-screen, R-019 9-3). |
+| `MainManage.xml` | [옛 구조] 첫 화면 통계(위키·태그 수)와 내 활동·최근 위키 쿼리. |
+| `MarkdownWiki.xml` | 마크다운 위키 문서 (R-016 8단계, 30-markdown-engine). |
+| `MemberManage.xml` | [옛 구조] 회원 쿼리: 로그인 회원·비밀번호 저장 값·비밀번호 변경, 가입, 즐겨찾기 목록(viewableSpace), 탈퇴. |
+| `MyInfo.xml` | 내 정보 API (40-my-info-screens, R-019 9-3). |
+| `SpaceBoard.xml` | 공간 게시판 API (38-space-board-screens, R-019 9-2). |
+| `SpaceManage.xml` | 공간 권한 쿼리: 여러 공간 목록에 넣는 조각 viewableSpace와 그룹·회원 권한 행 확인(checkGroupIntoMe·checkUserIntoMe, 사용 중인 그룹·그룹 회원만). |
+| `SpaceSettings.xml` | 공간 관리 API (36-space-manage-screens, R-019 9-2). |
+| `SpaceView.xml` | 공간 보기 API (35-space-view-screens, R-019 9-2). |
+| `WikiDelete.xml` | 위키 삭제 권한·하위 글 (43-author-wiki-delete, R-051). |
+| `WikiList.xml` | 여러 공간을 가로지르는 위키 목록 (34-wiki-list-screens, R-019 9-1). |
+| `WikiManage.xml` | [옛 구조] 위키 리비전 백업, 파생 데이터(링크·목차·각주·태그) 삭제, 첨부 연결, 공감, 활동 기록 쿼리. |
+| `WikiMove.xml` | 위키 이동 (65-wiki-move, R-066). |
+
+## 화면 (`frontend/src`, 테스트 제외)
+
+| 파일 | 설명 |
+|---|---|
+| `App.tsx` | 앱 최상위: 화면 주소(라우트) 목록, 서버 조회(React Query) 설정, Mantine 테마·색 모드(70)·알림. |
+| `api/account.ts` | 로그인 전 계정 API (41-login-join-screens). |
+| `api/admin.ts` | 관리자 첫 화면·콘텐츠 API (42-admin-content-screens). |
+| `api/adminMembers.ts` | 관리자 회원·그룹 API (45-admin-member-screens). |
+| `api/adminSystem.ts` | 관리자 헤더 메뉴·접근 제어 API (46-admin-system-screens). |
+| `api/board.ts` | 공간 게시판 API (38-space-board-screens). |
+| `api/client.ts` | 서버 REST API 호출 (R-019). |
+| `api/comments.ts` | 댓글 API 훅 (31 위키, 38 게시판). |
+| `api/dashboard.ts` | 대시보드 API (39-dashboard-screen). |
+| `api/lists.ts` | 여러 공간을 가로지르는 위키 목록 (34-wiki-list-screens): 내 위키, 검색, 키워드. |
+| `api/me.ts` | 로그인 회원 자신의 데이터 (GET /api/me, /api/me/favorites, DELETE /api/favorites/...) |
+| `api/menus.ts` | 헤더 메뉴 (46-admin-system-screens, 사용자 결정: React 헤더가 메뉴 데이터를 읽는다) |
+| `api/myinfo.ts` | 내 정보 API (40-my-info-screens). |
+| `api/spaceSettings.ts` | 공간 관리 API (36-space-manage-screens): 만들기·설정·로고, 고를 수 있는 그룹·회원, 가입 관리·초대. |
+| `api/spaces.ts` | 공간 보기 API (35-space-view-screens): 목록, 정보, 위키 트리, 즐겨찾기, 가입 신청. |
+| `api/wiki.ts` | 위키 문서 (R-016 8단계, 31). |
+| `components/CommentThread.tsx` | 댓글 목록·쓰기·수정·삭제 (31 위키 보기에서 빼냄, 38 게시판). |
+| `components/ListPager.tsx` | 목록 페이지 나눔 공통 부품 (56-list-paging, 57-page-size-global, R-055). |
+| `components/QueryError.tsx` | 조회 실패 안내. |
+| `components/UserNameMenu.tsx` | 회원 이름(39 대시보드. |
+| `components/UserPicker.tsx` | 회원 고르기 (36: 공간 권한·초대). |
+| `components/WikiGroups.tsx` | 공간별로 묶은 위키 목록 (내 위키·검색·키워드 화면 공통, 34). |
+| `components/WikiMoveDialog.tsx` | 위키 이동 창 (R-066, 65). |
+| `layout/AppLayout.tsx` | React 화면 공통 레이아웃 (R-019). |
+| `main.tsx` | React 화면 진입점: Mantine 스타일을 불러오고, 주소 /app 아래에서 라우터와 App을 그린다. |
+| `markdown/DiagramZoom.tsx` | 다이어그램 크게 보기 (59, R-057). |
+| `markdown/MarkdownEditor.tsx` | 마크다운 원문 편집기 (R-016, 31). |
+| `markdown/MarkdownView.tsx` | 마크다운 본문 표시 (R-016, 31). |
+| `markdown/exportHtml.ts` | HTML 저장 (R-016, 32. |
+| `markdown/highlight.ts` | 보기 화면 코드 강조 (69, R-070 페르소나 검토 D3). |
+| `markdown/lineDiff.ts` | 리비전 원문 비교 (R-016, 32). |
+| `markdown/markdownCommands.ts` | 편집기 툴바 명령 (R-016, 31). |
+| `markdown/mermaid.ts` | Mermaid 다이어그램 (R-016, 31). |
+| `markdown/previewFollow.ts` | 분할 보기에서 미리보기가 편집 위치를 따라감 (R-061, 63). |
+| `markdown/tablePaste.ts` | 표 붙여 넣기 (68, R-069 페르소나 검토 D6). |
+| `markdown/wikiDraft.ts` | 위키 작성·수정 임시 저장 (64, R-062). |
+| `pages/AdminMemberPages.tsx` | 관리자 회원·그룹 관리 (45-admin-member-screens). |
+| `pages/AdminPages.tsx` | 관리자 첫 화면·콘텐츠 관리 (42-admin-content-screens). |
+| `pages/AdminSystemPages.tsx` | 관리자 헤더 메뉴·접근 제어 (46-admin-system-screens). |
+| `pages/BoardPages.tsx` | 공간 게시판 (38-space-board-screens, R-019 9-2. |
+| `pages/DashboardPage.tsx` | 대시보드 (39-dashboard-screen, R-019 9-3. |
+| `pages/FavoritesPage.tsx` | 내 즐겨찾기 (R-019 7단계 첫 화면, 전에는 JSP /user/favorite). |
+| `pages/GuestPages.tsx` | 로그인 전 화면 (41-login-join-screens): 로그인(통계·아이디 찾기)과 가입. |
+| `pages/MyInfoPages.tsx` | 내 정보 (40-my-info-screens, R-019 9-3. |
+| `pages/MyWikisPage.tsx` | 내 위키 목록 (34, 전에는 JSP /wiki/mywiki). |
+| `pages/NotFoundPage.tsx` | 없는 화면 주소(/app/...)의 안내 화면. |
+| `pages/SearchPage.tsx` | 위키 검색 (34, 전에는 JSP /search). |
+| `pages/SpaceFormPage.tsx` | 공간 만들기(/spaces/new)·설정(/spaces/:spaceIdx/settings) (36, 전에는 JSP /space/form, /space/{공간}/form). |
+| `pages/SpaceInfoPage.tsx` | 공간 정보 (35, 전에는 JSP /space/{공간}). |
+| `pages/SpaceMainPage.tsx` | 공간 메인 (35, 전에는 JSP /space/main/{공간}). |
+| `pages/SpaceMembersPage.tsx` | 가입 관리 (36, 전에는 JSP /space/joinManage/{공간}). |
+| `pages/SpacesPage.tsx` | 공간 목록 (35, 전에는 JSP /space·/space/entryList·/space/openList). |
+| `pages/TagsPage.tsx` | 키워드 목록 (34, 전에는 JSP /space/tag). |
+| `pages/TemplateNewPage.tsx` | 새 템플릿 (34, 전에는 JSP /template, 옛 태그 편집기). |
+| `pages/TemplatesPage.tsx` | 템플릿 목록·보기 (34, 전에는 JSP /template/list·/template/view). |
+| `pages/WikiEditPage.tsx` | 위키 작성·수정 (R-016 8단계, 31). |
+| `pages/WikiRevisionsPage.tsx` | 리비전 기록 (R-016 8단계, 32. |
+| `pages/WikiViewPage.tsx` | 위키 보기 (R-016 8단계, 31. |

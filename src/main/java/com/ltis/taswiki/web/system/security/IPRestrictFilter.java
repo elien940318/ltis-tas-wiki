@@ -29,6 +29,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import com.ltis.taswiki.web.wiki.common.service.RestrictIpService;
 
 /**
+ * 접근 제어(IP 차단) 목록에 있는 주소의 요청을 막는 필터.
+ *
  * 특정 IP의 사용자의 접근을 금지하는 필터임
  *
  * @author bluepoet

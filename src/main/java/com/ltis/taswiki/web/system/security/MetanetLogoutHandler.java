@@ -22,6 +22,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.logout.SimpleUrlLogoutSuccessHandler;
 
 /**
+ * 로그아웃 성공 처리: 세션을 끝내고 정해진 주소로 이동한다.
+ *
  * @author bluepoet
  *
  */

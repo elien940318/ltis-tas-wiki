@@ -17,6 +17,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 
 /**
+ * [옛 구조] 엔티티: WE_WIKI(위키 문서). 형식·삭제 컬럼(V4·V7)은 넣지 않는다(MarkdownWiki.xml에서만 다룬다).
+ *
  * WE_WIKI
  *
  * @author yion

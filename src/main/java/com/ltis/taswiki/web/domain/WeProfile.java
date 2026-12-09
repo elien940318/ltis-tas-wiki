@@ -17,6 +17,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 
 /**
+ * [옛 구조] 엔티티: WE_PROFILE(회원 프로필: 등급·포인트·사진).
+ *
  * @author yion
  *
  */

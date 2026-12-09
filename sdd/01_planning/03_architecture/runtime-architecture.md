@@ -1,5 +1,7 @@
 # 런타임 아키텍처 (현재 기준)
 
+> 기능별 파일 경로는 `code-map.md`(기능 지도), 클래스·매퍼·화면 파일 하나하나의 설명과 상태는 `code-index.md`(자동 생성, R-072)를 본다.
+
 최종 갱신: 2026-12-09 (위키 이동 R-066·R-067 `02_plan/01_feature/65-wiki-move.md`·`66-wiki-move-group-manager.md`; 지운 그룹·뺀 그룹 회원의 공간 권한 회수 R-068 `02_plan/09_security/67-inactive-group-access.md`; 표 붙여 넣기 R-069 `02_plan/02_screen/68-table-paste.md`; 코드 강조 R-070 `02_plan/02_screen/69-code-highlight.md`; 다크 모드 R-071 `02_plan/02_screen/70-dark-mode.md`; 회원 등급별 역할 정리. 이전 2026-11-25: 내 정보 화면 React 전환 R-019 9-3 `02_plan/02_screen/40-my-info-screens.md`; 대시보드 React 전환 R-019 9-3 `02_plan/02_screen/39-dashboard-screen.md`; 공간 게시판 React 전환 R-019 9-2 `02_plan/02_screen/38-space-board-screens.md`; 공간 관리 화면 React 전환과 그룹 공개 공간의 회원 권한 R-019 9-2 `02_plan/02_screen/36-space-manage-screens.md`; 공간 보기 화면 React 전환 R-019 9-2 `02_plan/02_screen/35-space-view-screens.md`; 위키 목록 화면 React 전환·원본 홍보 자료와 시험 주소 제거 R-019 9-1·R-049 `02_plan/02_screen/34-wiki-list-screens.md`; 옛 위키 문서 변환기 R-017 8-1 `02_plan/01_feature/33-glider-converter.md`; 마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 R-016 8단계 `02_plan/02_screen/32-markdown-wiki-extras.md`; React 위키 화면 R-016 8단계 `02_plan/02_screen/31-markdown-wiki-screens.md`; 마크다운 위키 엔진 `02_plan/01_feature/30-markdown-engine.md`; React 화면 기반 R-019 7단계 `02_plan/03_architecture/29-react-foundation.md`; 비밀번호 BCrypt·계정 R-018·R-034 `02_plan/09_security/27-bcrypt-account.md`; Spring Boot 2.7.18 실행형 WAR·Flyway·화면 오류 응답, 5단계 — `02_plan/03_architecture/24-spring-boot.md`)
 
 ## 스택

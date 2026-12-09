@@ -18,6 +18,8 @@ import com.ltis.taswiki.web.vo.WikiVo;
 
 
 /**
+ * [지울 후보] 옛 태그 목록 쿼리 인터페이스. 구현과 TagServiceImpl 밖에서 쓰지 않는다.
+ *
  * @author yion
  *
  */

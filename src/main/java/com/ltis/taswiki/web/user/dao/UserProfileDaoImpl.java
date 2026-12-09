@@ -17,6 +17,8 @@ import org.springframework.stereotype.Repository;
 
 
 /**
+ * [옛 구조] UserProfileDao 구현.
+ *
  * @author yion
  *
  */

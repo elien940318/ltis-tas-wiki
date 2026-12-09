@@ -17,6 +17,8 @@ import com.ltis.taswiki.web.vo.WikiLogVo;
 
 
 /**
+ * [옛 구조] 회원 활동 기록과 공간 가입 상태 쿼리 인터페이스.
+ *
  * @author yion
  *
  */

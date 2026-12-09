@@ -16,6 +16,8 @@ import com.ltis.taswiki.web.domain.AuthorityType;
 
 
 /**
+ * [지울 후보] 공간 정보 값. 부르는 곳이 없는 SpaceDao.getSpaceInfo만 쓴다.
+ *
  * @author bluepoet
  *
  */

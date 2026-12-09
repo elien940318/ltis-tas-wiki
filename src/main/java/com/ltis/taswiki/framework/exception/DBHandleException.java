@@ -2,6 +2,8 @@
 package com.ltis.taswiki.framework.exception;
 
 /**
+ * [옛 구조] DB 처리 실패를 감싸는 실행 예외.
+ *
  * 
  * @author yion
  *

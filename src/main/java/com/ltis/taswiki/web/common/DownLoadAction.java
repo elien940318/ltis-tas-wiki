@@ -22,6 +22,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.util.FileCopyUtils;
 
 /**
+ * [지울 후보] 옛 파일 내려받기 처리. 쓰는 곳이 없다(첨부는 /api/files).
+ *
  * @author yion
  *
  */

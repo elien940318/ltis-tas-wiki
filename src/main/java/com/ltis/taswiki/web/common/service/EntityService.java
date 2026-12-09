@@ -13,6 +13,8 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
+ * [옛 구조] 자체 ORM 엔티티 공통 서비스 인터페이스. 엔티티 하나 읽기(getRowEntity) 등에 아직 여러 곳이 쓴다.
+ *
  * @author yion
  *
  */

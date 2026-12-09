@@ -1,5 +1,8 @@
 package com.ltis.taswiki.framework.exception;
 
+/**
+ * 로그인할 때 회원을 찾지 못함을 알리는 예외.
+ */
 public class UserNotFoundException extends RuntimeException {
 	private static final long serialVersionUID = 1L;
 

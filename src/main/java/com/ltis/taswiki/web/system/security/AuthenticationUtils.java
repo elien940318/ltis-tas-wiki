@@ -23,6 +23,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 
 /**
+ * 지금 로그인한 회원(MemberSessionVo)과 역할을 보안 컨텍스트에서 꺼내는 도우미.
+ *
  * @author bluepoet
  *
  */

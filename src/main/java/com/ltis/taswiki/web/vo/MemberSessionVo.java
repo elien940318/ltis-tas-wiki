@@ -11,6 +11,8 @@ package com.ltis.taswiki.web.vo;
 
 
 /**
+ * 로그인 회원 세션 값(번호·아이디·닉네임·등급 등). 비밀번호 저장 값은 담지 않는다(R-018).
+ *
  * @author yion
  *
  */

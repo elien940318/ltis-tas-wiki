@@ -17,6 +17,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 
 /**
+ * [옛 구조] 엔티티: WE_GROUP_INFO(그룹. 관리자는 WE_GROUP_OWNER, 지우면 WE_USE_YN='N').
+ *
  * @author yion
  *
  */

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!-- [옛 구조] 옛 공통 쿼리: 태그·태그 위키 목록, 즐겨찾기·인맥 삭제, 포인트, 위키 검색. CommonDao·TagDao가 쓴다. -->
 <!--
   // 1. 태그 리스트를 출력한다.
   -->

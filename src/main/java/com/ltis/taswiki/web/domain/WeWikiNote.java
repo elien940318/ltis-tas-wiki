@@ -18,6 +18,9 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
  *
  */
 
+/**
+ * [옛 구조] 엔티티: WE_WIKI_NOTE(위키 각주).
+ */
 @Table("WE_WIKI_NOTE")
 public class WeWikiNote extends BaseObjectBean {
 

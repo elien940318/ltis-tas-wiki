@@ -9,6 +9,9 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * [옛 구조] 날짜 문자열 만들기·더하기 도우미.
+ */
 public class DateUtil {
 	public static Map monthName;
 

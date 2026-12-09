@@ -1,6 +1,9 @@
 package com.ltis.taswiki.web.vo;
 
 
+/**
+ * [지울 후보] 옛 임시 값. 쓰는 곳이 없다.
+ */
 public class TempVo extends BaseObjectBean {
 
 	/**

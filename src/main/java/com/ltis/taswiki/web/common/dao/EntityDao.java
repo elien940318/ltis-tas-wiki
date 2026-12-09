@@ -13,6 +13,8 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
+ * [옛 구조] 자체 ORM 엔티티의 넣기·고치기·지우기·조회 DAO 인터페이스.
+ *
  * @author yion
  *
  */

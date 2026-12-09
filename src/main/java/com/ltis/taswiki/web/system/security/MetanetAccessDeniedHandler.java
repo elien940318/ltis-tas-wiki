@@ -22,6 +22,8 @@ import org.springframework.security.web.csrf.CsrfException;
 import com.ltis.taswiki.api.ApiResponses;
 
 /**
+ * 권한 없는 요청(403) 처리: /api/**는 JSON, 화면 요청은 오류 화면.
+ *
  * @author bluepoet
  *
  */

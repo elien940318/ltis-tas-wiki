@@ -12,6 +12,8 @@ package com.ltis.taswiki.web.domain;
 import org.apache.commons.lang.StringUtils;
 
 /**
+ * 공간 공개 범위: ALLGROUP(로그인한 모두)·GROUP(지정 그룹)·USER(지정 회원).
+ *
  * @author bluepoet
  * 
  */

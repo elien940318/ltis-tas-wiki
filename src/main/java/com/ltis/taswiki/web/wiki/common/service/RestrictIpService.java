@@ -23,6 +23,8 @@ import com.google.common.net.InetAddresses;
 import com.ltis.taswiki.admin.system.AdminSystemDao;
 
 /**
+ * 접근 제어 IP 목록을 DB에서 읽어 두고 IPRestrictFilter가 확인하게 한다.
+ *
  * 차단할 IP 목록, 시큐리티에서 사용함
  * @author bluepoet
  */

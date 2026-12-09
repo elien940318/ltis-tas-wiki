@@ -22,6 +22,9 @@ import com.ltis.taswiki.framework.util.DateUtil;
  *
  */
 
+/**
+ * [옛 구조] 엔티티: WE_SPACE_JOIN(공간 가입 신청·초대).
+ */
 @Table("WE_SPACE_JOIN")
 public class WeSpaceJoin implements Serializable {
 	@Column(name = "we_space_join_idx", primaryKey = true, autoIncrement = true)

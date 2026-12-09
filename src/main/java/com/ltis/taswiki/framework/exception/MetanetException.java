@@ -18,6 +18,8 @@ import org.springframework.web.multipart.MultipartException;
 import com.google.common.collect.Maps;
 
 /**
+ * 앱 공통 실행 예외의 부모. 자원 없음·공간 접근 거부 예외가 상속한다.
+ *
  * 프로젝트 전반적으로 쓰는 체크예외 Exception을 정의한다.
  * 모든 예외는 MetanetException로 변환되어 처리된다.
  * @author bluepoet

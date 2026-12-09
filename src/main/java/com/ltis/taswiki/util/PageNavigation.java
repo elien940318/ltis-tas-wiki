@@ -10,6 +10,8 @@
 package com.ltis.taswiki.util;
 
 /**
+ * [지울 후보] 옛 게시판 페이지 번호 도우미. 쓰는 곳이 없다.
+ *
  * http://theeye.pe.kr/entry/%EA%B2%8C%EC%8B%9C%ED%8C%90%EC%9A%A9-%ED%8E%98%EC%9D%B4%EC%A7%95-%ED%81%B4%EB%9E%98%EC%8A%A4 소스 가져옴
  * @author bluepoet
  *

@@ -26,6 +26,9 @@ import org.springframework.stereotype.Repository;
  *
  */
 
+/**
+ * [옛 구조] EntityDao 구현(EntityManager로 SQL을 만든다).
+ */
 @Repository("entityDao")
 public class EntityDaoImpl <T extends Serializable> extends AutowiredSqlSessionDaoSupport implements EntityDao<T> {
 	Logger logger = LoggerFactory.getLogger(this.getClass());

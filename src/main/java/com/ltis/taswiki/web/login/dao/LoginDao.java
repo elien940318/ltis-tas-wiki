@@ -14,6 +14,8 @@ import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
+ * [옛 구조] 로그인 회원·비밀번호 저장 값 조회와 비밀번호 변경 쿼리 인터페이스(MemberManage.xml).
+ *
  * @author inamhui
  *
  */

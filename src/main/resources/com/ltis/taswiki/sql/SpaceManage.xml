@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!-- 공간 권한 쿼리: 여러 공간 목록에 넣는 조각 viewableSpace와 그룹·회원 권한 행 확인(checkGroupIntoMe·checkUserIntoMe, 사용 중인 그룹·그룹 회원만). SpacePermissionService와 목록 쿼리가 쓴다. -->
 <!--
 	공간관련 맵핑파일
 -->

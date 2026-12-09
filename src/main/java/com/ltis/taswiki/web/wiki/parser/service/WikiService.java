@@ -9,6 +9,9 @@
  */
 package com.ltis.taswiki.web.wiki.parser.service;
 
+/**
+ * [옛 구조] 위키 즐겨찾기 추가 서비스 인터페이스. 위키 보기 API가 쓴다.
+ */
 public interface WikiService {
 
 	/**

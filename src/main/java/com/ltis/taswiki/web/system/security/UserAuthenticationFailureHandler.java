@@ -25,6 +25,8 @@ import org.springframework.security.web.RedirectStrategy;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
 
 /**
+ * 로그인 실패 처리: 실패 이동 주소를 이 앱 안의 경로로만 허용한다.
+ *
  * 로그인 실패 이동. 폼의 spring-security-fail-redirect(관리자 로그인 JSP)로 보내고, 없거나 이 앱 안의 경로가 아니면
  * React 로그인 화면으로 보낸다(전에는 값과 Referer를 검사하지 않아 바깥 주소로 보낼 수 있었다, 41).
  * React 로그인 화면(/app/login)은 세션의 예외를 읽지 못하므로 이유를 주소에 붙인다: error=disabled(승인 대기, R-033) | bad

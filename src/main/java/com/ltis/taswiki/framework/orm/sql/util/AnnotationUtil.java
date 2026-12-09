@@ -8,6 +8,9 @@ import com.ltis.taswiki.framework.orm.sql.annotation.Table;
 import org.springframework.beans.BeanWrapper;
 import org.springframework.beans.BeanWrapperImpl;
 
+/**
+ * [옛 구조] 자체 ORM: 엔티티의 @Table·@Column 정보를 읽는 도우미.
+ */
 public class AnnotationUtil {
 
 	public static String getTableName(Class<?> clazz) {

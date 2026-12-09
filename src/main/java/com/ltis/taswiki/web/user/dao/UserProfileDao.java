@@ -12,6 +12,8 @@ package com.ltis.taswiki.web.user.dao;
 import java.util.Map;
 
 /**
+ * [옛 구조] 회원 탈퇴(사용 안 함) 쿼리 인터페이스.
+ *
  * @author yion
  *
  */

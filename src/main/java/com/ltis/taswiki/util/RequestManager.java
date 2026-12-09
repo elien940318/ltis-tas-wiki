@@ -17,6 +17,8 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
+ * [옛 구조] 요청에서 접속 IP(X-forwarded-for 포함)와 세션 값을 읽는 도우미.
+ *
  * HttpServletRequest 관련 처리를 담당한다.
  *
  * @author bluepoet

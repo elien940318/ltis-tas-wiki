@@ -24,6 +24,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
+/**
+ * [옛 구조] 자체 ORM: SQL 조각을 잇는 도우미.
+ */
 public class ParserUtil {
 	public static <T>String join(final Collection<T> objs, final String delimiter) {
 		if (objs == null || objs.isEmpty())

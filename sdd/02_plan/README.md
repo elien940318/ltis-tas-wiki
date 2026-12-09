@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **71**
+- 다음 작업 번호: **72**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -77,3 +77,4 @@
 | 68 | 02_screen | 위키 편집기: 엑셀·HTML 표 붙여 넣기를 마크다운 표로 | R-069 | 완료 | — | [계획](02_screen/68-table-paste.md) · [구현](../03_build/02_screen/68-table-paste.md) · [검증](../04_verify/02_screen/68-table-paste.md) |
 | 69 | 02_screen | 위키 보기 화면 코드 강조·diff 줄 색·복사 버튼 | R-070 | 완료 | 70 | [계획](02_screen/69-code-highlight.md) · [구현](../03_build/02_screen/69-code-highlight.md) · [검증](../04_verify/02_screen/69-code-highlight.md) |
 | 70 | 02_screen | 다크 모드(밝게·어둡게 보기 전환) | R-071 | 완료 | — | [계획](02_screen/70-dark-mode.md) · [구현](../03_build/02_screen/70-dark-mode.md) · [검증](../04_verify/02_screen/70-dark-mode.md) |
+| 71 | 03_architecture | 코드 지도(기능 지도·자동 코드 목록·코드 안 설명 규칙) | R-072 | 완료 | — | [계획](03_architecture/71-code-map.md) · [구현](../03_build/03_architecture/71-code-map.md) · [검증](../04_verify/03_architecture/71-code-map.md) |

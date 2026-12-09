@@ -16,6 +16,8 @@ import javax.servlet.http.HttpServletResponse;
 import com.google.common.base.Objects;
 
 /**
+ * 찾는 자원(위키·공간·글 등)이 없을 때 던지는 예외. 404가 된다.
+ *
  * 가져올 자원이 없을 시 해당 체크예외를 사용한다.
  *
  * @author bluepoet

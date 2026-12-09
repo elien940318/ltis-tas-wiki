@@ -17,6 +17,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 
 /**
+ * [옛 구조] 엔티티: WE_WIKI_BAK(위키 리비전 기록).
+ *
  * WE_WIKI_BAK
  *
  * @author jaeger

@@ -22,6 +22,8 @@ import org.springframework.stereotype.Repository;
 import com.google.common.collect.Maps;
 
 /**
+ * [옛 구조] WikiDao 구현.
+ *
  * @author yion
  *
  */

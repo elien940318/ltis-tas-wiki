@@ -11,6 +11,8 @@ package com.ltis.taswiki.web.domain;
 
 
 /**
+ * 즐겨찾기 종류: SPACE(공간)·WIKI(위키).
+ *
  * 즐겨찾기 타입
  *
  * @author bluepoet

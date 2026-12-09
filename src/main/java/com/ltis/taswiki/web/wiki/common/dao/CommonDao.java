@@ -19,6 +19,8 @@ import com.ltis.taswiki.web.vo.WikiVo;
 
 
 /**
+ * [옛 구조] 즐겨찾기·인맥 삭제와 포인트 쿼리 인터페이스(CommonManage.xml).
+ *
  * @author yion
  *
  */

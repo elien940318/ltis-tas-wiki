@@ -21,6 +21,8 @@ import com.ltis.taswiki.framework.orm.sql.annotation.Table;
 import com.google.common.base.Preconditions;
 
 /**
+ * [지울 후보] 엔티티: WE_SPACE_IMAGE(공간 로고). 엔티티는 쓰지 않고 매퍼가 직접 다룬다.
+ *
  * @author bluepoet
  *
  */

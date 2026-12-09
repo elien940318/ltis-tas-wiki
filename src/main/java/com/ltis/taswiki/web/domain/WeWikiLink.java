@@ -14,6 +14,8 @@ import com.ltis.taswiki.framework.orm.sql.annotation.Table;
 import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 /**
+ * [옛 구조] 엔티티: WE_WIKI_LINK(위키 안 링크).
+ *
  * @author yion
  *
  */

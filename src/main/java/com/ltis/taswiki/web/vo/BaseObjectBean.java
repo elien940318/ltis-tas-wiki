@@ -7,6 +7,9 @@ import org.apache.commons.lang.builder.HashCodeBuilder;
 import org.apache.commons.lang.builder.ToStringBuilder;
 import org.apache.commons.lang.builder.ToStringStyle;
 
+/**
+ * 엔티티·값 객체의 공통 부모(toString·equals와 옛 결과 칸).
+ */
 public class BaseObjectBean implements Serializable {
 	
 	private static final long serialVersionUID = 8468009001928148089L;

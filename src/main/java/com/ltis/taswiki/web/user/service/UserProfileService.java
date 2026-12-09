@@ -19,6 +19,8 @@ import com.ltis.taswiki.web.vo.ProfileVo;
 
 
 /**
+ * [옛 구조] 회원 탈퇴 서비스 인터페이스. 내 정보 API가 쓴다.
+ *
  * @author yion
  *
  */

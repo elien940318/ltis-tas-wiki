@@ -1,3 +1,4 @@
+// 앱 최상위: 화면 주소(라우트) 목록, 서버 조회(React Query) 설정, Mantine 테마·색 모드(70)·알림.
 import { lazy, Suspense, useEffect } from 'react';
 import { Loader, localStorageColorSchemeManager, MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';

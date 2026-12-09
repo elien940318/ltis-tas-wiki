@@ -18,6 +18,9 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
  * 
  */
 
+/**
+ * [옛 구조] 엔티티: WE_WIKI_SUMMARY(위키 목차).
+ */
 @Table("WE_WIKI_SUMMARY")
 public class WeWikiSummary extends BaseObjectBean {
 

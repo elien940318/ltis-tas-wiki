@@ -17,6 +17,8 @@ import com.ltis.taswiki.framework.orm.sql.annotation.Table;
 
 
 /**
+ * [옛 구조] 엔티티: WE_ADD_FRIEND(인맥).
+ *
  * @author ganji
  *
  */

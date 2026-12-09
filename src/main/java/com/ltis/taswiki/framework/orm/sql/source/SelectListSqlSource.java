@@ -9,6 +9,9 @@ import com.ltis.taswiki.framework.orm.sql.util.ParserUtil;
 import com.ltis.taswiki.framework.orm.sql.util.Search;
 
 
+/**
+ * [옛 구조] 자체 ORM: 엔티티 목록 SELECT SQL(조건·정렬).
+ */
 public class SelectListSqlSource extends SelectSqlSource {
 
 	public SelectListSqlSource(SqlSourceBuilder sqlSourceParser, Class<?> clazz) {

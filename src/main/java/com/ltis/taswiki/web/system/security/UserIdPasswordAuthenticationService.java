@@ -27,6 +27,8 @@ import org.springframework.stereotype.Service;
 
 
 /**
+ * [옛 구조] AuthenticationService 구현: 아이디로 회원을 찾고 비밀번호를 PasswordService로 비교한다.
+ *
  * @author bluepoet
  *
  */

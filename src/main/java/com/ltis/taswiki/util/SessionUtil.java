@@ -19,6 +19,9 @@ import org.slf4j.LoggerFactory;
 import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
+/**
+ * [지울 후보] 세션 값 도우미. 쓰는 곳이 없다.
+ */
 public class SessionUtil {
 
 	Logger logger = LoggerFactory.getLogger(this.getClass());

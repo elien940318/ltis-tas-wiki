@@ -1,3 +1,4 @@
+// 없는 화면 주소(/app/...)의 안내 화면.
 import { Anchor, Stack, Text, Title } from '@mantine/core';
 
 export function NotFoundPage() {

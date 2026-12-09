@@ -36,6 +36,8 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 
 /**
+ * [옛 구조] AdminWikiService 구현.
+ *
  * @author yion
  *
  */

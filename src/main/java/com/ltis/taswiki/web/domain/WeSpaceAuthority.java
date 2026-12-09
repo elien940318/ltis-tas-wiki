@@ -16,6 +16,8 @@ import com.ltis.taswiki.framework.orm.sql.annotation.Column;
 
 
 /**
+ * [지울 후보] 옛 공간 권한 값. 쓰는 곳이 없다.
+ *
  * @author bluepoet
  *
  */

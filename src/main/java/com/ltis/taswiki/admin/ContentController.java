@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 /**
+ * 옛 관리자 공간·위키·키워드·게시판 주소를 React 관리자 화면(/app/admin/...)으로 이동시킨다.
+ *
  * @author yion
  */
 @Controller

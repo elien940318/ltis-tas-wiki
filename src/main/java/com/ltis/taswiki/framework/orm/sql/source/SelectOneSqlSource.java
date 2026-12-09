@@ -4,6 +4,9 @@ import org.apache.ibatis.mapping.BoundSql;
 import com.ltis.taswiki.framework.orm.sql.util.AnnotationUtil;
 import com.ltis.taswiki.framework.orm.sql.util.ParserUtil;
 
+/**
+ * [옛 구조] 자체 ORM: 엔티티 하나 SELECT SQL.
+ */
 public class SelectOneSqlSource extends SelectSqlSource {
 	
 	public SelectOneSqlSource(SqlSourceBuilder sqlSourceParser, Class<?> clazz) {

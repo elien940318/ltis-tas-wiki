@@ -19,6 +19,8 @@ import org.springframework.stereotype.Repository;
 import com.google.common.collect.Maps;
 
 /**
+ * 공간 권한 행 조회(SpaceManage.xml): 내가 그룹·회원 권한 행에 있는지. SpacePermissionService가 쓴다.
+ *
  * @author bluepoet
  *
  */

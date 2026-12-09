@@ -23,6 +23,9 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
  *
  */
 
+/**
+ * [지울 후보] 옛 첨부 엔티티(attachments). 쓰는 곳이 없다.
+ */
 @Table("attachments")
 public class Attachment extends BaseObjectBean {
 

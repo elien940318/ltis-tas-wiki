@@ -21,6 +21,9 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
  *
  */
 
+/**
+ * [옛 구조] 엔티티: WE_WIKI_COMMENT(위키 댓글).
+ */
 @Table("WE_WIKI_COMMENT")
 public class WeWikiComment extends BaseObjectBean implements Serializable {
 

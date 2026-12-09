@@ -29,6 +29,8 @@ import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.api.ApiResponses;
 
 /**
+ * 화면 요청의 예외를 상태 코드로 바꿔 오류 화면(/error)으로 넘기는 예외 처리기(안내 문구는 요청 속성 message).
+ *
  * 모든 예외를 잡아 처리하는 ExceptionResolver를 재정의함
  *
  * @author bluepoet

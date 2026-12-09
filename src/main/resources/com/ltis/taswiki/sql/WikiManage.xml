@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!-- [옛 구조] 위키 리비전 백업, 파생 데이터(링크·목차·각주·태그) 삭제, 첨부 연결, 공감, 활동 기록 쿼리. WikiDao·WikiFunctionDao가 쓴다. -->
 <!--
 	01. 답변 위키 글타래의 제일 작은 Order값
 	02. 답변 위키 글타래의 제일 큰 Order 값

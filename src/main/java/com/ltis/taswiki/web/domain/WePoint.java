@@ -10,6 +10,8 @@
 package com.ltis.taswiki.web.domain;
 
 /**
+ * 회원 포인트 종류와 점수(위키 등록 등).
+ *
  * @author yion
  * REGIST_WIKI : 위키 등록 포인트 
  * UPDATE_WIKI : 위키 수정 포인트

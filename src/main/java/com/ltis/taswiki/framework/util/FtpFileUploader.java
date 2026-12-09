@@ -12,6 +12,9 @@ import com.ltis.taswiki.framework.exception.FtpException;
 
 
 
+/**
+ * [지울 후보] FTP 업로드 도우미. 쓰는 곳이 없다.
+ */
 public class FtpFileUploader {
 	
 	

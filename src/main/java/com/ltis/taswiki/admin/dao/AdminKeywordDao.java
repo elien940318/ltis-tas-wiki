@@ -17,6 +17,8 @@ import com.ltis.taswiki.web.vo.KeywordVo;
 
 
 /**
+ * [옛 구조] 관리자 키워드(태그)와 위키 연결 삭제 쿼리 인터페이스(AdminManage.xml).
+ *
  * @author yion
  *
  */

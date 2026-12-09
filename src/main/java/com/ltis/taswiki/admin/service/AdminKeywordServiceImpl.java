@@ -24,6 +24,8 @@ import org.springframework.stereotype.Service;
 
 
 /**
+ * [옛 구조] AdminKeywordService 구현.
+ *
  * @author yion
  *
  */

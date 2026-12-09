@@ -16,6 +16,9 @@ import org.springframework.web.multipart.MultipartFile;
  *
  */
 
+/**
+ * 업로드한 파일 정보(저장 이름·경로·크기). FileUploader가 돌려준다.
+ */
 public class TempUploadVo extends BaseObjectBean { 
 	private String fileSaveName; // 파일 저장명
 	private String fileRealName; // 원본 파일 명

@@ -16,6 +16,8 @@ import com.ltis.taswiki.web.vo.WikiFavoriteVo;
 
 
 /**
+ * [옛 구조] 내 즐겨찾기(공간·위키) 목록 쿼리 인터페이스(MemberManage.xml).
+ *
  * @author yion
  *
  */

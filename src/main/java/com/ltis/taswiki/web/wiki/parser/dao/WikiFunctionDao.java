@@ -13,6 +13,8 @@ import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WeWikiAgree;
 
 /**
+ * [옛 구조] 위키 공감과 보호 상태 변경 쿼리 인터페이스(WikiManage.xml).
+ *
  * @author inamhui
  *
  */

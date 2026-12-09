@@ -11,6 +11,8 @@ package com.ltis.taswiki.web.system;
 
 
 /**
+ * [옛 구조] 설정 파일(config.properties) 값과 공통 상수.
+ *
  * @author yion
  *
  */

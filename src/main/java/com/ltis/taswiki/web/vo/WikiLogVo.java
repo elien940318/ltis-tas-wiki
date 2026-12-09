@@ -11,6 +11,8 @@ package com.ltis.taswiki.web.vo;
 
 
 /**
+ * [옛 구조] 위키 활동 기록 한 줄.
+ *
  * @author yion
  *
  */

@@ -18,6 +18,8 @@ import org.springframework.stereotype.Service;
 
 
 /**
+ * [옛 구조] EntityService 구현.
+ *
  * @author yion
  *
  */

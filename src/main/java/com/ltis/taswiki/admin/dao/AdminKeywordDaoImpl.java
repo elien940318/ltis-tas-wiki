@@ -20,6 +20,8 @@ import org.springframework.stereotype.Repository;
 
 
 /**
+ * [옛 구조] AdminKeywordDao 구현.
+ *
  * @author yion
  *
  */

@@ -16,6 +16,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.google.gson.annotations.Expose;
 
 /**
+ * [지울 후보] 옛 시험용 엔티티(TEMP). 쓰는 곳이 없다.
+ *
  * @author yion
  *
  */

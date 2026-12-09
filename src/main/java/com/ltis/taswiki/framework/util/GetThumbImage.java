@@ -10,6 +10,9 @@ import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 
 
+/**
+ * 그림을 줄여 썸네일 파일을 만든다(FileUploader가 쓴다).
+ */
 public class GetThumbImage {
 	
 	public void resizeImage(File src, File dest, int width, int height) throws IOException{

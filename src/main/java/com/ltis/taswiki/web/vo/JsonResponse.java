@@ -15,6 +15,8 @@ import org.apache.commons.lang.builder.ToStringBuilder;
 import org.apache.commons.lang.builder.ToStringStyle;
 
 /**
+ * [지울 후보] 옛 AJAX 응답 묶음. 쓰는 곳이 없다.
+ *
  * @author ganji
  *
  */

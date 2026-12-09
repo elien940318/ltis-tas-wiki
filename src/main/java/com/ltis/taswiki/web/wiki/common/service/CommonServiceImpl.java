@@ -44,6 +44,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 
 /**
+ * [옛 구조] CommonService 구현.
+ *
  * @author yion
  *
  */

@@ -8,6 +8,9 @@ import com.ltis.taswiki.framework.orm.sql.builder.StaticSqlBuilder;
 import com.ltis.taswiki.framework.orm.sql.util.AnnotationUtil;
 import com.ltis.taswiki.framework.orm.sql.util.ParserUtil;
 
+/**
+ * [옛 구조] 자체 ORM: 엔티티의 INSERT SQL(모든 컬럼).
+ */
 public class InsertSqlSource extends StaticSqlBuilder {
 
 	private static Logger logger = LoggerFactory.getLogger(InsertSqlSource.class);

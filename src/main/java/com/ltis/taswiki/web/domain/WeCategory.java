@@ -14,6 +14,8 @@ import com.ltis.taswiki.framework.orm.sql.annotation.Table;
 import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 /**
+ * [지울 후보] 엔티티: WE_CATEGORY(옛 분류). 쓰는 곳이 없다.
+ *
  * @author yion
  *
  */

@@ -1,6 +1,9 @@
 package com.ltis.taswiki.framework.orm.sql.util;
 
 
+/**
+ * [옛 구조] 자체 ORM: 목록 조회의 조건·정렬 값.
+ */
 public class Search {
 
 	public static final String SEARCH_TYPE_SUBJECT = "SUBJECT";

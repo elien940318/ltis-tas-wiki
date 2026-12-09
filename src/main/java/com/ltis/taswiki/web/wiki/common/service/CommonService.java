@@ -30,6 +30,8 @@ import com.ltis.taswiki.web.vo.WikiVo;
 
 
 /**
+ * [옛 구조] 즐겨찾기 추가·삭제, 인맥 삭제, 임시 첨부, 포인트 서비스 인터페이스. 여러 API가 쓴다.
+ *
  * @author yion
  *
  */

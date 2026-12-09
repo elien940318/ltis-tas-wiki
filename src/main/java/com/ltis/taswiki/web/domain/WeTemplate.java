@@ -17,6 +17,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 
 /**
+ * [옛 구조] 엔티티: WE_TEMPLATE(위키 템플릿). 형식 컬럼 WE_TEMPLATE_FORMAT은 넣지 않는다.
+ *
  * @author yion
  *
  */

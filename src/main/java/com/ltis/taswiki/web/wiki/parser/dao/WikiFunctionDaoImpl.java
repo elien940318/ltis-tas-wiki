@@ -16,6 +16,8 @@ import org.springframework.stereotype.Repository;
 
 
 /**
+ * [옛 구조] WikiFunctionDao 구현.
+ *
  * @author inamhui
  *
  */

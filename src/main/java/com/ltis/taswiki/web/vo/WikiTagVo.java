@@ -10,6 +10,8 @@
 package com.ltis.taswiki.web.vo;
 
 /**
+ * [옛 구조] 태그와 위키 한 줄.
+ *
  * @author yion
  *
  */

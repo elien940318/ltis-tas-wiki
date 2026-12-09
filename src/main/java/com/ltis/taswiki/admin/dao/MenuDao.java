@@ -15,6 +15,8 @@ import com.ltis.taswiki.web.domain.WeMenu;
 
 
 /**
+ * [지울 후보] 옛 권한별 하위 메뉴 쿼리 인터페이스. 구현(MenuDaoImpl) 밖에서 쓰는 곳이 없다(헤더 메뉴는 AdminSystemDao).
+ *
  * @author yion
  *
  */

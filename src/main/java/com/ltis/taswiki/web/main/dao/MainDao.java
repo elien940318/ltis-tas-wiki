@@ -18,6 +18,8 @@ import org.springframework.stereotype.Repository;
 import com.google.common.collect.Maps;
 
 /**
+ * [옛 구조] 첫 화면 통계(위키·태그 수)와 내 활동 쿼리(MainManage.xml).
+ *
  * @author bluepoet
  *
  */

@@ -22,6 +22,8 @@ import org.springframework.stereotype.Repository;
 
 
 /**
+ * [지울 후보] TagDao 구현. 쓰는 곳이 없다.
+ *
  * @author yion
  *
  */

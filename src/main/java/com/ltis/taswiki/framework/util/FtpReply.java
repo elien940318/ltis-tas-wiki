@@ -4,6 +4,8 @@ import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
 
 /**
+ * [지울 후보] FTP 서버 응답(외부 공개 코드). FTP 업로드와 함께 쓰는 곳이 없다.
+ *
  * Reply from FTP Server after its been sent a command.
  *
  * FTP replies are either single or multiline. Single line replies

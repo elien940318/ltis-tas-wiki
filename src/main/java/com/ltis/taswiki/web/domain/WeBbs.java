@@ -17,6 +17,8 @@ import com.ltis.taswiki.framework.orm.sql.annotation.Table;
 
 
 /**
+ * [옛 구조] 엔티티: WE_BBS(공간 게시판 글).
+ *
  * 공간 공지게시판 도메인 클래스
  * @author bluepoet
  *

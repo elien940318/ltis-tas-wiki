@@ -10,6 +10,8 @@
 package com.ltis.taswiki.web.domain;
 
 /**
+ * 공간 가입 신청·초대 상태: APPROVE·REQUEST·CANCEL·REJECT·REAPPLICATION.
+ *
  * @author bluepoet
  *
  */

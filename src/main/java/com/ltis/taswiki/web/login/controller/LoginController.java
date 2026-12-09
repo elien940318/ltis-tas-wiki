@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 /**
+ * 옛 가입 주소(/join)를 React 가입 화면(/app/join)으로 이동시킨다.
+ *
  * @author yion
  *
  */

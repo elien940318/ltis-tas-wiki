@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!-- [옛 구조] 첫 화면 통계(위키·태그 수)와 내 활동·최근 위키 쿼리. MainDao가 쓴다. -->
 <!--
 	공간관련 맵핑파일
 -->

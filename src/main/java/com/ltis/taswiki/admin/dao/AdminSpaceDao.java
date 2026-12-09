@@ -18,6 +18,8 @@ import com.ltis.taswiki.web.domain.WeWiki;
 
 
 /**
+ * [옛 구조] 관리자 공간 수정과 공간 위키 사용 안 함 쿼리 인터페이스(AdminManage.xml).
+ *
  * @author yion
  *
  */

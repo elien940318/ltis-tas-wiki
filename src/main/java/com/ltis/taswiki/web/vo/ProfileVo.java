@@ -13,6 +13,8 @@ import java.io.File;
 
 
 /**
+ * [옛 구조] 회원 프로필 값(탈퇴 처리).
+ *
  * @author yion
  *
  */

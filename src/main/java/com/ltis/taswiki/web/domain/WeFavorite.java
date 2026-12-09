@@ -18,6 +18,8 @@ import com.ltis.taswiki.framework.util.DateUtil;
 
 
 /**
+ * [옛 구조] 엔티티: WE_FAVORITE(공간·위키 즐겨찾기).
+ *
  * @author bluepoet
  *
  */

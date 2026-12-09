@@ -16,6 +16,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.google.gson.annotations.Expose;
 
 /**
+ * [지울 후보] 엔티티: WE_TMP_FILE(옛 임시 파일). 쓰는 곳이 없다.
+ *
  * @author yion
  *
  */

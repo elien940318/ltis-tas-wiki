@@ -16,6 +16,8 @@ import com.ltis.taswiki.web.vo.WikiFavoriteVo;
 
 
 /**
+ * [옛 구조] 내 즐겨찾기 목록 서비스 인터페이스. /api/me/favorites가 쓴다.
+ *
  * @author yion
  *
  */

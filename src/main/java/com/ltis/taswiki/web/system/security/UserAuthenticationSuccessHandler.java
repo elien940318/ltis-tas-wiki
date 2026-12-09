@@ -23,6 +23,8 @@ import org.springframework.security.web.authentication.SavedRequestAwareAuthenti
 
 
 /**
+ * 로그인 성공 처리: 저장해 둔 원래 주소(없으면 기본 주소)로 이동한다.
+ *
  * @author bluepoet
  *
  */

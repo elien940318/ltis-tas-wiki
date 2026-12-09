@@ -13,6 +13,8 @@ import java.io.File;
 import java.io.IOException;
 
 /**
+ * [지울 후보] 파일 복사 인터페이스. 구현(ApacheFileUtilService)도 쓰는 곳이 없다.
+ *
  * 파일과 관련된 서비스를 제공하는 인터페이스
  * @author bluepoet
  *

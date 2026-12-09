@@ -10,6 +10,8 @@
 package com.ltis.taswiki.web.domain;
 
 /**
+ * 공간 가입 구분: INVITE(초대)·REQUEST(가입 신청).
+ *
  * @author bluepoet
  *
  */

@@ -29,6 +29,8 @@ import org.springframework.util.CollectionUtils;
 import com.google.common.collect.Lists;
 
 /**
+ * [지울 후보] TagService 구현. 쓰는 곳이 없다.
+ *
  * @author yion
  *
  */

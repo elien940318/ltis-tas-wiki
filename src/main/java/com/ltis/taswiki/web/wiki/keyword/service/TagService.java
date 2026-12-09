@@ -17,6 +17,8 @@ import com.ltis.taswiki.web.vo.WikiVo;
 
 
 /**
+ * [지울 후보] 옛 태그 서비스 인터페이스. 구현 밖에서 쓰지 않는다(키워드 화면은 WikiListService).
+ *
  * @author yion
  *
  */

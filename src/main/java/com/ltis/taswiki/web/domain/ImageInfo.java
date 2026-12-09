@@ -10,6 +10,8 @@
 package com.ltis.taswiki.web.domain;
 
 /**
+ * [지울 후보] 그림 크기 정보. WeSpaceImage만 쓴다.
+ *
  * @author bluepoet
  *
  */

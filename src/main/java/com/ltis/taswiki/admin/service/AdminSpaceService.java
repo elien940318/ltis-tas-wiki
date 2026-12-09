@@ -17,6 +17,8 @@ import com.ltis.taswiki.web.domain.WeSpace;
 
 
 /**
+ * [옛 구조] 관리자 공간 수정·삭제 서비스 인터페이스. 관리자 콘텐츠 서비스가 쓴다.
+ *
  * @author yion
  *
  */

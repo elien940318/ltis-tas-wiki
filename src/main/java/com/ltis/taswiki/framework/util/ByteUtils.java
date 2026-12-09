@@ -1,6 +1,8 @@
 package com.ltis.taswiki.framework.util;
 
 /**
+ * [지울 후보] 바이트 변환 도우미(옛 코드). 쓰는 곳이 없다.
+ *
  * 이 클래스는 Byte 관련 함수를 제공합니다. 
  * 
  * @author <a href="mailto:kangwoo@jarusoft.com">kangwoo</a>

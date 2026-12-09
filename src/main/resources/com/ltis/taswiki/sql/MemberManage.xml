@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
+<!-- [옛 구조] 회원 쿼리: 로그인 회원·비밀번호 저장 값·비밀번호 변경, 가입, 즐겨찾기 목록(viewableSpace), 탈퇴. LoginDao·UserFavorDao·UserProfileDao가 쓴다. -->
 <!--
   // 1. 회원 로그인
   // 2. 회원 가입

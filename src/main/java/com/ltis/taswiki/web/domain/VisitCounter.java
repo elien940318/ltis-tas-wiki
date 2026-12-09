@@ -32,6 +32,8 @@ import com.ltis.taswiki.framework.exception.MetanetException;
 import com.google.common.collect.Maps;
 
 /**
+ * 방문 수(오늘·전체) 집계. 데이터 폴더의 visitCountInfo.dat에 저장한다.
+ *
  * 방문날짜 관련한 클래스 별도로 생성해서 기능제공 제공하는 기능 : 오늘 방문한 날짜횟수, 총 방문횟수, 최종방문날짜, 최종방문횟수등
  *
  * @author bluepoet

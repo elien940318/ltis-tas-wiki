@@ -38,6 +38,9 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
  *
  */
 
+/**
+ * [옛 구조] LoginService 구현.
+ */
 @Service("loginService")
 public class LoginServiceImpl implements LoginService {
 

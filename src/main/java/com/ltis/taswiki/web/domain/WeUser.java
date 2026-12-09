@@ -17,6 +17,8 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 
 /**
+ * [옛 구조] 엔티티: WE_USER(회원 계정). 비밀번호 저장 값이 있어 API로 내보내지 않는다.
+ *
  * @author yion
  *
  */

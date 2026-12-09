@@ -17,6 +17,8 @@ import org.springframework.security.web.access.expression.WebSecurityExpressionR
 
 
 /**
+ * 보안 설정의 leastLevel(n) 표현식(회원 등급이 n 이상).
+ *
  * @author bluepoet
  *
  */

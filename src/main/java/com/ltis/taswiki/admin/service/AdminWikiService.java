@@ -18,6 +18,8 @@ import com.ltis.taswiki.web.domain.WeWiki;
 
 
 /**
+ * [옛 구조] 위키 삭제(여러 개·한 개)와 상태 변경 서비스 인터페이스. 관리자 화면과 위키 삭제 API가 쓴다.
+ *
  * @author yion
  *
  */

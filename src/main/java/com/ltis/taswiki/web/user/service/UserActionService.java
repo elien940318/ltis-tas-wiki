@@ -19,6 +19,8 @@ import com.ltis.taswiki.web.vo.WikiLogVo;
 
 
 /**
+ * [옛 구조] 공간 가입 신청·초대 상태 변경 서비스 인터페이스.
+ *
  * @author yion
  *
  */

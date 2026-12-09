@@ -30,6 +30,8 @@ import org.springframework.util.Assert;
 
 
 /**
+ * 로그인 인증 제공자: 아이디·비밀번호를 확인하고 로그인 회원 정보를 만든다.
+ *
  * @author bluepoet
  *
  */

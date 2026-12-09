@@ -25,6 +25,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 
 /**
+ * 아이디로 회원을 읽어 등급별 보안 역할을 붙인 로그인 정보를 만든다.
+ *
  * @author bluepoet
  *
  */

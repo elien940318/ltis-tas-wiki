@@ -23,6 +23,9 @@ import com.ltis.taswiki.framework.orm.sql.util.Search;
 import org.springframework.beans.BeanUtils;
 
 
+/**
+ * [옛 구조] 자체 ORM: @Table·@Column 엔티티로 넣기·고치기·지우기·조회 SQL을 만들어 MyBatis로 실행한다. 새 코드는 MyBatis 매퍼를 쓴다.
+ */
 public class EntityManager {
 
 	private static final String PREFIX_INSERT = "DRM_Insert_";

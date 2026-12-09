@@ -22,6 +22,8 @@ import com.ltis.taswiki.framework.mybatis.AutowiredSqlSessionDaoSupport;
 import org.springframework.stereotype.Repository;
 
 /**
+ * [옛 구조] CommonDao 구현.
+ *
  * @author yion
  *
  */

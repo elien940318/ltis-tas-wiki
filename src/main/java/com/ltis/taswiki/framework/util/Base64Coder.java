@@ -17,6 +17,8 @@
 package com.ltis.taswiki.framework.util;
 
 /**
+ * Base64 인코더·디코더(외부 공개 코드). Flyway V2가 옛 암호문 비밀번호를 풀 때만 쓴다.
+ *
  * A Base64 encoder/decoder.
  * 
  * <p>

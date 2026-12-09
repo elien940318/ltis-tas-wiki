@@ -1,5 +1,8 @@
 package com.ltis.taswiki.framework.util.constant;
 
+/**
+ * [옛 구조] 업로드 허용 확장자 목록과 옛 FTP 상수. FileUploader가 확장자 검사에 쓴다.
+ */
 public class FtpConstant {
 
 	/**
