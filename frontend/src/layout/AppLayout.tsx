@@ -12,7 +12,7 @@ import './legacy.css';
 // 46: 주 메뉴는 메뉴 데이터(/api/menus, 관리자 메뉴 관리)로 그린다(사용자 결정). 로고·검색·관리자 링크·로그아웃은 코드에 둔다.
 // 50 (R-052, 사용자 결정): 헤더는 옛 JSP 화면처럼 파란 2단이다. 윗줄은 로고·주 메뉴(말풍선 펼침)·검색,
 // 아랫줄(오른쪽 정렬)은 내 닉네임·관리자(관리자만)·로그아웃만 둔다. 본문은 그대로.
-// 70 (R-071): 아랫줄 로그아웃 앞에 "어둡게 보기"/"밝게 보기"(다크 모드 전환).
+// 70 (R-071): 다크 모드 전환. 77 (R-078, 사용자 결정): 글자 버튼 대신 토글 스위치를 아랫줄 메뉴 뒤 세로선 오른쪽 맨 끝에 따로 둔다.
 export function AppLayout() {
   const me = useMe();
 
@@ -61,12 +61,6 @@ export function AppLayout() {
                   </>
                 )}
                 <li>
-                  <ColorSchemeToggle />
-                </li>
-                <li className="tw-bar" aria-hidden>
-                  |
-                </li>
-                <li>
                   <button
                     type="button"
                     onClick={() => {
@@ -79,6 +73,10 @@ export function AppLayout() {
                 </li>
               </ul>
             </nav>
+            {/* 77 (R-078): 메뉴와 떨어진 맨 오른쪽 자리(앞에 옅은 세로선) */}
+            <div className="tw-scheme-slot">
+              <ColorSchemeToggle />
+            </div>
           </div>
         </div>
       </header>
@@ -92,13 +90,33 @@ export function AppLayout() {
   );
 }
 
-/** 70 (R-071): 밝게·어둡게 보기 전환. 지금 보이는 모드(처음은 PC 설정)의 반대로 바꾸고 이 브라우저에 저장한다 */
+/**
+ * 70 (R-071): 밝게·어둡게 보기 전환. 지금 보이는 모드(처음은 PC 설정)의 반대로 바꾸고 이 브라우저에 저장한다.
+ * 77 (R-078): 토글 스위치(role="switch", 이름 "어둡게 보기", 켜짐 = 어둡게). 트랙 양쪽에 해·달이 늘 있고 흰 손잡이가 고른 쪽을 덮는다
+ */
 function ColorSchemeToggle() {
   const { setColorScheme } = useMantineColorScheme();
   const dark = useComputedColorScheme('light', { getInitialValueInEffect: false }) === 'dark';
   return (
-    <button type="button" onClick={() => setColorScheme(dark ? 'light' : 'dark')}>
-      {dark ? '밝게 보기' : '어둡게 보기'}
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      aria-label="어둡게 보기"
+      title={dark ? '밝게 보기로 바꾸기' : '어둡게 보기로 바꾸기'}
+      className="tw-scheme"
+      onClick={() => setColorScheme(dark ? 'light' : 'dark')}
+    >
+      <span className="tw-scheme-track" aria-hidden>
+        <span className="tw-scheme-knob" />
+        <svg className="tw-scheme-sun" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+          <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+          <path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" />
+        </svg>
+        <svg className="tw-scheme-moon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1z" />
+        </svg>
+      </span>
     </button>
   );
 }

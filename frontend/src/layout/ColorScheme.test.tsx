@@ -41,21 +41,28 @@ describe('다크 모드', () => {
     vi.unstubAllGlobals();
   });
 
-  it('처음은 PC 설정(테스트는 밝게)을 따르고, 헤더 버튼으로 어둡게·밝게 바꾸며 이 브라우저에 저장한다', async () => {
+  it('처음은 PC 설정(테스트는 밝게)을 따르고, 헤더 토글 스위치로 어둡게·밝게 바꾸며 이 브라우저에 저장한다', async () => {
     const user = userEvent.setup();
     renderAt('/nope');
-    const toDark = await screen.findByRole('button', { name: '어둡게 보기' });
+    // 77 (R-078): 글자 버튼 대신 토글 스위치. 이름은 늘 "어둡게 보기", 켜짐(aria-checked) = 어둡게
+    const toggle = await screen.findByRole('switch', { name: '어둡게 보기' });
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    expect(toggle.getAttribute('title')).toBe('어둡게 보기로 바꾸기');
+    expect(toggle.closest('nav')).toBeNull(); // 메뉴 목록 밖, 따로 둔 자리
+    expect(toggle.closest('.tw-scheme-slot')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '어둡게 보기' })).toBeNull();
     expect(scheme()).toBe('light');
-    await user.click(toDark);
+    await user.click(toggle);
     await waitFor(() => expect(scheme()).toBe('dark'));
     expect(window.localStorage.getItem('taswiki-color-scheme')).toBe('dark');
-    expect(screen.getByRole('button', { name: '밝게 보기' })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: '어둡게 보기' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('switch', { name: '어둡게 보기' }).getAttribute('title')).toBe('밝게 보기로 바꾸기');
 
     cleanup();
     renderAt('/nope'); // 다시 열어도 유지
-    expect(await screen.findByRole('button', { name: '밝게 보기' })).toBeTruthy();
+    expect((await screen.findByRole('switch', { name: '어둡게 보기' })).getAttribute('aria-checked')).toBe('true');
     expect(scheme()).toBe('dark');
-    await user.click(screen.getByRole('button', { name: '밝게 보기' }));
+    await user.click(screen.getByRole('switch', { name: '어둡게 보기' }));
     await waitFor(() => expect(scheme()).toBe('light'));
     expect(window.localStorage.getItem('taswiki-color-scheme')).toBe('light');
   });
@@ -73,7 +80,7 @@ describe('다크 모드', () => {
   it('인쇄하는 동안만 밝게, 끝나면 원래대로(저장한 선택은 그대로)', async () => {
     window.localStorage.setItem('taswiki-color-scheme', 'dark');
     renderAt('/nope');
-    await screen.findByRole('button', { name: '밝게 보기' });
+    await screen.findByRole('switch', { name: '어둡게 보기' });
     expect(scheme()).toBe('dark');
     window.dispatchEvent(new Event('beforeprint'));
     expect(scheme()).toBe('light');

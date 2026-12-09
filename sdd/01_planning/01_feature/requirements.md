@@ -118,6 +118,7 @@
 | R-075 | 권한이 다른 시험 계정 10개: 시험 데이터 도구 `MODE=accounts`(등급 1·3·8, 개발팀·운영팀 그룹과 그룹 관리자, 공간 5개의 공개 범위·보기와 수정 분리, 비밀번호 초기화·승인 대기 계정) | 개발환경 | 사용자 | 2026-12-09 | (이 커밋) | `*/10_test/74-test-accounts.md` |
 | R-076 | 로그인 화면 안내 문구 아래에 개발용 시험 계정·비밀번호 목록(누르면 로그인 칸에 채움). 개발 compose만 목록 파일(`docker/app/dev-login-accounts.json`)을 지정하고 통계 API가 함께 내려 줌, 운영 `prod` 프로필은 강제로 끔 | 화면 | 사용자 | 2026-12-09 | (이 커밋) | `*/02_screen/75-dev-login-accounts.md` |
 | R-077 | 위키 잠금 기능 삭제: 위키 보기의 "잠금" 버튼·"잠김" 표시, 잠금 API `PUT /api/wikis/{n}/protect`, 잠긴 문서의 수정 제한(등급 3 이상), 관리자 위키 상태의 "보호"(코드 2). 기존 잠긴 문서는 기본(0)으로 되돌림(Flyway V10) | 화면 | 사용자 | 2026-12-09 | (이 커밋) | `*/01_feature/76-remove-wiki-lock.md` |
+| R-078 | 다크 모드 전환을 글자 버튼("어둡게 보기"/"밝게 보기")에서 토글 스위치로: 트랙 안에 해·달 아이콘이 함께 있고 흰 손잡이가 고른 쪽을 덮는 모양(시안 4), 헤더 아랫줄 메뉴 뒤 옅은 세로선 오른쪽 맨 끝에 따로(A안) | 화면 | 사용자 | 2026-12-09 | (이 커밋) | `*/02_screen/77-color-scheme-switch.md` |
 | R-032 | 클래스 이름(`Gliderwiki*` → `Metanet*`, 53)·DB 이름 변경. DB 이름 `glider`와 옛 형식 값(`GLIDER`, `WE_GLIDER_BACKUP`)은 바꾸지 않기로 결정(2026-12-07 사용자: 기존 운영 DB 환경을 최소한으로 고침) | 품질 | 파생(R-012) | 2026-12-07 | `d789d8d`(53) | `*/03_architecture/53-metanet-naming.md` |
 
 ## 3. 보류·폐기·대체
@@ -425,3 +426,5 @@
 | 2026-12-09 | R-076 | 완료(75): `DevLoginAccounts`(새, 설정 `taswiki.dev-login-accounts`)·`AccountService.homeStats`의 `devAccounts`·로그인 화면 `DevAccountsPanel`·개발 compose `TASWIKI_DEV_LOGIN_ACCOUNTS`·`prod` 프로필 빈 값. 계정 13개(t09는 임시 비밀번호라 비움, 직접 가입 계정은 뺌). B4 자바 173·화면 159 실패 0 | `75-dev-login-accounts` |
 | 2026-12-09 | R-077 | 등록(사용자, 76): "잠금 기능은 싹 지워버리자. 필요없는 기능같고 있어봤자 사용자 혼동만 온다". 기존 잠긴 문서를 풀고 관리자 상태의 "보호"도 빼는 것은 관례 기본값(남기면 효과 없는 상태가 남아 같은 혼동) | 사용자 |
 | 2026-12-09 | R-077 | 완료(76): 잠금 API·`WikiFunctionService.updateWikiProdectStatus`·`MarkdownWikiService.isProtected`·`canEditProtected`·수정·되돌리기의 잠금 403, 보기 응답 `locked`·`canManage`, 화면 잠금 버튼·잠김 표시·편집 화면 안내, 관리자 상태 "보호"(코드 2) 삭제. Flyway V14로 잠겨 있던 위키 3건(23·775·778)을 기본으로. 행 잠금 `MarkdownWiki.lockWiki`(FOR UPDATE)는 남김. B4 자바 172·화면 159 실패 0, 권한 도구 `write.sh` 2행 갱신 | `76-remove-wiki-lock` |
+| 2026-12-09 | R-078 | 등록(사용자, 77): "다크모드 전환 버튼은 토글모양의 표기로 변경하자" → 시안 5개 중 "4번으로 하고, 토글위치는 가운데 두지말고 맨 우측 같은 공간에 따로" → 실제 화면 이미지 A·B안 중 "A안으로 수정해줘" | 사용자 |
+| 2026-12-09 | R-078 | 완료(77): `AppLayout.ColorSchemeToggle`을 토글 스위치(`role="switch"`, 이름 "어둡게 보기", `aria-checked`, 제목 "어둡게/밝게 보기로 바꾸기")로, 메뉴 목록 밖 `.tw-scheme-slot`(세로선 오른쪽)에. `legacy.css` `.tw-scheme*`. 화면 테스트·브라우저 `darkmode` 갱신. B4 자바 172·화면 159 실패 0, `run.sh darkmode` 5단계 OK | `77-color-scheme-switch` |

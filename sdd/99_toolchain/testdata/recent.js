@@ -304,7 +304,7 @@ const srDocs = () => SR_TOPICS.map(([topic, lang, file], i) => {
 const darkDoc = { title: '다크 모드 점검: 본문 요소 모음', tags: ['다크모드', '화면점검'], files: [
     { name: '다크-투명.png', type: 'image/png', data: () => F.transparent(300, 200) },
     { name: '다크-체크무늬.png', type: 'image/png', data: () => F.checker(480, 240, 24) },
-  ], markdown: (u) => ['# 다크 모드 점검', '헤더 아랫줄 **어둡게 보기**를 누르고 아래 요소가 모두 읽히는지 본다. 다시 **밝게 보기**로 돌아온다.',
+  ], markdown: (u) => ['# 다크 모드 점검', '헤더 아랫줄 맨 오른쪽 해·달 토글을 어둡게(달 쪽)로 바꾸고 아래 요소가 모두 읽히는지 본다. 다시 해 쪽으로 돌아온다.',
     '## 글자', '보통 글자, **굵게**, *기울임*, ~~취소선~~, `인라인 코드`, [링크](/app/spaces), <kbd>Ctrl</kbd>+<kbd>Z</kbd>, 각주[^d]',
     '## 알림 5종', '> [!NOTE]\n> 참고', '> [!TIP]\n> 팁', '> [!IMPORTANT]\n> 중요', '> [!WARNING]\n> 경고', '> [!CAUTION]\n> 주의',
     '## 인용', '> 인용 글\n>> 중첩 인용',

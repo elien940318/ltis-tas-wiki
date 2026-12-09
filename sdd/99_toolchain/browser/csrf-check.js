@@ -2100,24 +2100,24 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     const attr = (p) => p.evaluate(() => document.documentElement.getAttribute('data-mantine-color-scheme'));
     const style = (p, sel, prop) => p.evaluate(([s, pr]) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[pr] : null; }, [sel, prop]);
     let W;
-    await step('PC 설정이 어두우면 처음부터 어둡게: 바탕·헤더 색, 버튼 "밝게 보기"', async () => {
+    await step('PC 설정이 어두우면 처음부터 어둡게: 바탕·헤더 색, 토글 켜짐(77 R-078 토글 스위치)', async () => {
       await login(dp, 'user@taswiki.local');
-      await dp.getByRole('button', { name: '밝게 보기' }).waitFor();
+      await dp.locator('.tw-scheme[aria-checked="true"]').waitFor();
       const r = { attr: await attr(dp), body: await style(dp, 'body', 'backgroundColor'), header: await style(dp, '.tw-main', 'backgroundColor'), sub: await style(dp, '.tw-sub', 'backgroundColor') };
       console.log('     ' + JSON.stringify(r));
       if (r.attr !== 'dark' || r.body !== 'rgb(36, 36, 36)' || r.header !== 'rgb(31, 78, 110)' || r.sub !== 'rgb(23, 63, 90)') throw new Error('어둡게 시작하지 않음');
     });
-    await step('버튼으로 밝게 → 새로 열어도 밝게(PC 설정보다 고른 값), 다시 어둡게', async () => {
-      await dp.getByRole('button', { name: '밝게 보기' }).click();
-      await dp.getByRole('button', { name: '어둡게 보기' }).waitFor();
+    await step('토글로 밝게 → 새로 열어도 밝게(PC 설정보다 고른 값), 다시 어둡게', async () => {
+      await dp.getByRole('switch', { name: '어둡게 보기' }).click();
+      await dp.locator('.tw-scheme[aria-checked="false"]').waitFor();
       const saved = await dp.evaluate(() => localStorage.getItem('taswiki-color-scheme'));
       await dp.reload();
-      await dp.getByRole('button', { name: '어둡게 보기' }).waitFor();
+      await dp.locator('.tw-scheme[aria-checked="false"]').waitFor();
       const r = { saved, attr: await attr(dp), body: await style(dp, 'body', 'backgroundColor'), header: await style(dp, '.tw-main', 'backgroundColor') };
       console.log('     ' + JSON.stringify(r));
       if (saved !== 'light' || r.attr !== 'light' || r.body !== 'rgb(255, 255, 255)' || r.header !== 'rgb(71, 164, 215)') throw new Error('밝게 유지되지 않음');
-      await dp.getByRole('button', { name: '어둡게 보기' }).click();
-      await dp.getByRole('button', { name: '밝게 보기' }).waitFor();
+      await dp.getByRole('switch', { name: '어둡게 보기' }).click();
+      await dp.locator('.tw-scheme[aria-checked="true"]').waitFor();
     });
     await step('위키 보기(어둡게): 표 머리글·코드 강조·diff 어두운 색, Mermaid는 흰 바탕', async () => {
       const fence = '```';

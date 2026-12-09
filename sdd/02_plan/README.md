@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **77**
+- 다음 작업 번호: **78**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -76,10 +76,11 @@
 | 67 | 09_security | 지운 그룹·뺀 그룹 회원이 공간 권한을 계속 받는 문제 | R-068 | 완료 | — | [계획](09_security/67-inactive-group-access.md) · [구현](../03_build/09_security/67-inactive-group-access.md) · [검증](../04_verify/09_security/67-inactive-group-access.md) |
 | 68 | 02_screen | 위키 편집기: 엑셀·HTML 표 붙여 넣기를 마크다운 표로 | R-069 | 완료 | — | [계획](02_screen/68-table-paste.md) · [구현](../03_build/02_screen/68-table-paste.md) · [검증](../04_verify/02_screen/68-table-paste.md) |
 | 69 | 02_screen | 위키 보기 화면 코드 강조·diff 줄 색·복사 버튼 | R-070 | 완료 | 70 | [계획](02_screen/69-code-highlight.md) · [구현](../03_build/02_screen/69-code-highlight.md) · [검증](../04_verify/02_screen/69-code-highlight.md) |
-| 70 | 02_screen | 다크 모드(밝게·어둡게 보기 전환) | R-071 | 완료 | — | [계획](02_screen/70-dark-mode.md) · [구현](../03_build/02_screen/70-dark-mode.md) · [검증](../04_verify/02_screen/70-dark-mode.md) |
+| 70 | 02_screen | 다크 모드(밝게·어둡게 보기 전환) | R-071 | 완료 | 77 | [계획](02_screen/70-dark-mode.md) · [구현](../03_build/02_screen/70-dark-mode.md) · [검증](../04_verify/02_screen/70-dark-mode.md) |
 | 71 | 03_architecture | 코드 지도(기능 지도·자동 코드 목록·코드 안 설명 규칙) | R-072 | 완료 | — | [계획](03_architecture/71-code-map.md) · [구현](../03_build/03_architecture/71-code-map.md) · [검증](../04_verify/03_architecture/71-code-map.md) |
 | 72 | 03_architecture | 운영·유지보수 문서(권한 표·데이터 사전·용어집·운영 절차서·설정·의존성·알려진 제약·관리자 안내) | R-073 | 완료 | — | [계획](03_architecture/72-maintenance-docs.md) · [구현](../03_build/03_architecture/72-maintenance-docs.md) · [검증](../04_verify/03_architecture/72-maintenance-docs.md) |
 | 73 | 10_test | 최근 개선 시험 문서(시험 데이터 `MODE=recent`) | R-074 | 완료 | — | [계획](10_test/73-recent-test-data.md) · [구현](../03_build/10_test/73-recent-test-data.md) · [검증](../04_verify/10_test/73-recent-test-data.md) |
 | 74 | 10_test | 권한이 다른 시험 계정 10개(시험 데이터 `MODE=accounts`) | R-075 | 완료 | — | [계획](10_test/74-test-accounts.md) · [구현](../03_build/10_test/74-test-accounts.md) · [검증](../04_verify/10_test/74-test-accounts.md) |
 | 75 | 02_screen | 로그인 화면의 개발용 시험 계정 목록 | R-076 | 완료 | — | [계획](02_screen/75-dev-login-accounts.md) · [구현](../03_build/02_screen/75-dev-login-accounts.md) · [검증](../04_verify/02_screen/75-dev-login-accounts.md) |
 | 76 | 01_feature | 위키 잠금 기능 삭제 | R-077 | 완료 | — | [계획](01_feature/76-remove-wiki-lock.md) · [구현](../03_build/01_feature/76-remove-wiki-lock.md) · [검증](../04_verify/01_feature/76-remove-wiki-lock.md) |
+| 77 | 02_screen | 다크 모드 토글 스위치 | R-078 | 완료 | — | [계획](02_screen/77-color-scheme-switch.md) · [구현](../03_build/02_screen/77-color-scheme-switch.md) · [검증](../04_verify/02_screen/77-color-scheme-switch.md) |

@@ -32,6 +32,20 @@
 .tw-sub .tw-navi a:hover, .tw-sub .tw-navi button:hover { color: #bae8fe; }
 .tw-sub .tw-navi span { cursor: default; }
 .tw-sub .tw-navi .tw-bar { padding: 0 25px; }
+/* 77 (R-078): 다크 모드 토글 스위치. 아랫줄 메뉴 뒤 옅은 세로선 오른쪽 맨 끝. 트랙 양쪽에 해·달, 흰 손잡이가 고른 쪽을 덮는다 */
+.tw-sub .tw-wrap { align-items: center; }
+.tw-scheme-slot { display: flex; align-items: center; margin-left: 26px; padding-left: 22px; border-left: 1px solid rgba(255, 255, 255, 0.35); }
+.tw-scheme { display: inline-flex; align-items: center; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+.tw-scheme:focus-visible { outline: 2px solid #ffe600; outline-offset: 3px; }
+.tw-scheme-track { position: relative; display: flex; justify-content: space-between; align-items: center; width: 52px; height: 24px; padding: 0 6px;
+  border-radius: 12px; background: rgba(0, 0, 0, 0.22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.tw-scheme-track svg { position: relative; z-index: 1; display: block; color: #fff; opacity: 0.75; }
+.tw-scheme-knob { position: absolute; top: 2px; left: 2px; width: 24px; height: 20px; border-radius: 10px; background: #fff; transition: transform 0.22s; }
+.tw-scheme[aria-checked='true'] .tw-scheme-knob { transform: translateX(24px); }
+.tw-scheme[aria-checked='false'] .tw-scheme-sun { color: #e8a10c; opacity: 1; }
+.tw-scheme[aria-checked='true'] .tw-scheme-moon { color: #173f5a; opacity: 1; }
+.tw-scheme:hover .tw-scheme-track { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7); }
+@media (prefers-reduced-motion: reduce) { .tw-scheme-knob { transition: none; } }
 
 /* 말풍선 펼침 메뉴(Mantine Menu의 classNames) */
 .tw-layer { padding: 12px 15px 12px 10px !important; border: 3px solid #4991b9 !important; border-radius: 10px !important;
@@ -99,6 +113,7 @@
   .tw-login-art { margin-left: -20px; }
   .tw-wrap-box { flex-direction: column; }
   .tw-left, .tw-right { width: auto; }
+  .tw-scheme-slot { margin-left: 12px; padding-left: 12px; }
 }
 
 /* 70 (R-071): 어둡게 보기. 파란 2단 모양은 그대로 두고 톤만 낮춘다. 로그인·가입 화면(.tw-guest)은 밝게 고정이라 고치지 않는다 */
