@@ -48,6 +48,9 @@ public class MarkdownWikiApiController {
 	@Resource(name = "spacePermissionService")
 	private SpacePermissionService spacePermissionService;
 
+	@Resource(name = "wikiMoveService")
+	private WikiMoveService wikiMoveService;
+
 	/** 미리보기(저장하지 않음) */
 	@RequestMapping(value = "/api/markdown/render", method = RequestMethod.POST)
 	@ResponseBody
@@ -102,8 +105,8 @@ public class MarkdownWikiApiController {
 		// 삭제 버튼: 공간 수정 권한 + (등급 3·8·9 또는 처음 쓴 사람), 하위 글 수는 확인 창 안내용(R-051 43)
 		data.put("canDelete", WikiDeleteService.canDelete(loginUser, row.get("authorIdx"), canEdit));
 		data.put("childCount", wikiDeleteService.childCount(wikiIdx));
-		// 이동 버튼: 공간 수정 권한 + (처음 쓴 사람 또는 등급 9)(R-066 65). 옮길 공간 권한은 이동 API가 검사한다
-		data.put("canMove", WikiMoveService.canMove(loginUser, row.get("authorIdx"), canEdit));
+		// 이동 버튼: 공간 수정 권한 + (처음 쓴 사람, 등급 9, 관리하는 그룹 공간의 등급 3·8)(R-066 65, R-067 66). 옮길 공간 권한은 이동 API가 검사한다
+		data.put("canMove", wikiMoveService.canMove(loginUser, space.getWe_space_idx(), row.get("authorIdx"), canEdit));
 		List<String> tags = new ArrayList<String>();
 		for (WeWikiTag tag : markdownWikiService.getTags(wikiIdx, revision)) {
 			tags.add(tag.getWe_tag());

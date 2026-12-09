@@ -5,6 +5,7 @@
 | 요구사항 | R-066 (`01_planning/01_feature/requirements.md`) |
 | 계획 | `02_plan/01_feature/65-wiki-move.md` |
 | 검증 기록 | `04_verify/01_feature/65-wiki-move.md` |
+| 이후 변경 | 66-wiki-move-group-manager(등급 3·8 그룹 관리자도 관리하는 그룹 공간의 남의 문서를 옮김) |
 | 작성일 | 2026-12-08 |
 
 ## 결과 요약

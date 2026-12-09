@@ -1732,7 +1732,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     };
     const find = (nodes, idx) => { for (const n of nodes) { if (n.wikiIdx === idx) return n; const c = find(n.children, idx); if (c) return c; } return null; };
     const tree = async spaceIdx => (await api(`/api/spaces/${spaceIdx}/wiki-tree?page=1&size=100`, 'GET')).json.data.items;
-    let P, C, G, T, target;
+    let P, C, G, T, X, target;
     await step('회원: 공간 1에 문서 P ─ 하위 C ─ 하위 G, P에 댓글·즐겨찾기 (API)', async () => {
       await login(page, 'user@taswiki.local');
       P = await create(1, 'r066 옮길 문서');
@@ -1806,6 +1806,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
         return { status: r.status, json: await r.json().catch(() => null) };
       }, [p, method, body]);
       const x = (await adminApi('/api/spaces/1/wikis', 'POST', { title: 'r066 관리자 글', markdown: 'x', tags: [] })).json.data.wikiIdx;
+      X = x;
       const view = (await api(`/api/wikis/${x}`, 'GET')).json.data;
       const denied = await api(`/api/wikis/${x}/move`, 'POST', { spaceIdx: target.spaceIdx, parentIdx: null });
       const deniedList = await api(`/api/wikis/${x}/move/spaces`, 'GET');
@@ -1821,6 +1822,51 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       console.log(`     남의 글 canMove ${view.canMove}, 버튼 ${button}, 이동 ${denied.status}, 후보 ${deniedList.status} / 관리자가 회원 글 이동 ${byAdmin.status} / 수정 권한 없는 공간(${closed ? closed.spaceIdx : '-'}) ${noEdit}`);
       if (view.canMove || button || denied.status !== 403 || deniedList.status !== 403 || byAdmin.status !== 200) throw new Error('권한 판정이 기대와 다름');
       if (closed && noEdit !== 403) throw new Error('수정 권한 없는 공간으로 옮겨짐');
+    });
+    await step('그룹 관리자(66, R-067): 등급 3 회원은 관리하는 그룹 공간의 남의 글을 옮기고, 그 밖의 남의 글·그룹을 지운 뒤에는 403', async () => {
+      const adminApi = (p, method, body) => admin.evaluate(async ([p, method, body]) => {
+        const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+        const r = await fetch(p, { method, headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+        const text = await r.text();
+        let json = null;
+        try { json = JSON.parse(text); } catch (e) { /* 본문이 JSON이 아님 */ }
+        return { status: r.status, json, text: text.slice(0, 120) };
+      }, [p, method, body]);
+      const must = (r, what) => { if (r.status !== 200) throw new Error(`${what} ${r.status} ${r.text}`); return r.json.data; };
+      // 관리자: 회원을 등급 3으로, 회원이 관리하는 그룹, 그 그룹에 수정 권한을 준 그룹 공개 공간, 그 공간에 관리자 글 Y
+      const me = must(await api('/api/me', 'GET'), '내 정보');
+      const detail = must(await adminApi(`/api/admin/users/${me.userIdx}`, 'GET'), '회원 상세');
+      must(await adminApi(`/api/admin/users/${me.userIdx}`, 'PUT', { grade: 3, techYn: detail.techYn || 'N', point: detail.point || 0 }), '등급 3');
+      const group = must(await adminApi('/api/admin/groups', 'POST', { name: 'r067 팀 ' + Date.now() % 100000, type: '1', info: '', ownerIdx: me.userIdx }), '그룹').groupIdx;
+      const space = must(await adminApi('/api/spaces', 'POST', {
+        name: 'r067 팀 공간 ' + Date.now() % 100000, description: '', exposed: true,
+        viewPrivacy: 'GROUP', editPrivacy: 'GROUP', viewGroups: [group], viewUsers: [], editGroups: [group], editUsers: [],
+      }), '공간').spaceIdx;
+      const Y = must(await adminApi(`/api/spaces/${space}/wikis`, 'POST', { title: 'r067 팀 공간의 관리자 글', markdown: 'y', tags: [] }), 'Y').wikiIdx;
+      // 회원은 다시 로그인해야 세션 등급이 3이 된다
+      await page.context().clearCookies();
+      await login(page, 'user@taswiki.local');
+      const grade = must(await api('/api/me', 'GET'), '내 정보').grade;
+      const yView = must(await api(`/api/wikis/${Y}`, 'GET'), 'Y 보기');
+      await page.goto(B + '/app/wikis/' + Y);
+      await page.getByRole('heading', { name: 'r067 팀 공간의 관리자 글' }).waitFor();
+      const yButton = await page.getByRole('button', { name: '이동', exact: true }).count();
+      // X: 앞 단계에서 관리자가 공간 1(그룹 공간 아님)에 쓴 글
+      const xCanMove = must(await api(`/api/wikis/${X}`, 'GET'), 'X 보기').canMove;
+      const xMove = (await api(`/api/wikis/${X}/move`, 'POST', { spaceIdx: space, parentIdx: null })).status;
+      const yMove = await api(`/api/wikis/${Y}/move`, 'POST', { spaceIdx: 1, parentIdx: null });
+      // 공간 1로 옮긴 Y는 이제 그룹 공간의 글이 아니다(공간 1은 이 그룹의 공간이 아님). 다시 팀 공간으로 옮기는 것은 403
+      // 그룹을 지운 뒤의 403은 그룹 회원 행도 사용 안 함이 되므로 수정 권한이 먼저 걸릴 수 있다(어느 쪽이든 옮기지 못함)
+      const yBack = (await api(`/api/wikis/${Y}/move`, 'POST', { spaceIdx: space, parentIdx: null })).status;
+      // 그룹 공간에 다시 관리자 글 Z를 쓰고 그룹을 지우면(사용 안 함) 403
+      const Z = must(await adminApi(`/api/spaces/${space}/wikis`, 'POST', { title: 'r067 그룹 지운 뒤', markdown: 'z', tags: [] }), 'Z').wikiIdx;
+      const zBefore = must(await api(`/api/wikis/${Z}`, 'GET'), 'Z 보기').canMove;
+      must(await adminApi(`/api/admin/groups/${group}`, 'DELETE'), '그룹 삭제');
+      const zAfter = await api(`/api/wikis/${Z}/move/spaces`, 'GET');
+      console.log(`     등급 ${grade}, 그룹 ${group}, 팀 공간 ${space} / Y canMove ${yView.canMove}, 버튼 ${yButton}, 이동 ${yMove.status} / 그룹 공간 밖 관리자 글 canMove ${xCanMove}, 이동 ${xMove} / 옮긴 Y 되돌리기 ${yBack} / 그룹 삭제 전 Z ${zBefore}, 뒤 ${zAfter.status}`);
+      if (grade !== 3 || !yView.canMove || !yButton || yMove.status !== 200) throw new Error('그룹 공간의 남의 글을 옮기지 못함');
+      if (xCanMove !== false || xMove !== 403 || yBack !== 403) throw new Error('그룹 공간 밖의 남의 글이 옮겨짐');
+      if (zBefore !== true || zAfter.status !== 403) throw new Error('지운 그룹이 권한으로 남음');
     });
     // 403은 일부러 낸 것이라 오류에서 뺀다
     for (let i = errors.length - 1; i >= 0; i--) if (/status of (403|400)/.test(errors[i])) errors.splice(i, 1);

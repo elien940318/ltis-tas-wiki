@@ -10,6 +10,7 @@ import static org.mockito.Matchers.anyInt;
 import static org.mockito.Matchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -30,7 +31,7 @@ import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiDao;
 
-/** 위키 이동: 권한, 하위 글 범위, 새 자리·깊이, 막는 경우 (65-wiki-move, R-066) */
+/** 위키 이동: 권한, 하위 글 범위, 새 자리·깊이, 막는 경우 (65-wiki-move, R-066. 그룹 관리자 권한 66, R-067) */
 public class WikiMoveServiceTest {
 
 	private WikiMoveService service;
@@ -92,16 +93,48 @@ public class WikiMoveServiceTest {
 
 	@Test
 	public void 처음_쓴_사람과_등급_9만_옮길_수_있다() {
-		assertTrue(WikiMoveService.canMove(user(5, 1), 5, true));
-		assertTrue(WikiMoveService.canMove(user(5, 1), Long.valueOf(5), true)); // DB 숫자 형식이 달라도
-		assertTrue(WikiMoveService.canMove(user(6, 9), 5, true));
-		assertFalse(WikiMoveService.canMove(user(5, 1), 5, false)); // 원래 공간 수정 권한이 없으면
-		assertFalse(WikiMoveService.canMove(user(6, 9), 5, false));
-		for (int grade : new int[] { 1, 2, 3, 8 }) { // 삭제(43)와 달리 등급 3·8은 남의 글을 옮기지 못한다
-			assertFalse(WikiMoveService.canMove(user(6, grade), 5, true));
+		assertTrue(WikiMoveService.decideMove(user(5, 1), 5, true, false));
+		assertTrue(WikiMoveService.decideMove(user(5, 1), Long.valueOf(5), true, false)); // DB 숫자 형식이 달라도
+		assertTrue(WikiMoveService.decideMove(user(6, 9), 5, true, false));
+		assertFalse(WikiMoveService.decideMove(user(5, 1), 5, false, false)); // 원래 공간 수정 권한이 없으면
+		assertFalse(WikiMoveService.decideMove(user(6, 9), 5, false, false));
+		for (int grade : new int[] { 1, 2, 3, 8 }) { // 그룹 공간이 아니면 등급 3·8도 남의 글을 옮기지 못한다
+			assertFalse(WikiMoveService.decideMove(user(6, grade), 5, true, false));
 		}
-		assertFalse(WikiMoveService.canMove(user(6, 1), null, true));
-		assertFalse(WikiMoveService.canMove(MemberSessionVo.GUEST_USER, 0, true));
+		assertFalse(WikiMoveService.decideMove(user(6, 1), null, true, false));
+		assertFalse(WikiMoveService.decideMove(MemberSessionVo.GUEST_USER, 0, true, true));
+	}
+
+	@Test
+	public void 등급_3_8은_관리하는_그룹_공간이면_남의_글도() { // 66, R-067
+		assertTrue(WikiMoveService.decideMove(user(6, 3), 5, true, true));
+		assertTrue(WikiMoveService.decideMove(user(6, 8), 5, true, true));
+		assertFalse(WikiMoveService.decideMove(user(6, 3), 5, false, true)); // 원래 공간 수정 권한은 그대로 필요
+		for (int grade : new int[] { 1, 2 }) { // 등급 1은 그룹 관리자여도 아니다
+			assertFalse(WikiMoveService.decideMove(user(6, grade), 5, true, true));
+		}
+	}
+
+	@Test
+	public void 그룹_공간_조회는_등급_3_8이_남의_글을_볼_때만() {
+		when(dao.managesSpaceGroup(6, 1)).thenReturn(true);
+		assertTrue(service.canMove(user(6, 3), 1, 5, true));
+		assertTrue(service.canMove(user(6, 8), 1, 5, true));
+		assertFalse(service.canMove(user(6, 3), 2, 5, true)); // 다른 공간
+		assertFalse(service.canMove(user(6, 1), 1, 5, true));
+		assertFalse(service.canMove(user(6, 3), 1, 5, false));
+		assertTrue(service.canMove(user(5, 1), 1, 5, true)); // 처음 쓴 사람
+		assertTrue(service.canMove(user(7, 9), 1, 5, true));
+		verify(dao, never()).managesSpaceGroup(5, 1);
+		verify(dao, never()).managesSpaceGroup(7, 1);
+		verify(dao, times(2)).managesSpaceGroup(6, 1); // 등급 3·8만. 등급 1·수정 권한 없음은 조회하지 않는다
+	}
+
+	@Test
+	public void 그룹_관리자는_그룹_공간의_남의_글을_옮긴다() throws Throwable {
+		when(dao.managesSpaceGroup(8, 1)).thenReturn(true);
+		service.move(user(8, 3), 12, 2, 20); // 12는 회원 7이 공간 1에 썼다
+		verify(dao).updatePosition(12, 2, 20, 1, 1);
 	}
 
 	@Test

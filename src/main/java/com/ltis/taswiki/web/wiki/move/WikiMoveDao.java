@@ -60,6 +60,15 @@ public class WikiMoveDao extends AutowiredSqlSessionDaoSupport {
 		getSqlSession().update("WikiMove.moveAlarms", p);
 	}
 
+	/** 내가 관리하는 사용 중 그룹이 그 공간의 지금 공개 범위에 맞는 그룹 권한 행에 있는지(66, R-067) */
+	public boolean managesSpaceGroup(int userIdx, int spaceIdx) {
+		Map<String, Object> p = new HashMap<String, Object>();
+		p.put("userIdx", userIdx);
+		p.put("spaceIdx", spaceIdx);
+		Integer count = getSqlSession().selectOne("WikiMove.managesSpaceGroup", p);
+		return count != null && count.intValue() > 0;
+	}
+
 	/** 사용 중인 공간 {spaceIdx, name}(이름순) */
 	public List<Map<String, Object>> spaces() {
 		return getSqlSession().selectList("WikiMove.spaces");

@@ -21,7 +21,8 @@ import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiDao;
 
 /**
  * 위키 이동 (65-wiki-move, R-066 사용자 결정 2026-12-08).
- * - 누가: 처음 쓴 사람(WE_INS_USER) 또는 시스템 관리자(등급 9). 원래 공간과 옮길 공간 양쪽에 수정 권한이 있어야 한다
+ * - 누가: 처음 쓴 사람(WE_INS_USER) 또는 시스템 관리자(등급 9). 원래 공간과 옮길 공간 양쪽에 수정 권한이 있어야 한다.
+ *   등급 3·8은 원래 공간이 자기가 관리하는 그룹(WE_GROUP_OWNER)의 공간이면 남의 문서도 옮긴다(66, R-067 사용자 결정 2026-12-09)
  * - 무엇을: 문서와 하위 글(같은 글타래에서 뒤에 이어지는 더 깊은 사용 중인 문서, 43 countChildren·트리와 같은 기준)
  * - 어디로: 다른 문서 아래(그 문서의 마지막 하위 글 다음, 32 placeChild와 같은 계산) 또는 공간의 맨 위(새 글타래)
  * - 딸린 데이터: 첨부·댓글·태그·리비전은 위키 번호로 이어져 그대로 따라온다. 공간 번호를 가진 즐겨찾기·알림 행만 고친다
@@ -43,16 +44,39 @@ public class WikiMoveService {
 	@Resource(name = "spacePermissionService")
 	SpacePermissionService spacePermissionService;
 
-	/** 원래 공간 수정 권한(canEditSource)이 있을 때 처음 쓴 사람 또는 등급 9 */
-	public static boolean canMove(MemberSessionVo user, Object authorIdx, boolean canEditSource) {
+	/**
+	 * 원래 공간 수정 권한(canEditSource)이 있을 때 등급 9, 처음 쓴 사람, 또는
+	 * 등급 3·8이면서 원래 공간이 내가 관리하는 그룹의 공간(managesSourceGroup, 66 R-067)
+	 */
+	public static boolean decideMove(MemberSessionVo user, Object authorIdx, boolean canEditSource, boolean managesSourceGroup) {
 		if (!canEditSource || user == null || user.isGuest() || user.getWeUserIdx() == null) {
 			return false;
 		}
+		return isAdminOrAuthor(user, authorIdx) || (isGroupManagerGrade(user) && managesSourceGroup);
+	}
+
+	/** 위키 조회 API와 이동 API가 쓰는 판정. 그룹 공간 조회는 등급 9·처음 쓴 사람이 아닌 등급 3·8일 때만 한다 */
+	public boolean canMove(MemberSessionVo user, int sourceSpaceIdx, Object authorIdx, boolean canEditSource) {
+		if (!canEditSource || user == null || user.isGuest() || user.getWeUserIdx() == null) {
+			return false;
+		}
+		if (isAdminOrAuthor(user, authorIdx)) {
+			return true;
+		}
+		return isGroupManagerGrade(user) && dao.managesSpaceGroup(user.getWeUserIdx(), sourceSpaceIdx);
+	}
+
+	private static boolean isAdminOrAuthor(MemberSessionVo user, Object authorIdx) {
 		Integer grade = user.getWeGrade();
 		if (grade != null && grade.intValue() == 9) {
 			return true;
 		}
 		return authorIdx instanceof Number && ((Number) authorIdx).intValue() == user.getWeUserIdx().intValue();
+	}
+
+	private static boolean isGroupManagerGrade(MemberSessionVo user) {
+		Integer grade = user.getWeGrade();
+		return grade != null && (grade.intValue() == 3 || grade.intValue() == 8);
 	}
 
 	/** 옮길 수 있는 공간(사용 중, 수정 권한). current는 지금 공간 */
@@ -184,14 +208,15 @@ public class WikiMoveService {
 		return data;
 	}
 
-	/** 사용 중인 문서이고 원래 공간 수정 권한 + 처음 쓴 사람 또는 등급 9. 아니면 404·403 */
+	/** 사용 중인 문서이고 원래 공간 수정 권한 + (처음 쓴 사람, 등급 9, 그룹 공간의 등급 3·8 관리자). 아니면 404·403 */
 	private Map<String, Object> requireMovable(MemberSessionVo user, int wikiIdx) throws Throwable {
 		Map<String, Object> info = dao.info(wikiIdx);
 		if (info == null) {
 			throw ApiException.notFound("위키를 찾을 수 없습니다.");
 		}
-		spacePermissionService.requireEdit(user, num(info.get("spaceIdx")));
-		if (!canMove(user, info.get("authorIdx"), true)) {
+		int sourceSpace = num(info.get("spaceIdx"));
+		spacePermissionService.requireEdit(user, sourceSpace);
+		if (!canMove(user, sourceSpace, info.get("authorIdx"), true)) {
 			throw ApiException.forbidden();
 		}
 		return info;
