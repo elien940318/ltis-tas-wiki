@@ -109,6 +109,7 @@
 | R-066 | 위키 이동: 다른 문서 아래나 공간의 맨 위로, 하위 글이 원래 모양대로 함께, 첨부·댓글·태그·리비전은 위키 번호로 따라오고 즐겨찾기·알림 행의 공간 번호를 고침. 처음 쓴 사람과 등급 9만, 원래·옮길 공간 양쪽 수정 권한 필요(페르소나 검토 A2) | 기능 | 사용자 | 2026-12-08 | (이 커밋) | `*/01_feature/65-wiki-move.md` |
 | R-067 | 위키 이동 권한 확대: 등급 3·8 회원은 자기가 관리하는 그룹(`WE_GROUP_OWNER`, 사용 중)의 공간(지금 공개 범위의 그룹 권한 행 `WE_SPACE_GROUP`)에 있는 남의 문서도 옮김. 원래·옮길 공간 양쪽 수정 권한은 그대로 | 기능 | 사용자 | 2026-12-09 | (이 커밋) | `*/01_feature/66-wiki-move-group-manager.md` |
 | R-068 | 지운 그룹·그룹에서 뺀 회원이 그룹 공간의 조회·수정 권한을 계속 받던 문제: 권한 판정·목록 조각·구성원 표시·설정의 고른 그룹 쿼리 5곳이 사용 중인 그룹·그룹 회원만 보게 함 | 버그·보안 | 사용자 | 2026-12-09 | (이 커밋) | `*/09_security/67-inactive-group-access.md` |
+| R-069 | 위키 편집기 표 붙여 넣기: 엑셀(탭 텍스트)·HTML 표를 마크다운 표로(표일 때만, Ctrl+Z로 원문, 첫 줄 머리글, 칸 안 `\|`·`<br>`, 코드 블록 안 제외, 엑셀 그림보다 표 먼저)(페르소나 검토 D6, O7) | 기능 | 사용자 | 2026-12-09 | (이 커밋) | `*/02_screen/68-table-paste.md` |
 | R-032 | 클래스 이름(`Gliderwiki*` → `Metanet*`, 53)·DB 이름 변경. DB 이름 `glider`와 옛 형식 값(`GLIDER`, `WE_GLIDER_BACKUP`)은 바꾸지 않기로 결정(2026-12-07 사용자: 기존 운영 DB 환경을 최소한으로 고침) | 품질 | 파생(R-012) | 2026-12-07 | `d789d8d`(53) | `*/03_architecture/53-metanet-naming.md` |
 
 ## 3. 보류·폐기·대체
@@ -399,3 +400,5 @@
 | 2026-12-09 | R-067 | 완료(66): `WikiMove.managesSpaceGroup` 쿼리와 `WikiMoveService.canMove`(인스턴스, 등급 3·8일 때만 조회), 정적 판정은 `decideMove`로 이름 변경. 화면·스키마 변경 없음. B4 자바 170·화면 137, 브라우저 `wikimove` 8단계 FAIL 0. 검증 중 찾은 기존 문제: 지운 그룹·빠진 그룹 회원도 공간 권한을 계속 받음(`SpaceManage.checkGroupIntoMe`에 사용 여부 조건 없음), 사용자에게 보고 | 사용자 |
 | 2026-12-09 | R-068 | 등록(사용자, 67): 66 검증 중 찾은 문제. 그룹 삭제·회원 빼기는 사용 안 함으로 바꾸는데(45) 권한 쿼리 5곳(`checkGroupIntoMe`, `viewableSpace`, `SpaceView.granted`·`members`, `SpaceSettings.selectedGroups`)이 사용 여부를 보지 않음. 사용자 요청 "1번 항목을 진행하자" | 사용자 |
 | 2026-12-09 | R-068 | 완료(67): `SpaceManage.checkGroupIntoMe`·`viewableSpace`, `SpaceView.granted`·`members`, `SpaceSettings.selectedGroups`에 사용 여부 조건. 자바·스키마·화면 변경 없음. 새 브라우저 단계 `groupaccess`(F45) FAIL 0, `spaces`·`spacemanage`·`wikimove` FAIL 0, B4 자바 170·화면 137 | 사용자 |
+| 2026-12-09 | R-069 | 등록(사용자, 68): 페르소나 검토 D6. 제안(표일 때만 자동, Ctrl+Z로 원문, 첫 줄 머리글, 칸 안 `\|`·줄바꿈 처리)을 사용자가 그대로 진행하기로 함 | 사용자 |
+| 2026-12-09 | R-069 | 완료(68): `markdown/tablePaste.ts`(새)와 편집기 붙여 넣기 처리기. 서버·DB·패키지 변경 없음. 화면 테스트 8건(B4 자바 170·화면 145), 새 브라우저 단계 `tablepaste`(F46) FAIL 0, `markdown`·`editorview` FAIL 0 | 사용자 |

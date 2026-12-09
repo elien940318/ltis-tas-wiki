@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64 | wikimove | groupaccess   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64 | wikimove | groupaccess | tablepaste   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -1945,6 +1945,84 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     });
     // 403은 일부러 낸 것이라 오류에서 뺀다
     for (let i = errors.length - 1; i >= 0; i--) if (/status of 403/.test(errors[i])) errors.splice(i, 1);
+  }
+
+  if (phase === 'tablepaste') {
+    // 68 (2026-12-09 R-069): 엑셀·HTML 표 붙여 넣기 → 마크다운 표. 새 위키 작성 화면에서 붙여 넣기 사건을 보낸다.
+    // 저장하지 않아 DB를 바꾸지 않는다(그림만 붙여 넣는 경우만 임시 첨부 하나를 올린다)
+    track(page, 'user');
+    const uploads = [];
+    page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/api/uploads')) uploads.push(r.url()); });
+    const editor = page.locator('.cm-content');
+    const doc = () => page.evaluate(() => Array.from(document.querySelectorAll('.cm-content .cm-line')).map((l) => l.textContent).join('\n'));
+    const clear = async () => { await editor.click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); };
+    // 1×1 PNG(엑셀은 표 글자와 함께 그림도 클립보드에 넣는다)
+    const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const paste = (data, withImage = false) => page.evaluate(([data, withImage, png]) => {
+      const el = document.querySelector('.cm-content');
+      el.focus();
+      const dt = new DataTransfer();
+      for (const [k, v] of Object.entries(data)) dt.setData(k, v);
+      if (withImage) dt.items.add(new File([Uint8Array.from(atob(png), (c) => c.charCodeAt(0))], 'image.png', { type: 'image/png' }));
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+    }, [data, withImage, PNG]);
+    const TSV = 'SR\t제목\t담당\n101\t로그인 | 오류\t김\n102\t"메모\n두 줄"\t이\n';
+    await step('로그인 → 새 위키 작성 화면', async () => {
+      await login(page, 'user@taswiki.local');
+      await page.goto(B + '/app/spaces/1/wikis/new');
+      await editor.waitFor();
+      await clear();
+    });
+    await step('엑셀 탭 텍스트(그림 함께): 업로드 없이 표, 칸 안 |·줄바꿈 처리, 미리보기에 표', async () => {
+      await paste({ 'text/plain': TSV }, true);
+      await page.getByText('표를 마크다운 표로 바꿨습니다.').first().waitFor();
+      const d = await doc();
+      console.log('     ' + JSON.stringify(d));
+      const expected = '| SR | 제목 | 담당 |\n| --- | --- | --- |\n| 101 | 로그인 \\| 오류 | 김 |\n| 102 | 메모<br>두 줄 | 이 |';
+      if (!d.includes(expected)) throw new Error('표가 다름');
+      await page.locator('[aria-label="미리보기 영역"] table th', { hasText: '담당' }).waitFor();
+      const cells = await page.locator('[aria-label="미리보기 영역"] table tbody tr').count();
+      if (cells !== 2 || uploads.length) throw new Error(`미리보기 줄 ${cells}, 업로드 ${uploads.length}`);
+    });
+    await step('Ctrl+Z 한 번: 원래 탭 텍스트가 남음', async () => {
+      await editor.click();
+      await page.keyboard.press('Control+z');
+      const d = await doc();
+      console.log('     ' + JSON.stringify(d));
+      if (d.includes('| SR') || !d.includes('SR\t제목\t담당') || !d.includes('101\t로그인 | 오류\t김')) throw new Error('원문으로 돌아가지 않음');
+    });
+    await step('웹 페이지 HTML 표: 표로, 표 밖 글이 섞이면 그대로', async () => {
+      await clear();
+      await paste({ 'text/html': '<table><tr><th>이름</th><th>값</th></tr><tr><td>가</td><td>1</td></tr></table>', 'text/plain': '이름\t값\n가\t1' });
+      const a = await doc();
+      await clear();
+      await paste({ 'text/html': '<p>설명</p><table><tr><td>가</td><td>1</td></tr></table>', 'text/plain': '설명\n가\t1' });
+      const b = await doc();
+      console.log('     표만 ' + JSON.stringify(a) + ' / 글 섞임 ' + JSON.stringify(b));
+      if (!a.includes('| 이름 | 값 |\n| --- | --- |\n| 가 | 1 |') || b !== '설명\n가\t1') throw new Error('HTML 표 처리가 다름');
+    });
+    await step('바꾸지 않음: 일반 글, 한 줄 탭 글, 코드 블록 안', async () => {
+      await clear();
+      await paste({ 'text/plain': '그냥 글\n두 줄' });
+      const a = await doc();
+      await clear();
+      await paste({ 'text/plain': 'a\tb' });
+      const b = await doc();
+      await clear();
+      await page.keyboard.type('```\n');
+      await paste({ 'text/plain': 'x\ty\n1\t2' });
+      const c = await doc();
+      console.log('     ' + JSON.stringify([a, b, c]));
+      if (a !== '그냥 글\n두 줄' || b !== 'a\tb' || !c.includes('x\ty\n1\t2') || c.includes('| x')) throw new Error('바꾸지 말아야 할 것을 바꿈');
+    });
+    await step('그림만 붙여 넣기: 전처럼 업로드해 그림 문법을 넣음', async () => {
+      await clear();
+      const [res] = await Promise.all([waitRes(page, '/api/uploads'), paste({}, true)]);
+      await page.waitForFunction(() => document.querySelector('.cm-content').textContent.includes('/api/files/'));
+      const d = await doc();
+      console.log(`     업로드 ${res.status()}, ${JSON.stringify(d)}`);
+      if (res.status() !== 200 || !d.startsWith('![')) throw new Error('그림 업로드가 되지 않음');
+    });
   }
 
   if (phase === 'markdown') {

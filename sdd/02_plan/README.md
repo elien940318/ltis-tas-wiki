@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **68**
+- 다음 작업 번호: **69**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -74,3 +74,4 @@
 | 65 | 01_feature | 위키 이동(부모 변경·공간 이동, 하위 글과 딸린 데이터 함께) | R-066 | 완료 | 66 | [계획](01_feature/65-wiki-move.md) · [구현](../03_build/01_feature/65-wiki-move.md) · [검증](../04_verify/01_feature/65-wiki-move.md) |
 | 66 | 01_feature | 위키 이동 권한: 등급 3·8 그룹 관리자는 관리하는 그룹 공간의 문서도 | R-067 | 완료 | — | [계획](01_feature/66-wiki-move-group-manager.md) · [구현](../03_build/01_feature/66-wiki-move-group-manager.md) · [검증](../04_verify/01_feature/66-wiki-move-group-manager.md) |
 | 67 | 09_security | 지운 그룹·뺀 그룹 회원이 공간 권한을 계속 받는 문제 | R-068 | 완료 | — | [계획](09_security/67-inactive-group-access.md) · [구현](../03_build/09_security/67-inactive-group-access.md) · [검증](../04_verify/09_security/67-inactive-group-access.md) |
+| 68 | 02_screen | 위키 편집기: 엑셀·HTML 표 붙여 넣기를 마크다운 표로 | R-069 | 완료 | — | [계획](02_screen/68-table-paste.md) · [구현](../03_build/02_screen/68-table-paste.md) · [검증](../04_verify/02_screen/68-table-paste.md) |

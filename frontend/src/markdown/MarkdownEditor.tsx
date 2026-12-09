@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { Button, Group, Menu } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import CodeMirror, { EditorView, type ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { languages } from '@codemirror/language-data';
@@ -19,12 +20,14 @@ import {
   prefixLines,
   wrap,
 } from './markdownCommands';
+import { inCodeBlock, tableFromClipboard } from './tablePaste';
 
 // 마크다운 원문 편집기 (R-016, 31). CodeMirror 6 + Mantine 툴바. 원문을 그대로 다룬다(원문 보존).
 // 코드 블록 언어 강조는 @codemirror/language-data가 그 언어를 처음 만날 때 불러온다.
 // 첨부(32): 툴바 "첨부", 파일 끌어 놓기, 이미지 붙여 넣기 → onFiles가 올리고 돌려준 문법을 그 자리에 넣는다.
 // 63: onCursor로 커서 줄과 칸 안의 높이를 알린다(분할 보기의 미리보기 따라가기).
 // 64: 툴바 "접기"(<details> 블록, R-063).
+// 68: 엑셀·HTML 표를 붙여 넣으면 마크다운 표로 바꾼다(R-069, tablePaste.ts).
 
 interface Props {
   value: string;
@@ -46,6 +49,37 @@ export interface EditorCursor {
 
 // 여러 번 바뀌어도 한 프레임에 한 번만 잰다(requestMeasure는 같은 key의 요청을 바꿔 넣는다)
 const CURSOR_MEASURE = {};
+
+/**
+ * 68: 붙여 넣은 것이 표면 마크다운 표로 바꾸고 true. 코드 블록 안이거나 표가 아니면 false(기본 처리).
+ * 원래 텍스트를 먼저 넣고 표로 바꾸는 변경을 따로 보낸다. 실행 취소 기록은 input.paste 변경을 앞 변경과 묶지 않으므로
+ * Ctrl+Z 한 번에 원래 텍스트로 돌아간다.
+ */
+function pasteTable(view: EditorView, data: DataTransfer | null): boolean {
+  if (!data) return false;
+  const text = data.getData('text/plain');
+  const html = data.getData('text/html');
+  const sel = view.state.selection.main;
+  if (inCodeBlock(view.state.doc.toString(), sel.from)) return false;
+  const table = tableFromClipboard(html, text);
+  if (!table) return false;
+  const raw = text.length > 0 ? text : table;
+  view.dispatch({
+    changes: { from: sel.from, to: sel.to, insert: raw },
+    selection: { anchor: sel.from + raw.length },
+    userEvent: 'input.paste',
+    scrollIntoView: true,
+  });
+  const edit = insertBlock({ doc: view.state.doc.toString(), from: sel.from, to: sel.from + raw.length }, table);
+  view.dispatch({
+    changes: { from: edit.from, to: edit.to, insert: edit.insert },
+    selection: { anchor: edit.selFrom, head: edit.selTo },
+    userEvent: 'input.paste',
+    scrollIntoView: true,
+  });
+  notifications.show({ color: 'teal', message: '표를 마크다운 표로 바꿨습니다. 원래 글자로 되돌리려면 Ctrl+Z를 누르세요.' });
+  return true;
+}
 
 export function MarkdownEditor({ value, onChange, height = '60vh', onFiles, onCursor }: Props) {
   const ref = useRef<ReactCodeMirrorRef>(null);
@@ -132,7 +166,12 @@ export function MarkdownEditor({ value, onChange, height = '60vh', onFiles, onCu
           reportCursor(view);
           return false;
         },
-        paste(event) {
+        paste(event, view) {
+          // 68: 표(엑셀 탭 텍스트·HTML 표)는 마크다운 표로. 엑셀은 그림도 함께 넣으므로 파일 업로드보다 먼저 본다
+          if (pasteTable(view, event.clipboardData)) {
+            event.preventDefault();
+            return true;
+          }
           const files = Array.from(event.clipboardData?.files ?? []);
           if (files.length === 0 || !onFilesRef.current) return false;
           event.preventDefault();
