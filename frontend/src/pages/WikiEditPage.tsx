@@ -148,7 +148,7 @@ export function WikiEditPage() {
   if (!wiki.data.canEdit) {
     return (
       <Alert color="yellow" title="수정할 수 없습니다" role="alert">
-        {wiki.data.locked ? '잠긴 문서입니다.' : '이 공간의 수정 권한이 없습니다.'}{' '}
+        이 공간의 수정 권한이 없습니다.{' '}
         <Anchor href={`/app/wikis/${idx}`}>보기로 돌아가기</Anchor>
       </Alert>
     );

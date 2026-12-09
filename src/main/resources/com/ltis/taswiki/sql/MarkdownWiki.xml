@@ -16,7 +16,6 @@
 		     , w.WE_WIKI_FORMAT    AS format
 		     , w.WE_WIKI_TEXT      AS markdown
 		     , w.WE_WIKI_REVISION  AS revision
-		     , w.WE_WIKI_PROTECT   AS protect
 		     , w.WE_WIKI_VIEW_CNT  AS viewCount
 		     , w.WE_WIKI_AGREE     AS agreeCount
 		     , DATE_FORMAT(w.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
@@ -30,13 +29,12 @@
 		   AND w.WE_USE_YN = 'Y'
 	</select>
 
-	<!-- 수정 전 잠금(같은 위키를 동시에 저장하면 한쪽은 리비전 검사에서 409) -->
+	<!-- 수정 전 행 잠금(SELECT … FOR UPDATE, 같은 위키를 동시에 저장하면 한쪽은 리비전 검사에서 409). 지운 위키 잠금 기능(R-077)과는 다르다 -->
 	<select id="MarkdownWiki.lockWiki" parameterType="int" resultType="java.util.HashMap">
 		SELECT WE_WIKI_IDX      AS wikiIdx
 		     , WE_SPACE_IDX     AS spaceIdx
 		     , WE_WIKI_REVISION AS revision
 		     , WE_WIKI_FORMAT   AS format
-		     , WE_WIKI_PROTECT  AS protect
 		  FROM WE_WIKI
 		 WHERE WE_WIKI_IDX = #{wikiIdx}
 		   AND WE_USE_YN = 'Y'

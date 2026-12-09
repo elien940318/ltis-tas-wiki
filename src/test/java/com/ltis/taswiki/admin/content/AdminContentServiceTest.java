@@ -182,6 +182,7 @@ public class AdminContentServiceTest {
 		s.wikis(null, null, null, null, "3", false);
 		assertEquals(Boolean.FALSE, dao.lastFilter.get("recent"));
 		assertStatus(400, () -> s.wikis(null, null, null, null, "5", false)); // 없는 보호 코드
+		assertStatus(400, () -> s.wikis(null, null, null, null, "2", false)); // 보호(잠금)는 R-077에서 뺐다
 	}
 
 	@Test
@@ -189,11 +190,12 @@ public class AdminContentServiceTest {
 		AdminContentService s = service();
 		assertStatus(400, () -> s.updateWikiStatus(1, "5", 9));
 		assertStatus(400, () -> s.updateWikiStatus(1, null, 9));
+		assertStatus(400, () -> s.updateWikiStatus(1, "2", 9)); // 보호(잠금)는 R-077에서 뺐다
 		dao.wikiExists = false;
-		assertStatus(404, () -> s.updateWikiStatus(1, "2", 9));
+		assertStatus(404, () -> s.updateWikiStatus(1, "3", 9));
 		dao.wikiExists = true;
-		s.updateWikiStatus(1, "2", 9);
-		assertEquals("2", wikis.status);
+		s.updateWikiStatus(1, "3", 9);
+		assertEquals("3", wikis.status);
 		assertStatus(400, () -> s.deleteWikis(new ArrayList<Integer>(), 9));
 		s.deleteWikis(Arrays.asList(4, 7), 9);
 		assertEquals("4,7", wikis.deletedIdxs);

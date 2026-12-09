@@ -32,8 +32,8 @@ public class AdminContentService {
 	public static final int SPACE_NAME_MAX = 100;
 	public static final int SPACE_DESC_MAX = 800;
 	public static final int KEYWORD_PAGE = 20;
-	/** 옛 위키 관리 화면의 상태(보호 코드). 5는 원본에도 없다 */
-	public static final Set<String> PROTECT_CODES = new HashSet<String>(Arrays.asList("0", "1", "2", "3", "4", "6", "7", "8", "9"));
+	/** 옛 위키 관리 화면의 상태(보호 코드). 5는 원본에도 없다. 2(보호=잠금)는 R-077에서 잠금 기능과 함께 뺐다 */
+	public static final Set<String> PROTECT_CODES = new HashSet<String>(Arrays.asList("0", "1", "3", "4", "6", "7", "8", "9"));
 
 	@Resource(name = "adminContentDao")
 	private AdminContentDao dao;

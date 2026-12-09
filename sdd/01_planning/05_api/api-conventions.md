@@ -1,6 +1,6 @@
 # REST API 규칙 (현재 기준)
 
-최종 갱신: 2026-12-09 (R-066 65: 위키 이동 API 3개와 조회의 `canMove`. R-067 66: 이동 권한에 관리하는 그룹 공간의 등급 3·8. 이전 2026-11-25: R-019 9-3 40: 내 정보 API, 옛 /user/updateUserProfile·profileUpload·awayUser·POST /user/password와 /api/users·/api/groups 삭제. R-019 9-3 39: 대시보드 API, 옛 /moreitem·/delFavorite·/space/addFavorite 삭제. R-019 9-2 38: 공간 게시판 API(글·조회수·댓글), 옛 게시판 폼·AJAX 주소 삭제. R-019 9-2 36: 공간 만들기·설정·로고·가입 관리·초대 API, 옛 공간 권한 목록 API 2개 삭제, 초대 수락 고침. 35: 공간 목록·정보·위키 트리·즐겨찾기·가입 신청 API(35). 그 전 R-019 9-1: 내 위키·검색·키워드 목록 API, 템플릿 목록에 작성일. 그 전 R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
+최종 갱신: 2026-12-09 (R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`. R-066 65: 위키 이동 API 3개와 조회의 `canMove`. R-067 66: 이동 권한에 관리하는 그룹 공간의 등급 3·8. 이전 2026-11-25: R-019 9-3 40: 내 정보 API, 옛 /user/updateUserProfile·profileUpload·awayUser·POST /user/password와 /api/users·/api/groups 삭제. R-019 9-3 39: 대시보드 API, 옛 /moreitem·/delFavorite·/space/addFavorite 삭제. R-019 9-2 38: 공간 게시판 API(글·조회수·댓글), 옛 게시판 폼·AJAX 주소 삭제. R-019 9-2 36: 공간 만들기·설정·로고·가입 관리·초대 API, 옛 공간 권한 목록 API 2개 삭제, 초대 수락 고침. 35: 공간 목록·정보·위키 트리·즐겨찾기·가입 신청 API(35). 그 전 R-019 9-1: 내 위키·검색·키워드 목록 API, 템플릿 목록에 작성일. 그 전 R-016 8단계: 마크다운 위키 API, 409 `CONFLICT`, 31에서 조회수·즐겨찾기·댓글 API, 32에서 첨부·리비전·템플릿·하위 글. 이전: R-019 7단계: React 화면용 `/api/me`, 새 API는 camelCase. 처음: R-022 DWR을 REST API로 바꾸면서 정함)
 
 화면(React, 2026-11-24 7단계부터 옮김. JSP·jQuery 화면은 2026-11-26 48에서 모두 지움)이 서버를 부를 때의 규칙이다. DWR을 대신하고, React 화면이 그대로 쓴다.
 
@@ -69,9 +69,9 @@
 | GET | `/api/me` → `{userIdx, userId, nick, grade, admin, passwordChangeRequired}` | 로그인 | — (2026-11-24 새, React 공통 레이아웃) |
 | GET | `/api/me/favorites` → `{spaces:[{spaceIdx, name, addedAt}], wikis:[{wikiIdx, spaceIdx, title, addedAt}]}` (지금 볼 수 있는 공간의 것만, R-043) | 로그인 | — (2026-11-24 새, JSP `/user/favorite` 대체) |
 | POST | `/api/markdown/render` `{markdown}` → `{html, headings:[{level, text, id}], mermaidCount}` (미리보기, 저장 안 함, 200,000자까지) | 로그인 | — (2026-11-25 새, R-016) |
-| GET | `/api/wikis/{wikiIdx}` → `{wikiIdx, spaceIdx, spaceName, title, format, revision, authorIdx, authorNick, createdAt, updatedAt, viewCount, agreeCount, locked, canEdit(잠긴 문서는 등급 3 이상), canManage(잠금 버튼: 등급 3·8·9 + 공간 수정), canDelete(삭제 버튼: 공간 수정 + (등급 3·8·9 또는 처음 쓴 사람), 2026-11-26 R-051), childCount(하위 글 수, 삭제 확인 창), canMove(이동 버튼: 공간 수정 + (처음 쓴 사람, 등급 9, 또는 관리하는 그룹 공간의 등급 3·8, 66 R-067), 2026-12-08 R-066), tags, markdown?, html?, headings?, mermaidCount?}` (`MARKDOWN` 문서만 원문·HTML. 조회수는 올리지 않음) 옛 형식(GLIDER) 문서는 `html`·`markdown` 대신 원문 `source`(2026-11-26 47) | 위키 공간 조회 | — (2026-11-25 새) |
+| GET | `/api/wikis/{wikiIdx}` → `{wikiIdx, spaceIdx, spaceName, title, format, revision, authorIdx, authorNick, createdAt, updatedAt, viewCount, agreeCount, canEdit(공간 수정 권한. `locked`·`canManage`는 R-077 잠금 삭제로 뺌), canDelete(삭제 버튼: 공간 수정 + (등급 3·8·9 또는 처음 쓴 사람), 2026-11-26 R-051), childCount(하위 글 수, 삭제 확인 창), canMove(이동 버튼: 공간 수정 + (처음 쓴 사람, 등급 9, 또는 관리하는 그룹 공간의 등급 3·8, 66 R-067), 2026-12-08 R-066), tags, markdown?, html?, headings?, mermaidCount?}` (`MARKDOWN` 문서만 원문·HTML. 조회수는 올리지 않음) 옛 형식(GLIDER) 문서는 `html`·`markdown` 대신 원문 `source`(2026-11-26 47) | 위키 공간 조회 | — (2026-11-25 새) |
 | POST | `/api/spaces/{spaceIdx}/wikis` `{title, markdown, tags[], parentIdx?, uploads?[]}` → `{wikiIdx, revision}` (마크다운 문서. `parentIdx`가 있으면 그 위키의 하위 글, 부모가 이 공간의 위키가 아니면 400. `uploads`는 본문에 넣은 임시 첨부의 저장 이름, 본인이 올린 것만) | 공간 수정 | — (2026-11-25 새, 32에서 하위 글·첨부) |
-| PUT | `/api/wikis/{wikiIdx}` `{title, markdown, tags[], editReason?, baseRevision, uploads?[]}` → `{wikiIdx, revision}` (리비전이 다르면 409 `CONFLICT`. 옛 형식 문서는 저장하면 마크다운 문서가 된다(2026-11-26 47, 전에는 400), 잠긴 문서는 등급 3 미만 403, 남의 임시 첨부는 400) | 위키 공간 수정 | — (2026-11-25 새) |
+| PUT | `/api/wikis/{wikiIdx}` `{title, markdown, tags[], editReason?, baseRevision, uploads?[]}` → `{wikiIdx, revision}` (리비전이 다르면 409 `CONFLICT`. 옛 형식 문서는 저장하면 마크다운 문서가 된다(2026-11-26 47, 전에는 400), 남의 임시 첨부는 400) | 위키 공간 수정 | — (2026-11-25 새) |
 | POST | `/api/uploads` multipart `file` → `{name, saveName, size, image, url}` (임시 첨부, 옛 첨부와 같은 확장자·크기 검사. 토큰은 헤더로) | 로그인 | — (2026-11-25 새, 32) |
 | GET | `/api/files/{saveName}` (파일 자체. 위키 첨부는 그 위키 조회 권한, 저장 전 임시 파일은 올린 사람만·남은 404. png·jpg·jpeg·gif·bmp만 바로 보이고 나머지는 `application/octet-stream` 내려받기. 모두 `nosniff`·`Content-Security-Policy: sandbox`) | 위키 공간 조회 | — (2026-11-25 새, 32) |
 | GET | `/api/wikis/{wikiIdx}/files` → `[{fileIdx, name, saveName, type, size, image, url}]` | 위키 공간 조회 | — (2026-11-25 새, 32) |
@@ -131,7 +131,6 @@
 | PUT | `/api/space-joins/{joinIdx}` `{spaceIdx, status}` (36: 대기 중인 신청의 취소, 대기 중인 초대의 수락·거절만. 공간은 기록 값을 쓰고 요청의 `spaceIdx`는 보지 않음. 수락하면 회원 조회 권한 행) | 로그인(본인 건) | `UserActionService.cancelJoinToSpaceDWR` |
 | POST | `/api/wikis/{wikiIdx}/agree` | 로그인 | `WikiFunctionService.updateAgreeUserInsert` |
 | POST | `/api/wikis/{wikiIdx}/report` | 로그인 | `WikiFunctionService.addWikiQuota` |
-| PUT | `/api/wikis/{wikiIdx}/protect` | 등급 3·8·9 | `WikiFunctionService.updateWikiProdectStatus` |
 | DELETE | `/api/wikis/{wikiIdx}?revision=` → `{flag, msg}`(행은 남기고 삭제 플래그 V7, 하위 글은 그대로. 이미 지운 문서 404) | 공간 수정 + (등급 3·8·9 또는 처음 쓴 사람, 2026-11-26 R-051 43) | `AdminWikiService.entityDeleteWiki`(`WikiDeleteService`가 권한 확인) |
 
 ### 관리자 (모두 등급 9, `/api/admin/**`)

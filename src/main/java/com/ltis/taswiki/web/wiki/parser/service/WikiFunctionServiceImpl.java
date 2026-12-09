@@ -197,27 +197,4 @@ public class WikiFunctionServiceImpl implements WikiFunctionService {
 		return result;
 	}
 
-	@SuppressWarnings("unchecked")
-	@Override
-	public String updateWikiProdectStatus(Integer WikiId) throws Exception {
-		// TODO Auto-generated method stub
-		String result = "";
-		WeWiki domain = new WeWiki();
-		domain.setWe_wiki_idx(WikiId);
-		
-		try{
-			domain = (WeWiki) entityService.getRowEntity(domain);
-			domain.setWe_wiki_protect("2");
-			
-			entityService.updateEntity(domain);
-			result = "잠금상태로 변경했습니다..";
-			
-		} catch (Throwable e) {
-			// TODO Auto-generated catch block
-			e.getCause();
-			result = "관리자에게 문의하세요.";
-		}
-		return result;
-	}
-
 }

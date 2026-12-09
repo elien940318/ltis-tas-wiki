@@ -23,9 +23,6 @@ import com.ltis.taswiki.web.wiki.parser.service.WikiFunctionService;
 @Controller
 public class WikiApiController {
 
-	/** 위키 잠금 등급 (wiki/show.jsp와 같음). 삭제는 WikiDeleteService(처음 쓴 사람도, R-051) */
-	private static final Integer[] WIKI_MANAGER_GRADES = { 3, 8, 9 };
-
 	@Resource(name = "wikiFunctionServiceImpl")
 	private WikiFunctionService wikiFunctionService;
 
@@ -54,17 +51,6 @@ public class WikiApiController {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
 		return ApiResponses.message(wikiFunctionService.addWikiQuota(wikiIdx));
-	}
-
-	/** 위키 잠금 (등급 3·8·9) */
-	@RequestMapping(value = "/api/wikis/{wikiIdx}/protect", method = RequestMethod.PUT)
-	@ResponseBody
-	public Map<String, Object> protect(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx)
-			throws Throwable {
-		ApiResponses.requireGrade(loginUser, WIKI_MANAGER_GRADES);
-		// R-043: 등급만으로는 다른 공간의 위키도 잠글 수 있었다. 그 위키의 공간 수정 권한도 필요
-		spacePermissionService.requireEditWiki(loginUser, wikiIdx);
-		return ApiResponses.message(wikiFunctionService.updateWikiProdectStatus(wikiIdx));
 	}
 
 	/**

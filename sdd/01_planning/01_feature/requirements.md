@@ -117,6 +117,7 @@
 | R-074 | 최근 개선(R-062~R-071) 시험용 위키 묶음: 시험 데이터 도구 `MODE=recent`(공간 4개·문서 58개, 코드 강조·다크 모드·표 붙여 넣기·접기·이미지·태그·임시 저장·위키 이동·그룹 공간, tester1 등급 3과 시험 그룹) | 개발환경 | 사용자 | 2026-12-09 | (이 커밋) | `*/10_test/73-recent-test-data.md` |
 | R-075 | 권한이 다른 시험 계정 10개: 시험 데이터 도구 `MODE=accounts`(등급 1·3·8, 개발팀·운영팀 그룹과 그룹 관리자, 공간 5개의 공개 범위·보기와 수정 분리, 비밀번호 초기화·승인 대기 계정) | 개발환경 | 사용자 | 2026-12-09 | (이 커밋) | `*/10_test/74-test-accounts.md` |
 | R-076 | 로그인 화면 안내 문구 아래에 개발용 시험 계정·비밀번호 목록(누르면 로그인 칸에 채움). 개발 compose만 목록 파일(`docker/app/dev-login-accounts.json`)을 지정하고 통계 API가 함께 내려 줌, 운영 `prod` 프로필은 강제로 끔 | 화면 | 사용자 | 2026-12-09 | (이 커밋) | `*/02_screen/75-dev-login-accounts.md` |
+| R-077 | 위키 잠금 기능 삭제: 위키 보기의 "잠금" 버튼·"잠김" 표시, 잠금 API `PUT /api/wikis/{n}/protect`, 잠긴 문서의 수정 제한(등급 3 이상), 관리자 위키 상태의 "보호"(코드 2). 기존 잠긴 문서는 기본(0)으로 되돌림(Flyway V10) | 화면 | 사용자 | 2026-12-09 | (이 커밋) | `*/01_feature/76-remove-wiki-lock.md` |
 | R-032 | 클래스 이름(`Gliderwiki*` → `Metanet*`, 53)·DB 이름 변경. DB 이름 `glider`와 옛 형식 값(`GLIDER`, `WE_GLIDER_BACKUP`)은 바꾸지 않기로 결정(2026-12-07 사용자: 기존 운영 DB 환경을 최소한으로 고침) | 품질 | 파생(R-012) | 2026-12-07 | `d789d8d`(53) | `*/03_architecture/53-metanet-naming.md` |
 
 ## 3. 보류·폐기·대체
@@ -422,3 +423,5 @@
 | 2026-12-09 | R-075 | 완료(74): `99_toolchain/testdata/accounts.js`(새)·`make.js` `MODE=accounts`·README. 개발 DB에 회원 10(6~15)·그룹 2·공간 5·위키 8, 실패 0. 계정 9개 × 공간 5개 권한을 API로 대조해 안내 표와 같음, 거절 403 3건, 초기화·승인 대기 로그인 동작 확인 | `74-test-accounts` |
 | 2026-12-09 | R-076 | 등록(사용자, 75): "메인화면에서 … 텍스트 아래에 기존 존재하던 계정과 신규로 생성한 계정정보 및 패스워드정보를 올려줘. 어차피 테스트용 계정이여서 상관없으니". 운영 이미지·화면 번들에 비밀번호가 들어가지 않게 개발 설정에서만 보이게 하는 것은 관례 기본값 | 사용자 |
 | 2026-12-09 | R-076 | 완료(75): `DevLoginAccounts`(새, 설정 `taswiki.dev-login-accounts`)·`AccountService.homeStats`의 `devAccounts`·로그인 화면 `DevAccountsPanel`·개발 compose `TASWIKI_DEV_LOGIN_ACCOUNTS`·`prod` 프로필 빈 값. 계정 13개(t09는 임시 비밀번호라 비움, 직접 가입 계정은 뺌). B4 자바 173·화면 159 실패 0 | `75-dev-login-accounts` |
+| 2026-12-09 | R-077 | 등록(사용자, 76): "잠금 기능은 싹 지워버리자. 필요없는 기능같고 있어봤자 사용자 혼동만 온다". 기존 잠긴 문서를 풀고 관리자 상태의 "보호"도 빼는 것은 관례 기본값(남기면 효과 없는 상태가 남아 같은 혼동) | 사용자 |
+| 2026-12-09 | R-077 | 완료(76): 잠금 API·`WikiFunctionService.updateWikiProdectStatus`·`MarkdownWikiService.isProtected`·`canEditProtected`·수정·되돌리기의 잠금 403, 보기 응답 `locked`·`canManage`, 화면 잠금 버튼·잠김 표시·편집 화면 안내, 관리자 상태 "보호"(코드 2) 삭제. Flyway V14로 잠겨 있던 위키 3건(23·775·778)을 기본으로. 행 잠금 `MarkdownWiki.lockWiki`(FOR UPDATE)는 남김. B4 자바 172·화면 159 실패 0, 권한 도구 `write.sh` 2행 갱신 | `76-remove-wiki-lock` |

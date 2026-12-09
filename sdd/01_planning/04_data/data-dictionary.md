@@ -1,6 +1,6 @@
 # 데이터 사전 (테이블·컬럼의 뜻과 주의점)
 
-최종 갱신: 2026-12-09 (R-073, `02_plan/03_architecture/72-maintenance-docs.md`)
+최종 갱신: 2026-12-09 (R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
 
 - DB는 MySQL 5.7, 이름 `glider`(원본 그대로 두기로 함, R-032), 문자셋 utf8이다. 스키마는 Flyway가 관리한다(`schema-management.md`, `src/main/resources/db/migration`). 외래 키는 없다.
 - 이 문서는 "이름만 봐서는 모르는 것"을 적는다. 컬럼 전체는 V1(`V1__baseline.sql`)과 뒤 마이그레이션, 또는 DB의 컬럼 주석(`information_schema.columns`)을 본다.
@@ -58,7 +58,7 @@
   - 트리는 사용 중인 행만으로 묶는다. 각 문서는 앞에 나온 문서 중 자기보다 얕은 가장 가까운 문서 아래에 붙는다(`WikiTree`).
 - `WE_WIKI_FORMAT`(V3): `GLIDER`(옛 위키 태그)·`MARKDOWN`. 옛 형식은 원문으로만 보이고, 저장하면 마크다운이 된다.
 - `WE_WIKI_TEXT`는 원문이다. 서버가 고치지 않고 저장한다. `WE_WIKI_MARKUP`은 옛 HTML이라 새 화면은 쓰지 않는다.
-- `WE_WIKI_PROTECT`(보호 상태): `0` 기본, `2` 잠금(등급 3 이상만 수정), `9` 관리자 삭제. 그 밖의 값(1·3·4·6·7·8)은 원본 정의만 있다.
+- `WE_WIKI_PROTECT`(보호 상태): `0` 기본, `9` 관리자 삭제. `2`(잠금)는 R-077에서 기능과 함께 지웠다(V14가 사용 중인 위키의 `2`를 `0`으로, 관리자 상태 목록에서도 뺌). 그 밖의 값(1·3·4·6·7·8)은 원본 정의만 있다.
 - **삭제**는 `WE_USE_YN='N'` + 보호 `9` + `WE_DEL_USER`·`WE_DEL_DATE`(V7)이다. V8에서 `WE_DEL_YN`은 지웠다.
 - `WE_WIKI_REVISION`은 지금 리비전 번호다. 수정 API는 화면이 가진 리비전과 다르면 409로 막는다.
 - `WE_WIKI_QUOTA`는 신고 수, `WE_WIKI_AGREE`는 공감 수, `WE_WIKI_VIEW_CNT`는 조회수다.

@@ -24,9 +24,7 @@ export interface Wiki {
   updatedAt: string | null;
   viewCount: number;
   agreeCount: number;
-  locked: boolean;
   canEdit: boolean;
-  canManage: boolean;
   /** 삭제 버튼: 공간 수정 권한 + (등급 3·8·9 또는 처음 쓴 사람), R-051 */
   canDelete: boolean;
   /** 하위 글 수(삭제·이동 창 안내) */
@@ -234,11 +232,6 @@ export function reportWiki(wikiIdx: number) {
 
 export function addFriend(targetUserIdx: number) {
   return api.post<{ message: string }>('/api/friends', { targetUserIdx });
-}
-
-/** 잠금(보호 상태 2). 푸는 API는 없다 */
-export function lockWiki(wikiIdx: number) {
-  return api.put<{ message: string }>(`/api/wikis/${wikiIdx}/protect`);
 }
 
 export function deleteWiki(wikiIdx: number, revision: number) {

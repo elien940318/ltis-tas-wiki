@@ -26,7 +26,7 @@ import com.ltis.taswiki.web.wiki.parser.service.WikiService;
 
 /**
  * React 위키 보기 화면의 동작 (31): 조회수, 즐겨찾기, 댓글.
- * 회원은 로그인 세션, 공간은 서버가 위키 번호로 찾는다(R-043). 공감·신고·잠금·삭제는 WikiApiController.
+ * 회원은 로그인 세션, 공간은 서버가 위키 번호로 찾는다(R-043). 공감·신고·삭제는 WikiApiController.
  */
 @Controller
 public class WikiPageApiController {

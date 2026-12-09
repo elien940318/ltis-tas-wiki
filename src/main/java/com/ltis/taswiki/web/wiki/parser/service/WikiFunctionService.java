@@ -13,7 +13,7 @@ import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WeWikiAgree;
 
 /**
- * [옛 구조] 위키 공감·신고·잠금 서비스 인터페이스. 위키 기능 API가 쓴다.
+ * [옛 구조] 위키 공감·신고 서비스 인터페이스. 위키 기능 API가 쓴다.
  *
  * @author ganji
  *
@@ -43,14 +43,6 @@ public interface WikiFunctionService {
 	 * @throws Exception
 	 */
 	String addWikiQuota(Integer WikiId) throws Exception;
-	
-	/**
-	 * 현재 위치한 위키를 잠금상태로 한다.
-	 * @param WikiId 위키번호
-	 * @return
-	 * @throws Exception
-	 */
-	String updateWikiProdectStatus(Integer WikiId) throws Exception;
 
 
 }

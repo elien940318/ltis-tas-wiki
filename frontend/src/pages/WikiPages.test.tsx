@@ -85,9 +85,7 @@ function wiki(over: Partial<Wiki> = {}): Wiki {
     updatedAt: '2026-11-25 10:00:00',
     viewCount: 4,
     agreeCount: 1,
-    locked: false,
     canEdit: true,
-    canManage: false,
     canDelete: false,
     childCount: 0,
     canMove: false,
@@ -205,7 +203,7 @@ describe('위키 화면', () => {
     renderAt('/wikis/7');
     await screen.findByRole('heading', { name: '<b>설계</b> 문서' });
     expect(screen.queryByRole('button', { name: '삭제' })).toBeNull(); // canDelete false
-    expect(screen.queryByRole('button', { name: '잠금' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '잠금' })).toBeNull(); // 잠금 기능은 R-077에서 지웠다
     cleanup();
     current = wiki({ canDelete: true, childCount: 2 });
     renderAt('/wikis/7');

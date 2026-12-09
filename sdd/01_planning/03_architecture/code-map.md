@@ -1,6 +1,6 @@
 # 기능 지도 (어느 기능을 고치려면 어느 파일을 보는가)
 
-최종 갱신: 2026-12-09 (R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-072 `02_plan/03_architecture/71-code-map.md`)
+최종 갱신: 2026-12-09 (R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`. R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-072 `02_plan/03_architecture/71-code-map.md`)
 
 - 기능마다 화면부터 DB까지 거쳐 가는 파일을 적는다. 클래스 하나하나의 설명과 상태(`옛 구조`·`지울 후보`)는 자동 생성 목록 `code-index.md`를 본다.
 - 표기
@@ -44,12 +44,12 @@
 | 기능 | 화면 | API | 서비스 | DAO·매퍼 | 테이블 | 권한 |
 |---|---|---|---|---|---|---|
 | 위키 보기(렌더링·코드 강조·다이어그램·크게 보기) | `pages/WikiViewPage.tsx`, `markdown/MarkdownView.tsx`·`highlight.ts`·`mermaid.ts`·`DiagramZoom.tsx`, `api/wiki.ts` | `GET /api/wikis/{idx}`(`MarkdownWikiApiController`), `/views`(`WikiPageApiController`) | `MarkdownWikiService`, `MarkdownRenderer`·`MarkdownHtmlPolicy`(새니타이저) | `MarkdownWikiDao`·`MarkdownWiki.xml` | `WE_WIKI`, `WE_WIKI_TAG`, `WE_PROFILE` | 조회 |
-| 위키 작성·수정(편집기·미리보기·임시 저장·표 붙여 넣기) | `pages/WikiEditPage.tsx`, `markdown/MarkdownEditor.tsx`·`markdownCommands.ts`·`tablePaste.ts`·`wikiDraft.ts`·`previewFollow.ts` | `POST /api/spaces/{idx}/wikis`, `PUT /api/wikis/{idx}`, `POST /api/markdown/render`(`MarkdownWikiApiController`) | `MarkdownWikiService`, `WikiDraft`, `MarkdownRenderer` | `MarkdownWikiDao`·`MarkdownWiki.xml`, `WikiDao`·`WikiManage.xml`(리비전 백업·파생 데이터) | `WE_WIKI`, `WE_WIKI_BAK`, `WE_WIKI_TAG`, `WE_WIKI_FILE`, `WE_WIKI_LINK`·`NOTE`·`SUMMARY` | 수정(잠긴 문서는 3 이상) |
+| 위키 작성·수정(편집기·미리보기·임시 저장·표 붙여 넣기) | `pages/WikiEditPage.tsx`, `markdown/MarkdownEditor.tsx`·`markdownCommands.ts`·`tablePaste.ts`·`wikiDraft.ts`·`previewFollow.ts` | `POST /api/spaces/{idx}/wikis`, `PUT /api/wikis/{idx}`, `POST /api/markdown/render`(`MarkdownWikiApiController`) | `MarkdownWikiService`, `WikiDraft`, `MarkdownRenderer` | `MarkdownWikiDao`·`MarkdownWiki.xml`, `WikiDao`·`WikiManage.xml`(리비전 백업·파생 데이터) | `WE_WIKI`, `WE_WIKI_BAK`, `WE_WIKI_TAG`, `WE_WIKI_FILE`, `WE_WIKI_LINK`·`NOTE`·`SUMMARY` | 수정 |
 | 하위 글 | `pages/WikiViewPage.tsx`(하위 글 쓰기) → 작성 화면 | `POST /api/spaces/{idx}/wikis`(`parentIdx`) | `MarkdownWikiService` | `MarkdownWikiDao`(글타래 잠금·순서) | `WE_WIKI`(글타래 `WE_WIKI_PARENT_IDX`·순서·깊이) | 수정 |
 | 리비전 기록·비교·되돌리기 | `pages/WikiRevisionsPage.tsx`, `markdown/lineDiff.ts` | `/api/wikis/{idx}/revisions`·`/{rev}`·`/restore` | `MarkdownWikiService` | `MarkdownWiki.xml` | `WE_WIKI_BAK`, `WE_WIKI` | 보기 조회, 되돌리기 수정 |
 | 첨부(올리기·내려받기·지우기) | `pages/WikiEditPage.tsx`(끌어 놓기·붙여 넣기), `pages/WikiViewPage.tsx`(첨부 목록) | `/api/uploads`, `/api/files/{저장 이름}`, `/api/wikis/{idx}/files`(`WikiFileApiController`) | `MarkdownFileService`, `FileUploader` | `MarkdownWiki.xml` | `WE_FILE`(저장 전), `WE_WIKI_FILE` | 저장 전 올린 사람, 저장 뒤 조회, 지우기 수정 |
 | 댓글 | `components/CommentThread.tsx`, `api/comments.ts` | `/api/wikis/{idx}/comments/**`(`WikiPageApiController`) | `WikiCommentService` | `MarkdownWiki.xml` | `WE_WIKI_COMMENT` | 쓰기 조회, 고치기·지우기 작성자·개설자·9 |
-| 공감·신고·잠금 | `pages/WikiViewPage.tsx` | `/api/wikis/{idx}/agree`·`report`·`protect`(`WikiApiController`) | `WikiFunctionService` | `WikiFunctionDao`·`WikiManage.xml`, `CommonManage.xml`(포인트) | `WE_WIKI_AGREE`, `WE_WIKI`(보호 상태), `WE_PROFILE` | 공감·신고 조회, 잠금 수정 + 3·8·9 |
+| 공감·신고 | `pages/WikiViewPage.tsx` | `/api/wikis/{idx}/agree`·`report`(`WikiApiController`) | `WikiFunctionService` | `WikiFunctionDao`·`WikiManage.xml`, `CommonManage.xml`(포인트) | `WE_WIKI_AGREE`, `WE_WIKI`, `WE_PROFILE` | 조회 (잠금은 R-077에서 지움) |
 | 삭제 | `pages/WikiViewPage.tsx` | `DELETE /api/wikis/{idx}`(`WikiApiController`) | `WikiDeleteService`, `AdminWikiService` | `WikiDeleteDao`·`WikiDelete.xml`, `AdminManage.xml` | `WE_WIKI`(`WE_USE_YN='N'`, 보호 9, `WE_DEL_USER`·`WE_DEL_DATE`) | 수정 + (처음 쓴 사람 또는 3·8·9) |
 | 이동 | `components/WikiMoveDialog.tsx` | `/api/wikis/{idx}/move/**`(`WikiMoveApiController`) | `WikiMoveService` | `WikiMoveDao`·`WikiMove.xml` | `WE_WIKI`, `WE_FAVORITE`, `WE_ALARM_INFO` | 양쪽 공간 수정 + (처음 쓴 사람, 9, 관리하는 그룹 공간의 3·8) |
 | HTML 저장·인쇄(PDF) | `pages/WikiViewPage.tsx`, `markdown/exportHtml.ts` | (서버 없음. 그림만 `/api/files`) | — | — | — | 조회 |

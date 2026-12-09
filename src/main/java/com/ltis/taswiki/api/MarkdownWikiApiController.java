@@ -95,13 +95,8 @@ public class MarkdownWikiApiController {
 		data.put("viewCount", row.get("viewCount"));
 		data.put("agreeCount", row.get("agreeCount"));
 		boolean canEdit = spacePermissionService.canEdit(loginUser, space);
-		boolean locked = MarkdownWikiService.isProtected(row.get("protect"));
-		data.put("locked", locked);
-		// 잠긴 문서는 등급 3 이상만 수정(31, 서버도 PUT에서 검사)
-		data.put("canEdit", canEdit && (!locked || MarkdownWikiService.canEditProtected(loginUser)));
-		// 잠금 버튼: 등급 3·8·9 + 공간 수정 권한(WikiApiController와 같은 기준)
-		Integer grade = loginUser.getWeGrade();
-		data.put("canManage", canEdit && grade != null && (grade == 3 || grade == 8 || grade == 9));
+		// 위키 잠금은 R-077에서 지웠다. 수정은 공간 수정 권한만 본다
+		data.put("canEdit", canEdit);
 		// 삭제 버튼: 공간 수정 권한 + (등급 3·8·9 또는 처음 쓴 사람), 하위 글 수는 확인 창 안내용(R-051 43)
 		data.put("canDelete", WikiDeleteService.canDelete(loginUser, row.get("authorIdx"), canEdit));
 		data.put("childCount", wikiDeleteService.childCount(wikiIdx));
@@ -201,7 +196,7 @@ public class MarkdownWikiApiController {
 		return ApiResponses.ok(data);
 	}
 
-	/** 리비전 되돌리기(수정 권한·잠금 검사). 그 리비전의 제목·원문으로 새 리비전. baseRevision이 지금과 다르면 409 */
+	/** 리비전 되돌리기(수정 권한 검사). 그 리비전의 제목·원문으로 새 리비전. baseRevision이 지금과 다르면 409 */
 	@RequestMapping(value = "/api/wikis/{wikiIdx}/revisions/{revision}/restore", method = RequestMethod.POST)
 	@ResponseBody
 	public Map<String, Object> restore(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx,

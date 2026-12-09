@@ -708,11 +708,11 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 ### web.wiki.parser.service
 
-[옛 구조] 위키 공감·신고·잠금·즐겨찾기 서비스.
+[옛 구조] 위키 공감·신고·즐겨찾기 서비스.
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `WikiFunctionService` | 인터페이스 | 위키 공감·신고·잠금 서비스 인터페이스. | 옛 구조 |
+| `WikiFunctionService` | 인터페이스 | 위키 공감·신고 서비스 인터페이스. | 옛 구조 |
 | `WikiFunctionServiceImpl` | 서비스 | WikiFunctionService 구현. | 옛 구조 |
 | `WikiService` | 인터페이스 | 위키 즐겨찾기 추가 서비스 인터페이스. | 옛 구조 |
 | `WikiServiceImpl` | 서비스 | WikiService 구현. | 옛 구조 |

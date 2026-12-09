@@ -5,7 +5,7 @@
 | 요구사항 | R-022 (`01_planning/01_feature/requirements.md`) |
 | 로드맵 | 3단계. 다음은 R-036(기본 거부, 2026-11-23 3단계로 앞당김) |
 | 상태 | 완료 (2026-11-23, 1~3차. 4차 R-036은 별도 계획) |
-| 이후 변경 | `16-default-deny`(보안 기본 거부), `22-csrf`(`/api/**` CSRF 토큰), `23-space-permission`(공간 권한 검사), `40-my-info-screens`(`/api/users`·`/api/groups` 삭제: 옛 인맥 화면만 썼다), `41-login-join-screens`(`/api/account/find-id` 응답을 `{maskedId}`로, 맞지 않으면 같은 404), `42-admin-content-screens`(관리자 공간·위키·키워드 API를 전용 VO로 다시 만듦, 옛 상세 API 삭제), `43-author-wiki-delete`(위키 삭제 API: 처음 쓴 사람도, 삭제 플래그), `45-admin-member-screens`(관리자 회원·그룹 API를 전용 VO로 다시 만듦), `46-admin-system-screens`(관리자 메뉴 API를 전용 VO로 다시 만듦) |
+| 이후 변경 | `16-default-deny`(보안 기본 거부), `22-csrf`(`/api/**` CSRF 토큰), `23-space-permission`(공간 권한 검사), `40-my-info-screens`(`/api/users`·`/api/groups` 삭제: 옛 인맥 화면만 썼다), `41-login-join-screens`(`/api/account/find-id` 응답을 `{maskedId}`로, 맞지 않으면 같은 404), `42-admin-content-screens`(관리자 공간·위키·키워드 API를 전용 VO로 다시 만듦, 옛 상세 API 삭제), `43-author-wiki-delete`(위키 삭제 API: 처음 쓴 사람도, 삭제 플래그), `45-admin-member-screens`(관리자 회원·그룹 API를 전용 VO로 다시 만듦), `46-admin-system-screens`(관리자 메뉴 API를 전용 VO로 다시 만듦), `76-remove-wiki-lock`(잠금 API `PUT /api/wikis/{idx}/protect` 삭제, R-077) |
 | 작성일 | 2026-11-23 |
 | 구현 기록 | `03_build/05_api/15-remove-dwr.md` |
 | 검증 기록 | `04_verify/05_api/15-remove-dwr.md` |

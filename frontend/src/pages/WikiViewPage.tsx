@@ -28,7 +28,6 @@ import {
   favoriteWiki,
   recordView,
   reportWiki,
-  lockWiki,
   useCommentMutations,
   useComments,
   useWiki,
@@ -133,11 +132,6 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
           <Anchor component={Link} to={`/spaces/${wiki.spaceIdx}`} size="sm">
             {wiki.spaceName ?? `공간 ${wiki.spaceIdx}`}
           </Anchor>
-          {wiki.locked && (
-            <Badge color="gray" variant="light">
-              잠김
-            </Badge>
-          )}
         </Group>
         <Title order={1}>{wiki.title}</Title>
         <Text size="sm" c="dimmed">
@@ -201,12 +195,6 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
               전체 화면
             </Button>
           </>
-        )}
-        {wiki.canManage && !wiki.locked && (
-          // 잠금 API는 잠그기만 한다(푸는 기능은 옛 화면에도 없음)
-          <Button size="xs" variant="default" onClick={() => void act(async () => (await lockWiki(wiki.wikiIdx)).message, true)}>
-            잠금
-          </Button>
         )}
         {/* 65(R-066): 처음 쓴 사람·등급 9 + 공간 수정 권한. 옮길 공간 권한은 서버가 검사 */}
         {wiki.canMove && (

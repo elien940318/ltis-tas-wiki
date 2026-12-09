@@ -140,9 +140,11 @@ describe('관리자 화면', () => {
     await user.selectOptions(screen.getByLabelText('상태'), '3');
     await user.click(screen.getByRole('button', { name: '찾기' }));
     await waitFor(() => expect(calls((u) => u === '/api/admin/wikis?protect=3').length).toBe(1));
-    await user.selectOptions(screen.getByLabelText('위키넷 상태'), '2');
+    // 보호(잠금, 코드 2)는 R-077에서 뺐다
+    expect(within(screen.getByLabelText('위키넷 상태')).queryByRole('option', { name: '보호' })).toBeNull();
+    await user.selectOptions(screen.getByLabelText('위키넷 상태'), '7');
     await waitFor(() => expect(calls((u, m) => u === '/api/admin/wikis/4/status' && m === 'PUT').length).toBe(1));
-    expect(JSON.parse(calls((u, m) => u === '/api/admin/wikis/4/status' && m === 'PUT')[0][1].body as string)).toEqual({ status: '2' });
+    expect(JSON.parse(calls((u, m) => u === '/api/admin/wikis/4/status' && m === 'PUT')[0][1].body as string)).toEqual({ status: '7' });
     const del = screen.getByRole('button', { name: '선택 위키 삭제' }) as HTMLButtonElement;
     expect(del.disabled).toBe(true);
     await user.click(screen.getByLabelText('위키넷 고르기'));

@@ -1,16 +1,13 @@
 package com.ltis.taswiki.web.wiki.markdown;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
 import com.ltis.taswiki.api.ApiException;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
 
-/** 위키 댓글 값 검사와 잠금 문서 판정 (31) */
+/** 위키 댓글 값 검사 (31). 잠금 문서 판정은 R-077에서 기능과 함께 지웠다 */
 public class WikiCommentServiceTest {
 
 	@Test
@@ -32,23 +29,5 @@ public class WikiCommentServiceTest {
 				assertEquals(400, e.getStatus());
 			}
 		}
-	}
-
-	@Test
-	public void 잠금은_보호_상태_2_수정은_등급_3_이상() {
-		assertTrue(MarkdownWikiService.isProtected("2"));
-		assertFalse(MarkdownWikiService.isProtected("0"));
-		assertFalse(MarkdownWikiService.isProtected("1"));
-		assertFalse(MarkdownWikiService.isProtected(null));
-		assertFalse(MarkdownWikiService.canEditProtected(member(1)));
-		assertTrue(MarkdownWikiService.canEditProtected(member(3)));
-		assertTrue(MarkdownWikiService.canEditProtected(member(9)));
-		assertFalse(MarkdownWikiService.canEditProtected(member(null)));
-	}
-
-	private static MemberSessionVo member(Integer grade) {
-		MemberSessionVo m = new MemberSessionVo();
-		m.setWeGrade(grade);
-		return m;
 	}
 }

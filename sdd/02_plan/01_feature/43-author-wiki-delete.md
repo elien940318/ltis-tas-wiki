@@ -6,7 +6,7 @@
 | 상태 | 완료 (2026-11-26) |
 | 선행 작업 | `42-admin-content-screens`(관리자 위키 삭제·목록), `31-markdown-wiki-screens`(보기 화면의 삭제 버튼), `32-markdown-wiki-extras`(하위 글), `35-space-view-screens`(위키 트리) |
 | 작성일 | 2026-11-26 |
-| 이후 변경 | `44-wiki-delete-columns`(삭제 플래그 `WE_DEL_YN`을 V8로 지우고 원래의 사용 여부 + 보호 코드 9로, 지운 회원·시각은 그대로) |
+| 이후 변경 | `44-wiki-delete-columns`(삭제 플래그 `WE_DEL_YN`을 V8로 지우고 원래의 사용 여부 + 보호 코드 9로, 지운 회원·시각은 그대로), `76-remove-wiki-lock`(잠금 버튼용 `canManage` 삭제, R-077) |
 | 구현 기록 | `03_build/01_feature/43-author-wiki-delete.md` |
 | 검증 기록 | `04_verify/01_feature/43-author-wiki-delete.md` |
 

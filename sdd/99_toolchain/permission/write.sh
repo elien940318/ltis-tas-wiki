@@ -44,7 +44,7 @@ t viewer   403 "마크다운 수정 API" -X PUT -H "$JH" -d '{"title":"hacked","
 t stranger 403 "마크다운 수정 API" -X PUT -H "$JH" -d '{"title":"hacked","markdown":"hacked","baseRevision":1}' $B/api/wikis/$MW
 t editor   200 "마크다운 수정 API" -X PUT -H "$JH" -d '{"title":"r016md2","markdown":"edited","baseRevision":1}' $B/api/wikis/$MW
 t editor   409 "마크다운 수정 API(옛 리비전)" -X PUT -H "$JH" -d '{"title":"r016md3","markdown":"late","baseRevision":1}' $B/api/wikis/$MW
-echo "== 위키 보기 화면 API (2026-11-25 31: 댓글·즐겨찾기·조회수·잠금)"
+echo "== 위키 보기 화면 API (2026-11-25 31: 댓글·즐겨찾기·조회수. 잠금은 R-077에서 지움)"
 t editor   200 "댓글 쓰기 API" -H "$JH" -d '{"text":"r016editorcomment"}' $B/api/wikis/$MW/comments
 MC=$(q "select max(we_wiki_comment_idx) from we_wiki_comment where we_wiki_idx=${MW:-0}")
 t stranger 403 "댓글 목록 API" $B/api/wikis/$MW/comments
@@ -84,8 +84,8 @@ t editor   200 "템플릿 저장 API" -H "$JH" -d '{"name":"r032tpl","markdown":
 MT=$(sed -n 's/.*"templateIdx":\([0-9]*\).*/\1/p' $J/body)
 t viewer   403 "남의 템플릿 지우기 API" -X DELETE $B/api/markdown/templates/$MT
 t editor   200 "자기 템플릿 지우기 API" -X DELETE $B/api/markdown/templates/$MT
-t admin    200 "잠금 API(등급 9)" -X PUT $B/api/wikis/$MW/protect
-t editor   403 "잠긴 문서 수정 API(등급 1)" -X PUT -H "$JH" -d '{"title":"locked","markdown":"locked","baseRevision":2}' $B/api/wikis/$MW
+t admin    404 "잠금 API 없음(R-077)" -X PUT $B/api/wikis/$MW/protect
+t editor   409 "등급 1 수정 API는 잠금 검사 없이 리비전 검사로(R-077, 옛 리비전)" -X PUT -H "$JH" -d '{"title":"locked","markdown":"locked","baseRevision":2}' $B/api/wikis/$MW
 echo "== 35 공간 보기 API (즐겨찾기·가입 신청)"
 t stranger 403 "공간 즐겨찾기 API" -X POST $B/api/spaces/2/favorite
 t viewer   200 "공간 즐겨찾기 API" -X POST $B/api/spaces/2/favorite
