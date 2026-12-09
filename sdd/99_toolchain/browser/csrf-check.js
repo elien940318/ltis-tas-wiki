@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64 | wikimove   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64 | wikimove | groupaccess   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -1870,6 +1870,81 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     });
     // 403은 일부러 낸 것이라 오류에서 뺀다
     for (let i = errors.length - 1; i >= 0; i--) if (/status of (403|400)/.test(errors[i])) errors.splice(i, 1);
+  }
+
+  if (phase === 'groupaccess') {
+    // 67 (2026-12-09 R-068): 그룹에서 뺀 회원·지운 그룹의 회원은 그룹 공간 권한을 잃는다(DB 백업 뒤 실행)
+    track(page, 'user');
+    const call = (pg, p, method, body) => pg.evaluate(async ([p, method, body]) => {
+      const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+      const r = await fetch(p, { method, headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+      const text = await r.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch (e) { /* 본문이 JSON이 아님 */ }
+      return { status: r.status, json, text: text.slice(0, 120) };
+    }, [p, method, body]);
+    const must = (r, what) => { if (r.status !== 200) throw new Error(`${what} ${r.status} ${r.text}`); return r.json.data; };
+    const ctx2 = await browser.newContext();
+    const admin = await ctx2.newPage();
+    admin.setDefaultTimeout(15000);
+    track(admin, 'admin');
+    const tag = String(Date.now() % 100000);
+    let G, S, W, title, userIdx;
+    // 회원이 지금 그 공간·위키를 쓸 수 있는지 한 줄로
+    const probe = async () => {
+      const wiki = await call(page, `/api/wikis/${W}`, 'GET');
+      const inList = (must(await call(page, '/api/spaces?scope=all', 'GET'), '공간 목록')).some(s => s.spaceIdx === S);
+      const inJoined = (must(await call(page, '/api/spaces?scope=joined', 'GET'), '들어간 공간')).some(s => s.spaceIdx === S);
+      const inSearch = must(await call(page, '/api/search/wikis?q=' + encodeURIComponent(title), 'GET'), '검색').items.some(i => i.wikiIdx === W);
+      const write = await call(page, `/api/spaces/${S}/wikis`, 'POST', { title: 'r068 회원 글 ' + Date.now() % 100000, markdown: 'm', tags: [] });
+      return { view: wiki.status, canEdit: wiki.status === 200 ? wiki.json.data.canEdit : null, inList, inJoined, inSearch, write: write.status };
+    };
+    const show = p => `보기 ${p.view}, canEdit ${p.canEdit}, 공간 목록 ${p.inList}, 들어간 공간 ${p.inJoined}, 검색 ${p.inSearch}, 글쓰기 ${p.write}`;
+    await step('준비: 관리자가 그룹(회원 포함)·그룹 공개 공간(조회·수정 그룹)·위키를 만든다 (API)', async () => {
+      await login(page, 'user@taswiki.local');
+      await login(admin, 'admin@taswiki.local');
+      userIdx = must(await call(page, '/api/me', 'GET'), '회원 정보').userIdx;
+      const adminIdx = must(await call(admin, '/api/me', 'GET'), '관리자 정보').userIdx;
+      G = must(await call(admin, '/api/admin/groups', 'POST', { name: 'r068 팀 ' + tag, type: '1', info: '', ownerIdx: adminIdx }), '그룹').groupIdx;
+      must(await call(admin, `/api/admin/groups/${G}/users`, 'POST', { userIdxs: [userIdx] }), '그룹 회원 넣기');
+      S = must(await call(admin, '/api/spaces', 'POST', {
+        name: 'r068 팀 공간 ' + tag, description: '', exposed: true,
+        viewPrivacy: 'GROUP', editPrivacy: 'GROUP', viewGroups: [G], viewUsers: [], editGroups: [G], editUsers: [],
+      }), '공간').spaceIdx;
+      title = 'r068 그룹 문서 ' + tag;
+      W = must(await call(admin, `/api/spaces/${S}/wikis`, 'POST', { title, markdown: 'w', tags: [] }), '위키').wikiIdx;
+      console.log(`     그룹 ${G}, 공간 ${S}, 위키 ${W}, 회원 ${userIdx}`);
+    });
+    await step('그룹 회원: 공간 목록·검색에 나오고 보기·쓰기 가능', async () => {
+      const p = await probe();
+      console.log('     ' + show(p));
+      if (p.view !== 200 || !p.canEdit || !p.inList || !p.inJoined || !p.inSearch || p.write !== 200) throw new Error('그룹 회원 권한이 없음');
+    });
+    await step('그룹에서 뺀 회원: 보기·쓰기 403, 공간 목록·검색에서 빠짐', async () => {
+      must(await call(admin, `/api/admin/groups/${G}/users?userIdxs=${userIdx}`, 'DELETE'), '그룹 회원 빼기');
+      const p = await probe();
+      console.log('     ' + show(p));
+      if (p.view !== 403 || p.inList || p.inJoined || p.inSearch || p.write !== 403) throw new Error('뺀 회원이 권한을 계속 받음');
+    });
+    await step('다시 넣은 회원: 권한이 돌아옴', async () => {
+      must(await call(admin, `/api/admin/groups/${G}/users`, 'POST', { userIdxs: [userIdx] }), '그룹 회원 다시 넣기');
+      const p = await probe();
+      console.log('     ' + show(p));
+      if (p.view !== 200 || !p.canEdit || !p.inList || !p.inSearch || p.write !== 200) throw new Error('다시 넣은 회원의 권한이 돌아오지 않음');
+    });
+    await step('지운 그룹: 회원 403, 공간 정보 구성원·설정의 고른 그룹에 지운 그룹이 없음', async () => {
+      must(await call(admin, `/api/admin/groups/${G}`, 'DELETE'), '그룹 삭제');
+      const p = await probe();
+      const info = must(await call(admin, `/api/spaces/${S}`, 'GET'), '공간 정보');
+      const settings = must(await call(admin, `/api/spaces/${S}/settings`, 'GET'), '공간 설정');
+      const members = [...info.viewMembers, ...info.editMembers].filter(m => m.type === 'GROUP').length;
+      const selected = settings.viewGroups.length + settings.editGroups.length;
+      console.log(`     ${show(p)} / 구성원의 그룹 ${members}, 설정의 고른 그룹 ${selected}`);
+      if (p.view !== 403 || p.inList || p.inSearch || p.write !== 403) throw new Error('지운 그룹의 회원이 권한을 계속 받음');
+      if (members || selected) throw new Error('지운 그룹이 화면에 남음');
+    });
+    // 403은 일부러 낸 것이라 오류에서 뺀다
+    for (let i = errors.length - 1; i >= 0; i--) if (/status of 403/.test(errors[i])) errors.splice(i, 1);
   }
 
   if (phase === 'markdown') {

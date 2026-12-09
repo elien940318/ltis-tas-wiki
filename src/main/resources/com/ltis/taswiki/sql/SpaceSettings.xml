@@ -87,11 +87,12 @@
 		 WHERE s.WE_SPACE_IDX = #{spaceIdx} AND s.WE_USE_YN = 'Y'
 	</select>
 
-	<!-- 설정 화면: 권한 행의 그룹·회원 (kind: view | edit). 공개 범위와 상관없이 행 그대로 -->
+	<!-- 설정 화면: 권한 행의 그룹·회원 (kind: view | edit). 공개 범위와 상관없이 행 그대로. 지운 그룹은 뺀다(67, 저장하면 행도 없어진다) -->
 	<select id="SpaceSettings.selectedGroups" parameterType="java.util.HashMap" resultType="java.util.HashMap">
 		SELECT DISTINCT g.WE_GROUP_IDX AS groupIdx, g.WE_GROUP_NAME AS name
 		  FROM WE_SPACE_GROUP sg JOIN WE_GROUP_INFO g ON g.WE_GROUP_IDX = sg.WE_GROUP_IDX
 		 WHERE sg.WE_SPACE_IDX = #{spaceIdx}
+		   AND g.WE_USE_YN = 'Y'
 		<choose>
 		<when test="kind == 'view'"> AND sg.WE_VIEW_PERMIT = '1'</when>
 		<otherwise> AND sg.WE_EDIT_PERMIT = '1'</otherwise>

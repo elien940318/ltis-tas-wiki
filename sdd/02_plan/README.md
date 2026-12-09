@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **67**
+- 다음 작업 번호: **68**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -31,7 +31,7 @@
 | 20 | 01_feature | 원격 패치·확장 기능, 업체 서버용 REST, REST 예제 제거 | R-042 | 완료 | — | [계획](01_feature/20-remove-remote-patch.md) · [구현](../03_build/01_feature/20-remove-remote-patch.md) · [검증](../04_verify/01_feature/20-remove-remote-patch.md) |
 | 21 | 03_architecture | Java 11 + Spring 5.3 / Security 5.7 (XML 설정 유지, Tomcat 9) | R-015 | 완료 | 22, 24, 37 | [계획](03_architecture/21-spring5-java11.md) · [구현](../03_build/03_architecture/21-spring5-java11.md) · [검증](../04_verify/03_architecture/21-spring5-java11.md) |
 | 22 | 09_security | CSRF 보호 | R-026 | 완료 | 24, 34, 45, 47, 48 | [계획](09_security/22-csrf.md) · [구현](../03_build/09_security/22-csrf.md) · [검증](../04_verify/09_security/22-csrf.md) |
-| 23 | 09_security | 공간 권한의 서버 검사 | R-043 | 완료 | 24, 27, 29, 34, 35, 36, 38, 39, 45, 47, 48 | [계획](09_security/23-space-permission.md) · [구현](../03_build/09_security/23-space-permission.md) · [검증](../04_verify/09_security/23-space-permission.md) |
+| 23 | 09_security | 공간 권한의 서버 검사 | R-043 | 완료 | 24, 27, 29, 34, 35, 36, 38, 39, 45, 47, 48, 67 | [계획](09_security/23-space-permission.md) · [구현](../03_build/09_security/23-space-permission.md) · [검증](../04_verify/09_security/23-space-permission.md) |
 | 24 | 03_architecture | Spring Boot 2.7.18 전환 (5단계) | R-015, R-030, R-039, R-020, R-044 | 완료 | 27, 29, 45, 48, 49, 51 | [계획](03_architecture/24-spring-boot.md) · [구현](../03_build/03_architecture/24-spring-boot.md) · [검증](../04_verify/03_architecture/24-spring-boot.md) |
 | 25 | 06_iac | 서브에이전트 도입 (조사·리뷰·검증 위임) | R-046 | 완료 | — | [계획](06_iac/25-subagents.md) · [구현](../03_build/06_iac/25-subagents.md) · [검증](../04_verify/06_iac/25-subagents.md) |
 | 26 | 03_architecture | sdd 문서 체계 정리 (문서 성격, 번호·섹션 규칙, 이후 변경, 작업 목록) | R-047 | 완료 | — | [계획](03_architecture/26-sdd-doc-rules.md) · [구현](../03_build/03_architecture/26-sdd-doc-rules.md) · [검증](../04_verify/03_architecture/26-sdd-doc-rules.md) |
@@ -53,7 +53,7 @@
 | 42 | 02_screen | 관리자 기반·콘텐츠 화면 React 전환 (9단계 9-4, 1/3) | R-019, R-043, R-049 | 완료 | 43, 45, 46, 56 | [계획](02_screen/42-admin-content-screens.md) · [구현](../03_build/02_screen/42-admin-content-screens.md) · [검증](../04_verify/02_screen/42-admin-content-screens.md) |
 | 43 | 01_feature | 일반 회원의 본인 위키 삭제와 삭제 플래그 | R-051, R-043 | 완료 | 44 | [계획](01_feature/43-author-wiki-delete.md) · [구현](../03_build/01_feature/43-author-wiki-delete.md) · [검증](../04_verify/01_feature/43-author-wiki-delete.md) |
 | 44 | 04_data | 위키 삭제 표시를 기존 사용 여부로 되돌리고 지운 회원·시각만 남김 | R-051 | 완료 | — | [계획](04_data/44-wiki-delete-columns.md) · [구현](../03_build/04_data/44-wiki-delete-columns.md) · [검증](../04_verify/04_data/44-wiki-delete-columns.md) |
-| 45 | 02_screen | 관리자 회원·그룹 화면 React 전환과 엑셀 일괄 등록 삭제 (9단계 9-4, 2/3) | R-019, R-022, R-043 | 완료 | 46, 56 | [계획](02_screen/45-admin-member-screens.md) · [구현](../03_build/02_screen/45-admin-member-screens.md) · [검증](../04_verify/02_screen/45-admin-member-screens.md) |
+| 45 | 02_screen | 관리자 회원·그룹 화면 React 전환과 엑셀 일괄 등록 삭제 (9단계 9-4, 2/3) | R-019, R-022, R-043 | 완료 | 46, 56, 67 | [계획](02_screen/45-admin-member-screens.md) · [구현](../03_build/02_screen/45-admin-member-screens.md) · [검증](../04_verify/02_screen/45-admin-member-screens.md) |
 | 46 | 02_screen | 관리자 시스템 화면(메뉴·접근 제어) React 전환과 메뉴 기반 React 헤더 (9단계 9-4, 3/3) | R-019, R-022, R-043 | 완료 | 50 | [계획](02_screen/46-admin-system-screens.md) · [구현](../03_build/02_screen/46-admin-system-screens.md) · [검증](../04_verify/02_screen/46-admin-system-screens.md) |
 | 47 | 02_screen | 옛 위키 화면·옛 태그 파서 제거와 옛 형식 문서의 React 처리 (9단계 9-5, 1/3) | R-019, R-016, R-017 | 완료 | 52 | [계획](02_screen/47-legacy-wiki-removal.md) · [구현](../03_build/02_screen/47-legacy-wiki-removal.md) · [검증](../04_verify/02_screen/47-legacy-wiki-removal.md) |
 | 48 | 02_screen | JSP·SiteMesh·jQuery·태그 라이브러리 제거와 오류 화면 교체 (9단계 9-5, 2/3) | R-019, R-044, R-025, R-036 | 완료 | — | [계획](02_screen/48-jsp-sitemesh-removal.md) · [구현](../03_build/02_screen/48-jsp-sitemesh-removal.md) · [검증](../04_verify/02_screen/48-jsp-sitemesh-removal.md) |
@@ -73,3 +73,4 @@
 | 64 | 02_screen | 페르소나 검토의 화면 개선(임시 저장·접기 버튼·태그 자동완성·이미지 크게 보기) | R-062, R-063, R-064, R-065 | 완료 | — | [계획](02_screen/64-persona-screen-fixes.md) · [구현](../03_build/02_screen/64-persona-screen-fixes.md) · [검증](../04_verify/02_screen/64-persona-screen-fixes.md) |
 | 65 | 01_feature | 위키 이동(부모 변경·공간 이동, 하위 글과 딸린 데이터 함께) | R-066 | 완료 | 66 | [계획](01_feature/65-wiki-move.md) · [구현](../03_build/01_feature/65-wiki-move.md) · [검증](../04_verify/01_feature/65-wiki-move.md) |
 | 66 | 01_feature | 위키 이동 권한: 등급 3·8 그룹 관리자는 관리하는 그룹 공간의 문서도 | R-067 | 완료 | — | [계획](01_feature/66-wiki-move-group-manager.md) · [구현](../03_build/01_feature/66-wiki-move-group-manager.md) · [검증](../04_verify/01_feature/66-wiki-move-group-manager.md) |
+| 67 | 09_security | 지운 그룹·뺀 그룹 회원이 공간 권한을 계속 받는 문제 | R-068 | 완료 | — | [계획](09_security/67-inactive-group-access.md) · [구현](../03_build/09_security/67-inactive-group-access.md) · [검증](../04_verify/09_security/67-inactive-group-access.md) |

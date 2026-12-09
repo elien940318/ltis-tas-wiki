@@ -22,8 +22,8 @@
 				OR EXISTS (SELECT 1 FROM we_profile vp WHERE vp.we_user_idx = #{viewerIdx} AND vp.we_grade = 9)
 				OR (vs.we_view_privacy IN ('USER','GROUP') AND EXISTS (SELECT 1 FROM we_space_user vu WHERE vu.we_space_idx = vs.we_space_idx AND vu.we_user_idx = #{viewerIdx} AND vu.we_view_permit = '1'))
 				OR (vs.we_edit_privacy IN ('USER','GROUP') AND EXISTS (SELECT 1 FROM we_space_user vu WHERE vu.we_space_idx = vs.we_space_idx AND vu.we_user_idx = #{viewerIdx} AND vu.we_edit_permit = '1'))
-				OR (vs.we_view_privacy = 'GROUP' AND EXISTS (SELECT 1 FROM we_space_group vg INNER JOIN we_group_user vgu ON vg.we_group_idx = vgu.we_group_idx WHERE vg.we_space_idx = vs.we_space_idx AND vgu.we_user_idx = #{viewerIdx} AND vg.we_view_permit = 1))
-				OR (vs.we_edit_privacy = 'GROUP' AND EXISTS (SELECT 1 FROM we_space_group vg INNER JOIN we_group_user vgu ON vg.we_group_idx = vgu.we_group_idx WHERE vg.we_space_idx = vs.we_space_idx AND vgu.we_user_idx = #{viewerIdx} AND vg.we_edit_permit = 1))
+				OR (vs.we_view_privacy = 'GROUP' AND EXISTS (SELECT 1 FROM we_space_group vg INNER JOIN we_group_user vgu ON vg.we_group_idx = vgu.we_group_idx INNER JOIN we_group_info vgi ON vgi.we_group_idx = vg.we_group_idx WHERE vg.we_space_idx = vs.we_space_idx AND vgu.we_user_idx = #{viewerIdx} AND vgu.we_use_yn = 'Y' AND vgi.we_use_yn = 'Y' AND vg.we_view_permit = 1))
+				OR (vs.we_edit_privacy = 'GROUP' AND EXISTS (SELECT 1 FROM we_space_group vg INNER JOIN we_group_user vgu ON vg.we_group_idx = vgu.we_group_idx INNER JOIN we_group_info vgi ON vgi.we_group_idx = vg.we_group_idx WHERE vg.we_space_idx = vs.we_space_idx AND vgu.we_user_idx = #{viewerIdx} AND vgu.we_use_yn = 'Y' AND vgi.we_use_yn = 'Y' AND vg.we_edit_permit = 1))
 			)
 		)
 	</sql>
@@ -89,15 +89,19 @@
 		</choose>
 	</select>
 
-	<!-- 내가 조회그룹에 있는지 검사함 -->
+	<!-- 내가 조회그룹에 있는지 검사함. 사용 중인 그룹의 사용 중인 그룹 회원만(67, R-068: 그룹 삭제·회원 빼기는 사용 안 함으로 바꾼다) -->
 	<select id="SpaceManage.checkGroupIntoMe" parameterType="java.util.HashMap" resultType="String">
 	SELECT a.we_group_idx
          , b.we_user_idx
 	FROM we_space_group a
 	INNER JOIN we_group_user b
 	ON a.we_group_idx=b.we_group_idx
+	INNER JOIN we_group_info g
+	ON g.we_group_idx=a.we_group_idx
 	WHERE a.we_space_idx=#{spaceIdx}
 	and b.we_user_idx =#{userIdx}
+	and b.we_use_yn = 'Y'
+	and g.we_use_yn = 'Y'
 	<choose>
 	<when test="tranType == 'view'">
 		AND a.we_view_permit = 1
