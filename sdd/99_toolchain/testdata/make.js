@@ -4,6 +4,7 @@
 // 같은 SEED면 같은 내용이다. 이미 [시험] 공간이 있으면 멈춘다(FORCE=1이면 그래도 더 만든다).
 // 다양한 경우(cases.js: 여러 Mermaid, 긴 문서, 특수문자, 첨부·이미지)도 공간에 나눠 넣는다(CASES=0이면 뺌).
 // MODE=cases면 기본 데이터는 만들지 않고, 이미 있는 [시험] 공간에 다양한 경우만 더한다.
+// MODE=recent면 최근 개선(R-062~R-071) 시험 공간 4개와 문서를 만든다(recent.js, R-074).
 const BASE = process.env.BASE || 'http://app:8080';
 const N = { spaces: +(process.env.SPACES || 20), wikis: +(process.env.WIKIS || 35), children: +(process.env.CHILDREN || 10),
   posts: +(process.env.POSTS || 15), comments: +(process.env.COMMENTS || 10) };
@@ -89,6 +90,11 @@ function body(space, title, n) {
   const count = { spaces: 0, wikis: 0, children: 0, posts: 0, comments: 0, cases: 0, uploads: 0, fail: 0 };
   const fail = (what, r) => { count.fail++; console.log(`!! ${what} ${r.status} ${(r.error && r.error.message) || r.text.slice(0, 80)}`); };
   const made = [];
+  if (process.env.MODE === 'recent') {
+    // 최근 개선(R-062~R-071) 시험 묶음만 만든다(recent.js, R-074). 기본 데이터·다양한 경우와 상관없다
+    await require('./recent.js')({ sessions, admin, count, fail });
+    report(count);
+  }
   if (process.env.MODE === 'cases') {
     // 이미 있는 [시험] 공간에 다양한 경우만 더한다. 이름의 번호로 공개 범위를 안다(17·18 관리자만 수정, 19·20 관리자만 보기)
     for (const s of (existing.data || []).filter((x) => String(x.name || '').startsWith('[시험]'))) {

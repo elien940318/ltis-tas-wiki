@@ -114,6 +114,7 @@
 | R-071 | 다크 모드: 헤더 "어둡게 보기"/"밝게 보기", 처음은 PC 설정·고른 값은 브라우저에 저장, 헤더·본문(코드 강조·diff 포함) 어두운 색, Mermaid 흰 바탕, 로그인·가입·인쇄·HTML 저장은 밝게 | 기능 | 사용자 | 2026-12-09 | (이 커밋) | `*/02_screen/70-dark-mode.md` |
 | R-072 | 코드 지도: 모든 클래스·패키지·매퍼·화면 파일에 한 줄 설명(코드 주석), 자동 목록 `code-index.md`와 `--check`, 상태 표시(옛 구조 101·지울 후보 35), 기능 지도 `code-map.md` | 문서·도구 | 사용자 | 2026-12-09 | (이 커밋) | `*/03_architecture/71-code-map.md` |
 | R-073 | 운영·유지보수 문서 8개: 권한 표, 데이터 사전, 용어집, 운영 절차서(안), 설정·환경 변수, 의존성·업그레이드 정책, 알려진 제약, 관리자 업무 안내 | 문서 | 사용자 | 2026-12-09 | (이 커밋) | `*/03_architecture/72-maintenance-docs.md` |
+| R-074 | 최근 개선(R-062~R-071) 시험용 위키 묶음: 시험 데이터 도구 `MODE=recent`(공간 4개·문서 58개, 코드 강조·다크 모드·표 붙여 넣기·접기·이미지·태그·임시 저장·위키 이동·그룹 공간, tester1 등급 3과 시험 그룹) | 개발환경 | 사용자 | 2026-12-09 | (이 커밋) | `*/10_test/73-recent-test-data.md` |
 | R-032 | 클래스 이름(`Gliderwiki*` → `Metanet*`, 53)·DB 이름 변경. DB 이름 `glider`와 옛 형식 값(`GLIDER`, `WE_GLIDER_BACKUP`)은 바꾸지 않기로 결정(2026-12-07 사용자: 기존 운영 DB 환경을 최소한으로 고침) | 품질 | 파생(R-012) | 2026-12-07 | `d789d8d`(53) | `*/03_architecture/53-metanet-naming.md` |
 
 ## 3. 보류·폐기·대체
@@ -413,3 +414,5 @@
 | 2026-12-09 | R-072, R-073 | 등록(사용자, 71·72): 유지보수를 위해 클래스가 무엇인지 한눈에 보이게(코드 지도 3층: 기능 지도·자동 목록·코드 안 규칙)와 추가 문서 7가지를 제안했고 사용자가 "모두 진행해줘" | 사용자 |
 | 2026-12-09 | R-072 | 완료(71): `sdd/99_toolchain/codemap/build_codemap.py`(새)와 `code-index.md`, 클래스 173개 설명·`package-info.java` 64개·매퍼 5개·화면 3개 첫 주석, 기능 지도 `code-map.md`, CLAUDE.md 규칙. 동작 변경 없음. `--check` OK, B4 자바 170·화면 157, 기동 정상. 지울 후보는 지우지 않음(따로 작업) | 사용자 |
 | 2026-12-09 | R-073 | 완료(72): `09_security/permission-matrix.md`, `04_data/data-dictionary.md`, `03_architecture/glossary.md`, `06_iac/operations.md`(안)·`configuration.md`·`dependencies.md`, `08_nonfunctional/known-issues.md`, `02_screen/admin-guide.md`. 문서만. 경로 검사와 코드·DB 대조 | 사용자 |
+| 2026-12-09 | R-074 | 등록(사용자, 73): "최근 개선한 내용 관련하여 테스트를 위한 위키문서들을 좀 많이 만들어줘"(문서 최신화·서비스 재기동·이미지 정리와 함께) | 사용자 |
+| 2026-12-09 | R-074 | 완료(73): `99_toolchain/testdata/recent.js`(새)·`make.js` `MODE=recent`·README. 개발 DB에 공간 4·위키 58(하위 글 40)·첨부 8·댓글 2, 실패 0. 이동 표시(`canMove`)를 계정별로 확인. 함께: 로드맵 "로드맵 밖" 행, 페르소나 검토 반영 표시, 앱 재기동, 익명 볼륨·빌드 캐시 정리 | `73-recent-test-data` |
