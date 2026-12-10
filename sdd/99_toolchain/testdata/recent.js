@@ -481,3 +481,5 @@ module.exports = async function recent({ sessions, admin, count, fail }) {
       '## 기타(R-062~R-065)', pick(/이미지 크게|접기 블록|태그 자동완성|임시 저장/), '## 위키 이동', pick(/^이동 |^관리자만/), '## 그룹 공간', pick(/^그룹 /)].join('\n') });
   console.log(`     최근 개선 위키 ${made.length}개`);
 };
+// 정리한 시험 데이터(R-079, organized.js)가 기능 시험 공간에 다시 쓰는 문서 묶음
+module.exports.parts = { codeDocs, pasteDocs, zoomDoc, foldDoc, tagDoc, draftDoc, moveDoc };

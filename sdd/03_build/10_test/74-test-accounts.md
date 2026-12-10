@@ -6,6 +6,7 @@
 | 계획 | `02_plan/10_test/74-test-accounts.md` |
 | 검증 기록 | `04_verify/10_test/74-test-accounts.md` |
 | 작성일 | 2026-12-09 |
+| 이후 변경 | 78-organized-test-data(R-079: 개발 DB의 `[시험] 권한 1~5` 공간을 지우고 `MODE=organized`가 같은 권한으로 다시 만듦. 계정·그룹은 유지) |
 
 ## 결과 요약
 | 파일 | 내용 |

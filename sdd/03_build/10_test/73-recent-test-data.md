@@ -6,6 +6,7 @@
 | 계획 | `02_plan/10_test/73-recent-test-data.md` |
 | 검증 기록 | `04_verify/10_test/73-recent-test-data.md` |
 | 작성일 | 2026-12-09 |
+| 이후 변경 | 78-organized-test-data(R-079: 개발 DB의 `[시험] 최근 개선` 공간을 지우고 `MODE=organized`로 다시 만듦. 문서 일부는 `기능 시험` 공간으로 옮겨 씀, `recent.js`가 `parts`를 내보냄) |
 
 ## 결과 요약
 | 파일 | 내용 |

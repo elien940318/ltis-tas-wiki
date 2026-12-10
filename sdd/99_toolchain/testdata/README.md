@@ -84,3 +84,35 @@ bash sdd/99_toolchain/testdata/run.sh MODE=accounts
 | `[시험] 권한 3 운영팀` | 운영팀 | 운영팀 |
 | `[시험] 권한 4 지정 구성원` | t07·t04·t05 | t04 |
 | `[시험] 권한 5 전체 보기·개발팀 수정` | 모두 | 개발팀 |
+
+## 정리한 시험 데이터 (`MODE=organized`, R-079, 2026-12-10 `sdd/*/10_test/78-organized-test-data.md`)
+공간이 너무 많아 찾기 어려운 개발 DB를 **공간 10개·공간마다 위키 약 20건**으로 다시 만든다. 위의 기본·`MODE=cases`·`recent`·`accounts`는 그대로 두지만, 개발 DB에는 이 묶음만 두는 것이 기본이다.
+```bash
+docker compose exec -T mysql mysqldump -uroot -ppass --single-transaction --default-character-set=utf8 glider > backup.sql   # 먼저 백업
+CONFIRM=1 bash sdd/99_toolchain/testdata/reset.sh       # 기본공간(1)·회원·그룹만 남기고 지운다
+bash sdd/99_toolchain/testdata/run.sh MODE=organized    # 3단계(기본 → 실행 계획 → 개발자 위키), 몇 분
+SHOTS_DIR=/c/tmp/shots bash sdd/99_toolchain/testdata/run.sh MODE=organized   # 캡처 PNG도 PC에 남길 때
+```
+- **`reset.sh`는 되돌릴 수 없게 지운다**(`CONFIRM=1`이 없으면 멈춤). 위키·게시판·댓글·첨부·즐겨찾기·알림·템플릿 행을 모두 지우고 공간은 1번만 남긴다. 회원·그룹(R-075 시험 계정 포함)은 남긴다. 지운 행이 가리키던 첨부 파일과 데이터 폴더 `temp/`도 지운다. 회원·그룹이 없으면 먼저 `MODE=accounts`를 돌린다(`[시험] 권한` 공간은 `reset.sh`가 지우므로 다시 생긴 것은 `organized`가 만든 것이다).
+- 1단계(`PHASE=base`): 템플릿 `개선 보고서`, 공간 9개(아래 표), 공간별 문서·게시글 3·댓글 2, 거절 확인(403). 끝에 `합계 공간 9, 위키 180(하위 글 14), … 실패 0`.
+- 2단계(`explain.sh`): `plans/*.sql`(옛·새 쿼리)을 개발 DB에서 `EXPLAIN`과 20회 평균 시간(`SHOW PROFILES`)으로 잰다. 결과는 임시 폴더의 `<이름>.txt`이고 3단계가 보고서에 넣는다.
+- 3단계(`PHASE=dev`): 컨테이너 안에서 `playwright@1.49.1`을 받아 화면 22장을 캡처하고(`shots.js`), `devwiki/NN-*.md` 20개를 **개선 보고서**로 쓴다. 본문의 `{{shot:id|설명}}`은 첨부 이미지와 그림 설명으로, `{{plan:id}}`는 2단계 결과로 바뀐다. 마지막에 `00 개발자 위키 안내(먼저 읽기)` 목록을 만든다.
+- 캡처는 **고친 뒤의 화면**이다(옛 버그는 지금 코드로 재현할 수 없다). 실행 계획은 만든 시점의 개발 DB 값이다.
+
+| 공간 | 보기 | 수정 | 문서 |
+|---|---|---|---|
+| 기본공간(1) | 모두 | 모두 | 위키 사용 안내 20 |
+| 개발자 위키 | 모두 | 개발팀 | `00 개발자 위키 안내` + 개선 보고서 20(R-045~R-078) |
+| 기능 시험 | 모두 | 모두 | 코드 강조·표 붙여 넣기·Mermaid·이미지 크게 보기·접기·태그·임시 저장·이동 시험 트리(부모 A → A-1 → A-1-가, 부모 B) 20 |
+| 운영 매뉴얼 | 모두 | t01만 | 운영 절차 20(기동·백업·Windows 자동 업데이트 끄기·시험 데이터 다시 만들기 등) |
+| 경영 지원 (관리자 전용) | admin만 | admin만 | 20 |
+| `[시험] 권한 1~5` | `MODE=accounts`와 같음 | 같음 | 공간마다 20(권한 1 맨 위 `00 시험 계정과 권한 안내`) |
+
+| 파일 | 하는 일 |
+|---|---|
+| `reset.sql`·`reset.sh` | 정리(하드 삭제) |
+| `organized.js` | 1·3단계 순서 |
+| `organized-data.js` | 템플릿·안내·운영·주제별 문서 글감 |
+| `shots.js` | 화면 캡처(계정별 로그인, 밝게·어둡게) |
+| `plans/*.sql`·`explain.sh` | 실행 계획·시간 |
+| `devwiki/NN-*.md` | 개선 보고서 원문(머리 주석에 제목·태그·글쓴이·요구사항) |

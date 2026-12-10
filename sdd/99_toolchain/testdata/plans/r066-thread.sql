@@ -1,0 +1,6 @@
+-- R-066: 위키 이동이 옮길 하위 글을 찾는 쿼리(WikiMove.threadRows). 글타래 = "이동 시험 부모 A"
+SET @thread := (SELECT WE_WIKI_PARENT_IDX FROM WE_WIKI WHERE WE_WIKI_TITLE = '이동 시험 부모 A' AND WE_USE_YN = 'Y' LIMIT 1);
+SELECT WE_WIKI_IDX AS wikiIdx, WE_WIKI_ORDER_IDX AS orderIdx, WE_WIKI_DEPTH_IDX AS depthIdx
+  FROM WE_WIKI
+ WHERE WE_WIKI_PARENT_IDX = @thread AND WE_USE_YN = 'Y'
+ ORDER BY WE_WIKI_ORDER_IDX, WE_WIKI_IDX

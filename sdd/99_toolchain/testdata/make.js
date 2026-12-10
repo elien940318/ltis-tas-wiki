@@ -6,6 +6,7 @@
 // MODE=cases면 기본 데이터는 만들지 않고, 이미 있는 [시험] 공간에 다양한 경우만 더한다.
 // MODE=recent면 최근 개선(R-062~R-071) 시험 공간 4개와 문서를 만든다(recent.js, R-074).
 // MODE=accounts면 권한이 서로 다른 시험 계정 10개·그룹 2개·공간 5개를 만든다(accounts.js, R-075).
+// MODE=organized면 정리한 시험 데이터(공간 10개·공간마다 약 20건·개선 보고서 20건)를 만든다(organized.js, R-079). PHASE=base|dev, run.sh가 차례로 부른다.
 const BASE = process.env.BASE || 'http://app:8080';
 const N = { spaces: +(process.env.SPACES || 20), wikis: +(process.env.WIKIS || 35), children: +(process.env.CHILDREN || 10),
   posts: +(process.env.POSTS || 15), comments: +(process.env.COMMENTS || 10) };
@@ -94,6 +95,11 @@ function body(space, title, n) {
   if (process.env.MODE === 'accounts') {
     // 권한이 서로 다른 시험 계정 10개와 권한 시험 공간(accounts.js, R-075)
     await require('./accounts.js')({ sessions, admin, count, fail, Session, password: PASSWORD });
+    report(count);
+  }
+  if (process.env.MODE === 'organized') {
+    // 정리한 시험 데이터(organized.js, R-079). 먼저 reset.sh로 지우고, 회원·그룹은 MODE=accounts가 만든 것을 쓴다
+    await require('./organized.js')({ sessions, admin, count, fail, Session });
     report(count);
   }
   if (process.env.MODE === 'recent') {
@@ -185,6 +191,6 @@ async function addCases(spaces, sessions, admin, count, fail) {
 }
 
 function report(count) {
-  console.log(`합계 공간 ${count.spaces}, 위키 ${count.wikis}(하위 글 ${count.children}), 게시글 ${count.posts}, 댓글 ${count.comments}, 다양한 경우 ${count.cases}(첨부 ${count.uploads}), 실패 ${count.fail}`);
+  console.log(`합계 공간 ${count.spaces}, 위키 ${count.wikis}(하위 글 ${count.children}), 게시글 ${count.posts}, 댓글 ${count.comments}, 다양한 경우 ${count.cases}(첨부 ${count.uploads})${count.templates ? ', 템플릿 ' + count.templates : ''}, 실패 ${count.fail}`);
   process.exit(count.fail ? 1 : 0);
 }
