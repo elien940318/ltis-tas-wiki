@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Anchor, Badge, Button, Group, Image, Loader, Paper, Stack, Text, Title } from '@mantine/core';
+import { ActionIcon, Alert, Anchor, Badge, Button, Group, Image, Loader, Paper, Stack, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { Link, useParams } from 'react-router';
 import { ApiError } from '../api/client';
@@ -19,6 +19,7 @@ import { FavoriteStar } from './SpacesPage';
 // 공간 메인 (35, 전에는 JSP /space/main/{공간}). 위키 트리를 맨 위 문서 10개 단위로 나눠 보여 준다(사용자 결정 2026-11-25).
 // 옛 메인의 최근 업데이트·최근 업로드 상자는 옮기지 않았다. 공간 설정·가입 관리는 React(36), 게시판(37)은 옮길 때까지 JSP 화면을 연다.
 // 볼 권한이 없으면(403) 가입 신청 버튼을 보여 준다.
+// 하위 문서는 처음에 접어 두고 단추로 한 단계씩 펼친다(80, R-081). 펼친 상태는 저장하지 않는다.
 
 export function SpaceMainPage() {
   const spaceIdx = Number(useParams().spaceIdx);
@@ -200,7 +201,11 @@ function WikiTree({ spaceIdx }: { spaceIdx: number }) {
   );
 }
 
+// 위키 트리 한 칸. 하위 문서가 있으면 제목 앞 단추(▸ 접힘·▾ 펼침)로 바로 아래 단계만 펼친다(80, R-081).
 function TreeItem({ node, depth }: { node: WikiTreeNode; depth: number }) {
+  const [open, setOpen] = useState(false);
+  const hasChildren = node.children.length > 0;
+  const childListId = `wiki-tree-children-${node.wikiIdx}`;
   return (
     <li>
       <Group justify="space-between" wrap="nowrap" gap="sm" py={4} pl={depth * 20}>
@@ -210,9 +215,29 @@ function TreeItem({ node, depth }: { node: WikiTreeNode; depth: number }) {
               └
             </Text>
           )}
+          {hasChildren ? (
+            <ActionIcon
+              size="sm"
+              variant="subtle"
+              color="gray"
+              aria-label={`${node.title} 하위 문서 ${open ? '접기' : '펼치기'}`}
+              aria-expanded={open}
+              aria-controls={open ? childListId : undefined}
+              onClick={() => setOpen((v) => !v)}
+            >
+              <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+            </ActionIcon>
+          ) : (
+            <span aria-hidden="true" style={{ display: 'inline-block', width: 22, flexShrink: 0 }} />
+          )}
           <Anchor component={Link} to={`/wikis/${node.wikiIdx}`} truncate>
             {node.title}
           </Anchor>
+          {hasChildren && (
+            <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
+              하위 {node.children.length}건
+            </Text>
+          )}
           {node.commentCount > 0 && (
             <Text size="xs" c="dimmed">
               댓글 {node.commentCount}
@@ -228,8 +253,8 @@ function TreeItem({ node, depth }: { node: WikiTreeNode; depth: number }) {
           {node.authorNick ?? '-'} · {node.updatedAt.slice(0, 10)}
         </Text>
       </Group>
-      {node.children.length > 0 && (
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      {hasChildren && open && (
+        <ul id={childListId} aria-label={`${node.title} 하위 문서`} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {node.children.map((child) => (
             <TreeItem key={child.wikiIdx} node={child} depth={depth + 1} />
           ))}

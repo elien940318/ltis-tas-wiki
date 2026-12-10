@@ -144,12 +144,28 @@ describe('공간 화면', () => {
   });
 
   it('메인: 이름·설명은 글자로(줄바꿈 유지), 위키 트리는 하위 문서까지, 동작 버튼은 권한대로', async () => {
+    const user = userEvent.setup();
     renderAt('/spaces/7');
     expect(await screen.findByRole('heading', { name: '<b>개발</b>' })).toBeTruthy();
     expect(screen.getByTestId('space-description').textContent).toBe('첫 줄\n<i>둘째 줄</i>');
     const tree = await screen.findByRole('list', { name: '위키 트리' });
     expect(within(tree).getByRole('link', { name: '<i>설계</i>' }).getAttribute('href')).toBe('/wikis/10');
+    // 하위 문서는 처음에 접혀 있고 단추로 한 단계씩 펼친다(80, R-081)
+    expect(within(tree).queryByRole('link', { name: '하위 문서' })).toBeNull();
+    expect(within(tree).getByText('하위 1건')).toBeTruthy();
+    const expand = within(tree).getByRole('button', { name: '<i>설계</i> 하위 문서 펼치기' });
+    expect(expand.getAttribute('aria-expanded')).toBe('false');
+    expect(within(tree).queryByRole('button', { name: /회의록 하위 문서/ })).toBeNull();
+    await user.click(expand);
+    expect(within(tree).getByRole('link', { name: '하위 문서' }).getAttribute('href')).toBe('/wikis/11');
+    expect(within(tree).queryByRole('link', { name: '손자 문서' })).toBeNull();
+    const collapse = within(tree).getByRole('button', { name: '<i>설계</i> 하위 문서 접기' });
+    expect(collapse.getAttribute('aria-expanded')).toBe('true');
+    await user.click(within(tree).getByRole('button', { name: '하위 문서 하위 문서 펼치기' }));
     expect(within(tree).getByRole('link', { name: '손자 문서' }).getAttribute('href')).toBe('/wikis/12');
+    await user.click(collapse);
+    expect(within(tree).queryByRole('link', { name: '하위 문서' })).toBeNull();
+    expect(within(tree).queryByRole('link', { name: '손자 문서' })).toBeNull();
     expect(document.querySelector('main i, main b')).toBeNull();
     expect(screen.getByRole('link', { name: '새 위키' }).getAttribute('href')).toBe('/spaces/7/wikis/new');
     expect(screen.getByRole('link', { name: '게시판' }).getAttribute('href')).toBe('/spaces/7/board');
