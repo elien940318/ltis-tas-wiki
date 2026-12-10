@@ -15,6 +15,7 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 /**
  * 마크다운 템플릿 (R-016 8단계, 32-markdown-wiki-extras). WE_TEMPLATE에서 형식이 MARKDOWN인 것만 다룬다.
  * 템플릿은 공간에 딸리지 않는다(옛 템플릿과 같음). 지우기는 작성자·관리자(옛 /template/delete와 같은 기준).
+ * 고치기(81, R-082)도 지우기와 같은 기준이다. 리비전은 없어 나중 저장이 이긴다.
  */
 @Service("markdownTemplateService")
 @Transactional(rollbackFor = Throwable.class)
@@ -42,13 +43,21 @@ public class MarkdownTemplateService {
 
 	public int create(MemberSessionVo user, String name, String markdown) {
 		String n = cleanName(name);
-		if (markdown == null || markdown.trim().isEmpty()) {
-			throw ApiException.badRequest("템플릿 본문이 비어 있습니다.");
-		}
-		if (markdown.length() > MarkdownRenderer.MAX_LENGTH) {
-			throw ApiException.badRequest("본문은 " + MarkdownRenderer.MAX_LENGTH + "자까지 쓸 수 있습니다.");
-		}
+		checkMarkdown(markdown);
 		return markdownWikiDao.insertTemplate(n, markdown, user.getWeUserIdx());
+	}
+
+	/** 이름·원문 고치기(81, R-082). 없거나 지운 것이면 404, 작성자·관리자가 아니면 403 */
+	public void update(MemberSessionVo user, int templateIdx, String name, String markdown) {
+		Map<String, Object> row = get(templateIdx);
+		if (!canEdit(user, row.get("authorIdx"))) {
+			throw ApiException.forbidden();
+		}
+		String n = cleanName(name);
+		checkMarkdown(markdown);
+		if (markdownWikiDao.updateTemplate(templateIdx, n, markdown, user.getWeUserIdx()) == 0) {
+			throw ApiException.notFound("템플릿을 찾을 수 없습니다.");
+		}
 	}
 
 	public void delete(MemberSessionVo user, int templateIdx) {
@@ -68,6 +77,20 @@ public class MarkdownTemplateService {
 			return true;
 		}
 		return authorIdx != null && ((Number) authorIdx).intValue() == user.getWeUserIdx().intValue();
+	}
+
+	/** 고치기는 지우기와 같은 기준(작성자 본인 또는 관리자, 81) */
+	public static boolean canEdit(MemberSessionVo user, Object authorIdx) {
+		return canDelete(user, authorIdx);
+	}
+
+	static void checkMarkdown(String markdown) {
+		if (markdown == null || markdown.trim().isEmpty()) {
+			throw ApiException.badRequest("템플릿 본문이 비어 있습니다.");
+		}
+		if (markdown.length() > MarkdownRenderer.MAX_LENGTH) {
+			throw ApiException.badRequest("본문은 " + MarkdownRenderer.MAX_LENGTH + "자까지 쓸 수 있습니다.");
+		}
 	}
 
 	static String cleanName(String name) {

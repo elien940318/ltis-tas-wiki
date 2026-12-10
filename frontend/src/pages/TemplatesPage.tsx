@@ -11,7 +11,7 @@ import { NotFoundPage } from './NotFoundPage';
 import { MarkdownView } from '../markdown/MarkdownView';
 
 // 템플릿 목록·보기 (34, 전에는 JSP /template/list·/template/view). 마크다운 템플릿만(32 API).
-// 작성 화면은 편집기가 커서 따로(TemplateNewPage, 지연 로딩). 지우기는 작성자·관리자(서버가 canDelete로 알려 줌).
+// 작성·수정 화면은 편집기가 커서 따로(TemplateNewPage, 지연 로딩). 지우기·고치기는 작성자·관리자(서버가 canDelete·canEdit로 알려 줌, 81).
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : '다시 시도하세요.';
@@ -104,11 +104,24 @@ export function TemplatesPage() {
                   <Table.Td>{t.authorNick}</Table.Td>
                   <Table.Td>{t.createdAt}</Table.Td>
                   <Table.Td>
-                    {t.canDelete && (
-                      <Button size="xs" variant="light" color="red" onClick={() => del.ask(t)} aria-label={`${t.name} 삭제`}>
-                        삭제
-                      </Button>
-                    )}
+                    <Group gap="xs" wrap="nowrap">
+                      {t.canEdit && (
+                        <Button
+                          size="xs"
+                          variant="light"
+                          component={Link}
+                          to={`/templates/${t.templateIdx}/edit`}
+                          aria-label={`${t.name} 수정`}
+                        >
+                          수정
+                        </Button>
+                      )}
+                      {t.canDelete && (
+                        <Button size="xs" variant="light" color="red" onClick={() => del.ask(t)} aria-label={`${t.name} 삭제`}>
+                          삭제
+                        </Button>
+                      )}
+                    </Group>
                   </Table.Td>
                 </Table.Tr>
               ))}
@@ -132,9 +145,6 @@ export function TemplateViewPage() {
 function TemplateView({ idx }: { idx: number }) {
   const navigate = useNavigate();
   const template = useTemplate(idx);
-  // 지울 수 있는지는 목록 API만 알려 준다(작성자·관리자)
-  const templates = useTemplates();
-  const canDelete = templates.data?.find((t) => t.templateIdx === idx)?.canDelete ?? false;
   const del = useDeleteConfirm(() => navigate('/templates'));
 
   if (template.isPending) return <Loader aria-label="불러오는 중" />;
@@ -148,7 +158,12 @@ function TemplateView({ idx }: { idx: number }) {
           <Button variant="default" component={Link} to="/templates">
             목록
           </Button>
-          {canDelete && (
+          {template.data.canEdit && (
+            <Button variant="light" component={Link} to={`/templates/${idx}/edit`}>
+              수정
+            </Button>
+          )}
+          {template.data.canDelete && (
             <Button color="red" variant="light" onClick={() => del.ask(template.data)}>
               삭제
             </Button>

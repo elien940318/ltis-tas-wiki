@@ -151,7 +151,7 @@
 | `/app/my/wikis` 내 위키 목록(34) | `/wiki/mywiki` | `GET /api/me/wikis` |
 | `/app/search?q=` 위키 검색(34, 제목+본문) | `/search?qry=`(JSP 헤더 검색창) | `GET /api/search/wikis?q=` |
 | `/app/tags`, `/app/tags?tag=` 키워드(34) | `/space/tag`, `/space/tag/{태그}`(대시보드 태그 구름) | `GET /api/tags`, `GET /api/tags/wikis?tag=` |
-| `/app/templates`, `/app/templates/:idx`, `/app/templates/new` 템플릿(34, 마크다운) | `/template/list`, `/template/view/{idx}`, `/template` | `/api/markdown/templates`, 보기 본문은 `POST /api/markdown/render` |
+| `/app/templates`, `/app/templates/:idx`, `/app/templates/new`, `/app/templates/:idx/edit` 템플릿(34, 마크다운. 수정 81) | `/template/list`, `/template/view/{idx}`, `/template` | `/api/markdown/templates`, 수정은 `PUT /api/markdown/templates/{idx}`(작성자·관리자), 보기 본문은 `POST /api/markdown/render` |
 | `/app/spaces`(`?scope=joined\|owned`) 공간 목록(35) | `/space`, `/space/entryList`, `/space/openList` | `GET /api/spaces?scope=`, `POST /api/spaces/{idx}/favorite`, `DELETE /api/favorites/SPACE/{idx}` |
 | `/app/spaces/:spaceIdx` 공간 메인(35, 위키 트리 맨 위 문서를 고른 개수 단위로 56·57, 하위 문서는 처음에 접고 단추로 한 단계씩 펼침 80, 볼 권한이 없으면 가입 신청) | `/space/main/{idx}` | `GET /api/spaces/{idx}`, `GET /api/spaces/{idx}/wiki-tree?page=&size=`, `POST /api/spaces/{idx}/join-requests` |
 | `/app/spaces/:spaceIdx/info` 공간 정보(35) | `/space/{idx}` | `GET /api/spaces/{idx}` |

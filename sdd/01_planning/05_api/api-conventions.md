@@ -114,9 +114,10 @@
 | POST | `/api/me/away` `{password}` → 탈퇴 처리하고 로그아웃(틀리면 400) | 로그인 | — (2026-11-25 새, 40. JSP `/user/awayUser` 삭제) |
 | GET | `/api/me/space-joins` → `{requests:[{joinIdx, spaceIdx, spaceName, status, createdAt}], invites:[{…, inviterNick}]}` | 로그인 | — (2026-11-25 새, 40. JSP `/user/myspace` 대체) |
 | GET | `/api/me/friends` → `{mine:[{userIdx, nick, addedAt}], toMe:[{userIdx, nick, addedAt, mutual}]}` | 로그인 | — (2026-11-25 새, 40. JSP `/user/connection` 대체) |
-| GET | `/api/markdown/templates` → `[{templateIdx, name, authorIdx, authorNick, createdAt, canDelete}]` (형식 `MARKDOWN`만) | 로그인 | — (2026-11-25 새, 32) |
-| GET | `/api/markdown/templates/{templateIdx}` → `{templateIdx, name, markdown, authorIdx}` | 로그인 | — (2026-11-25 새, 32) |
+| GET | `/api/markdown/templates` → `[{templateIdx, name, authorIdx, authorNick, createdAt, canDelete, canEdit}]` (형식 `MARKDOWN`만) | 로그인 | — (2026-11-25 새, 32. `canEdit`는 81) |
+| GET | `/api/markdown/templates/{templateIdx}` → `{templateIdx, name, markdown, authorIdx, canEdit, canDelete}` | 로그인 | — (2026-11-25 새, 32. `canEdit`·`canDelete`는 81) |
 | POST | `/api/markdown/templates` `{name(100자), markdown}` → `{templateIdx}` | 로그인 | — (2026-11-25 새, 32) |
+| PUT | `/api/markdown/templates/{templateIdx}` `{name(100자), markdown}` → `{templateIdx}` (이름·원문 고치기, 없거나 지운 것 404) | 작성자·등급 9 | — (2026-12-10 새, 81 R-082. 지우기와 같은 기준, 리비전 없음) |
 | DELETE | `/api/markdown/templates/{templateIdx}` (사용 N) | 작성자·등급 9 | — (2026-11-25 새, 32. JSP `/template/delete`와 같은 기준) |
 | POST | `/api/wikis/{wikiIdx}/views` (조회수 +1, 보기 화면이 처음 열릴 때 한 번) | 위키 공간 조회 | — (2026-11-25 새, 31) |
 | POST | `/api/wikis/{wikiIdx}/favorite` → `{added}`(이미 있으면 false) | 위키 공간 조회 | — (2026-11-25 새, JSP `POST /wiki/addFavorite`와 같은 저장) |

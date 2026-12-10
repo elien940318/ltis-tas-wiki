@@ -246,6 +246,16 @@
 		)
 	</insert>
 
+	<!-- 고치기(81, R-082). 지운 것(사용 N)·옛 형식은 바꾸지 않는다 -->
+	<update id="MarkdownWiki.updateTemplate" parameterType="java.util.HashMap">
+		UPDATE WE_TEMPLATE
+		   SET WE_TEMPLATE_NAME = #{name}, WE_TEMPLATE_TEXT = #{markdown}
+		     , WE_UPD_USER = #{userIdx}, WE_UPD_DATE = NOW()
+		 WHERE WE_TEMPLATE_IDX = #{templateIdx}
+		   AND WE_USE_YN = 'Y'
+		   AND WE_TEMPLATE_FORMAT = 'MARKDOWN'
+	</update>
+
 	<update id="MarkdownWiki.disableTemplate" parameterType="java.util.HashMap">
 		UPDATE WE_TEMPLATE
 		   SET WE_USE_YN = 'N', WE_UPD_USER = #{userIdx}, WE_UPD_DATE = NOW()

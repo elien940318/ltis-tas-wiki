@@ -86,6 +86,8 @@ export interface TemplateSummary {
   authorNick: string | null;
   createdAt: string | null;
   canDelete: boolean;
+  /** 고칠 수 있는지(작성자·관리자, 81) */
+  canEdit: boolean;
 }
 
 export interface TemplateDetail {
@@ -93,6 +95,9 @@ export interface TemplateDetail {
   name: string;
   markdown: string;
   authorIdx: number | null;
+  /** 고치기·지우기 권한(작성자·관리자, 81) */
+  canEdit: boolean;
+  canDelete: boolean;
 }
 
 export interface Revision {
@@ -163,6 +168,11 @@ export function useTemplate(templateIdx: number) {
 
 export function createTemplate(name: string, markdown: string) {
   return api.post<{ templateIdx: number }>('/api/markdown/templates', { name, markdown });
+}
+
+/** 이름·원문 고치기(81, R-082) */
+export function updateTemplate(templateIdx: number, name: string, markdown: string) {
+  return api.put<{ templateIdx: number }>(`/api/markdown/templates/${templateIdx}`, { name, markdown });
 }
 
 export function deleteTemplate(templateIdx: number) {

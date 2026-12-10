@@ -82,6 +82,8 @@ t editor   200 "리비전 되돌리기 API" -H "$JH" -d '{"baseRevision":3}' $B/
 t stranger 200 "마크다운 템플릿 목록 API(공간에 딸리지 않음)" $B/api/markdown/templates
 t editor   200 "템플릿 저장 API" -H "$JH" -d '{"name":"r032tpl","markdown":"## x"}' $B/api/markdown/templates
 MT=$(sed -n 's/.*"templateIdx":\([0-9]*\).*/\1/p' $J/body)
+t viewer   403 "남의 템플릿 고치기 API(81 R-082)" -X PUT -H "$JH" -d '{"name":"r082tpl","markdown":"## y"}' $B/api/markdown/templates/$MT
+t editor   200 "자기 템플릿 고치기 API(81 R-082)" -X PUT -H "$JH" -d '{"name":"r082tpl","markdown":"## y"}' $B/api/markdown/templates/$MT
 t viewer   403 "남의 템플릿 지우기 API" -X DELETE $B/api/markdown/templates/$MT
 t editor   200 "자기 템플릿 지우기 API" -X DELETE $B/api/markdown/templates/$MT
 t admin    404 "잠금 API 없음(R-077)" -X PUT $B/api/wikis/$MW/protect

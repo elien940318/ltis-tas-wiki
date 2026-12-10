@@ -44,6 +44,7 @@ const WikiEditPage = lazy(() => import('./pages/WikiEditPage').then((m) => ({ de
 const WikiNewPage = lazy(() => import('./pages/WikiEditPage').then((m) => ({ default: m.WikiNewPage })));
 const WikiRevisionsPage = lazy(() => import('./pages/WikiRevisionsPage').then((m) => ({ default: m.WikiRevisionsPage })));
 const TemplateNewPage = lazy(() => import('./pages/TemplateNewPage').then((m) => ({ default: m.TemplateNewPage })));
+const TemplateEditPage = lazy(() => import('./pages/TemplateNewPage').then((m) => ({ default: m.TemplateEditPage })));
 
 const loading = <Loader aria-label="불러오는 중" />;
 
@@ -82,6 +83,7 @@ export function AppRoutes() {
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="templates/new" element={<Suspense fallback={loading}><TemplateNewPage /></Suspense>} />
         <Route path="templates/:templateIdx" element={<TemplateViewPage />} />
+        <Route path="templates/:templateIdx/edit" element={<Suspense fallback={loading}><TemplateEditPage /></Suspense>} />
         {/* 관리자(42). 서버가 /app/admin을 등급 9에게만 연다 */}
         <Route path="admin" element={<AdminLayout />}>
           <Route index element={<AdminHomePage />} />

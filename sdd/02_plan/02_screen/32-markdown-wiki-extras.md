@@ -9,7 +9,7 @@
 | 작성일 | 2026-11-25 |
 | 구현 기록 | `03_build/02_screen/32-markdown-wiki-extras.md` |
 | 검증 기록 | `04_verify/02_screen/32-markdown-wiki-extras.md` |
-| 이후 변경 | `34-wiki-list-screens`(옛 템플릿 목록·보기·작성 화면을 React `/app/templates`로 바꾸고 JSP 삭제, 템플릿 목록 API에 `createdAt`, `markdown/api.sh`의 옛 템플릿 목록 확인을 이동 확인으로), `47-legacy-wiki-removal`(옛 리비전·내보내기·템플릿 경로 삭제, 옛 주소는 React로 이동), `58-editor-view-modes`(전체 화면 편집에도 보기 방식, 미리보기 높이를 편집기와 같게), `59-diagram-zoom`(HTML 저장에서 화면 전용 크게 보기 버튼·말풍선을 뺌) |
+| 이후 변경 | `34-wiki-list-screens`(옛 템플릿 목록·보기·작성 화면을 React `/app/templates`로 바꾸고 JSP 삭제, 템플릿 목록 API에 `createdAt`, `markdown/api.sh`의 옛 템플릿 목록 확인을 이동 확인으로), `47-legacy-wiki-removal`(옛 리비전·내보내기·템플릿 경로 삭제, 옛 주소는 React로 이동), `58-editor-view-modes`(전체 화면 편집에도 보기 방식, 미리보기 높이를 편집기와 같게), `59-diagram-zoom`(HTML 저장에서 화면 전용 크게 보기 버튼·말풍선을 뺌), `81-template-edit`(템플릿 고치기 API `PUT`, 목록·보기 응답에 `canEdit`) |
 
 ## 사용자 결정 (2026-11-25)
 - **내보내기의 Mermaid는 그림으로**: HTML 저장은 브라우저가 화면에 그린 본문(Mermaid SVG·이미지 포함)을 파일 하나로 만들어 내려받는다. PDF는 브라우저 인쇄의 "PDF로 저장". 서버에 새 도구(헤드리스 브라우저 등)를 넣지 않는다(옛 서버 PDF는 wkhtmltopdf·고정 경로라 Docker에서 동작하지 않음)

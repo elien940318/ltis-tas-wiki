@@ -20,7 +20,7 @@ import com.ltis.taswiki.web.wiki.markdown.MarkdownTemplateService;
 
 /**
  * 마크다운 템플릿 API (32-markdown-wiki-extras). 템플릿은 공간에 딸리지 않아 로그인만 보면 읽을 수 있다(옛 템플릿과 같음).
- * 지우기는 작성자·관리자. 옛 템플릿(GLIDER)은 여기서 보이지 않는다.
+ * 지우기·고치기(81, R-082)는 작성자·관리자. 옛 템플릿(GLIDER)은 여기서 보이지 않는다.
  */
 @Controller
 public class MarkdownTemplateApiController {
@@ -36,6 +36,7 @@ public class MarkdownTemplateApiController {
 		for (Map<String, Object> row : markdownTemplateService.list()) {
 			Map<String, Object> item = new LinkedHashMap<String, Object>(row);
 			item.put("canDelete", MarkdownTemplateService.canDelete(loginUser, row.get("authorIdx")));
+			item.put("canEdit", MarkdownTemplateService.canEdit(loginUser, row.get("authorIdx")));
 			items.add(item);
 		}
 		return ApiResponses.ok(items);
@@ -45,7 +46,11 @@ public class MarkdownTemplateApiController {
 	@ResponseBody
 	public Map<String, Object> get(@LoginUser MemberSessionVo loginUser, @PathVariable("templateIdx") Integer templateIdx) {
 		ApiResponses.requireLogin(loginUser);
-		return ApiResponses.ok(markdownTemplateService.get(templateIdx));
+		Map<String, Object> row = markdownTemplateService.get(templateIdx);
+		Map<String, Object> data = new LinkedHashMap<String, Object>(row);
+		data.put("canEdit", MarkdownTemplateService.canEdit(loginUser, row.get("authorIdx")));
+		data.put("canDelete", MarkdownTemplateService.canDelete(loginUser, row.get("authorIdx")));
+		return ApiResponses.ok(data);
 	}
 
 	@RequestMapping(value = "/api/markdown/templates", method = RequestMethod.POST)
@@ -55,6 +60,18 @@ public class MarkdownTemplateApiController {
 		int idx = markdownTemplateService.create(loginUser, request.getName(), request.getMarkdown());
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("templateIdx", idx);
+		return ApiResponses.ok(data);
+	}
+
+	/** 이름·원문 고치기(81, R-082). 작성자·관리자 */
+	@RequestMapping(value = "/api/markdown/templates/{templateIdx}", method = RequestMethod.PUT)
+	@ResponseBody
+	public Map<String, Object> update(@LoginUser MemberSessionVo loginUser, @PathVariable("templateIdx") Integer templateIdx,
+			@RequestBody TemplateRequest request) {
+		ApiResponses.requireLogin(loginUser);
+		markdownTemplateService.update(loginUser, templateIdx, request.getName(), request.getMarkdown());
+		Map<String, Object> data = new LinkedHashMap<String, Object>();
+		data.put("templateIdx", templateIdx);
 		return ApiResponses.ok(data);
 	}
 

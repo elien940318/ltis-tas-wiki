@@ -798,7 +798,7 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | `pages/SpaceMembersPage.tsx` | 가입 관리 (36, 전에는 JSP /space/joinManage/{공간}). |
 | `pages/SpacesPage.tsx` | 공간 목록 (35, 전에는 JSP /space·/space/entryList·/space/openList). |
 | `pages/TagsPage.tsx` | 키워드 목록 (34, 전에는 JSP /space/tag). |
-| `pages/TemplateNewPage.tsx` | 새 템플릿 (34, 전에는 JSP /template, 옛 태그 편집기). |
+| `pages/TemplateNewPage.tsx` | 새 템플릿(34, 전에는 JSP /template, 옛 태그 편집기)과 템플릿 수정(81, R-082). |
 | `pages/TemplatesPage.tsx` | 템플릿 목록·보기 (34, 전에는 JSP /template/list·/template/view). |
 | `pages/WikiEditPage.tsx` | 위키 작성·수정 (R-016 8단계, 31). |
 | `pages/WikiRevisionsPage.tsx` | 리비전 기록 (R-016 8단계, 32. |

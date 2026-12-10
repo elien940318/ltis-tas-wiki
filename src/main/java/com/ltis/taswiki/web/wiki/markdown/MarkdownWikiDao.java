@@ -113,6 +113,16 @@ public class MarkdownWikiDao extends AutowiredSqlSessionDaoSupport {
 		return ((Number) p.get("templateIdx")).intValue();
 	}
 
+	/** 이름·원문 고치기(81). 돌려주는 값은 바뀐 행 수(지운 것이면 0) */
+	public int updateTemplate(int templateIdx, String name, String markdown, int userIdx) {
+		Map<String, Object> p = new HashMap<String, Object>();
+		p.put("templateIdx", templateIdx);
+		p.put("name", name);
+		p.put("markdown", markdown);
+		p.put("userIdx", userIdx);
+		return getSqlSession().update("MarkdownWiki.updateTemplate", p);
+	}
+
 	public int disableTemplate(int templateIdx, int userIdx) {
 		Map<String, Object> p = new HashMap<String, Object>();
 		p.put("templateIdx", templateIdx);

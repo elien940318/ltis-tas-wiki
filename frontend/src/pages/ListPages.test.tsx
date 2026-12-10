@@ -54,14 +54,14 @@ function renderAt(path: string) {
 
 describe('위키 목록 화면', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
-  let templates: { templateIdx: number; name: string; authorIdx: number; authorNick: string; createdAt: string; canDelete: boolean }[];
+  let templates: { templateIdx: number; name: string; authorIdx: number; authorNick: string; createdAt: string; canDelete: boolean; canEdit: boolean }[];
 
   beforeEach(() => {
     window.localStorage.clear(); // 고른 개수(56)가 테스트 사이에 남지 않게
     document.cookie = 'XSRF-TOKEN=abc';
     templates = [
-      { templateIdx: 5, name: '회의록', authorIdx: 2, authorNick: '사용자', createdAt: '2026-11-25 09:00:00', canDelete: true },
-      { templateIdx: 6, name: '남의 템플릿', authorIdx: 1, authorNick: '관리자', createdAt: '2026-11-25 09:30:00', canDelete: false },
+      { templateIdx: 5, name: '회의록', authorIdx: 2, authorNick: '사용자', createdAt: '2026-11-25 09:00:00', canDelete: true, canEdit: true },
+      { templateIdx: 6, name: '남의 템플릿', authorIdx: 1, authorNick: '관리자', createdAt: '2026-11-25 09:30:00', canDelete: false, canEdit: false },
     ];
     fetchMock = vi.fn((url: string, init: RequestInit = {}) => {
       const method = init.method ?? 'GET';
@@ -87,8 +87,12 @@ describe('위키 목록 화면', () => {
       if (url === '/api/markdown/templates' && method === 'GET') return respond({ data: templates });
       if (url === '/api/markdown/templates' && method === 'POST') return respond({ data: { templateIdx: 9 } });
       if (url === '/api/markdown/templates/5' && method === 'GET') {
-        return respond({ data: { templateIdx: 5, name: '회의록', markdown: '## 참석자', authorIdx: 2 } });
+        return respond({ data: { templateIdx: 5, name: '회의록', markdown: '## 참석자', authorIdx: 2, canEdit: true, canDelete: true } });
       }
+      if (url === '/api/markdown/templates/6' && method === 'GET') {
+        return respond({ data: { templateIdx: 6, name: '남의 템플릿', markdown: '## 남의 것', authorIdx: 1, canEdit: false, canDelete: false } });
+      }
+      if (url === '/api/markdown/templates/5' && method === 'PUT') return respond({ data: { templateIdx: 5 } });
       if (url === '/api/markdown/templates/5' && method === 'DELETE') {
         templates = templates.filter((t) => t.templateIdx !== 5);
         return respond({ data: null });
@@ -183,6 +187,9 @@ describe('위키 목록 화면', () => {
     renderAt('/templates');
     expect((await screen.findByRole('link', { name: '회의록' })).getAttribute('href')).toBe('/templates/5');
     expect(screen.queryByRole('button', { name: '남의 템플릿 삭제' })).toBeNull();
+    // 고치기도 작성자·관리자만(81, R-082)
+    expect(screen.getByRole('link', { name: '회의록 수정' }).getAttribute('href')).toBe('/templates/5/edit');
+    expect(screen.queryByRole('link', { name: '남의 템플릿 수정' })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: '회의록 삭제' }));
     await user.click(await screen.findByRole('button', { name: '지우기' }));
@@ -198,6 +205,42 @@ describe('위키 목록 화면', () => {
     expect(within(body).getByRole('heading', { name: '참석자' })).toBeTruthy();
     const render = fetchMock.mock.calls.find(([url]) => url === '/api/markdown/render');
     expect(JSON.parse(render![1].body as string)).toEqual({ markdown: '## 참석자' });
+    expect(screen.getByRole('link', { name: '수정' }).getAttribute('href')).toBe('/templates/5/edit');
+    expect(screen.getByRole('button', { name: '삭제' })).toBeTruthy();
+  });
+
+  it('템플릿 보기: 고칠 수 없으면 수정·삭제 단추가 없다(81)', async () => {
+    renderAt('/templates/6');
+    expect(await screen.findByRole('heading', { name: '남의 템플릿', level: 2 })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: '수정' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '삭제' })).toBeNull();
+  });
+
+  it('템플릿 수정: 저장된 이름·원문으로 시작해 PUT으로 저장하고 보기로 간다(81, R-082)', async () => {
+    const user = userEvent.setup();
+    renderAt('/templates/5/edit');
+    expect(await screen.findByRole('heading', { name: '템플릿 수정', level: 2 })).toBeTruthy();
+    const nameInput = screen.getByRole('textbox', { name: /템플릿 이름/ }) as HTMLInputElement;
+    expect(nameInput.value).toBe('회의록');
+    expect(screen.getByRole('textbox', { name: '본문(마크다운)' }).textContent).toContain('## 참석자');
+    expect(screen.getByRole('link', { name: '취소' }).getAttribute('href')).toBe('/templates/5');
+    await user.clear(nameInput);
+    await user.type(nameInput, '주간 회의록');
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url, init]) => url === '/api/markdown/templates/5' && init?.method === 'PUT')).toBe(true),
+    );
+    const put = fetchMock.mock.calls.find(([url, init]) => url === '/api/markdown/templates/5' && init?.method === 'PUT');
+    expect(JSON.parse(put![1].body as string)).toEqual({ name: '주간 회의록', markdown: '## 참석자' });
+    expect((put![1].headers as Record<string, string>)['X-XSRF-TOKEN']).toBe('abc');
+    expect(await screen.findByLabelText('템플릿 본문')).toBeTruthy();
+  });
+
+  it('템플릿 수정: 고칠 권한이 없으면 안내만 보이고 저장 단추가 없다(81)', async () => {
+    renderAt('/templates/6/edit');
+    expect(await screen.findByText('이 템플릿을 고칠 권한이 없습니다')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '저장' })).toBeNull();
+    expect(screen.getByRole('link', { name: '템플릿 보기로' }).getAttribute('href')).toBe('/templates/6');
   });
 
   it('새 템플릿: 이름과 원문을 저장하고 보기로 간다', async () => {

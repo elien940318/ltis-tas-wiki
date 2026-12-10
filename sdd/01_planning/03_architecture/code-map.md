@@ -53,7 +53,7 @@
 | 삭제 | `pages/WikiViewPage.tsx` | `DELETE /api/wikis/{idx}`(`WikiApiController`) | `WikiDeleteService`, `AdminWikiService` | `WikiDeleteDao`·`WikiDelete.xml`, `AdminManage.xml` | `WE_WIKI`(`WE_USE_YN='N'`, 보호 9, `WE_DEL_USER`·`WE_DEL_DATE`) | 수정 + (처음 쓴 사람 또는 3·8·9) |
 | 이동 | `components/WikiMoveDialog.tsx` | `/api/wikis/{idx}/move/**`(`WikiMoveApiController`) | `WikiMoveService` | `WikiMoveDao`·`WikiMove.xml` | `WE_WIKI`, `WE_FAVORITE`, `WE_ALARM_INFO` | 양쪽 공간 수정 + (처음 쓴 사람, 9, 관리하는 그룹 공간의 3·8) |
 | HTML 저장·인쇄(PDF) | `pages/WikiViewPage.tsx`, `markdown/exportHtml.ts` | (서버 없음. 그림만 `/api/files`) | — | — | — | 조회 |
-| 템플릿 | `pages/TemplatesPage.tsx`, `TemplateNewPage.tsx`, 작성 화면의 템플릿 불러오기 | `/api/markdown/templates/**`(`MarkdownTemplateApiController`) | `MarkdownTemplateService` | `MarkdownWikiDao`·`MarkdownWiki.xml` | `WE_TEMPLATE` | 로그인, 지우기 작성자·9 |
+| 템플릿 | `pages/TemplatesPage.tsx`, `TemplateNewPage.tsx`(새 템플릿·수정 81), 작성 화면의 템플릿 불러오기 | `/api/markdown/templates/**`(`MarkdownTemplateApiController`) | `MarkdownTemplateService` | `MarkdownWikiDao`·`MarkdownWiki.xml` | `WE_TEMPLATE` | 로그인, 고치기·지우기 작성자·9 |
 
 ## 관리자 (`/app/admin/**`·`/api/admin/**`, 등급 9)
 
