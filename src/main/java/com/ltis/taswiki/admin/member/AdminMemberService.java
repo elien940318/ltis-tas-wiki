@@ -23,6 +23,7 @@ import com.ltis.taswiki.web.login.service.PasswordService;
 
 /**
  * 관리자 회원·그룹 관리 (45-admin-member-screens, R-019 9-4). 호출 전에 컨트롤러가 관리자(등급 9)인지 확인한다.
+ * 그룹 회원 목록·넣기·빼기는 MyGroupService가 그룹 관리자 본인인지 확인한 뒤에도 부른다(82, R-083).
  * 옛 AdminUserService·AdminGroupService를 대신한다. 처리한 관리자 번호(adminIdx)는 컨트롤러가 로그인 세션에서 넘긴다.
  */
 @Service("adminMemberService")

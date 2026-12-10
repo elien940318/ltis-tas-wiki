@@ -3,7 +3,7 @@
 > 이 파일은 `sdd/99_toolchain/codemap/build_codemap.py`가 만든다. 직접 고치지 않는다. 설명을 바꾸려면 코드 안 주석을 고친다(규칙은 그 스크립트와 README).
 > 기능별로 어느 파일을 보는지는 `code-map.md`(기능 지도)를 본다.
 
-- 자바 클래스 268개(패키지 63개), 매퍼 19개, 화면 파일 58개
+- 자바 클래스 270개(패키지 63개), 매퍼 19개, 화면 파일 58개
 - 상태: `옛 구조` 101개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 35개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
 
 ## 자바
@@ -101,6 +101,7 @@ React 화면이 부르는 REST API(/api/**) 컨트롤러와 응답 전용 값·�
 | `MeApiController` | 컨트롤러 | 로그인한 회원 자신의 정보 (R-019 7단계, React 화면용). |  |
 | `MeVo` | 값 | 로그인 회원 요약 (GET /api/me, R-019). |  |
 | `MenuApiController` | 컨트롤러 | React 헤더 메뉴 (46-admin-system-screens, 사용자 결정: 헤더가 메뉴 데이터를 읽는다). |  |
+| `MyGroupApiController` | 컨트롤러 | 내 그룹 API (82, R-083): 그룹 관리자가 자기 그룹의 회원을 보고 넣고 뺀다. |  |
 | `MyInfoApiController` | 컨트롤러 | 내 정보 API (40-my-info-screens, R-019 9-3). |  |
 | `PageSizes` | 기타 | 서버에서 나누는 목록의 한 번에 볼 개수 (56-list-paging, R-055). |  |
 | `SpaceApiController` | 컨트롤러 | 공간 보기 API (35-space-view-screens, R-019 9-2). |  |
@@ -558,6 +559,7 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
+| `MyGroupService` | 서비스 | 그룹 관리자가 자기 그룹의 회원을 넣고 뺀다 (82, R-083). |  |
 | `MyInfoDao` | DAO | 내 정보 쿼리(MyInfo.xml, 40-my-info-screens). |  |
 | `MyInfoService` | 서비스 | 내 정보 (40-my-info-screens, R-019 9-3). |  |
 

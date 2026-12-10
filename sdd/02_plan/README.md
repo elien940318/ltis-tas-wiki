@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **82**
+- 다음 작업 번호: **83**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -53,7 +53,7 @@
 | 42 | 02_screen | 관리자 기반·콘텐츠 화면 React 전환 (9단계 9-4, 1/3) | R-019, R-043, R-049 | 완료 | 43, 45, 46, 56 | [계획](02_screen/42-admin-content-screens.md) · [구현](../03_build/02_screen/42-admin-content-screens.md) · [검증](../04_verify/02_screen/42-admin-content-screens.md) |
 | 43 | 01_feature | 일반 회원의 본인 위키 삭제와 삭제 플래그 | R-051, R-043 | 완료 | 44, 76 | [계획](01_feature/43-author-wiki-delete.md) · [구현](../03_build/01_feature/43-author-wiki-delete.md) · [검증](../04_verify/01_feature/43-author-wiki-delete.md) |
 | 44 | 04_data | 위키 삭제 표시를 기존 사용 여부로 되돌리고 지운 회원·시각만 남김 | R-051 | 완료 | — | [계획](04_data/44-wiki-delete-columns.md) · [구현](../03_build/04_data/44-wiki-delete-columns.md) · [검증](../04_verify/04_data/44-wiki-delete-columns.md) |
-| 45 | 02_screen | 관리자 회원·그룹 화면 React 전환과 엑셀 일괄 등록 삭제 (9단계 9-4, 2/3) | R-019, R-022, R-043 | 완료 | 46, 56, 67 | [계획](02_screen/45-admin-member-screens.md) · [구현](../03_build/02_screen/45-admin-member-screens.md) · [검증](../04_verify/02_screen/45-admin-member-screens.md) |
+| 45 | 02_screen | 관리자 회원·그룹 화면 React 전환과 엑셀 일괄 등록 삭제 (9단계 9-4, 2/3) | R-019, R-022, R-043 | 완료 | 46, 56, 67, 82 | [계획](02_screen/45-admin-member-screens.md) · [구현](../03_build/02_screen/45-admin-member-screens.md) · [검증](../04_verify/02_screen/45-admin-member-screens.md) |
 | 46 | 02_screen | 관리자 시스템 화면(메뉴·접근 제어) React 전환과 메뉴 기반 React 헤더 (9단계 9-4, 3/3) | R-019, R-022, R-043 | 완료 | 50 | [계획](02_screen/46-admin-system-screens.md) · [구현](../03_build/02_screen/46-admin-system-screens.md) · [검증](../04_verify/02_screen/46-admin-system-screens.md) |
 | 47 | 02_screen | 옛 위키 화면·옛 태그 파서 제거와 옛 형식 문서의 React 처리 (9단계 9-5, 1/3) | R-019, R-016, R-017 | 완료 | 52 | [계획](02_screen/47-legacy-wiki-removal.md) · [구현](../03_build/02_screen/47-legacy-wiki-removal.md) · [검증](../04_verify/02_screen/47-legacy-wiki-removal.md) |
 | 48 | 02_screen | JSP·SiteMesh·jQuery·태그 라이브러리 제거와 오류 화면 교체 (9단계 9-5, 2/3) | R-019, R-044, R-025, R-036 | 완료 | — | [계획](02_screen/48-jsp-sitemesh-removal.md) · [구현](../03_build/02_screen/48-jsp-sitemesh-removal.md) · [검증](../04_verify/02_screen/48-jsp-sitemesh-removal.md) |
@@ -88,3 +88,4 @@
 | 79 | 10_test | 개발자 위키에 리팩토링 과정 남기기(단계 보고서 아래 요구사항별 보고서) | R-080 | 완료 | — | [계획](10_test/79-refactoring-history-wiki.md) · [구현](../03_build/10_test/79-refactoring-history-wiki.md) · [검증](../04_verify/10_test/79-refactoring-history-wiki.md) |
 | 80 | 02_screen | 공간 위키 목록의 하위 문서 접기 | R-081 | 완료 | — | [계획](02_screen/80-wiki-tree-collapse.md) · [구현](../03_build/02_screen/80-wiki-tree-collapse.md) · [검증](../04_verify/02_screen/80-wiki-tree-collapse.md) |
 | 81 | 02_screen | 템플릿 수정 | R-082 | 완료 | — | [계획](02_screen/81-template-edit.md) · [구현](../03_build/02_screen/81-template-edit.md) · [검증](../04_verify/02_screen/81-template-edit.md) |
+| 82 | 01_feature | 그룹 관리자의 그룹 회원 관리 | R-083 | 완료 | — | [계획](01_feature/82-group-manager-members.md) · [구현](../03_build/01_feature/82-group-manager-members.md) · [검증](../04_verify/01_feature/82-group-manager-members.md) |

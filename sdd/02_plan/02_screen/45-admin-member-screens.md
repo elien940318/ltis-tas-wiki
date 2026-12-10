@@ -7,7 +7,7 @@
 | 상태 | 완료 (2026-11-26) |
 | 선행 작업 | `42-admin-content-screens`(관리자 레이아웃), `15-remove-dwr`(지금의 회원·그룹 API), `36-space-manage-screens`(`UserPicker`), `40-myinfo-screens`(임시 비밀번호 변경) |
 | 작성일 | 2026-11-26 |
-| 이후 변경 | `46-admin-system-screens`(관리자 하위 메뉴에 메뉴·접근 제어, JSP 링크 묶음 삭제), `56-list-paging`(관리자 회원 목록을 화면에서 20건씩 나누고 개수 선택), `67-inactive-group-access`(그룹 삭제·회원 빼기가 공간 권한도 거둠, R-068) |
+| 이후 변경 | `46-admin-system-screens`(관리자 하위 메뉴에 메뉴·접근 제어, JSP 링크 묶음 삭제), `56-list-paging`(관리자 회원 목록을 화면에서 20건씩 나누고 개수 선택), `67-inactive-group-access`(그룹 삭제·회원 빼기가 공간 권한도 거둠, R-068), `82-group-manager-members`(그룹 회원 목록·넣기·빼기 서비스를 그룹 관리자의 내 그룹 API도 부름) |
 | 구현 기록 | `03_build/02_screen/45-admin-member-screens.md` |
 | 검증 기록 | `04_verify/02_screen/45-admin-member-screens.md` |
 

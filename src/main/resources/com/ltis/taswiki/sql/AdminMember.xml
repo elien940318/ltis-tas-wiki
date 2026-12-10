@@ -122,6 +122,16 @@
 		 ORDER BY g.WE_GROUP_IDX
 	</select>
 
+	<!-- 내 그룹(82, R-083): 그룹 관리자가 본인인 사용 중 그룹 -->
+	<select id="AdminMember.ownedGroups" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="groupColumns" />
+		  FROM WE_GROUP_INFO g
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = g.WE_GROUP_OWNER
+		 WHERE g.WE_USE_YN = 'Y'
+		   AND g.WE_GROUP_OWNER = #{userIdx}
+		 ORDER BY g.WE_GROUP_NAME, g.WE_GROUP_IDX
+	</select>
+
 	<select id="AdminMember.group" parameterType="int" resultType="java.util.LinkedHashMap">
 		SELECT <include refid="groupColumns" />
 		  FROM WE_GROUP_INFO g

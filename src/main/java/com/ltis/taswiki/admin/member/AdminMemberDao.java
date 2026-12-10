@@ -46,6 +46,11 @@ public class AdminMemberDao extends AutowiredSqlSessionDaoSupport {
 		return getSqlSession().selectList("AdminMember.groups");
 	}
 
+	/** 그룹 관리자가 본인인 사용 중 그룹(82, R-083 내 그룹) */
+	public List<Map<String, Object>> ownedGroups(int userIdx) {
+		return getSqlSession().selectList("AdminMember.ownedGroups", userIdx);
+	}
+
 	public Map<String, Object> group(int groupIdx) {
 		return getSqlSession().selectOne("AdminMember.group", groupIdx);
 	}

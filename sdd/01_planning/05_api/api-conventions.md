@@ -114,6 +114,10 @@
 | POST | `/api/me/away` `{password}` → 탈퇴 처리하고 로그아웃(틀리면 400) | 로그인 | — (2026-11-25 새, 40. JSP `/user/awayUser` 삭제) |
 | GET | `/api/me/space-joins` → `{requests:[{joinIdx, spaceIdx, spaceName, status, createdAt}], invites:[{…, inviterNick}]}` | 로그인 | — (2026-11-25 새, 40. JSP `/user/myspace` 대체) |
 | GET | `/api/me/friends` → `{mine:[{userIdx, nick, addedAt}], toMe:[{userIdx, nick, addedAt, mutual}]}` | 로그인 | — (2026-11-25 새, 40. JSP `/user/connection` 대체) |
+| GET | `/api/me/groups` → `[{groupIdx, name, type, info, ownerIdx, ownerNick, required, memberCount, createdAt}]` (내가 그룹 관리자인 사용 중 그룹, 등급 3 아래면 빈 목록) | 로그인 | — (2026-12-10 새, 82 R-083) |
+| GET | `/api/me/groups/{groupIdx}/users` → `[{userIdx, nick, name, addedAt, manager}]` (아이디는 내보내지 않음) | 그 그룹의 그룹 관리자(등급 3 이상) | — (2026-12-10 새, 82) |
+| POST | `/api/me/groups/{groupIdx}/users` `{userIdxs:[…]}` → `{added}` (승인된 회원만, 한 번에 100명, 이미 있으면 그대로) | 그 그룹의 그룹 관리자(등급 3 이상) | — (2026-12-10 새, 82. 관리자 `/api/admin/groups/{n}/users`와 같은 서비스) |
+| DELETE | `/api/me/groups/{groupIdx}/users?userIdxs=1,2` (사용 안 함으로, 그룹 관리자 본인은 400) | 그 그룹의 그룹 관리자(등급 3 이상) | — (2026-12-10 새, 82) |
 | GET | `/api/markdown/templates` → `[{templateIdx, name, authorIdx, authorNick, createdAt, canDelete, canEdit}]` (형식 `MARKDOWN`만) | 로그인 | — (2026-11-25 새, 32. `canEdit`는 81) |
 | GET | `/api/markdown/templates/{templateIdx}` → `{templateIdx, name, markdown, authorIdx, canEdit, canDelete}` | 로그인 | — (2026-11-25 새, 32. `canEdit`·`canDelete`는 81) |
 | POST | `/api/markdown/templates` `{name(100자), markdown}` → `{templateIdx}` | 로그인 | — (2026-11-25 새, 32) |

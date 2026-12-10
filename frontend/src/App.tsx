@@ -13,7 +13,7 @@ import { BoardEditPage, BoardListPage, BoardNewPage, BoardPostPage } from './pag
 import { DashboardPage } from './pages/DashboardPage';
 import { FavoritesPage } from './pages/FavoritesPage';
 import { JoinPage, LoginPage } from './pages/GuestPages';
-import { MyFriendsPage, MyPasswordPage, MyProfilePage, MySpacesPage } from './pages/MyInfoPages';
+import { MyFriendsPage, MyGroupsPage, MyPasswordPage, MyProfilePage, MySpacesPage } from './pages/MyInfoPages';
 import { MyWikisPage } from './pages/MyWikisPage';
 import { SearchPage } from './pages/SearchPage';
 import { SpaceCreatePage, SpaceSettingsPage } from './pages/SpaceFormPage';
@@ -78,6 +78,7 @@ export function AppRoutes() {
         <Route path="my/password" element={<MyPasswordPage />} />
         <Route path="my/spaces" element={<MySpacesPage />} />
         <Route path="my/friends" element={<MyFriendsPage />} />
+        <Route path="my/groups" element={<MyGroupsPage />} />
         <Route path="search" element={<SearchPage />} />
         <Route path="tags" element={<TagsPage />} />
         <Route path="templates" element={<TemplatesPage />} />

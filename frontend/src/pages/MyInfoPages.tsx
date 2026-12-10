@@ -5,11 +5,13 @@ import {
   Anchor,
   Badge,
   Button,
+  Checkbox,
   FileButton,
   Group,
   Image,
   Loader,
   Modal,
+  NativeSelect,
   Paper,
   PasswordInput,
   Stack,
@@ -23,6 +25,7 @@ import { ApiError, navigation } from '../api/client';
 import { DEFAULT_PROFILE_IMAGE, useMe } from '../api/me';
 import {
   type Friend,
+  type MyGroup,
   type MyJoin,
   NAME_MAX,
   NICK_MAX,
@@ -33,6 +36,9 @@ import {
   useDeletePhoto,
   useFriendActions,
   useFriends,
+  useMyGroupMemberActions,
+  useMyGroupMembers,
+  useMyGroups,
   useMyJoins,
   useProfile,
   useSaveProfile,
@@ -44,6 +50,7 @@ import { UserPicker } from '../components/UserPicker';
 
 // 내 정보 (40-my-info-screens, R-019 9-3. 전에는 JSP /user/profile·/user/password·/user/myspace·/user/connection).
 // 회원 번호는 보내지 않는다(서버가 세션으로). 값은 모두 글자로 출력한다(R-025).
+// 내 그룹(82, R-083)은 등급 3 이상에게 메뉴를 보이고, 자기가 그룹 관리자인 그룹의 회원만 넣고 뺀다(서버가 다시 검사).
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : '다시 시도하세요.';
@@ -62,6 +69,8 @@ function MyInfoLayout({ title, children }: { title: string; children: ReactNode 
     ['/my/wikis', '내 위키'],
     ['/favorites', '즐겨찾기'],
   ];
+  // 그룹 관리자 후보(등급 3 이상)에게만. 관리하는 그룹이 없으면 화면이 안내한다
+  if ((me.data?.grade ?? 0) >= 3) links.splice(4, 0, ['/my/groups', '내 그룹']);
   return (
     <Stack>
       <Title order={2}>{title}</Title>
@@ -514,5 +523,145 @@ export function MyFriendsPage() {
         </>
       )}
     </MyInfoLayout>
+  );
+}
+
+// ---- 내 그룹 (82, R-083) ----
+
+export function MyGroupsPage() {
+  const groups = useMyGroups();
+  const [selected, setSelected] = useState<number | null>(null);
+  const list = groups.data ?? [];
+  const current = list.find((g) => g.groupIdx === selected) ?? list[0] ?? null;
+
+  return (
+    <MyInfoLayout title="내 그룹">
+      <Text size="sm" c="dimmed">
+        내가 그룹 관리자인 그룹의 회원을 넣고 뺍니다. 그룹에 넣으면 그 그룹이 권한을 가진 공간을 바로 보거나 고칠 수 있고, 빼면 바로
+        못 합니다. 그룹 만들기·지우기와 그룹 관리자 바꾸기는 관리자에게 요청하세요.
+      </Text>
+      {groups.isPending ? (
+        <Loader aria-label="불러오는 중" />
+      ) : groups.isError ? (
+        <QueryError error={groups.error} onRetry={() => void groups.refetch()} />
+      ) : current === null ? (
+        <Text c="dimmed">관리하는 그룹이 없습니다.</Text>
+      ) : (
+        <>
+          {list.length > 1 && (
+            <NativeSelect
+              label="그룹"
+              data={list.map((g) => ({ value: String(g.groupIdx), label: `${g.name} (${g.memberCount}명)` }))}
+              value={String(current.groupIdx)}
+              onChange={(e) => setSelected(Number(e.currentTarget.value))}
+              maw={400}
+            />
+          )}
+          <MyGroupPanel key={current.groupIdx} group={current} />
+        </>
+      )}
+    </MyInfoLayout>
+  );
+}
+
+function MyGroupPanel({ group }: { group: MyGroup }) {
+  const members = useMyGroupMembers(group.groupIdx);
+  const { add, remove } = useMyGroupMemberActions(group.groupIdx);
+  const [picked, setPicked] = useState<UserOption[]>([]);
+  const [checked, setChecked] = useState<number[]>([]);
+  const toggle = (idx: number) => setChecked(checked.includes(idx) ? checked.filter((i) => i !== idx) : [...checked, idx]);
+
+  return (
+    <Paper withBorder p="md" component="section" aria-label={`${group.name} 그룹`}>
+      <Stack gap="sm">
+        <div>
+          <Title order={3}>{group.name}</Title>
+          {group.info && (
+            <Text size="sm" c="dimmed" style={{ whiteSpace: 'pre-wrap' }}>
+              {group.info}
+            </Text>
+          )}
+        </div>
+        {members.isPending ? (
+          <Loader aria-label="회원을 불러오는 중" />
+        ) : members.isError ? (
+          <QueryError error={members.error} onRetry={() => void members.refetch()} />
+        ) : (
+          <>
+            <UserPicker label="회원 찾기" value={picked} onChange={setPicked} exclude={members.data.map((m) => m.userIdx)} />
+            <Group justify="flex-end">
+              <Button
+                disabled={picked.length === 0}
+                loading={add.isPending}
+                onClick={() =>
+                  add.mutate(
+                    picked.map((u) => u.userIdx),
+                    {
+                      onSuccess: (data) => {
+                        notifications.show({ color: 'teal', message: `${data.added}명을 넣었습니다.` });
+                        setPicked([]);
+                      },
+                      onError: fail('넣지 못했습니다'),
+                    },
+                  )
+                }
+              >
+                고른 회원 넣기
+              </Button>
+            </Group>
+            <Table aria-label={`${group.name} 회원 목록`}>
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th w={40} />
+                  <Table.Th>닉네임</Table.Th>
+                  <Table.Th>이름</Table.Th>
+                  <Table.Th>넣은 날</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {members.data.map((m) => (
+                  <Table.Tr key={m.userIdx}>
+                    <Table.Td>
+                      {!m.manager && (
+                        <Checkbox aria-label={`${m.nick} 고르기`} checked={checked.includes(m.userIdx)} onChange={() => toggle(m.userIdx)} />
+                      )}
+                    </Table.Td>
+                    <Table.Td>
+                      {m.nick}{' '}
+                      {m.manager && (
+                        <Badge size="xs" variant="light">
+                          그룹 관리자
+                        </Badge>
+                      )}
+                    </Table.Td>
+                    <Table.Td>{m.name ?? ''}</Table.Td>
+                    <Table.Td>{m.addedAt ? m.addedAt.slice(0, 10) : ''}</Table.Td>
+                  </Table.Tr>
+                ))}
+              </Table.Tbody>
+            </Table>
+            <Group justify="flex-end">
+              <Button
+                color="red"
+                variant="light"
+                disabled={checked.length === 0}
+                loading={remove.isPending}
+                onClick={() =>
+                  remove.mutate(checked, {
+                    onSuccess: () => {
+                      notifications.show({ color: 'teal', message: `${checked.length}명을 뺐습니다.` });
+                      setChecked([]);
+                    },
+                    onError: fail('빼지 못했습니다'),
+                  })
+                }
+              >
+                고른 회원 빼기
+              </Button>
+            </Group>
+          </>
+        )}
+      </Stack>
+    </Paper>
   );
 }
