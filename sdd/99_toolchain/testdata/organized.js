@@ -195,13 +195,17 @@ module.exports = async function organized({ sessions, admin, count, fail, Sessio
     if (fs.existsSync(PD)) for (const f of fs.readdirSync(PD).filter((x) => x.endsWith('.txt'))) plans[f.slice(0, -4)] = fs.readFileSync(path.join(PD, f), 'utf8').trim();
     console.log(`     실행 계획 ${Object.keys(plans).length}개`);
 
-    // 개선 보고서: devwiki/NN-*.md. 머리 주석의 title·tags·by, 본문의 {{shot:id|설명}}·{{plan:id}}
+    // 개발자 위키(R-079, R-080): 맨 위는 안내와 로드맵 단계 보고서(devwiki/stages/NN-*.md),
+    // 그 아래 하위 글로 요구사항별 개선 보고서(devwiki/rNNN-*.md, 머리 주석 stage가 단계 key).
+    // 머리 주석: title·tags·by·req·summary(단계는 key). 본문의 {{shot:id|설명}}·{{plan:id}}, 단계 본문의 {{children}}
     const dir = path.join(__dirname, 'devwiki');
-    const files = fs.readdirSync(dir).filter((f) => /^\d+-.*\.md$/.test(f)).sort();
-    const reports = [];
-    for (const f of files) {
-      const src = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n');
+    const read = (file) => {
+      const src = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
       const meta = {}; const body = src.replace(/^<!--\s*([\s\S]*?)-->\n*/, (m, head) => { for (const l of head.split('\n')) { const i = l.indexOf(':'); if (i > 0) meta[l.slice(0, i).trim()] = l.slice(i + 1).trim(); } return ''; });
+      return { meta, body };
+    };
+    const tagsOf = (meta) => (meta.tags || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const post = async ({ meta, body }, parentIdx, label) => {
       const who = S[meta.by || 'admin'] || admin;
       const used = [...new Set([...body.matchAll(/\{\{shot:([\w-]+)/g)].map((m) => m[1]))];
       const up = {};
@@ -214,16 +218,43 @@ module.exports = async function organized({ sessions, admin, count, fail, Sessio
       const markdown = body
         .replace(/\{\{shot:([\w-]+)\|([^}]*)\}\}/g, (m, id, cap) => up[id] ? `![${cap}](${up[id].url})\n\n*그림: ${cap}*` : `> [!WARNING]\n> 캡처 \`${id}\`를 만들지 못했습니다(시험 데이터 도구 실행 로그 확인).`)
         .replace(/\{\{plan:([\w-]+)\}\}/g, (m, id) => plans[id] ? '```text\n' + plans[id] + '\n```' : `> [!WARNING]\n> 실행 계획 \`${id}\`가 없습니다(explain.sh).`);
-      const tags = (meta.tags || '').split(',').map((x) => x.trim()).filter(Boolean);
-      const r = await who.api('POST', `/api/spaces/${devSpace.spaceIdx}/wikis`, { title: meta.title, markdown, tags, uploads: Object.values(up).map((u) => u.saveName) });
-      if (!r.ok) { fail('보고서 ' + meta.title, r); continue; }
-      count.wikis++; reports.push({ idx: r.data.wikiIdx, title: meta.title, req: meta.req, summary: meta.summary });
-      console.log(`     보고서 ${r.data.wikiIdx}: ${meta.title} (캡처 ${Object.keys(up).length})`);
+      const req = { title: meta.title, markdown: markdown.replace('{{children}}', '> 하위 보고서 목록은 보고서를 모두 쓴 뒤 채웁니다.'), tags: tagsOf(meta), uploads: Object.values(up).map((u) => u.saveName) };
+      if (parentIdx) req.parentIdx = parentIdx;
+      const r = await who.api('POST', `/api/spaces/${devSpace.spaceIdx}/wikis`, req);
+      if (!r.ok) { fail(label + ' ' + meta.title, r); return null; }
+      count.wikis++; if (parentIdx) count.children++;
+      console.log(`     ${label} ${r.data.wikiIdx}: ${meta.title} (캡처 ${Object.keys(up).length})`);
+      return { idx: r.data.wikiIdx, who, markdown, meta };
+    };
+    // 1) 안내(목록은 끝에 채움) 2) 단계 보고서 3) 요구사항별 보고서 4) 단계 본문의 하위 목록과 안내 목록 채움
+    const guide = await post({ meta: { title: '00 개발자 위키 안내(먼저 읽기)', tags: '개선보고서, 시험안내', by: 'admin' }, body: D.devGuide('{{children}}') }, null, '안내');
+    const stages = [];
+    for (const f of fs.readdirSync(path.join(dir, 'stages')).filter((x) => /^\d+-.*\.md$/.test(x)).sort()) {
+      const s = await post(read(path.join(dir, 'stages', f)), null, '단계');
+      if (s) stages.push({ ...s, key: s.meta.key, children: [] });
     }
-    // 맨 위 안내(보고서 목록 링크)
-    const list = ['| 요구사항 | 보고서 | 요약 |', '|---|---|---|', ...reports.map((x) => `| ${x.req || ''} | [${x.title}](/app/wikis/${x.idx}) | ${x.summary || ''} |`)].join('\n');
-    await write(admin, devSpace.spaceIdx, { title: '00 개발자 위키 안내(먼저 읽기)', tags: ['개선보고서', '시험안내'], markdown: D.devGuide(list) });
-    const tc = await admin.api('POST', `/api/wikis/${reports[0] && reports[0].idx}/comments`, { text: '보고서 양식은 편집 화면의 템플릿 "개선 보고서"로 불러올 수 있습니다.' });
-    if (tc.ok) count.comments++;
+    const reports = [];
+    for (const f of fs.readdirSync(dir).filter((x) => /^r\d+-.*\.md$/.test(x)).sort()) {
+      const doc = read(path.join(dir, f));
+      const st = stages.find((x) => x.key === doc.meta.stage);
+      if (!st) { fail('단계 찾기 ' + f + ' ' + doc.meta.stage, { status: 0, text: '' }); continue; }
+      const r = await post(doc, st.idx, '보고서');
+      if (r) { st.children.push({ idx: r.idx, title: doc.meta.title, req: doc.meta.req, summary: doc.meta.summary }); reports.push(r); }
+    }
+    const row = (x) => `| ${x.req || ''} | [${x.title}](/app/wikis/${x.idx}) | ${x.summary || ''} |`;
+    const head = ['| 요구사항 | 보고서 | 요약 |', '|---|---|---|'];
+    const fill = async (doc, text, reason) => {
+      const r = await doc.who.api('PUT', `/api/wikis/${doc.idx}`, { title: doc.meta.title, markdown: doc.markdown.replace('{{children}}', text), tags: tagsOf(doc.meta), baseRevision: 1, editReason: reason, uploads: [] });
+      if (!r.ok) fail('목록 채우기 ' + doc.meta.title, r);
+    };
+    for (const st of stages) await fill(st, st.children.length ? [...head, ...st.children.map(row)].join('\n') : '(하위 보고서 없음. 위 요구사항 표 참고)', '하위 보고서 목록');
+    if (guide) {
+      const list = ['| 단계 | 요구사항 | 보고서 |', '|---|---|---|', ...stages.flatMap((st) => [`| **[${st.meta.title}](/app/wikis/${st.idx})** | ${st.meta.req || ''} | 하위 ${st.children.length}건 |`, ...st.children.map((x) => `| | ${x.req || ''} | [${x.title}](/app/wikis/${x.idx}) |`)])].join('\n');
+      await fill(guide, list, '보고서 목록');
+    }
+    console.log(`     단계 ${stages.length}건, 요구사항별 보고서 ${reports.length}건`);
+    const first = reports[0] || stages[0];
+    const tc = first && await admin.api('POST', `/api/wikis/${first.idx}/comments`, { text: '보고서 양식은 편집 화면의 템플릿 "개선 보고서"로 불러올 수 있습니다.' });
+    if (tc && tc.ok) count.comments++;
   }
 };

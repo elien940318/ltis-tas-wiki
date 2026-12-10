@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **79**
+- 다음 작업 번호: **80**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -84,4 +84,5 @@
 | 75 | 02_screen | 로그인 화면의 개발용 시험 계정 목록 | R-076 | 완료 | — | [계획](02_screen/75-dev-login-accounts.md) · [구현](../03_build/02_screen/75-dev-login-accounts.md) · [검증](../04_verify/02_screen/75-dev-login-accounts.md) |
 | 76 | 01_feature | 위키 잠금 기능 삭제 | R-077 | 완료 | — | [계획](01_feature/76-remove-wiki-lock.md) · [구현](../03_build/01_feature/76-remove-wiki-lock.md) · [검증](../04_verify/01_feature/76-remove-wiki-lock.md) |
 | 77 | 02_screen | 다크 모드 토글 스위치 | R-078 | 완료 | — | [계획](02_screen/77-color-scheme-switch.md) · [구현](../03_build/02_screen/77-color-scheme-switch.md) · [검증](../04_verify/02_screen/77-color-scheme-switch.md) |
-| 78 | 10_test | 시험 데이터 정리(공간 10개·공간마다 약 20건)와 개발자 위키 개선 보고서 | R-079 | 완료 | — | [계획](10_test/78-organized-test-data.md) · [구현](../03_build/10_test/78-organized-test-data.md) · [검증](../04_verify/10_test/78-organized-test-data.md) |
+| 78 | 10_test | 시험 데이터 정리(공간 10개·공간마다 약 20건)와 개발자 위키 개선 보고서 | R-079 | 완료 | 79 | [계획](10_test/78-organized-test-data.md) · [구현](../03_build/10_test/78-organized-test-data.md) · [검증](../04_verify/10_test/78-organized-test-data.md) |
+| 79 | 10_test | 개발자 위키에 리팩토링 과정 남기기(단계 보고서 아래 요구사항별 보고서) | R-080 | 완료 | — | [계획](10_test/79-refactoring-history-wiki.md) · [구현](../03_build/10_test/79-refactoring-history-wiki.md) · [검증](../04_verify/10_test/79-refactoring-history-wiki.md) |

@@ -6,6 +6,7 @@
 | 계획 | `02_plan/10_test/78-organized-test-data.md` |
 | 검증 기록 | `04_verify/10_test/78-organized-test-data.md` |
 | 작성일 | 2026-12-10 |
+| 이후 변경 | 79-refactoring-history-wiki(R-080: 개발자 위키를 단계 보고서 아래 요구사항별 보고서로, devwiki 파일 이름을 rNNN으로) |
 
 ## 바꾼 파일 (모두 `sdd/99_toolchain/testdata/`, 앱 코드·스키마 변경 없음)
 | 파일 | 내용 |
