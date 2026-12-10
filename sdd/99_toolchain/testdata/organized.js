@@ -2,6 +2,8 @@
 // 공간 10개(기본공간 + 9개), 공간마다 문서 약 20건. 화면과 같은 API로 만든다.
 //   PHASE=base: 템플릿 "개선 보고서", 공간 9개, 사용 안내·기능 시험·운영 매뉴얼·관리자 전용·권한 시험 1~5 문서, 게시글·댓글
 //   PHASE=dev : 화면 캡처(shots.js, Playwright) → 개발자 위키에 개선 보고서 20건(devwiki/*.md). 실행 계획은 explain.sh가 /plans에 둔 결과
+//   PHASE=sync: 이미 있는 개발자 위키에 빠진 요구사항별 보고서만 그 단계 아래에 쓰고, 단계·안내의 하위 목록과 단계 원문을 지금 원본대로 고친다(83, R-084).
+//               문서 번호는 그대로. 캡처({{shot:}})·실행 계획({{plan:}})을 쓰는 보고서는 새로 쓰지 못한다(PHASE=dev로 전체를 다시 만든다)
 // 회원·그룹은 MODE=accounts(R-075)가 만든 것을 그대로 쓴다(t09·t10은 로그인하지 않는다).
 const fs = require('fs');
 const path = require('path');
@@ -51,7 +53,25 @@ module.exports = async function organized({ sessions, admin, count, fail, Sessio
     return made;
   };
 
+  // ---------- 개발자 위키 공통(PHASE=dev·sync) ----------
+  // 머리 주석: title·tags·by·req·summary(단계는 key, 보고서는 stage). 단계 본문 끝의 {{children}}은 하위 목록 표
+  const DEVWIKI = path.join(__dirname, 'devwiki');
+  const GUIDE_TITLE = '00 개발자 위키 안내(먼저 읽기)';
+  const readDoc = (file) => {
+    const src = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+    const meta = {}; const body = src.replace(/^<!--\s*([\s\S]*?)-->\n*/, (m, head) => { for (const l of head.split('\n')) { const i = l.indexOf(':'); if (i > 0) meta[l.slice(0, i).trim()] = l.slice(i + 1).trim(); } return ''; });
+    return { meta, body };
+  };
+  const tagsOf = (meta) => (meta.tags || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const stageFiles = () => fs.readdirSync(path.join(DEVWIKI, 'stages')).filter((x) => /^\d+-.*\.md$/.test(x)).sort().map((f) => path.join(DEVWIKI, 'stages', f));
+  const reportFiles = () => fs.readdirSync(DEVWIKI).filter((x) => /^r\d+-.*\.md$/.test(x)).sort().map((f) => path.join(DEVWIKI, f));
+  const childTable = (children) => children.length
+    ? ['| 요구사항 | 보고서 | 요약 |', '|---|---|---|', ...children.map((x) => `| ${x.req || ''} | [${x.title}](/app/wikis/${x.idx}) | ${x.summary || ''} |`)].join('\n')
+    : '(하위 보고서 없음. 위 요구사항 표 참고)';
+  const guideTable = (stages) => ['| 단계 | 요구사항 | 보고서 |', '|---|---|---|', ...stages.flatMap((st) => [`| **[${st.meta.title}](/app/wikis/${st.idx})** | ${st.meta.req || ''} | 하위 ${st.children.length}건 |`, ...st.children.map((x) => `| | ${x.req || ''} | [${x.title}](/app/wikis/${x.idx}) |`)])].join('\n');
+
   if (phase === 'dev') return devPhase();
+  if (phase === 'sync') return syncPhase();
 
   // ---------- PHASE=base ----------
   if ((await findSpace(DEV_SPACE)) && process.env.FORCE !== '1') { console.log(`이미 "${DEV_SPACE}" 공간이 있어 멈춥니다(reset.sh로 지우거나 FORCE=1)`); process.exit(2); }
@@ -198,13 +218,6 @@ module.exports = async function organized({ sessions, admin, count, fail, Sessio
     // 개발자 위키(R-079, R-080): 맨 위는 안내와 로드맵 단계 보고서(devwiki/stages/NN-*.md),
     // 그 아래 하위 글로 요구사항별 개선 보고서(devwiki/rNNN-*.md, 머리 주석 stage가 단계 key).
     // 머리 주석: title·tags·by·req·summary(단계는 key). 본문의 {{shot:id|설명}}·{{plan:id}}, 단계 본문의 {{children}}
-    const dir = path.join(__dirname, 'devwiki');
-    const read = (file) => {
-      const src = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-      const meta = {}; const body = src.replace(/^<!--\s*([\s\S]*?)-->\n*/, (m, head) => { for (const l of head.split('\n')) { const i = l.indexOf(':'); if (i > 0) meta[l.slice(0, i).trim()] = l.slice(i + 1).trim(); } return ''; });
-      return { meta, body };
-    };
-    const tagsOf = (meta) => (meta.tags || '').split(',').map((x) => x.trim()).filter(Boolean);
     const post = async ({ meta, body }, parentIdx, label) => {
       const who = S[meta.by || 'admin'] || admin;
       const used = [...new Set([...body.matchAll(/\{\{shot:([\w-]+)/g)].map((m) => m[1]))];
@@ -227,34 +240,79 @@ module.exports = async function organized({ sessions, admin, count, fail, Sessio
       return { idx: r.data.wikiIdx, who, markdown, meta };
     };
     // 1) 안내(목록은 끝에 채움) 2) 단계 보고서 3) 요구사항별 보고서 4) 단계 본문의 하위 목록과 안내 목록 채움
-    const guide = await post({ meta: { title: '00 개발자 위키 안내(먼저 읽기)', tags: '개선보고서, 시험안내', by: 'admin' }, body: D.devGuide('{{children}}') }, null, '안내');
+    const guide = await post({ meta: { title: GUIDE_TITLE, tags: '개선보고서, 시험안내', by: 'admin' }, body: D.devGuide('{{children}}') }, null, '안내');
     const stages = [];
-    for (const f of fs.readdirSync(path.join(dir, 'stages')).filter((x) => /^\d+-.*\.md$/.test(x)).sort()) {
-      const s = await post(read(path.join(dir, 'stages', f)), null, '단계');
+    for (const f of stageFiles()) {
+      const s = await post(readDoc(f), null, '단계');
       if (s) stages.push({ ...s, key: s.meta.key, children: [] });
     }
     const reports = [];
-    for (const f of fs.readdirSync(dir).filter((x) => /^r\d+-.*\.md$/.test(x)).sort()) {
-      const doc = read(path.join(dir, f));
+    for (const f of reportFiles()) {
+      const doc = readDoc(f);
       const st = stages.find((x) => x.key === doc.meta.stage);
       if (!st) { fail('단계 찾기 ' + f + ' ' + doc.meta.stage, { status: 0, text: '' }); continue; }
       const r = await post(doc, st.idx, '보고서');
       if (r) { st.children.push({ idx: r.idx, title: doc.meta.title, req: doc.meta.req, summary: doc.meta.summary }); reports.push(r); }
     }
-    const row = (x) => `| ${x.req || ''} | [${x.title}](/app/wikis/${x.idx}) | ${x.summary || ''} |`;
-    const head = ['| 요구사항 | 보고서 | 요약 |', '|---|---|---|'];
     const fill = async (doc, text, reason) => {
       const r = await doc.who.api('PUT', `/api/wikis/${doc.idx}`, { title: doc.meta.title, markdown: doc.markdown.replace('{{children}}', text), tags: tagsOf(doc.meta), baseRevision: 1, editReason: reason, uploads: [] });
       if (!r.ok) fail('목록 채우기 ' + doc.meta.title, r);
     };
-    for (const st of stages) await fill(st, st.children.length ? [...head, ...st.children.map(row)].join('\n') : '(하위 보고서 없음. 위 요구사항 표 참고)', '하위 보고서 목록');
+    for (const st of stages) await fill(st, childTable(st.children), '하위 보고서 목록');
     if (guide) {
-      const list = ['| 단계 | 요구사항 | 보고서 |', '|---|---|---|', ...stages.flatMap((st) => [`| **[${st.meta.title}](/app/wikis/${st.idx})** | ${st.meta.req || ''} | 하위 ${st.children.length}건 |`, ...st.children.map((x) => `| | ${x.req || ''} | [${x.title}](/app/wikis/${x.idx}) |`)])].join('\n');
-      await fill(guide, list, '보고서 목록');
+      await fill(guide, guideTable(stages), '보고서 목록');
     }
     console.log(`     단계 ${stages.length}건, 요구사항별 보고서 ${reports.length}건`);
     const first = reports[0] || stages[0];
     const tc = first && await admin.api('POST', `/api/wikis/${first.idx}/comments`, { text: '보고서 양식은 편집 화면의 템플릿 "개선 보고서"로 불러올 수 있습니다.' });
     if (tc && tc.ok) count.comments++;
+  }
+
+  // ---------- PHASE=sync (83, R-084) ----------
+  async function syncPhase() {
+    const devSpace = await findSpace(DEV_SPACE);
+    if (!devSpace) throw new Error(`"${DEV_SPACE}" 공간이 없습니다. 먼저 MODE=organized 전체`);
+    const tree = await admin.api('GET', `/api/spaces/${devSpace.spaceIdx}/wiki-tree?size=100`);
+    const roots = (tree.data && (tree.data.items || tree.data)) || [];
+    const byTitle = new Map(); const walk = (a) => { for (const x of a || []) { if (!byTitle.has(x.title)) byTitle.set(x.title, x); walk(x.children); } };
+    walk(roots);
+    const guideNode = roots.find((x) => x.title === GUIDE_TITLE);
+    if (!guideNode) throw new Error(`개발자 위키에 "${GUIDE_TITLE}"가 없습니다. 먼저 MODE=organized 전체`);
+    const stages = [];
+    for (const f of stageFiles()) {
+      const doc = readDoc(f); const node = roots.find((x) => x.title === doc.meta.title);
+      if (!node) { fail('단계 문서 없음(새 단계는 PHASE=dev로) ' + doc.meta.title, { status: 0, text: '' }); continue; }
+      stages.push({ ...doc, key: doc.meta.key, idx: node.wikiIdx, children: [] });
+    }
+    let added = 0; let reports = 0;
+    for (const f of reportFiles()) {
+      const doc = readDoc(f); const st = stages.find((x) => x.key === doc.meta.stage);
+      if (!st) { fail('단계 찾기 ' + path.basename(f) + ' ' + doc.meta.stage, { status: 0, text: '' }); continue; }
+      let node = byTitle.get(doc.meta.title);
+      if (!node) {
+        if (/\{\{(shot|plan):/.test(doc.body)) { fail('캡처·실행 계획을 쓰는 보고서는 PHASE=dev로 ' + path.basename(f), { status: 0, text: '' }); continue; }
+        const who = S[doc.meta.by || 'admin'] || admin;
+        const r = await who.api('POST', `/api/spaces/${devSpace.spaceIdx}/wikis`, { title: doc.meta.title, markdown: doc.body, tags: tagsOf(doc.meta), uploads: [], parentIdx: st.idx });
+        if (!r.ok) { fail('보고서 ' + doc.meta.title, r); continue; }
+        count.wikis++; count.children++; added++;
+        console.log(`     새 보고서 ${r.data.wikiIdx}: ${doc.meta.title}`);
+        node = { wikiIdx: r.data.wikiIdx };
+      }
+      reports++;
+      st.children.push({ idx: node.wikiIdx, title: doc.meta.title, req: doc.meta.req, summary: doc.meta.summary });
+    }
+    // 바뀐 문서만 고친다(지금 리비전 위에 새 리비전)
+    let changed = 0;
+    const update = async (idx, title, markdown, tags, reason) => {
+      const cur = await admin.api('GET', `/api/wikis/${idx}`);
+      if (!cur.ok) { fail('읽기 ' + title, cur); return; }
+      if (cur.data.markdown === markdown && cur.data.title === title) return;
+      const r = await admin.api('PUT', `/api/wikis/${idx}`, { title, markdown, tags, baseRevision: cur.data.revision, editReason: reason, uploads: [] });
+      if (!r.ok) { fail('고치기 ' + title, r); return; }
+      changed++; console.log(`     고침 ${idx}: ${title} (리비전 ${cur.data.revision} → ${r.data.revision})`);
+    };
+    for (const st of stages) await update(st.idx, st.meta.title, st.body.replace('{{children}}', childTable(st.children)), tagsOf(st.meta), '단계 원문·하위 보고서 목록 맞춤(PHASE=sync)');
+    await update(guideNode.wikiIdx, GUIDE_TITLE, D.devGuide(guideTable(stages)), ['개선보고서', '시험안내'], '보고서 목록 맞춤(PHASE=sync)');
+    console.log(`     개발자 위키 sync: 단계 ${stages.length}건, 요구사항별 보고서 ${reports}건(새로 ${added}건), 고친 문서 ${changed}건`);
   }
 };

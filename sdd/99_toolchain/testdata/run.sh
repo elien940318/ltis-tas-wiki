@@ -14,6 +14,13 @@ NET="${NET:-ltis-tas-wiki_default}"
 envs=(); organized=0
 for e in "$@"; do envs+=(-e "$e"); [ "$e" = "MODE=organized" ] && organized=1; done
 
+# MODE=organized PHASE=sync(83, R-084): 이미 있는 개발자 위키에 빠진 보고서만 더하고 목록을 맞춘다. 캡처·실행 계획 없이 한 번에
+sync=0; for e in "$@"; do [ "$e" = "PHASE=sync" ] && sync=1; done
+if [ "$organized" = "1" ] && [ "$sync" = "1" ]; then
+  docker run --rm --network "$NET" "${envs[@]}" -v "$DIR:/work:ro" "$IMAGE" node /work/make.js
+  exit
+fi
+
 if [ "$organized" != "1" ]; then
   docker run --rm --network "$NET" "${envs[@]}" -v "$DIR:/work:ro" "$IMAGE" node /work/make.js
   exit

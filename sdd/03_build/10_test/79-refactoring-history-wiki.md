@@ -4,6 +4,7 @@
 |---|---|
 | 요구사항 | R-080 (`01_planning/01_feature/requirements.md`) |
 | 계획 | `02_plan/10_test/79-refactoring-history-wiki.md` |
+| 이후 변경 | `83-docs-and-image-refresh`(빠진 보고서만 더하는 `PHASE=sync`, R-081~R-083 보고서로 75건, 단계 s12·s13 원본 갱신) |
 | 검증 기록 | `04_verify/10_test/79-refactoring-history-wiki.md` |
 | 작성일 | 2026-12-10 |
 

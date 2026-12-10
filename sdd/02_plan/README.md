@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **83**
+- 다음 작업 번호: **84**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -85,7 +85,8 @@
 | 76 | 01_feature | 위키 잠금 기능 삭제 | R-077 | 완료 | — | [계획](01_feature/76-remove-wiki-lock.md) · [구현](../03_build/01_feature/76-remove-wiki-lock.md) · [검증](../04_verify/01_feature/76-remove-wiki-lock.md) |
 | 77 | 02_screen | 다크 모드 토글 스위치 | R-078 | 완료 | — | [계획](02_screen/77-color-scheme-switch.md) · [구현](../03_build/02_screen/77-color-scheme-switch.md) · [검증](../04_verify/02_screen/77-color-scheme-switch.md) |
 | 78 | 10_test | 시험 데이터 정리(공간 10개·공간마다 약 20건)와 개발자 위키 개선 보고서 | R-079 | 완료 | 79 | [계획](10_test/78-organized-test-data.md) · [구현](../03_build/10_test/78-organized-test-data.md) · [검증](../04_verify/10_test/78-organized-test-data.md) |
-| 79 | 10_test | 개발자 위키에 리팩토링 과정 남기기(단계 보고서 아래 요구사항별 보고서) | R-080 | 완료 | — | [계획](10_test/79-refactoring-history-wiki.md) · [구현](../03_build/10_test/79-refactoring-history-wiki.md) · [검증](../04_verify/10_test/79-refactoring-history-wiki.md) |
+| 79 | 10_test | 개발자 위키에 리팩토링 과정 남기기(단계 보고서 아래 요구사항별 보고서) | R-080 | 완료 | 83 | [계획](10_test/79-refactoring-history-wiki.md) · [구현](../03_build/10_test/79-refactoring-history-wiki.md) · [검증](../04_verify/10_test/79-refactoring-history-wiki.md) |
 | 80 | 02_screen | 공간 위키 목록의 하위 문서 접기 | R-081 | 완료 | — | [계획](02_screen/80-wiki-tree-collapse.md) · [구현](../03_build/02_screen/80-wiki-tree-collapse.md) · [검증](../04_verify/02_screen/80-wiki-tree-collapse.md) |
 | 81 | 02_screen | 템플릿 수정 | R-082 | 완료 | — | [계획](02_screen/81-template-edit.md) · [구현](../03_build/02_screen/81-template-edit.md) · [검증](../04_verify/02_screen/81-template-edit.md) |
 | 82 | 01_feature | 그룹 관리자의 그룹 회원 관리 | R-083 | 완료 | — | [계획](01_feature/82-group-manager-members.md) · [구현](../03_build/01_feature/82-group-manager-members.md) · [검증](../04_verify/01_feature/82-group-manager-members.md) |
+| 83 | 10_test | 문서 최신화와 운영 이미지 다시 만들기 | R-084 | 완료 | — | [계획](10_test/83-docs-and-image-refresh.md) · [구현](../03_build/10_test/83-docs-and-image-refresh.md) · [검증](../04_verify/10_test/83-docs-and-image-refresh.md) |

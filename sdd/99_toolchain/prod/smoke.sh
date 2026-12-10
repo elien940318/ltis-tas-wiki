@@ -60,7 +60,8 @@ L=$(docker logs $NAME 2>&1)
 echo "     기동: $(echo "$L" | grep -o 'Tomcat started on port[^ ]* [0-9]*' | head -1), 프로필: $(echo "$L" | grep -o 'profile[s]* [a-z]* *active: "[a-z]*"' | head -1)"
 chk 0 "$(echo "$L" | grep -c '무작위 키')" "자동 로그인 키 경고 없음(설정한 키 사용)"
 chk 10001 "$(docker exec $NAME id -u)" "실행 사용자(루트 아님)"
-chk "13 1 prodadmin" "$(q "select max(cast(version as unsigned)) from glider_prodcheck.flyway_schema_history; select count(*) from glider_prodcheck.we_user; select we_user_id from glider_prodcheck.we_user" | tr '\n' ' ' | sed 's/ $//')" "Flyway 최신(V13), 회원은 초기 관리자 하나(개발 계정 시드 없음)"
+LATEST_V=$(ls src/main/resources/db/migration | sed -n 's/^V\([0-9]*\)__.*/\1/p' | sort -n | tail -1)  # 기대값은 마이그레이션 폴더의 마지막 V(83)
+chk "$LATEST_V 1 prodadmin" "$(q "select max(cast(version as unsigned)) from glider_prodcheck.flyway_schema_history; select count(*) from glider_prodcheck.we_user; select we_user_id from glider_prodcheck.we_user" | tr '\n' ' ' | sed 's/ $//')" "Flyway 최신(V$LATEST_V), 회원은 초기 관리자 하나(개발 계정 시드 없음)"
 A=$(curl -s $B/app/login | grep -o '/app/assets/[^"]*\.js' | head -1)
 chk 200 "$(curl -s -o /dev/null -w '%{http_code}' $B$A)" "화면 파일 (비로그인)"
 chk 302 "$(curl -s -o /dev/null -w '%{http_code}' $B/app/dashboard)" "다른 화면 (비로그인 → 로그인)"

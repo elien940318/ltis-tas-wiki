@@ -9,6 +9,7 @@
 | 작성일 | 2026-12-10 |
 | 구현 기록 | `03_build/10_test/79-refactoring-history-wiki.md` |
 | 검증 기록 | `04_verify/10_test/79-refactoring-history-wiki.md` |
+| 이후 변경 | `83-docs-and-image-refresh`(빠진 보고서만 더하는 `PHASE=sync`, R-081~R-083 보고서로 75건, 단계 s12·s13 원본 갱신) |
 
 ## 사용자 요구 (2026-12-10)
 - "최초 서비스에서 현재까지 리팩토리된 과정을 개발자 위키에 R-XXX 별로 쭉 작성해둔건가?" → 아니다(78은 20건만). 세 가지 안 중 **1번**: 로드맵 단계별 보고서를 맨 위에 두고, 그 아래 하위 글로 R-XXX별 보고서.
