@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **84**
+- 다음 작업 번호: **85**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -90,3 +90,4 @@
 | 81 | 02_screen | 템플릿 수정 | R-082 | 완료 | — | [계획](02_screen/81-template-edit.md) · [구현](../03_build/02_screen/81-template-edit.md) · [검증](../04_verify/02_screen/81-template-edit.md) |
 | 82 | 01_feature | 그룹 관리자의 그룹 회원 관리 | R-083 | 완료 | — | [계획](01_feature/82-group-manager-members.md) · [구현](../03_build/01_feature/82-group-manager-members.md) · [검증](../04_verify/01_feature/82-group-manager-members.md) |
 | 83 | 10_test | 문서 최신화와 운영 이미지 다시 만들기 | R-084 | 완료 | — | [계획](10_test/83-docs-and-image-refresh.md) · [구현](../03_build/10_test/83-docs-and-image-refresh.md) · [검증](../04_verify/10_test/83-docs-and-image-refresh.md) |
+| 84 | 03_architecture | 공개 저장소용 README(원본 대비 개선 비교) | R-085 | 완료 | — | [계획](03_architecture/84-readme-refresh.md) · [구현](../03_build/03_architecture/84-readme-refresh.md) · [검증](../04_verify/03_architecture/84-readme-refresh.md) |
