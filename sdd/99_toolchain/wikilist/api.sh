@@ -74,7 +74,8 @@ echo "== 홍보 자료 삭제 (R-049)"
 curl -s -b $U $B/dashboard > $J/d; curl -s -c $G -b $G $B/ > $J/i
 for f in d i; do for w in gliderwiki.org GLiDER "OpenSource Team" about_glider glider_license glider_support "기술지원 및 교육" "라이센스 정책"; do hasntc $J/$f "$w" "$( [ $f = d ] && echo 대시보드 || echo 로그인 화면): $w"; done; done
 has $J/d "href=\"/app/tags?tag=r034tag\"" "대시보드 태그 구름 → React 키워드(인코딩, 지금 리비전·볼 수 있는 공간 기준)"; hasntc $J/d "/space/tag/" "태그 구름이 옛 주소를 쓰지 않음"
-has $J/d '<title>TAS Wiki</title>' "대시보드 제목"; has $J/i 'TAS Wiki' "로그인 화면 이름"
+curl -s -b $U $B/app/dashboard > $J/ad; curl -s $B/app/login > $J/al   # 86: 옛 주소(/dashboard, /)는 48 뒤 이동(302)만 해서 본문이 비어 React 주소를 직접 받는다
+has $J/ad '<title>Wiki - LTIS</title>' "대시보드 탭 제목(86: 운영 서비스와 같게)"; has $J/al '<title>Wiki - LTIS</title>' "로그인 화면 탭 제목"
 for p in jquery-about-glider.js jquery-glider-license.js jquery-glider-support.js; do ok "$(curl -s -b $U -o /dev/null -w '%{http_code}' $B/resource/libs/plugin/$p)" 404 "플러그인 $p 없음"; done
 ok "$(q "select count(*) from we_menu where we_menu_type='S' and we_menu_name in ('Wiki란','GLiDER소개','라이센스정책','다운로드','Wiki 100% 활용하기','Wiki 버전정보','후원하기')")" 0 "시스템 홍보 메뉴 7개 없음(V6)"
 ok "$(q "select count(*) from we_menu where we_menu_type='S' and we_menu_url='/dashboard'")" 1 "둘러보기는 남음"

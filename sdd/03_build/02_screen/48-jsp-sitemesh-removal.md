@@ -7,6 +7,7 @@
 | 계획 | `02_plan/02_screen/48-jsp-sitemesh-removal.md` |
 | 검증 | `04_verify/02_screen/48-jsp-sitemesh-removal.md` |
 | 날짜 | 2026-11-26 |
+| 이후 변경 | `86-titles-local-tax-wiki`(오류 화면 탭 제목 "{오류} - TAS Wiki" → "{오류} - 지방세Wiki", R-089) |
 
 ## 결과 요약
 남은 JSP(공통 레이아웃·헤더·오류 화면), SiteMesh, 옛 화면 정적 파일(jQuery·`resource/glider`·`resource/data`), JSP 태그 라이브러리, JSP용 뷰 리졸버·인터셉터, 옛 JS만 부르던 JSON 주소 9개를 지웠다. 이제 화면은 React뿐이고, 저장소와 WAR에 JSP가 없다.

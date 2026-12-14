@@ -128,7 +128,7 @@ public class ErrorPageController {
 		String m = HtmlUtils.htmlEscape(message);
 		return "<!doctype html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n"
 				+ "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-				+ "<title>" + t + " - TAS Wiki</title>\n"
+				+ "<title>" + t + " - 지방세Wiki</title>\n"
 				+ "<style>body{margin:0;font-family:system-ui,-apple-system,'Segoe UI','Malgun Gothic',sans-serif;"
 				+ "background:#f8f9fa;color:#212529}main{max-width:480px;margin:15vh auto 0;padding:0 16px}"
 				+ "p.code{color:#868e96;font-size:14px;margin:0}h1{font-size:22px;margin:8px 0 12px}"

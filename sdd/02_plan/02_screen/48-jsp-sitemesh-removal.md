@@ -9,6 +9,7 @@
 | 작성일 | 2026-11-26 |
 | 구현 기록 | `03_build/02_screen/48-jsp-sitemesh-removal.md` |
 | 검증 기록 | `04_verify/02_screen/48-jsp-sitemesh-removal.md` |
+| 이후 변경 | `86-titles-local-tax-wiki`(오류 화면 탭 제목 "{오류} - TAS Wiki" → "{오류} - 지방세Wiki", R-089) |
 
 ## 사용자 결정
 - 9-5를 셋으로 나눈 결정(2026-11-26)의 두 번째다. 48은 JSP·SiteMesh·jQuery·태그 라이브러리를 지우고 오류 화면을 바꾼다.

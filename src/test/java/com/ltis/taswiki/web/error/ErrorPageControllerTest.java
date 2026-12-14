@@ -25,6 +25,7 @@ public class ErrorPageControllerTest {
 		assertTrue(response.getContentType().startsWith("text/html"));
 		String body = response.getContentAsString();
 		assertTrue(body.contains("페이지를 찾을 수 없습니다"));
+		assertTrue(body.contains("<title>페이지를 찾을 수 없습니다 - 지방세Wiki</title>")); // 86 (R-089)
 		assertTrue(body.contains("<a href=\"/\">처음으로</a>"));
 	}
 

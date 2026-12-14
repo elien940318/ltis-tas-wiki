@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **86**
+- 다음 작업 번호: **87**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -37,7 +37,7 @@
 | 26 | 03_architecture | sdd 문서 체계 정리 (문서 성격, 번호·섹션 규칙, 이후 변경, 작업 목록) | R-047 | 완료 | — | [계획](03_architecture/26-sdd-doc-rules.md) · [구현](../03_build/03_architecture/26-sdd-doc-rules.md) · [검증](../04_verify/03_architecture/26-sdd-doc-rules.md) |
 | 27 | 09_security | 비밀번호 BCrypt 전환과 자체 계정 정리 (6단계) | R-018, R-034 | 완료 | 40, 41, 45 | [계획](09_security/27-bcrypt-account.md) · [구현](../03_build/09_security/27-bcrypt-account.md) · [검증](../04_verify/09_security/27-bcrypt-account.md) |
 | 28 | 06_iac | UI 개발용 MCP(Context7·Playwright)와 로컬 Node | R-048 | 완료 | — | [계획](06_iac/28-ui-dev-mcp.md) · [구현](../03_build/06_iac/28-ui-dev-mcp.md) · [검증](../04_verify/06_iac/28-ui-dev-mcp.md) |
-| 29 | 03_architecture | React 프런트엔드 기반 (7단계) | R-019 | 완료 | 34, 35, 39, 40, 41, 46, 49 | [계획](03_architecture/29-react-foundation.md) · [구현](../03_build/03_architecture/29-react-foundation.md) · [검증](../04_verify/03_architecture/29-react-foundation.md) |
+| 29 | 03_architecture | React 프런트엔드 기반 (7단계) | R-019 | 완료 | 34, 35, 39, 40, 41, 46, 49, 86 | [계획](03_architecture/29-react-foundation.md) · [구현](../03_build/03_architecture/29-react-foundation.md) · [검증](../04_verify/03_architecture/29-react-foundation.md) |
 | 30 | 01_feature | 마크다운 엔진과 문서 API (8단계 1/3) | R-016 | 완료 | 31, 32 | [계획](01_feature/30-markdown-engine.md) · [구현](../03_build/01_feature/30-markdown-engine.md) · [검증](../04_verify/01_feature/30-markdown-engine.md) |
 | 31 | 02_screen | React 위키 화면 (8단계 2/3) | R-016, R-019 | 완료 | 32, 35, 38, 43, 47, 58, 59, 76 | [계획](02_screen/31-markdown-wiki-screens.md) · [구현](../03_build/02_screen/31-markdown-wiki-screens.md) · [검증](../04_verify/02_screen/31-markdown-wiki-screens.md) |
 | 32 | 02_screen | 마크다운 위키 첨부·템플릿·내보내기·하위 글·리비전 (8단계 3/3) | R-016, R-019 | 완료 | 34, 47, 58, 59, 81 | [계획](02_screen/32-markdown-wiki-extras.md) · [구현](../03_build/02_screen/32-markdown-wiki-extras.md) · [검증](../04_verify/02_screen/32-markdown-wiki-extras.md) |
@@ -56,9 +56,9 @@
 | 45 | 02_screen | 관리자 회원·그룹 화면 React 전환과 엑셀 일괄 등록 삭제 (9단계 9-4, 2/3) | R-019, R-022, R-043 | 완료 | 46, 56, 67, 82 | [계획](02_screen/45-admin-member-screens.md) · [구현](../03_build/02_screen/45-admin-member-screens.md) · [검증](../04_verify/02_screen/45-admin-member-screens.md) |
 | 46 | 02_screen | 관리자 시스템 화면(메뉴·접근 제어) React 전환과 메뉴 기반 React 헤더 (9단계 9-4, 3/3) | R-019, R-022, R-043 | 완료 | 50 | [계획](02_screen/46-admin-system-screens.md) · [구현](../03_build/02_screen/46-admin-system-screens.md) · [검증](../04_verify/02_screen/46-admin-system-screens.md) |
 | 47 | 02_screen | 옛 위키 화면·옛 태그 파서 제거와 옛 형식 문서의 React 처리 (9단계 9-5, 1/3) | R-019, R-016, R-017 | 완료 | 52 | [계획](02_screen/47-legacy-wiki-removal.md) · [구현](../03_build/02_screen/47-legacy-wiki-removal.md) · [검증](../04_verify/02_screen/47-legacy-wiki-removal.md) |
-| 48 | 02_screen | JSP·SiteMesh·jQuery·태그 라이브러리 제거와 오류 화면 교체 (9단계 9-5, 2/3) | R-019, R-044, R-025, R-036 | 완료 | — | [계획](02_screen/48-jsp-sitemesh-removal.md) · [구현](../03_build/02_screen/48-jsp-sitemesh-removal.md) · [검증](../04_verify/02_screen/48-jsp-sitemesh-removal.md) |
+| 48 | 02_screen | JSP·SiteMesh·jQuery·태그 라이브러리 제거와 오류 화면 교체 (9단계 9-5, 2/3) | R-019, R-044, R-025, R-036 | 완료 | 86 | [계획](02_screen/48-jsp-sitemesh-removal.md) · [구현](../03_build/02_screen/48-jsp-sitemesh-removal.md) · [검증](../04_verify/02_screen/48-jsp-sitemesh-removal.md) |
 | 49 | 03_architecture | 실행형 WAR 유지와 webapp 의존 정리 (9단계 9-5, 3/3) | R-015, R-019 | 완료 | — | [계획](03_architecture/49-war-webapp-cleanup.md) · [구현](../03_build/03_architecture/49-war-webapp-cleanup.md) · [검증](../04_verify/03_architecture/49-war-webapp-cleanup.md) |
-| 50 | 02_screen | 헤더·메뉴·로그인 화면을 옛 JSP 화면 구조로 | R-052 | 완료 | 60, 70, 85 | [계획](02_screen/50-legacy-look-header.md) · [구현](../03_build/02_screen/50-legacy-look-header.md) · [검증](../04_verify/02_screen/50-legacy-look-header.md) |
+| 50 | 02_screen | 헤더·메뉴·로그인 화면을 옛 JSP 화면 구조로 | R-052 | 완료 | 60, 70, 85, 86 | [계획](02_screen/50-legacy-look-header.md) · [구현](../03_build/02_screen/50-legacy-look-header.md) · [검증](../04_verify/02_screen/50-legacy-look-header.md) |
 | 51 | 06_iac | 운영용 Docker 이미지와 시크릿 분리 (10단계) | R-020, R-028 | 완료 | — | [계획](06_iac/51-production-image.md) · [구현](../03_build/06_iac/51-production-image.md) · [검증](../04_verify/06_iac/51-production-image.md) |
 | 52 | 04_data | 쓰지 않는 테이블 삭제 (11단계 일부) | R-029 | 완료 | — | [계획](04_data/52-drop-unused-tables.md) · [구현](../03_build/04_data/52-drop-unused-tables.md) · [검증](../04_verify/04_data/52-drop-unused-tables.md) |
 | 53 | 03_architecture | 원본 이름(GLiDER)을 metanet으로 바꾸기 | R-032 | 완료 | — | [계획](03_architecture/53-metanet-naming.md) · [구현](../03_build/03_architecture/53-metanet-naming.md) · [검증](../04_verify/03_architecture/53-metanet-naming.md) |
@@ -92,3 +92,4 @@
 | 83 | 10_test | 문서 최신화와 운영 이미지 다시 만들기 | R-084 | 완료 | — | [계획](10_test/83-docs-and-image-refresh.md) · [구현](../03_build/10_test/83-docs-and-image-refresh.md) · [검증](../04_verify/10_test/83-docs-and-image-refresh.md) |
 | 84 | 03_architecture | 공개 저장소용 README(원본 대비 개선 비교) | R-085 | 완료 | — | [계획](03_architecture/84-readme-refresh.md) · [구현](../03_build/03_architecture/84-readme-refresh.md) · [검증](../04_verify/03_architecture/84-readme-refresh.md) |
 | 85 | 02_screen | 왼쪽 위 로고 글자를 "지방세Wiki"로 | R-088 | 완료 | — | [계획](02_screen/85-logo-local-tax-wiki.md) · [구현](../03_build/02_screen/85-logo-local-tax-wiki.md) · [검증](../04_verify/02_screen/85-logo-local-tax-wiki.md) |
+| 86 | 02_screen | 탭·로그인 상자·오류 화면 제목도 운영 서비스에 맞춤 | R-089 | 완료 | — | [계획](02_screen/86-titles-local-tax-wiki.md) · [구현](../03_build/02_screen/86-titles-local-tax-wiki.md) · [검증](../04_verify/02_screen/86-titles-local-tax-wiki.md) |

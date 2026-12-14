@@ -199,7 +199,7 @@ export function LoginPage() {
     <GuestLayout>
       <div className="tw-box-top">
         <div className="tw-about">
-          <h2>TAS Wiki</h2>
+          <h2>지방세Wiki</h2>
           <p>함께 쓰고 나누는 사내 위키입니다. 계정이 없으면 가입 신청 뒤 관리자 승인을 받아 쓸 수 있습니다.</p>
           <DevAccountsPanel
             onPick={(a) => {
