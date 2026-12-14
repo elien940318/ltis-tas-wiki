@@ -23,7 +23,7 @@ export function AppLayout() {
           <div className="tw-wrap">
             <h1 className="tw-logo">
               <Link to="/dashboard" title="home">
-                TAS Wiki
+                지방세Wiki
               </Link>
             </h1>
             <div className="tw-spacer" />

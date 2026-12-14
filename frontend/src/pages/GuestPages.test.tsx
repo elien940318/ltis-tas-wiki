@@ -71,6 +71,8 @@ describe('로그인 전 화면', () => {
     renderAt('/login');
     expect(await screen.findByText('120 / 3')).toBeTruthy();
     expect(screen.getByText('15')).toBeTruthy();
+    // 85 (R-088): 로그인 전 헤더 로고도 운영 서비스와 같은 이름
+    expect(screen.getByRole('link', { name: '지방세Wiki' }).getAttribute('href')).toBe('/');
 
     await user.click(screen.getByRole('button', { name: '로그인' }));
     expect(screen.getByRole('alert').textContent).toContain('아이디를 입력하세요.');

@@ -864,9 +864,9 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     });
     await step('회원: 최근 위키 더 보기(GET page=2) → 접기', async () => {
       const box = user.getByRole('region', { name: '최근 위키 목록' });
-      await Promise.all([user.waitForResponse(r => r.url().includes('/api/dashboard/recent-wikis?page=2')), box.getByRole('button', { name: '더 보기' }).click()]);
+      await Promise.all([user.waitForResponse(r => r.url().includes('/api/dashboard/recent-wikis?page=2')), box.getByRole('button', { name: '더 보기', exact: true }).click()]);
       await box.getByRole('link', { name: 'r039 위키 1' }).waitFor();
-      await box.getByRole('button', { name: '접기' }).click();
+      await box.getByRole('button', { name: '접기', exact: true }).click(); // 85: 제목에 "접기"가 든 위키의 별 단추 이름과 겹치지 않게 정확히
       await box.getByRole('link', { name: 'r039 위키 1' }).waitFor({ state: 'detached' });
     });
     await step('회원: 위키 즐겨찾기 별 추가 (fetch POST) → 해제 (DELETE)', async () => {
@@ -886,7 +886,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     await step('회원: 공지 글 → React 게시판 보기, 헤더 로고 → 대시보드', async () => {
       await user.getByRole('region', { name: '최근 공지사항' }).getByRole('link', { name: 'r039 공지' }).click();
       await user.waitForURL(/\/app\/spaces\/1\/board\/\d+$/);
-      await user.getByRole('link', { name: 'TAS Wiki' }).click();
+      await user.getByRole('link', { name: '지방세Wiki' }).click();
       await user.waitForURL('**/app/dashboard');
     });
     await userCtx.close();

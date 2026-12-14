@@ -44,7 +44,7 @@ function GuestLayout({ children }: { children: ReactNode }) {
         <div className="tw-main">
           <div className="tw-wrap tw-narrow">
             <h1 className="tw-logo">
-              <a href="/">TAS Wiki</a>
+              <a href="/">지방세Wiki</a>
             </h1>
           </div>
         </div>
