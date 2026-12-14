@@ -20,6 +20,7 @@
 | 인맥 추가·삭제 | `components/UserNameMenu.tsx`, `pages/MyInfoPages.tsx` | `/api/friends`(`UserApiController`) | `MyInfoService`, `CommonService` | `MyInfo.xml`, `CommonManage.xml` | `WE_ADD_FRIEND` | 본인 |
 | 헤더(내 정보 요약·메뉴) | `layout/AppLayout.tsx`, `api/me.ts`, `api/menus.ts` | `/api/me`(`MeApiController`), `/api/menus`(`MenuApiController`) | `MenuManageService` | `AdminSystemDao`·`AdminSystem.xml` | `WE_MENU` | 로그인(메뉴는 접근 레벨 ≤ 등급) |
 | 다크 모드 | `App.tsx`, `layout/AppLayout.tsx`, `layout/legacy.css`, `markdown/markdown.css` | — | — | — | — (브라우저 `localStorage`) | 로그인 화면은 밝게 고정 |
+| 마크다운 활용 안내(87) | `layout/AppLayout.tsx`(아랫줄 "마크다운 활용"), `components/MarkdownGuide.tsx`(오른쪽 안내 창, 모달 아님) | — | — | — | — (내용은 화면 코드에 고정) | 로그인 |
 
 ## 대시보드·즐겨찾기·목록
 

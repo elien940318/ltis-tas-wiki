@@ -3,7 +3,7 @@
 > 이 파일은 `sdd/99_toolchain/codemap/build_codemap.py`가 만든다. 직접 고치지 않는다. 설명을 바꾸려면 코드 안 주석을 고친다(규칙은 그 스크립트와 README).
 > 기능별로 어느 파일을 보는지는 `code-map.md`(기능 지도)를 본다.
 
-- 자바 클래스 270개(패키지 63개), 매퍼 19개, 화면 파일 58개
+- 자바 클래스 270개(패키지 63개), 매퍼 19개, 화면 파일 59개
 - 상태: `옛 구조` 101개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 35개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
 
 ## 자바
@@ -765,6 +765,7 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | `api/wiki.ts` | 위키 문서 (R-016 8단계, 31). |
 | `components/CommentThread.tsx` | 댓글 목록·쓰기·수정·삭제 (31 위키 보기에서 빼냄, 38 게시판). |
 | `components/ListPager.tsx` | 목록 페이지 나눔 공통 부품 (56-list-paging, 57-page-size-global, R-055). |
+| `components/MarkdownGuide.tsx` | 마크다운 활용 안내 창 (87, R-090). |
 | `components/QueryError.tsx` | 조회 실패 안내. |
 | `components/UserNameMenu.tsx` | 회원 이름(39 대시보드. |
 | `components/UserPicker.tsx` | 회원 고르기 (36: 공간 권한·초대). |

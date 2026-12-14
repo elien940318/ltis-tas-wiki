@@ -5,6 +5,7 @@ import { logout } from '../api/client';
 import { useMe } from '../api/me';
 import { menuTarget, useHeaderMenus, type HeaderMenu } from '../api/menus';
 import { clearAllDrafts } from '../markdown/wikiDraft';
+import { MARKDOWN_GUIDE_ID, MarkdownGuide } from '../components/MarkdownGuide';
 import './legacy.css';
 
 // React 화면 공통 레이아웃 (R-019).
@@ -13,8 +14,10 @@ import './legacy.css';
 // 50 (R-052, 사용자 결정): 헤더는 옛 JSP 화면처럼 파란 2단이다. 윗줄은 로고·주 메뉴(말풍선 펼침)·검색,
 // 아랫줄(오른쪽 정렬)은 내 닉네임·관리자(관리자만)·로그아웃만 둔다. 본문은 그대로.
 // 70 (R-071): 다크 모드 전환. 77 (R-078, 사용자 결정): 글자 버튼 대신 토글 스위치를 아랫줄 메뉴 뒤 세로선 오른쪽 맨 끝에 따로 둔다.
+// 87 (R-090): 아랫줄 로그아웃 왼쪽 "마크다운 활용"(운영 서비스의 "위키마크업활용" 자리) → 오른쪽 안내 창. 메뉴 데이터가 아니라 코드에 둔다.
 export function AppLayout() {
   const me = useMe();
+  const [guideOpen, setGuideOpen] = useState(false);
 
   return (
     <>
@@ -63,6 +66,19 @@ export function AppLayout() {
                 <li>
                   <button
                     type="button"
+                    aria-expanded={guideOpen}
+                    aria-controls={MARKDOWN_GUIDE_ID}
+                    onClick={() => setGuideOpen((o) => !o)}
+                  >
+                    마크다운 활용
+                  </button>
+                </li>
+                <li className="tw-bar" aria-hidden>
+                  |
+                </li>
+                <li>
+                  <button
+                    type="button"
                     onClick={() => {
                       clearAllDrafts(); // 64(R-062): 같은 PC를 여럿이 쓸 수 있어 위키 임시 저장본을 지운다
                       void logout();
@@ -80,6 +96,7 @@ export function AppLayout() {
           </div>
         </div>
       </header>
+      <MarkdownGuide opened={guideOpen} onClose={() => setGuideOpen(false)} />
       <main>
         {/* 본문 폭은 옛 화면·헤더와 같은 980px(50, 좌우 여백 16px 포함 1012). 본문 모양은 그대로 */}
         <Container size={1012} py="md">
