@@ -1,6 +1,6 @@
 # 요구사항 대장
 
-최종 갱신: 2026-12-15
+최종 갱신: 2026-12-16
 
 이 프로젝트의 요구사항을 한곳에 모은 문서다. **새 요구사항은 작업을 시작하기 전에 여기에 먼저 등록하고**, 로드맵 단계와 작업 문서(`02_plan`·`03_build`·`04_verify`)는 요구사항 ID로 이 문서를 참조한다.
 요구사항이 왜 그 순서로 처리되는지(단계 설계, 버전 판단 근거)는 `02_plan/03_architecture/06-refactoring-roadmap.md`에 있다.
@@ -131,7 +131,7 @@
 | R-088 | 왼쪽 위 로고 글자를 운영 중인 서비스와 같은 "지방세Wiki"로(로그인 뒤 헤더·로그인 전 헤더). 로그인 상자 제목·브라우저 탭 제목·앱 이름(TAS Wiki)은 그대로 | UI | 사용자 | 2026-12-14 | `0468d33` | `*/02_screen/85-logo-local-tax-wiki.md` |
 | R-089 | 남은 이름 표기도 운영 서비스에 맞춤: 브라우저 탭 제목 "Wiki - LTIS"(운영 화면과 같음), 로그인 상자 안내 제목 "지방세Wiki", 오류 화면 탭 제목 "{오류} - 지방세Wiki". 앱·저장소 이름(TAS Wiki)은 그대로 | UI | 사용자 | 2026-12-14 | `9f3b064` | `*/02_screen/86-titles-local-tax-wiki.md` |
 | R-090 | 헤더 아랫줄 로그아웃 왼쪽 "마크다운 활용"(운영 서비스의 "위키마크업활용" 자리)으로 여는 오른쪽 안내 창: 기본 문법(제목 h1~h6 포함)과 이 위키 전용 기능(알림·다이어그램·접기·각주·첨부). 모달이 아니라 연 채로 편집 | UI | 사용자 | 2026-12-14 | `4b3539e` | `*/02_screen/87-markdown-guide.md` |
-| R-091 | 서비스·데이터 계층을 회사 표준 구조(SVC·SVCImpl·BIZ·DEM·DQM + Mapper XML)로 바꿔, 그 구조에 익숙한 개발자가 바로 유지보수할 수 있게 함. 변경 비용을 줄이는 방식(B안): 이름·호출 흐름·SQL 찾는 법만 표준과 같게, VO·패키지·API 주소는 그대로 | 아키텍처 | 사용자 | 2026-12-15 | `7bb0a7a`·`3b7ee90`·`6c8b87a`, (이 커밋) | `*/03_architecture/88-layering-foundation.md`, `89-layering-data-mappers.md`, `90-layering-service-svc-biz.md`, `91-layering-cleanup.md` |
+| R-091 | 서비스·데이터 계층을 회사 표준 구조(SVC·SVCImpl·BIZ·DEM·DQM + Mapper XML)로 바꿔, 그 구조에 익숙한 개발자가 바로 유지보수할 수 있게 함. 변경 비용을 줄이는 방식(B안): 이름·호출 흐름·SQL 찾는 법만 표준과 같게, VO·패키지·API 주소는 그대로 | 아키텍처 | 사용자 | 2026-12-15 | `7bb0a7a`·`3b7ee90`·`6c8b87a`·`9027743` | `*/03_architecture/88-layering-foundation.md`, `89-layering-data-mappers.md`, `90-layering-service-svc-biz.md`, `91-layering-cleanup.md` |
 | R-032 | 클래스 이름(`Gliderwiki*` → `Metanet*`, 53)·DB 이름 변경. DB 이름 `glider`와 옛 형식 값(`GLIDER`, `WE_GLIDER_BACKUP`)은 바꾸지 않기로 결정(2026-12-07 사용자: 기존 운영 DB 환경을 최소한으로 고침) | 품질 | 파생(R-012) | 2026-12-07 | `d789d8d`(53) | `*/03_architecture/53-metanet-naming.md` |
 
 ## 3. 보류·폐기·대체
@@ -155,6 +155,7 @@
   - 접미사 `SVC`·`SVCImpl`·`BIZ`·`DEM`·`DQM`을 그대로 쓴다(유지보수 편의). DEM은 테이블 이름(`WE_WIKI` → `WeWikiDEM`), 조회만 하는 DQM은 업무 이름.
   - 들여오지 않는다: API 주소 규칙(`/api/[서비스]/[오퍼레이션]`, 지금 REST 규칙 유지), 감사 컬럼 기반 클래스, `rowStatus` 일괄 저장, JUnit 5 전환(필요할 때 따로).
   - 지금 규칙 유지: 회원 번호는 요청 객체에 넣지 않고 세션에서(R-022), 권한 검사 위치(R-043).
+  - 브랜치(2026-12-16): `ltis-tas-wiki` 브랜치에서만 하고 `community`에 병합하지 않는다(따로 유지).
   - 방식은 B안: ① DAO 클래스를 `@Mapper` 인터페이스(DEM·DQM)로, SQL은 문장 단위로 나누어 옮기기만 한다 ② 지금 서비스는 로직 그대로 `BIZ`로 이름을 바꾸고 그 위에 위임만 하는 `SVC`·`SVCImpl`(트랜잭션 경계)을 둔다 ③ VO(`We*` 도메인·API 전용 VO)·패키지 위치·자체 ORM은 그대로 두고 대응표로 설명한다 ④ 규칙 문서·대응표·기능 지도·이름 규칙 검사 테스트.
 - 작업: 88(규칙·기반·대시보드 시범) → 89(데이터 계층 전환) → 90(서비스 계층 전환) → 91(남은 정리·문서, 완료). 화면·API·스키마는 바뀌지 않는다.
 - 완료 조건: 모든 DAO가 DEM·DQM 인터페이스이고 모든 서비스가 SVC·SVCImpl·BIZ 흐름이다. 조회 API 응답이 바꾸기 전과 같고(`99_toolchain/layering/snapshot.sh`), 단위 테스트·브라우저·권한 회귀가 통과한다. 규칙은 `01_planning/03_architecture/application-layering.md`.
@@ -478,3 +479,4 @@
 | 2026-12-15 | R-091 | 진행(89): 데이터 계층 전환. 옛 DAO 파일 38개와 XML 18개(176문)를 `@Mapper` 인터페이스 43개(업무 DQM 16개·테이블 DEM 27개)와 같은 이름 XML, 공통 조각 `CommonSQL.xml`로 바꿨다(163문 옮김, 부르는 곳이 없던 13문·태그 서비스 체인 등 지움). DAO 안의 로직은 서비스로 옮겼고 SQL 본문은 그대로다. 조회 응답 84건이 바꾸기 전과 같다. `AutowiredSqlSessionDaoSupport`는 자체 ORM이 써서 남긴다 |
 | 2026-12-15 | R-091 | 진행(90): 서비스 계층 전환. 옛 업무 서비스 28개를 `XxxBIZ`(`@Component`)로 이름 바꾸고(옛 인터페이스 10개 지움), 컨트롤러·보안 클래스가 부르는 23개에 `XxxSVC`·`XxxSVCImpl`(트랜잭션 경계, 위임만)을 씌웠다. 컨트롤러는 SVC만 주입하고 `@Resource(name)` 주입은 모두 `@Autowired`로. 프로그램 방식 트랜잭션 3곳(가입·탈퇴·위키 관리자 삭제)을 선언 방식으로 바꿨다. 남은 `*Service`는 공통 서비스 6개(목록은 규칙 문서). 조회 응답 84건이 바꾸기 전과 같다 |
 | 2026-12-15 | R-091 | 완료(91): 남은 정리. 쓰지 않던 `AdminMainService`(빈 클래스)·`FileService`·`ApacheFileUtilService`(공통 서비스 목록에서도 뺌)와 VO 3개(`KeywordVo`·`WikiLogVo`·`WikiVo`), 89에서 남은 MyBatis 별칭 9개를 지우고(설정·매퍼 XML을 읽는 단위 테스트 `MybatisConfigTest`를 더함), 옛 문 이름을 가리키던 SQL·Javadoc 주석을 지금 매퍼 이름으로 바꿨다. 용어집에 표준 구조 용어(SVC·SVCImpl·BIZ·DEM·DQM·공통 서비스), runtime-architecture 트랜잭션 절을 지금 상태(경계 SVCImpl, 프로그램 방식 0곳)로. 조회 응답 84건이 90 뒤와 같다. 이로써 모든 DAO가 DEM·DQM, 모든 업무 서비스가 SVC·SVCImpl·BIZ다 |
+| 2026-12-16 | R-091 | 결정(사용자): `ltis-tas-wiki` 브랜치는 `community`에 병합하지 않고 따로 유지한다. README 머리와 CLAUDE.md "커밋·푸시"에 적음. 완료 커밋 `9027743` 기록 |

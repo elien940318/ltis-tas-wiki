@@ -4,6 +4,8 @@
 
 회사 표준 서비스 개발 구조(SVC·BIZ·DEM·DQM)에 익숙한 개발자가 이 서비스를 바로 유지보수하도록, Application Service Layer와 Data Access Layer를 그 구조로 맞춘다. 변경 비용을 줄이려고 **이름·호출 흐름·SQL 찾는 법만** 표준과 같게 하고, VO·패키지·API 주소는 지금 것을 쓴다(R-091 B안, 2026-12-15 사용자 결정). 다른 점은 아래 "표준과 다른 점"에 모두 적는다.
 
+브랜치: 이 구조는 `ltis-tas-wiki` 브랜치에만 있다. `community`에는 병합하지 않고 따로 유지한다(2026-12-16 사용자 결정).
+
 진행: 88에서 대시보드를 시범으로 옮겼고, 89에서 데이터 계층(옛 DAO)을 모두 DEM·DQM으로(아래 "옛 DAO → 매퍼 대응표"), 90에서 업무 서비스 28개를 BIZ로 바꾸고 컨트롤러가 부르는 23개에 SVC·SVCImpl을 씌웠다("옛 서비스 → 새 이름 대응표"). 남은 `*Service`는 표준 구조 밖의 공통 서비스뿐이다("공통 서비스"). 91에서 쓰지 않는 클래스(`AdminMainService`·`FileService`·`ApacheFileUtilService`, VO 3개)와 MyBatis 별칭 9개를 지우고 R-091을 끝냈다. 설정과 매퍼 XML이 읽히는지는 `MybatisConfigTest`(B4)가 본다(별칭은 대소문자를 가리지 않는다). 옮기기 전 코드는 "옛 구조"를 본다.
 
 ## 호출 흐름

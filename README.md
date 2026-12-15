@@ -6,7 +6,9 @@
 
 | 기간 | 커밋 | 바뀐 파일 | 요구사항 | 자동 테스트 |
 |---|---|---|---|---|
-| 2026-11-22 ~ 2026-12-14 | 160여 개 | 1,600여 개 | 88건 (완료 81) | 30건(실패 6) → **346건(실패 0)** |
+| 2026-11-22 ~ 2026-12-15 | 170여 개 | 1,700여 개 | 89건 (완료 82) | 30건(실패 6) → **356건(실패 0)** |
+
+> 이 브랜치(`ltis-tas-wiki`)는 서비스·데이터 계층을 회사 표준 구조(SVC·SVCImpl·BIZ·DEM·DQM)로 바꾼 판입니다(R-091). `community` 브랜치에 병합하지 않고 따로 유지합니다.
 
 ---
 
@@ -17,6 +19,7 @@
 | 언어·프레임워크 | Java 1.6, Spring 3.0.5, Spring Security 3.0 | **Java 11, Spring Boot 2.7.18** (Spring 5.3, Security 5.7) |
 | 빌드 | 빌드 도구 없음, jar 77개를 저장소에 직접 보관 | **Maven**, 저장소 안 jar 0개 (모두 Maven Central) |
 | 화면 | JSP 76개 + jQuery 1.7 + SiteMesh | **React 19 SPA** (TypeScript, Vite, Mantine), JSP 0개 |
+| 서비스·데이터 계층 | 서비스(인터페이스+Impl)에 트랜잭션·로직, DAO 클래스, 업무별 SQL XML | **표준 구조**: SVC·SVCImpl(트랜잭션) → BIZ(업무 로직) → DEM·DQM 매퍼 → 같은 이름 XML. 이름·의존 방향은 테스트로 검사 |
 | 서버 통신 | DWR 원격 호출 (회원 객체를 통째로 내보냄) | **REST API** (`/api/**`, 전용 응답 객체, 규칙 문서화) |
 | 위키 문법 | 자체 태그 27종 | **마크다운** (GFM, Mermaid 다이어그램, 코드 강조) + 옛 문서 변환기 |
 | 비밀번호 | 되돌릴 수 있는 암호화 | **BCrypt 단방향** (기존 비밀번호 일괄 변환) |
@@ -26,7 +29,7 @@
 | 외부 의존 | Redis, socket.io 알림 서버, 메일 서버, 원격 패치 | 모두 제거, **MySQL 하나만** 필요 |
 | 설정·시크릿 | 설정 파일에 키·메일 계정 | `application.yml` + 환경 변수, 운영 시크릿은 저장소 밖 |
 | 배포 | 외장 Tomcat 7에 직접 배포 | **Docker 운영 이미지** (JRE 11, 비루트 실행, 헬스 체크) |
-| 테스트 | 30건 실행 중 6건 실패, 실패해도 그냥 넘어감 | 자바 179건 + 화면 167건, **실패하면 빌드 중단** |
+| 테스트 | 30건 실행 중 6건 실패, 실패해도 그냥 넘어감 | 자바 189건 + 화면 167건, **실패하면 빌드 중단** |
 | 개발 기록 | 없음 | 요구사항 대장, 작업마다 계획·구현·검증 기록, 코드 지도 |
 
 수치 근거: 원본은 마지막 커밋 `d1fd5fa`(2015-09-09)과 [리팩토링 기준선](sdd/02_plan/03_architecture/00-refactoring-baseline.md), 지금은 이 저장소의 `HEAD`입니다.
@@ -77,6 +80,7 @@ flowchart LR
 - 웹 인스톨러 제거, 스키마는 Flyway로, 초기 관리자는 환경 변수로 생성 (R-023·R-039)
 - Redis·실시간 알림·메일·원격 패치 기능과 외부 서버 의존 제거 (R-001·R-004·R-033·R-042)
 - 쓰지 않는 테이블 13개 삭제 (R-029의 일부)
+- 서비스·데이터 계층을 회사 표준 구조(SVC·SVCImpl → BIZ → DEM·DQM 매퍼 → XML)로: 옛 DAO 38개를 매퍼 인터페이스로, 업무 서비스 28개를 BIZ로, 컨트롤러가 부르는 23개에 SVC·SVCImpl. 조회 응답은 바꾸기 전과 같음 (R-091)
 
 ### 2. 보안
 | 문제 (원본) | 조치 |
@@ -118,7 +122,7 @@ flowchart LR
 | 구성 | 역할 | 위치 |
 |---|---|---|
 | 요구사항 대장 | 모든 요청을 R-NNN으로 등록. 끝난 요구사항도 지우지 않아 처리 이력이 됨 | [`requirements.md`](sdd/01_planning/01_feature/requirements.md) |
-| 작업 기록 | 작업마다 같은 번호로 계획·구현·검증 문서 (80여 건) | [작업 목록](sdd/02_plan/README.md) |
+| 작업 기록 | 작업마다 같은 번호로 계획·구현·검증 문서 (90여 건) | [작업 목록](sdd/02_plan/README.md) |
 | 작업 지침 | AI 에이전트가 따르는 규칙. 겪은 문제에서 나온 "꼭 지킬 것" (보안·트랜잭션·출력 이스케이프 등) | [`CLAUDE.md`](CLAUDE.md), [`.claude/skills/sdd/`](.claude/skills/sdd/SKILL.md) |
 | 서브에이전트 | 영향 범위 조사, 규칙 리뷰, 검증 실행을 맡는 읽기 전용 에이전트 3종. 계획·구현·커밋은 메인 세션이 함 | [`.claude/agents/`](.claude/agents/) |
 | MCP | Context7(라이브러리 최신 문서), Playwright(로컬 브라우저로 화면 확인) | [`.mcp.json`](.mcp.json) |
@@ -190,6 +194,7 @@ DB는 컨테이너 밖 MySQL 5.7을 씁니다. 상세: [운영 이미지](sdd/01
 | [리팩토링 로드맵](sdd/02_plan/03_architecture/06-refactoring-roadmap.md) | 단계 순서와 그렇게 정한 이유 |
 | [리팩토링 기준선](sdd/02_plan/03_architecture/00-refactoring-baseline.md) | 시작 시점의 상태와 기술 부채 |
 | [런타임 아키텍처](sdd/01_planning/03_architecture/runtime-architecture.md) | 지금 구조와 규칙 |
+| [서비스·데이터 계층 규칙](sdd/01_planning/03_architecture/application-layering.md) | SVC·BIZ·DEM·DQM 구조, 표준과 다른 점, 옛 이름 대응표 |
 | [`sdd/README.md`](sdd/README.md) | 문서 체계 규칙 |
 
 ## 알려진 제약
