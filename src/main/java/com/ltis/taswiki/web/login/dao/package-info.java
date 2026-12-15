@@ -1,4 +1,4 @@
 /**
- * [옛 구조] 로그인·비밀번호 쿼리 DAO(인터페이스 + Impl, MemberManage.xml).
+ * 로그인·비밀번호 조회 매퍼(LoginDQM). 비밀번호 저장은 WeUserDEM.
  */
 package com.ltis.taswiki.web.login.dao;

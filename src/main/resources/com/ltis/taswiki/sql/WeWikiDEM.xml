@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeWikiDEM: WE_WIKI 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.domain.WeWikiDEM">
+
+	<update id="updateWeWikiByAdmin" parameterType="weWiki">
+		UPDATE we_wiki  /* WeWikiDEM.updateWeWikiByAdmin - 선택한 위키를 삭제한다(관리자·글쓴이 삭제 모두, R-051) */
+		SET    we_use_yn = #{we_use_yn}
+     		 , we_wiki_protect = #{we_wiki_protect}
+     		 , we_upd_date = now()
+     		 , we_upd_user = #{we_upd_user}
+     		 <!-- R-051(44): 행을 지우지 않고(사용 여부 N) 지운 회원·시각을 남긴다(삭제 이력). 이미 사용 안 함인 문서는 처음 기록을 그대로 둔다 -->
+     		 , we_del_user = #{we_upd_user}
+     		 , we_del_date = now()
+		WHERE  1 = 1
+	    AND    we_wiki_idx =  #{we_wiki_idx}
+	    AND    we_use_yn = 'Y'
+	</update>
+
+	<update id="updateWikiUseYn">
+		/*  WeWikiDEM.updateWikiUseYn : 공간 삭제 후 해당 공간의 위키 삭제 */
+		UPDATE 
+				WE_WIKI
+		SET 
+				WE_UPD_DATE = NOW()
+			,   WE_UPD_USER = #{weUserIdx}
+			,   WE_USE_YN = 'N'
+		WHERE 
+				WE_SPACE_IDX = #{weSpaceIdx}
+	</update>
+
+	<!-- 새 마크다운 위키. 맨 위 글은 부모·순서·깊이 0으로 넣고 바로 뒤에 부모를 자기 자신으로(옛 저장과 같음),
+	     하위 글(32)은 글타래 맨 위 글·순서·깊이를 서비스가 계산해 넣는다 -->
+	<insert id="insertWiki" parameterType="com.ltis.taswiki.web.domain.WeWiki"
+			useGeneratedKeys="true" keyProperty="we_wiki_idx" keyColumn="WE_WIKI_IDX">
+		INSERT INTO WE_WIKI (
+		       WE_SPACE_IDX, WE_WIKI_PARENT_IDX, WE_WIKI_ORDER_IDX, WE_WIKI_DEPTH_IDX
+		     , WE_WIKI_TITLE, WE_WIKI_TEXT, WE_WIKI_MARKUP, WE_WIKI_FORMAT
+		     , WE_WIKI_REVISION, WE_WIKI_STATUS, WE_WIKI_AGREE, WE_WIKI_VIEW_CNT
+		     , WE_USER_IP, WE_WIKI_PROTECT, WE_USE_YN, WE_INS_USER, WE_INS_DATE, WE_EDIT_YN
+		) VALUES (
+		       #{we_space_idx}, #{we_wiki_parent_idx}, #{we_wiki_order_idx}, #{we_wiki_depth_idx}
+		     , #{we_wiki_title}, #{we_wiki_text}, #{we_wiki_markup}, 'MARKDOWN'
+		     , 1, 'S', 0, 0
+		     , #{we_user_ip}, '0', 'Y', #{we_ins_user}, NOW(), 'Y'
+		)
+	</insert>
+
+	<update id="setSelfParent" parameterType="int">
+		UPDATE WE_WIKI SET WE_WIKI_PARENT_IDX = WE_WIKI_IDX WHERE WE_WIKI_IDX = #{wikiIdx}
+	</update>
+
+	<!-- 수정: 리비전을 올린다(이전 본은 먼저 WikiManage.insertSelectedWikiBak으로 복사).
+	     47: 옛 형식(GLIDER) 문서도 저장하면 마크다운 문서가 된다(사용자 결정. 옛 본은 리비전 백업에 형식과 함께 남는다) -->
+	<update id="updateWiki" parameterType="com.ltis.taswiki.web.domain.WeWiki">
+		UPDATE WE_WIKI
+		   SET WE_WIKI_TITLE    = #{we_wiki_title}
+		     , WE_WIKI_TEXT     = #{we_wiki_text}
+		     , WE_WIKI_MARKUP   = #{we_wiki_markup}
+		     , WE_WIKI_REVISION = #{we_wiki_revision}
+		     , WE_EDIT_TEXT     = #{we_edit_text}
+		     , WE_USER_IP       = #{we_user_ip}
+		     , WE_UPD_USER      = #{we_upd_user}
+		     , WE_UPD_DATE      = NOW()
+		     , WE_WIKI_FORMAT   = 'MARKDOWN'
+		 WHERE WE_WIKI_IDX = #{we_wiki_idx}
+	</update>
+
+	<!-- 조회수 +1 (React 보기 화면이 열릴 때 한 번, 31) -->
+	<update id="increaseViewCount" parameterType="int">
+		UPDATE WE_WIKI SET WE_WIKI_VIEW_CNT = WE_WIKI_VIEW_CNT + 1 WHERE WE_WIKI_IDX = #{wikiIdx} AND WE_USE_YN = 'Y'
+	</update>
+
+	<!-- 끼워 넣을 자리부터 뒤의 순서를 한 칸씩 민다 -->
+	<update id="shiftOrders">
+		<![CDATA[
+		UPDATE WE_WIKI SET WE_WIKI_ORDER_IDX = WE_WIKI_ORDER_IDX + 1
+		 WHERE WE_WIKI_PARENT_IDX = #{threadIdx}
+		   AND WE_WIKI_ORDER_IDX >= #{orderIdx}
+		]]>
+	</update>
+
+	<!-- 끼워 넣을 자리부터 뒤의 순서를 count칸 민다(지운 행 포함, MarkdownWiki.shiftOrders와 같은 기준) -->
+	<update id="shiftOrdersBy">
+		<![CDATA[
+		UPDATE WE_WIKI SET WE_WIKI_ORDER_IDX = WE_WIKI_ORDER_IDX + #{count}
+		 WHERE WE_WIKI_PARENT_IDX = #{threadIdx}
+		   AND WE_WIKI_ORDER_IDX >= #{fromOrder}
+		]]>
+	</update>
+
+	<!-- 한 문서의 새 공간·글타래·순서·깊이. 수정 시각·리비전은 바꾸지 않는다(내용이 그대로다) -->
+	<update id="updatePosition">
+		UPDATE WE_WIKI
+		   SET WE_SPACE_IDX       = #{spaceIdx}
+		     , WE_WIKI_PARENT_IDX = #{threadIdx}
+		     , WE_WIKI_ORDER_IDX  = #{orderIdx}
+		     , WE_WIKI_DEPTH_IDX  = #{depthIdx}
+		 WHERE WE_WIKI_IDX = #{wikiIdx}
+	</update>
+
+</mapper>

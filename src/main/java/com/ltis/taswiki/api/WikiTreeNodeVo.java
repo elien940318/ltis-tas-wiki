@@ -6,7 +6,7 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 /**
- * 공간 메인의 위키 트리 한 칸 (35-space-view-screens). MyBatis(SpaceView.xml)가 평평하게 채우고
+ * 공간 메인의 위키 트리 한 칸 (35-space-view-screens). MyBatis(SpaceViewDQM.xml)가 평평하게 채우고
  * {@link com.ltis.taswiki.web.space.view.WikiTree}가 children을 묶는다.
  * parentIdx(글타래 번호)·orderIdx(글타래 안 순서)·depthIdx(깊이)는 묶을 때만 쓰고 응답에는 내보내지 않는다.
  */

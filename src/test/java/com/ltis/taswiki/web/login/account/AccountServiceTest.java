@@ -28,18 +28,18 @@ public class AccountServiceTest {
 
 	private static final PasswordService PASSWORDS = new PasswordService(PasswordEncoderFactories.createDelegatingPasswordEncoder());
 
-	static class FakeDao extends AccountDao {
+	static class FakeDao implements AccountDQM {
 		boolean idTaken;
 		boolean nickTaken;
 
 		@Override
-		public boolean idTaken(String userId) {
-			return idTaken;
+		public int idTaken(String userId) {
+			return idTaken ? 1 : 0;
 		}
 
 		@Override
-		public boolean nickTaken(String nick) {
-			return nickTaken;
+		public int nickTaken(String nick) {
+			return nickTaken ? 1 : 0;
 		}
 	}
 
@@ -87,7 +87,7 @@ public class AccountServiceTest {
 
 	private static AccountService service(FakeDao dao, FakeLogin login) throws Exception {
 		AccountService s = new AccountService();
-		set(s, "dao", dao);
+		set(s, "accountDQM", dao);
 		set(s, "loginService", login);
 		set(s, "passwordService", PASSWORDS);
 		return s;

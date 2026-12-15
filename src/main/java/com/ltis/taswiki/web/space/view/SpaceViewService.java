@@ -7,6 +7,7 @@ import java.util.Map;
 
 import javax.annotation.Resource;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,19 +42,19 @@ public class SpaceViewService {
 		NONE
 	}
 
-	@Resource(name = "spaceViewDao")
-	private SpaceViewDao spaceViewDao;
+	@Autowired
+	private SpaceViewDQM spaceViewDQM;
 
 	@Resource(name = "entityService")
 	private EntityService entityService;
 
 	public List<SpaceListItemVo> spaces(int viewerIdx, String scope) {
-		return spaceViewDao.spaces(viewerIdx, checkScope(scope));
+		return spaceViewDQM.spaces(viewerIdx, checkScope(scope));
 	}
 
 	/** 공간 정보(권한 판정 값 canEdit·canManage는 컨트롤러가 넣는다). 사용 중인 공간이 아니면 404 */
 	public Map<String, Object> space(int viewerIdx, int spaceIdx) {
-		Map<String, Object> row = spaceViewDao.space(viewerIdx, spaceIdx);
+		Map<String, Object> row = spaceViewDQM.space(viewerIdx, spaceIdx);
 		if (row == null) {
 			throw ApiException.notFound("공간이 없습니다.");
 		}
@@ -67,15 +68,15 @@ public class SpaceViewService {
 		data.put("adminIdx", row.get("adminIdx"));
 		data.put("adminNick", row.get("adminNick"));
 		data.put("logoUrl", logoUrl((String) row.get("imgPath"), (String) row.get("imgName")));
-		data.put("viewMembers", spaceViewDao.members(spaceIdx, "view"));
-		data.put("editMembers", spaceViewDao.members(spaceIdx, "edit"));
+		data.put("viewMembers", spaceViewDQM.members(spaceIdx, "view"));
+		data.put("editMembers", spaceViewDQM.members(spaceIdx, "edit"));
 		data.put("favorited", truthy(row.get("favorited")));
 		return data;
 	}
 
 	/** 가입 상태와 신청할 수 있는지. 사용 중인 공간이 아니면 404 */
 	public JoinInfo joinInfo(int viewerIdx, boolean siteAdmin, int spaceIdx) {
-		Map<String, Object> row = spaceViewDao.joinState(viewerIdx, spaceIdx);
+		Map<String, Object> row = spaceViewDQM.joinState(viewerIdx, spaceIdx);
 		if (row == null) {
 			throw ApiException.notFound("공간이 없습니다.");
 		}
@@ -98,7 +99,7 @@ public class SpaceViewService {
 	}
 
 	public WikiTree.Page wikiTree(int spaceIdx, int page, Integer size) {
-		return WikiTree.page(WikiTree.build(spaceViewDao.wikiTreeRows(spaceIdx)), page, PageSizes.of(size));
+		return WikiTree.page(WikiTree.build(spaceViewDQM.wikiTreeRows(spaceIdx)), page, PageSizes.of(size));
 	}
 
 	static String checkScope(String scope) {

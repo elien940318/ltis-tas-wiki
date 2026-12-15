@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- UserFavorDQM: 즐겨찾기 조회: 내 즐겨찾기 공간·위키 (옛 MemberManage.xml). R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.user.dao.UserFavorDQM">
+
+	<!-- 내 즐겨찾기 공간 내역을 조회한다.
+	     R-043 (2026-11-24, 29-react-foundation): 즐겨찾기 뒤 권한을 잃은 공간은 빼고 보여 준다(조회자 = 즐겨찾기 주인) -->
+	<select id="getMyFavoriteSpaceList" resultType="wikiFavoriteVo">
+		<bind name="viewerIdx" value="_parameter" />
+		select /* UserFavorDQM.getMyFavoriteSpaceList - 내 즐겨찾기 내역을 조회한다. (공간) */
+			   b.we_space_name 		as weSpaceName
+		     , b.we_space_desc 		as weSpaceDesc
+		     , b.we_admin_idx		as weAdminIdx
+		     , a.we_user_idx		as weUserIdx
+		     , a.we_favorite_type	as weFavoriteType
+		     , a.we_space_idx		as weSpaceIdx
+		     , a.we_wiki_idx		as weWikiIdx
+		     , a.we_use_yn			as weUseYn
+		     , DATE_FORMAT(a.we_add_date,  '%Y-%m-%d %H:%i:%s') as weAddDate
+		from we_favorite a, we_space b
+		where a.we_space_idx = b.we_space_idx
+		and   b.we_use_yn = 'Y'
+		and   a.we_use_yn = 'Y'
+		and   a.we_favorite_type = 'SPACE'
+		and   a.we_user_idx = #{weUserIdx}
+		and   <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
+	</select>
+
+	<!-- 내 즐겨찾기 위키  내역을 조회한다. R-043: 위키가 속한 공간을 볼 수 없으면 뺀다(위 공간 목록과 같음) -->
+	<select id="getMyFavoriteWikiList" resultType="wikiFavoriteVo">
+		<bind name="viewerIdx" value="_parameter" />
+		select /* UserFavorDQM.getMyFavoriteWikiList - 내 즐겨찾기 내역을 조회한다. (위키) */
+			   b.we_wiki_title 		as weWikiTitle
+		     , b.we_wiki_revision	as weWikiRevision
+		     , b.we_wiki_status 	as weWikiStatus
+		     , a.we_user_idx		as weUserIdx
+		     , a.we_favorite_type	as weFavoriteType
+		     , a.we_space_idx		as weSpaceIdx
+		     , a.we_wiki_idx		as weWikiIdx
+		     , a.we_use_yn			as weUseYn
+		     , DATE_FORMAT(a.we_add_date,  '%Y-%m-%d %H:%i:%s') as weAddDate
+		from we_favorite a, we_wiki b
+		where a.we_wiki_idx = b.we_wiki_idx
+		and   b.we_use_yn = 'Y'
+		and   a.we_use_yn = 'Y'
+		and   a.we_favorite_type = 'WIKI'
+		and   a.we_user_idx = #{weUserIdx}
+		and   <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
+	</select>
+
+</mapper>

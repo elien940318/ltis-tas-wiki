@@ -11,7 +11,7 @@ package com.ltis.taswiki.admin.service;
 
 import java.util.List;
 
-import com.ltis.taswiki.admin.dao.AdminKeywordDao;
+import com.ltis.taswiki.web.domain.WeWikiTagDEM;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeWikiTag;
 import com.ltis.taswiki.web.system.SystemConst;
@@ -38,7 +38,7 @@ public class AdminKeywordServiceImpl implements AdminKeywordService {
 	private EntityService entityService;
 		
 	@Autowired
-	private AdminKeywordDao adminKeywordDao;
+	private WeWikiTagDEM weWikiTagDEM;
 	
 	@Override
 	public int deleteKeyword(Integer weWikiTagIdx, Integer weUserIdx) throws Throwable {
@@ -57,7 +57,7 @@ public class AdminKeywordServiceImpl implements AdminKeywordService {
 		tag.setWe_wiki_revision(weWikiRevisionIdx);
 		tag.setWe_use_yn("N");
 
-		int result = adminKeywordDao.updateKeywordWiki(tag);
+		int result = weWikiTagDEM.updateKeywordWiki(tag);
 		return result;
 	}
 	

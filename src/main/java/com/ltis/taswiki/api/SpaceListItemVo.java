@@ -1,7 +1,7 @@
 package com.ltis.taswiki.api;
 
 /**
- * 공간 목록 한 줄 (35-space-view-screens). MyBatis(SpaceView.xml)가 바로 채운다.
+ * 공간 목록 한 줄 (35-space-view-screens). MyBatis(SpaceViewDQM.xml)가 바로 채운다.
  * 관리자 회원 번호·설명처럼 목록 화면에 필요 없는 값은 넣지 않는다(api-conventions.md).
  */
 public class SpaceListItemVo {

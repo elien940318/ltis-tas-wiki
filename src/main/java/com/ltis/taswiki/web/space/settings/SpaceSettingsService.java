@@ -5,19 +5,26 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import javax.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.api.UploadedImage;
-import com.ltis.taswiki.web.space.view.SpaceViewDao;
+import com.ltis.taswiki.web.domain.WeSpaceDEM;
+import com.ltis.taswiki.web.domain.WeSpaceGroupDEM;
+import com.ltis.taswiki.web.domain.WeSpaceImageDEM;
+import com.ltis.taswiki.web.domain.WeSpaceJoinDEM;
+import com.ltis.taswiki.web.domain.WeSpaceUserDEM;
+import com.ltis.taswiki.web.space.view.SpaceViewDQM;
 import com.ltis.taswiki.web.space.view.SpaceViewService;
 import com.ltis.taswiki.web.system.TasWikiPaths;
 
@@ -33,20 +40,37 @@ public class SpaceSettingsService {
 	public static final int USER_QUERY_MAX = 50;
 	public static final long LOGO_MAX_BYTES = UploadedImage.MAX_BYTES;
 
-	@Resource(name = "spaceSettingsDao")
-	private SpaceSettingsDao dao;
+	@Autowired
+	private SpaceSettingsDQM spaceSettingsDQM;
 
-	@Resource(name = "spaceViewDao")
-	private SpaceViewDao spaceViewDao;
+	@Autowired
+	private SpaceViewDQM spaceViewDQM;
+
+	@Autowired
+	private WeSpaceDEM weSpaceDEM;
+
+	@Autowired
+	private WeSpaceGroupDEM weSpaceGroupDEM;
+
+	@Autowired
+	private WeSpaceUserDEM weSpaceUserDEM;
+
+	@Autowired
+	private WeSpaceImageDEM weSpaceImageDEM;
+
+	@Autowired
+	private WeSpaceJoinDEM weSpaceJoinDEM;
 
 	/** 새 공간. 만든 사람이 관리자. 이미지 행(기본 그림)을 같이 넣는다(공간 정보 쿼리들이 이미지 행을 기대한다) */
 	public int create(int userIdx, SpaceForm form) {
 		form.normalize();
 		checkName(form.getName(), 0);
 		checkTargets(form);
-		int spaceIdx = dao.insertSpace(form, userIdx);
+		Map<String, Object> p = spaceParams(form, userIdx);
+		weSpaceDEM.insertSpace(p);
+		int spaceIdx = ((Number) p.get("spaceIdx")).intValue();
 		saveRows(spaceIdx, form);
-		dao.saveImage(spaceIdx, null, null, null, null);
+		saveImage(spaceIdx, null, null, null, null);
 		return spaceIdx;
 	}
 
@@ -55,7 +79,9 @@ public class SpaceSettingsService {
 		form.normalize();
 		checkName(form.getName(), spaceIdx);
 		checkTargets(form);
-		dao.updateSpace(spaceIdx, form, userIdx);
+		Map<String, Object> p = spaceParams(form, userIdx);
+		p.put("spaceIdx", spaceIdx);
+		weSpaceDEM.updateSpace(p);
 		saveRows(spaceIdx, form);
 	}
 
@@ -71,18 +97,18 @@ public class SpaceSettingsService {
 		data.put("editPrivacy", s.get("editPrivacy"));
 		data.put("adminIdx", s.get("adminIdx"));
 		data.put("adminNick", s.get("adminNick"));
-		data.put("viewGroups", dao.selectedGroups(spaceIdx, "view"));
-		data.put("viewUsers", dao.selectedUsers(spaceIdx, "view"));
-		data.put("editGroups", dao.selectedGroups(spaceIdx, "edit"));
-		data.put("editUsers", dao.selectedUsers(spaceIdx, "edit"));
-		Map<String, Object> img = dao.imageRow(spaceIdx);
+		data.put("viewGroups", spaceSettingsDQM.selectedGroups(spaceIdx, "view"));
+		data.put("viewUsers", spaceSettingsDQM.selectedUsers(spaceIdx, "view"));
+		data.put("editGroups", spaceSettingsDQM.selectedGroups(spaceIdx, "edit"));
+		data.put("editUsers", spaceSettingsDQM.selectedUsers(spaceIdx, "edit"));
+		Map<String, Object> img = spaceSettingsDQM.imageRow(spaceIdx);
 		data.put("logoUrl", img == null ? null : logoUrl((String) img.get("path"), (String) img.get("name")));
 		return data;
 	}
 
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> groups() {
-		return dao.groups();
+		return spaceSettingsDQM.groups();
 	}
 
 	/** 닉네임·이름 검색. 앞뒤 공백을 빼고 1~50자(아니면 400) */
@@ -92,7 +118,7 @@ public class SpaceSettingsService {
 		if (v.isEmpty() || v.length() > USER_QUERY_MAX) {
 			throw ApiException.badRequest("검색어는 1~" + USER_QUERY_MAX + "자입니다.");
 		}
-		return dao.users(likePattern(v), USER_SEARCH_LIMIT);
+		return spaceSettingsDQM.users(likePattern(v), USER_SEARCH_LIMIT);
 	}
 
 	/** 로고 저장 → 주소 */
@@ -104,22 +130,22 @@ public class SpaceSettingsService {
 		Path target = Paths.get(TasWikiPaths.realRoot(), "space", String.valueOf(spaceIdx), name);
 		Files.createDirectories(target.getParent());
 		Files.write(target, bytes);
-		dao.saveImage(spaceIdx, dir, name, logo.width, logo.height);
+		saveImage(spaceIdx, dir, name, logo.width, logo.height);
 		return logoUrl(dir, name);
 	}
 
 	/** 기본 그림으로 되돌린다(파일은 남는다) */
 	public void deleteLogo(int spaceIdx) {
 		requireSpace(spaceIdx);
-		dao.saveImage(spaceIdx, null, null, null, null);
+		saveImage(spaceIdx, null, null, null, null);
 	}
 
 	@Transactional(readOnly = true)
 	public Map<String, Object> joins(int spaceIdx) {
 		requireSpace(spaceIdx);
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
-		data.put("requests", dao.pendingRequests(spaceIdx));
-		data.put("invites", dao.invites(spaceIdx));
+		data.put("requests", spaceSettingsDQM.pendingRequests(spaceIdx));
+		data.put("invites", spaceSettingsDQM.invites(spaceIdx));
 		return data;
 	}
 
@@ -129,7 +155,7 @@ public class SpaceSettingsService {
 		if (!approve && !"reject".equals(action)) {
 			throw ApiException.badRequest("action은 approve 또는 reject입니다.");
 		}
-		Map<String, Object> join = dao.join(joinIdx);
+		Map<String, Object> join = spaceSettingsDQM.join(joinIdx);
 		if (join == null || ((Number) join.get("spaceIdx")).intValue() != spaceIdx || !"REQUEST".equals(join.get("joinType"))) {
 			throw ApiException.notFound("가입 신청이 없습니다.");
 		}
@@ -137,9 +163,9 @@ public class SpaceSettingsService {
 		if (!"REQUEST".equals(status) && !"REAPPLICATION".equals(status)) {
 			throw ApiException.conflict("이미 처리한 가입 신청입니다.");
 		}
-		dao.setJoinStatus(joinIdx, approve ? "APPROVE" : "REJECT");
+		weSpaceJoinDEM.setJoinStatus(joinIdx, approve ? "APPROVE" : "REJECT");
 		if (approve) {
-			dao.grantViewIfAbsent(spaceIdx, ((Number) join.get("userIdx")).intValue());
+			weSpaceUserDEM.grantViewIfAbsent(spaceIdx, ((Number) join.get("userIdx")).intValue());
 		}
 	}
 
@@ -156,14 +182,14 @@ public class SpaceSettingsService {
 		if (ids.isEmpty()) {
 			throw ApiException.badRequest("초대할 회원을 고르세요.");
 		}
-		List<Integer> valid = dao.existingUsers(ids);
+		List<Integer> valid = existingUsers(ids);
 		List<Integer> invited = new ArrayList<Integer>();
 		List<Integer> skipped = new ArrayList<Integer>();
 		for (Integer userIdx : ids) {
-			Map<String, Object> state = spaceViewDao.joinState(userIdx, spaceIdx);
+			Map<String, Object> state = spaceViewDQM.joinState(userIdx, spaceIdx);
 			if (valid.contains(userIdx) && state != null
 					&& SpaceViewService.joinStateOf(userIdx, state) == SpaceViewService.JoinState.NONE) {
-				dao.insertInvite(spaceIdx, userIdx, inviterIdx);
+				weSpaceJoinDEM.insertInvite(spaceIdx, userIdx, inviterIdx);
 				invited.add(userIdx);
 			} else {
 				skipped.add(userIdx);
@@ -177,11 +203,11 @@ public class SpaceSettingsService {
 
 	/** 초대 수락(9-3 내 정보, UserActionService)에서 부른다: 회원 조회 권한 행(버그 수정, 36) */
 	public void grantViewIfAbsent(int spaceIdx, int userIdx) {
-		dao.grantViewIfAbsent(spaceIdx, userIdx);
+		weSpaceUserDEM.grantViewIfAbsent(spaceIdx, userIdx);
 	}
 
 	private Map<String, Object> requireSpace(int spaceIdx) {
-		Map<String, Object> s = dao.space(spaceIdx);
+		Map<String, Object> s = spaceSettingsDQM.space(spaceIdx);
 		if (s == null) {
 			throw ApiException.notFound("공간이 없습니다.");
 		}
@@ -189,15 +215,15 @@ public class SpaceSettingsService {
 	}
 
 	private void checkName(String name, int excludeIdx) {
-		if (dao.nameTaken(name, excludeIdx)) {
+		if (spaceSettingsDQM.nameTaken(name, excludeIdx) > 0) {
 			throw ApiException.conflict("같은 이름의 공간이 있습니다.");
 		}
 	}
 
 	/** 없는(또는 사용하지 않는) 그룹·회원 번호가 있으면 400 */
 	private void checkTargets(SpaceForm form) {
-		checkAll(dao.existingGroups(merge(form.getViewGroups(), form.getEditGroups())), merge(form.getViewGroups(), form.getEditGroups()), "그룹");
-		checkAll(dao.existingUsers(merge(form.getViewUsers(), form.getEditUsers())), merge(form.getViewUsers(), form.getEditUsers()), "회원");
+		checkAll(existingGroups(merge(form.getViewGroups(), form.getEditGroups())), merge(form.getViewGroups(), form.getEditGroups()), "그룹");
+		checkAll(existingUsers(merge(form.getViewUsers(), form.getEditUsers())), merge(form.getViewUsers(), form.getEditUsers()), "회원");
 	}
 
 	private static void checkAll(List<Integer> found, List<Integer> wanted, String label) {
@@ -219,8 +245,51 @@ public class SpaceSettingsService {
 	}
 
 	private void saveRows(int spaceIdx, SpaceForm form) {
-		dao.replaceRows(spaceIdx, "view", form.getViewGroups(), form.getViewUsers());
-		dao.replaceRows(spaceIdx, "edit", form.getEditGroups(), form.getEditUsers());
+		replaceRows(spaceIdx, "view", form.getViewGroups(), form.getViewUsers());
+		replaceRows(spaceIdx, "edit", form.getEditGroups(), form.getEditUsers());
+	}
+
+	// ---- 89: 옛 SpaceSettingsDao에서 옮긴 묶음 ----
+
+	/** kind(view | edit)의 그룹·회원 권한 행을 지우고 다시 넣는다 */
+	private void replaceRows(int spaceIdx, String kind, List<Integer> groups, List<Integer> users) {
+		weSpaceGroupDEM.deleteGroupRows(spaceIdx, kind);
+		weSpaceUserDEM.deleteUserRows(spaceIdx, kind);
+		for (Integer g : groups) {
+			weSpaceGroupDEM.insertGroupRow(spaceIdx, kind, g);
+		}
+		for (Integer u : users) {
+			weSpaceUserDEM.insertUserRow(spaceIdx, kind, u);
+		}
+	}
+
+	/** 로고 행이 없으면 넣고 있으면 고친다. path·name이 null이면 기본 그림 */
+	private void saveImage(int spaceIdx, String path, String name, Integer width, Integer height) {
+		Map<String, Object> row = spaceSettingsDQM.imageRow(spaceIdx);
+		if (row == null) {
+			weSpaceImageDEM.insertImage(spaceIdx, path, name, width, height);
+		} else {
+			weSpaceImageDEM.updateImage(((Number) row.get("imageIdx")).intValue(), path, name, width, height);
+		}
+	}
+
+	private List<Integer> existingGroups(List<Integer> ids) {
+		return ids.isEmpty() ? Collections.<Integer>emptyList() : spaceSettingsDQM.existingGroups(ids);
+	}
+
+	private List<Integer> existingUsers(List<Integer> ids) {
+		return ids.isEmpty() ? Collections.<Integer>emptyList() : spaceSettingsDQM.existingUsers(ids);
+	}
+
+	private static Map<String, Object> spaceParams(SpaceForm form, int userIdx) {
+		Map<String, Object> p = new HashMap<String, Object>();
+		p.put("name", form.getName());
+		p.put("description", form.getDescription());
+		p.put("viewPrivacy", form.getViewPrivacy());
+		p.put("editPrivacy", form.getEditPrivacy());
+		p.put("exposed", form.exposedFlag());
+		p.put("userIdx", userIdx);
+		return p;
 	}
 
 	static String logoUrl(String path, String name) {

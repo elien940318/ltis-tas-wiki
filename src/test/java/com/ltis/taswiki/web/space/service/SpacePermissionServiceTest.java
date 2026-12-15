@@ -23,7 +23,7 @@ import com.ltis.taswiki.framework.exception.SpaceAccessDeniedException;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.AuthorityType;
 import com.ltis.taswiki.web.domain.WeSpace;
-import com.ltis.taswiki.web.space.dao.SpaceDao;
+import com.ltis.taswiki.web.space.dao.SpaceDQM;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
@@ -38,7 +38,7 @@ public class SpacePermissionServiceTest {
 	private static final int STRANGER = 5;
 
 	@Mock
-	SpaceDao spaceDao;
+	SpaceDQM spaceDQM;
 
 	@SuppressWarnings("rawtypes")
 	@Mock
@@ -49,10 +49,10 @@ public class SpacePermissionServiceTest {
 	@Before
 	public void setUp() {
 		service = new SpacePermissionService();
-		service.spaceDao = spaceDao;
+		service.spaceDQM = spaceDQM;
 		service.entityService = entityService;
-		when(spaceDao.checkUserIntoMe(anyInt(), anyInt(), anyString())).thenReturn(0);
-		when(spaceDao.checkGroupIntoMe(anyInt(), anyInt(), anyString())).thenReturn(Collections.<Map<String, Object>>emptyList());
+		when(spaceDQM.checkUserIntoMe(anyInt(), anyInt(), anyString())).thenReturn(0);
+		when(spaceDQM.checkGroupIntoMe(anyInt(), anyInt(), anyString())).thenReturn(Collections.<Map<String, Object>>emptyList());
 	}
 
 	private static WeSpace space(AuthorityType view, AuthorityType edit) {
@@ -82,7 +82,7 @@ public class SpacePermissionServiceTest {
 	@Test
 	public void 지정_회원_공간은_권한_행이_있는_사람만() {
 		WeSpace s = space(AuthorityType.USER, AuthorityType.USER);
-		when(spaceDao.checkUserIntoMe(SPACE, MEMBER, "view")).thenReturn(1);
+		when(spaceDQM.checkUserIntoMe(SPACE, MEMBER, "view")).thenReturn(1);
 
 		assertTrue(service.canView(user(MEMBER, 1), s));
 		assertFalse(service.canEdit(user(MEMBER, 1), s));
@@ -93,7 +93,7 @@ public class SpacePermissionServiceTest {
 	@Test
 	public void 수정_권한이_있으면_조회도_된다() {
 		WeSpace s = space(AuthorityType.USER, AuthorityType.USER);
-		when(spaceDao.checkUserIntoMe(SPACE, MEMBER, "edit")).thenReturn(1);
+		when(spaceDQM.checkUserIntoMe(SPACE, MEMBER, "edit")).thenReturn(1);
 
 		assertTrue(service.canEdit(user(MEMBER, 1), s));
 		assertTrue(service.canView(user(MEMBER, 1), s));
@@ -105,7 +105,7 @@ public class SpacePermissionServiceTest {
 		Map<String, Object> row = new HashMap<String, Object>();
 		row.put("we_group_idx", 1);
 		List<Map<String, Object>> rows = Collections.singletonList(row);
-		when(spaceDao.checkGroupIntoMe(eq(SPACE), eq(MEMBER), eq("edit"))).thenReturn(rows);
+		when(spaceDQM.checkGroupIntoMe(eq(SPACE), eq(MEMBER), eq("edit"))).thenReturn(rows);
 
 		assertTrue(service.canEdit(user(MEMBER, 1), s));
 		assertFalse(service.canEdit(user(STRANGER, 1), s));
@@ -115,7 +115,7 @@ public class SpacePermissionServiceTest {
 	public void 지정_그룹_공간도_회원_행을_인정한다() {
 		// 36(2026-11-25 사용자 결정): 가입 승인·초대 수락으로 들어온 회원은 그룹 밖이어도 본다
 		WeSpace s = space(AuthorityType.GROUP, AuthorityType.GROUP);
-		when(spaceDao.checkUserIntoMe(SPACE, MEMBER, "view")).thenReturn(1);
+		when(spaceDQM.checkUserIntoMe(SPACE, MEMBER, "view")).thenReturn(1);
 
 		assertTrue(service.canView(user(MEMBER, 1), s));
 		assertFalse(service.canEdit(user(MEMBER, 1), s));

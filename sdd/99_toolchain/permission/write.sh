@@ -197,7 +197,7 @@ t admin    400 "공간 수정 API(없는 회원을 관리자로)" -X PUT -H "$JH
 t admin    200 "위키 목록 API(제목)" "$B/api/admin/wikis?title=r043"
 t admin    400 "위키 목록 API(모르는 상태)" "$B/api/admin/wikis?protect=5"
 t admin    400 "위키 상태 API(모르는 상태)" -X PUT -H "$JH" -d '{"status":"5"}' $B/api/admin/wikis/$W/status
-t admin    404 "위키 상태 API(없는 위키)" -X PUT -H "$JH" -d '{"status":"2"}' $B/api/admin/wikis/999999/status
+t admin    404 "위키 상태 API(없는 위키)" -X PUT -H "$JH" -d '{"status":"1"}' $B/api/admin/wikis/999999/status
 t admin    200 "키워드 API" "$B/api/admin/keywords?page=0"
 t admin    200 "게시판 API(공간)" "$B/api/admin/posts?spaceIdx=2"
 t admin    200 "게시글 API" $B/api/admin/posts/$BBS

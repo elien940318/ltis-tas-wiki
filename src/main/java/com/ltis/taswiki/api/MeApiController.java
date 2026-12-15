@@ -31,7 +31,7 @@ public class MeApiController {
 		return ApiResponses.ok(MeVo.of(ApiResponses.requireLogin(loginUser)));
 	}
 
-	/** 내 즐겨찾기(공간·위키). 지금 볼 수 있는 공간의 것만(R-043, 매퍼의 SpaceManage.viewableSpace) */
+	/** 내 즐겨찾기(공간·위키). 지금 볼 수 있는 공간의 것만(R-043, 매퍼의 CommonSQL.viewableSpace) */
 	@RequestMapping(value = "/api/me/favorites", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> favorites(@LoginUser MemberSessionVo loginUser) throws Throwable {

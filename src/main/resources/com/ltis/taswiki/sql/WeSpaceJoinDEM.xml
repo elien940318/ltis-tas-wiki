@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeSpaceJoinDEM: WE_SPACE_JOIN 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.domain.WeSpaceJoinDEM">
+
+	<update id="setJoinStatus">
+		UPDATE WE_SPACE_JOIN SET WE_JOIN_STATUS = #{status} WHERE WE_SPACE_JOIN_IDX = #{joinIdx}
+	</update>
+
+	<insert id="insertInvite">
+		INSERT INTO WE_SPACE_JOIN (WE_SPACE_IDX, WE_JOIN_TYPE, WE_USER_IDX, WE_JOIN_STATUS, WE_INS_DATE, WE_INS_USER)
+		VALUES (#{spaceIdx}, 'INVITE', #{userIdx}, 'REQUEST', NOW(), #{inviterIdx})
+	</insert>
+
+</mapper>

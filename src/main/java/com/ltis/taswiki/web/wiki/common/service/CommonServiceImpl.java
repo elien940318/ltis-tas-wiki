@@ -33,8 +33,9 @@ import com.ltis.taswiki.web.domain.WeWikiNote;
 import com.ltis.taswiki.web.domain.WeWikiSummary;
 import com.ltis.taswiki.web.domain.WeWikiTag;
 import com.ltis.taswiki.web.system.SystemConst;
-import com.ltis.taswiki.web.vo.WikiVo;
-import com.ltis.taswiki.web.wiki.common.dao.CommonDao;
+import com.ltis.taswiki.web.domain.WeAddFriendDEM;
+import com.ltis.taswiki.web.domain.WeFavoriteDEM;
+import com.ltis.taswiki.web.domain.WeProfileDEM;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,7 +59,13 @@ public class CommonServiceImpl implements CommonService {
 	private EntityService entityService;
 
 	@Autowired
-	private CommonDao commonDao;
+	private WeFavoriteDEM weFavoriteDEM;
+
+	@Autowired
+	private WeAddFriendDEM weAddFriendDEM;
+
+	@Autowired
+	private WeProfileDEM weProfileDEM;
 
 	/**
 	 * 임시파일 조회
@@ -157,7 +164,7 @@ public class CommonServiceImpl implements CommonService {
 
 			cnt = entityService.insertEntity(weFavorite);
 		} else {
-			cnt = commonDao.updateFavorite(result);
+			cnt = weFavoriteDEM.updateFavorite(result);
 		}
 
 		return cnt;
@@ -178,7 +185,7 @@ public class CommonServiceImpl implements CommonService {
 		weFavorite.setWe_del_date(new Date());
 		weFavorite.setWe_use_yn("N");
 
-		return commonDao.delFavorite(weFavorite);
+		return weFavoriteDEM.delFavorite(weFavorite);
 	}
 
 	@Override
@@ -202,7 +209,7 @@ public class CommonServiceImpl implements CommonService {
 		weAddFriend.setWe_user_idx(weUserIdx);
 		weAddFriend.setWe_target_user_idx(targetUserIdx);
 
-		return commonDao.delRelationDWR(weAddFriend);
+		return weAddFriendDEM.delRelationDWR(weAddFriend);
 	}
 
 	@Override
@@ -307,7 +314,7 @@ public class CommonServiceImpl implements CommonService {
 		WeProfile domain = new WeProfile();
 		domain.setWe_user_idx(we_ins_user);
 		domain.setWe_point(point);
-		commonDao.updateUserPoint(domain);
+		weProfileDEM.updateUserPoint(domain);
 	}
 
 	@Override
@@ -319,11 +326,6 @@ public class CommonServiceImpl implements CommonService {
 		return (WeMenu) entityService.getRowEntity(domain);
 	}
 
-
-	@Override
-	public List<WikiVo> getWikiSearchList(String wiki_text, Integer viewerIdx) throws Throwable {
-		return commonDao.getWikiSearchList(wiki_text, viewerIdx);
-	}
 
 
 	@Override

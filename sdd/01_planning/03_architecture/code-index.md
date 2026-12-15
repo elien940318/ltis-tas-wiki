@@ -3,8 +3,8 @@
 > 이 파일은 `sdd/99_toolchain/codemap/build_codemap.py`가 만든다. 직접 고치지 않는다. 설명을 바꾸려면 코드 안 주석을 고친다(규칙은 그 스크립트와 README).
 > 기능별로 어느 파일을 보는지는 `code-map.md`(기능 지도)를 본다.
 
-- 자바 클래스 272개(패키지 63개), 매퍼 19개, 화면 파일 59개
-- 상태: `옛 구조` 101개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 35개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
+- 자바 클래스 273개(패키지 58개), 매퍼 45개, 화면 파일 59개
+- 상태: `옛 구조` 80개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 28개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
 
 ## 자바
 
@@ -30,35 +30,20 @@
 
 ### admin.content
 
-관리자 첫 화면과 공간·위키·키워드·게시판 관리(새 구조: 서비스 + DAO + AdminContent.xml).
+관리자 첫 화면과 공간·위키·키워드·게시판 관리(서비스 + AdminContentDQM, 쓰기는 테이블 DEM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `AdminContentDao` | DAO | 관리자 첫 화면·콘텐츠 조회(AdminContent.xml, 42-admin-content-screens) |  |
+| `AdminContentDQM` | DQM | 관리자 콘텐츠 조회 매퍼(DQM): 현황 수, 공간·위키·키워드·게시글 목록과 상세. |  |
 | `AdminContentService` | 서비스 | 관리자 첫 화면·콘텐츠 관리 (42-admin-content-screens, R-019 9-4). |  |
-
-### admin.dao
-
-[옛 구조] 관리자 공간·위키·키워드 변경 DAO(인터페이스 + Impl, AdminManage.xml).
-
-| 클래스 | 종류 | 설명 | 상태 |
-|---|---|---|---|
-| `AdminKeywordDao` | 인터페이스 | 관리자 키워드(태그)와 위키 연결 삭제 쿼리 인터페이스(AdminManage.xml). | 옛 구조 |
-| `AdminKeywordDaoImpl` | DAO | AdminKeywordDao 구현. | 옛 구조 |
-| `AdminSpaceDao` | 인터페이스 | 관리자 공간 수정과 공간 위키 사용 안 함 쿼리 인터페이스(AdminManage.xml). | 옛 구조 |
-| `AdminSpaceDaoImpl` | DAO | AdminSpaceDao 구현. | 옛 구조 |
-| `AdminWikiDao` | 인터페이스 | 관리자 위키 상태 변경 쿼리 인터페이스(AdminManage.xml). | 옛 구조 |
-| `AdminWikiDaoImpl` | DAO | AdminWikiDao 구현. | 옛 구조 |
-| `MenuDao` | 인터페이스 | 옛 권한별 하위 메뉴 쿼리 인터페이스. | 지울 후보 |
-| `MenuDaoImpl` | DAO | MenuDao 구현. | 지울 후보 |
 
 ### admin.member
 
-관리자 회원·그룹 관리(새 구조: 서비스 + DAO + AdminMember.xml).
+관리자 회원·그룹 관리(서비스 + AdminMemberDQM, 쓰기는 테이블 DEM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `AdminMemberDao` | DAO | 관리자 회원·그룹 관리(AdminMember.xml, 45-admin-member-screens) |  |
+| `AdminMemberDQM` | DQM | 관리자 회원·그룹 조회 매퍼(DQM): 회원 목록·상세, 그룹·그룹 회원, 그룹 관리자 후보. |  |
 | `AdminMemberService` | 서비스 | 관리자 회원·그룹 관리 (45-admin-member-screens, R-019 9-4). |  |
 
 ### admin.service
@@ -77,12 +62,12 @@
 
 ### admin.system
 
-관리자 헤더 메뉴·접근 제어(IP 차단) 관리(새 구조: 서비스 + DAO + AdminSystem.xml).
+관리자 헤더 메뉴·접근 제어(IP 차단) 관리(서비스 + AdminSystemDQM, 쓰기는 테이블 DEM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `AccessControlService` | 서비스 | 접근 제어(IP 차단) 관리 (46-admin-system-screens, R-019 9-4). |  |
-| `AdminSystemDao` | DAO | 헤더 메뉴·접근 제어(AdminSystem.xml, 46-admin-system-screens) |  |
+| `AdminSystemDQM` | DQM | 관리자 시스템 조회 매퍼(DQM): 헤더 메뉴, 접근 허용 IP. |  |
 | `MenuManageService` | 서비스 | 헤더 메뉴(맨 위 M과 그 하위 C) 조회·관리 (46-admin-system-screens, R-019 9-4. |  |
 
 ### api
@@ -159,11 +144,11 @@ React 화면이 부르는 REST API(/api/**) 컨트롤러와 응답 전용 값·�
 
 ### framework.mybatis
 
-MyBatis 공통 부품(DAO 부모 클래스, 날짜 타입 처리기).
+MyBatis 공통 부품(자체 ORM DAO의 부모 클래스, 날짜 타입 처리기).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `AutowiredSqlSessionDaoSupport` | 기타 | DAO 공통 부모. |  |
+| `AutowiredSqlSessionDaoSupport` | 기타 | 자체 ORM DAO(EntityDaoImpl)의 부모. | 옛 구조 |
 | `LegacyDateTimeTypeHandler` | 기타 | DATETIME 컬럼을 예전처럼 java.sql.Timestamp(java.util.Date)로 돌려준다 (R-015 5단계). |  |
 
 ### framework.orm.sql
@@ -294,7 +279,7 @@ MyBatis 공통 부품(DAO 부모 클래스, 날짜 타입 처리기).
 
 ### web.domain
 
-[옛 구조] 자체 ORM 엔티티(WE_* 테이블 한 행)와 업무 열거형.
+자체 ORM 엔티티(WE_* 테이블 한 행, 옛 구조)·업무 열거형과 테이블 매퍼(We*DEM, R-091).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
@@ -308,36 +293,63 @@ MyBatis 공통 부품(DAO 부모 클래스, 날짜 타입 처리기).
 | `JoinType` | 열거형 | 공간 가입 구분: INVITE(초대)·REQUEST(가입 신청). |  |
 | `Temp` | 엔티티 | 옛 시험용 엔티티(TEMP). | 지울 후보 |
 | `VisitCounter` | 기타 | 방문 수(오늘·전체) 집계. |  |
+| `WeAccessDEM` | DEM | WE_ACCESS 테이블 매퍼(DEM): 접근 허용 IP 등록·사용 여부. |  |
 | `WeAddFriend` | 엔티티 | 엔티티: WE_ADD_FRIEND(인맥). | 옛 구조 |
+| `WeAddFriendDEM` | DEM | WE_ADD_FRIEND 테이블 매퍼(DEM): 인맥 추가·되살리기·끊기. |  |
+| `WeAlarmInfoDEM` | DEM | WE_ALARM_INFO 테이블 매퍼(DEM): 알림 행의 공간 옮기기. |  |
 | `WeBbs` | 엔티티 | 엔티티: WE_BBS(공간 게시판 글). | 옛 구조 |
+| `WeBbsCommentDEM` | DEM | WE_BBS_COMMENT 테이블 매퍼(DEM): 게시글 댓글 등록·수정·삭제 표시. |  |
+| `WeBbsDEM` | DEM | WE_BBS 테이블 매퍼(DEM): 공간 게시글 등록·수정·삭제 표시·조회 수. |  |
 | `WeCategory` | 엔티티 | 엔티티: WE_CATEGORY(옛 분류). | 지울 후보 |
 | `WeFavorite` | 엔티티 | 엔티티: WE_FAVORITE(공간·위키 즐겨찾기). | 옛 구조 |
+| `WeFavoriteDEM` | DEM | WE_FAVORITE 테이블 매퍼(DEM): 즐겨찾기 등록·해제·공간 옮기기. |  |
 | `WeFile` | 엔티티 | 엔티티: WE_FILE(위키 저장 전 임시 첨부). | 옛 구조 |
+| `WeFileDEM` | DEM | WE_FILE 테이블 매퍼(DEM): 저장 전 임시 파일 지우기. |  |
 | `WeGroupInfo` | 엔티티 | 엔티티: WE_GROUP_INFO(그룹. | 옛 구조 |
+| `WeGroupInfoDEM` | DEM | WE_GROUP_INFO 테이블 매퍼(DEM): 그룹 등록·수정·삭제 표시. |  |
 | `WeGroupUser` | 엔티티 | 엔티티: WE_GROUP_USER(그룹 회원. | 옛 구조 |
+| `WeGroupUserDEM` | DEM | WE_GROUP_USER 테이블 매퍼(DEM): 그룹 회원 넣기·되살리기·빼기. |  |
 | `WeMenu` | 엔티티 | 엔티티: WE_MENU(헤더 메뉴). | 옛 구조 |
+| `WeMenuDEM` | DEM | WE_MENU 테이블 매퍼(DEM): 헤더 메뉴 등록·수정·삭제. |  |
 | `WePoint` | 열거형 | 회원 포인트 종류와 점수(위키 등록 등). |  |
 | `WeProfile` | 엔티티 | 엔티티: WE_PROFILE(회원 프로필: 등급·포인트·사진). | 옛 구조 |
+| `WeProfileDEM` | DEM | WE_PROFILE 테이블 매퍼(DEM): 등급·점수·탈퇴·사이트·사진 수정. |  |
 | `WeSpace` | 엔티티 | 엔티티: WE_SPACE(공간: 이름·공개 범위·관리자). | 옛 구조 |
 | `WeSpaceAuthority` | 기타 | 옛 공간 권한 값. | 지울 후보 |
+| `WeSpaceDEM` | DEM | WE_SPACE 테이블 매퍼(DEM): 공간 등록·수정. |  |
 | `WeSpaceGroup` | 엔티티 | 엔티티: WE_SPACE_GROUP(공간 그룹 권한 행). | 지울 후보 |
+| `WeSpaceGroupDEM` | DEM | WE_SPACE_GROUP 테이블 매퍼(DEM): 공간 그룹 권한 행 바꾸기. |  |
 | `WeSpaceImage` | 엔티티 | 엔티티: WE_SPACE_IMAGE(공간 로고). | 지울 후보 |
+| `WeSpaceImageDEM` | DEM | WE_SPACE_IMAGE 테이블 매퍼(DEM): 공간 로고 등록·수정. |  |
 | `WeSpaceJoin` | 엔티티 | 엔티티: WE_SPACE_JOIN(공간 가입 신청·초대). | 옛 구조 |
+| `WeSpaceJoinDEM` | DEM | WE_SPACE_JOIN 테이블 매퍼(DEM): 가입 요청 처리·초대. |  |
 | `WeSpaceUser` | 엔티티 | 엔티티: WE_SPACE_USER(공간 회원 권한 행). | 지울 후보 |
+| `WeSpaceUserDEM` | DEM | WE_SPACE_USER 테이블 매퍼(DEM): 공간 회원 권한 행 바꾸기·조회 권한 주기. |  |
 | `WeTemplate` | 엔티티 | 엔티티: WE_TEMPLATE(위키 템플릿). | 옛 구조 |
+| `WeTemplateDEM` | DEM | WE_TEMPLATE 테이블 매퍼(DEM): 마크다운 서식 등록·수정·삭제 표시. |  |
 | `WeTmpFile` | 엔티티 | 엔티티: WE_TMP_FILE(옛 임시 파일). | 지울 후보 |
 | `WeUser` | 엔티티 | 엔티티: WE_USER(회원 계정). | 옛 구조 |
+| `WeUserDEM` | DEM | WE_USER 테이블 매퍼(DEM): 승인·비밀번호·탈퇴·이름 수정. |  |
 | `WeUserInfo` | 엔티티 | 엔티티: WE_USER_INFO. | 지울 후보 |
 | `WeWiki` | 엔티티 | 엔티티: WE_WIKI(위키 문서). | 옛 구조 |
 | `WeWikiAgree` | 엔티티 | 엔티티: WE_WIKI_AGREE(위키 공감). | 옛 구조 |
+| `WeWikiAgreeDEM` | DEM | WE_WIKI_AGREE 테이블 매퍼(DEM): 위키 추천 기록. |  |
 | `WeWikiBak` | 엔티티 | 엔티티: WE_WIKI_BAK(위키 리비전 기록). | 옛 구조 |
+| `WeWikiBakDEM` | DEM | WE_WIKI_BAK 테이블 매퍼(DEM): 위키 이전 판 보관. |  |
 | `WeWikiComment` | 엔티티 | 엔티티: WE_WIKI_COMMENT(위키 댓글). | 옛 구조 |
+| `WeWikiDEM` | DEM | WE_WIKI 테이블 매퍼(DEM): 위키 등록·수정·삭제 표시·조회 수·글타래 순서·위치. |  |
 | `WeWikiFile` | 엔티티 | 엔티티: WE_WIKI_FILE(위키에 붙은 첨부). | 옛 구조 |
+| `WeWikiFileDEM` | DEM | WE_WIKI_FILE 테이블 매퍼(DEM): 위키 첨부 등록·사용 여부. |  |
 | `WeWikiLink` | 엔티티 | 엔티티: WE_WIKI_LINK(위키 안 링크). | 옛 구조 |
+| `WeWikiLinkDEM` | DEM | WE_WIKI_LINK 테이블 매퍼(DEM): 위키 링크 행 사용 여부. |  |
 | `WeWikiLog` | 기타 | 위키 활동 기록 한 줄(WikiManage.insertWikiLog). | 옛 구조 |
+| `WeWikiLogDEM` | DEM | WE_WIKI_LOG 테이블 매퍼(DEM): 위키 작업 기록. |  |
 | `WeWikiNote` | 엔티티 | 엔티티: WE_WIKI_NOTE(위키 각주). | 옛 구조 |
+| `WeWikiNoteDEM` | DEM | WE_WIKI_NOTE 테이블 매퍼(DEM): 위키 각주 행 사용 여부. |  |
 | `WeWikiSummary` | 엔티티 | 엔티티: WE_WIKI_SUMMARY(위키 목차). | 옛 구조 |
+| `WeWikiSummaryDEM` | DEM | WE_WIKI_SUMMARY 테이블 매퍼(DEM): 위키 요약 행 사용 여부. |  |
 | `WeWikiTag` | 엔티티 | 엔티티: WE_WIKI_TAG(위키 태그, 리비전마다). | 옛 구조 |
+| `WeWikiTagDEM` | DEM | WE_WIKI_TAG 테이블 매퍼(DEM): 태그 사용 여부 수정. |  |
 
 ### web.error
 
@@ -357,11 +369,11 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 
 ### web.login.account
 
-로그인 전 계정 기능: 첫 화면 통계, 가입, 아이디 찾기(새 구조, Account.xml).
+로그인 전 계정 기능: 첫 화면 통계, 가입, 아이디 찾기(새 구조, AccountDQM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `AccountDao` | DAO | 로그인 전 계정 쿼리(Account.xml, 41-login-join-screens) |  |
+| `AccountDQM` | DQM | 회원 가입 조회 매퍼(DQM): 아이디·별명 중복 확인. |  |
 | `AccountService` | 서비스 | 로그인 전 계정 기능 (41-login-join-screens, R-019 9-3): 첫 화면 통계, 가입, 아이디 찾기. |  |
 | `DevLoginAccounts` | 부품 | 로그인 화면에 보여 줄 개발용 시험 계정 목록 (R-076). |  |
 
@@ -375,12 +387,11 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 
 ### web.login.dao
 
-[옛 구조] 로그인·비밀번호 쿼리 DAO(인터페이스 + Impl, MemberManage.xml).
+로그인·비밀번호 조회 매퍼(LoginDQM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `LoginDao` | 인터페이스 | 로그인 회원·비밀번호 저장 값 조회와 비밀번호 변경 쿼리 인터페이스(MemberManage.xml). | 옛 구조 |
-| `LoginDaoImpl` | DAO | LoginDao 구현. | 옛 구조 |
+| `LoginDQM` | DQM | 로그인 조회 매퍼(DQM): 아이디로 세션 정보, 비밀번호 저장 값(R-018). |  |
 
 ### web.login.service
 
@@ -402,11 +413,11 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 
 ### web.main.dao
 
-[옛 구조] 첫 화면 통계 쿼리(MainManage.xml).
+첫 화면 통계 조회 매퍼(MainDQM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `MainDao` | DAO | 첫 화면 통계(위키·태그 수)와 내 활동 쿼리(MainManage.xml). | 옛 구조 |
+| `MainDQM` | DQM | 첫 화면 수 조회 매퍼(DQM): 위키 수·태그 수. |  |
 
 ### web.main.dashboard
 
@@ -429,12 +440,12 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 
 ### web.space.board
 
-공간 게시판(새 구조: 서비스 + DAO + SpaceBoard.xml, 요청 값).
+공간 게시판(서비스 + SpaceBoardDQM, 쓰기는 WeBbsDEM·WeBbsCommentDEM, 요청 값).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `PostForm` | 값 | 게시글 쓰기·수정 본문 {title, text} (38-space-board-screens). |  |
-| `SpaceBoardDao` | DAO | 공간 게시판 쿼리(SpaceBoard.xml, 38-space-board-screens) |  |
+| `SpaceBoardDQM` | DQM | 공간 게시판 조회 매퍼(DQM): 글 수·글 목록·글·댓글. |  |
 | `SpaceBoardService` | 서비스 | 공간 게시판 (38-space-board-screens, R-019 9-2). |  |
 
 ### web.space.controller
@@ -448,11 +459,11 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 
 ### web.space.dao
 
-공간 권한 행 조회 DAO(SpaceManage.xml).
+공간 권한 행 조회 매퍼(SpaceDQM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `SpaceDao` | DAO | 공간 권한 행 조회(SpaceManage.xml): 내가 그룹·회원 권한 행에 있는지. |  |
+| `SpaceDQM` | DQM | 공간 권한 조회 매퍼(DQM): 그룹·회원 권한 행 확인(SpacePermissionService, R-043). |  |
 
 ### web.space.service
 
@@ -465,21 +476,21 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 
 ### web.space.settings
 
-공간 만들기·설정·로고·가입 관리(새 구조: 서비스 + DAO + SpaceSettings.xml, 요청 값).
+공간 만들기·설정·로고·가입 관리(서비스 + SpaceSettingsDQM, 쓰기는 공간 테이블 DEM, 요청 값).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `SpaceForm` | 값 | 공간 만들기·수정 요청 본문 (36-space-manage-screens). |  |
-| `SpaceSettingsDao` | DAO | 공간 관리 쿼리(SpaceSettings.xml, 36-space-manage-screens) |  |
+| `SpaceSettingsDQM` | DQM | 공간 설정 조회 매퍼(DQM): 이름 중복, 권한 행, 그룹·회원 고르기, 로고, 가입 요청·초대. |  |
 | `SpaceSettingsService` | 서비스 | 공간 만들기·설정·로고·가입 관리 (36-space-manage-screens, R-019 9-2). |  |
 
 ### web.space.view
 
-공간 목록·공간 메인·위키 트리(새 구조: 서비스 + DAO + SpaceView.xml).
+공간 목록·공간 메인·위키 트리(서비스 + SpaceViewDQM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `SpaceViewDao` | DAO | 공간 보기 쿼리(SpaceView.xml, 35-space-view-screens). |  |
+| `SpaceViewDQM` | DQM | 공간 보기 조회 매퍼(DQM): 공간 목록·상세·구성원·가입 상태·위키 트리. |  |
 | `SpaceViewService` | 서비스 | 공간 보기 (35-space-view-screens, R-019 9-2). |  |
 | `WikiTree` | 기타 | 공간 위키를 상하위 관계로 묶고 맨 위 문서 단위로 페이지를 나눈다 (35-space-view-screens, 사용자 결정 2026-11-25). |  |
 
@@ -544,25 +555,20 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 ### web.user.dao
 
-[옛 구조] 회원 활동·즐겨찾기·탈퇴 DAO(인터페이스 + Impl).
+즐겨찾기 조회 매퍼(UserFavorDQM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `UserActionDao` | 인터페이스 | 회원 활동 기록과 공간 가입 상태 쿼리 인터페이스. | 옛 구조 |
-| `UserActionDaoImpl` | DAO | UserActionDao 구현. | 옛 구조 |
-| `UserFavorDao` | 인터페이스 | 내 즐겨찾기(공간·위키) 목록 쿼리 인터페이스(MemberManage.xml). | 옛 구조 |
-| `UserFavorDaoImpl` | DAO | UserFavorDao 구현. | 옛 구조 |
-| `UserProfileDao` | 인터페이스 | 회원 탈퇴(사용 안 함) 쿼리 인터페이스. | 옛 구조 |
-| `UserProfileDaoImpl` | DAO | UserProfileDao 구현. | 옛 구조 |
+| `UserFavorDQM` | DQM | 즐겨찾기 조회 매퍼(DQM): 내 즐겨찾기 공간·위키. |  |
 
 ### web.user.myinfo
 
-내 정보: 프로필·사진·비밀번호·탈퇴·공간 가입·인맥(새 구조: 서비스 + DAO + MyInfo.xml).
+내 정보: 프로필·사진·비밀번호·탈퇴·공간 가입·인맥(서비스 + MyInfoDQM, 쓰기는 테이블 DEM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `MyGroupService` | 서비스 | 그룹 관리자가 자기 그룹의 회원을 넣고 뺀다 (82, R-083). |  |
-| `MyInfoDao` | DAO | 내 정보 쿼리(MyInfo.xml, 40-my-info-screens). |  |
+| `MyInfoDQM` | DQM | 내 정보 조회 매퍼(DQM): 프로필·별명 중복·가입 요청·인맥. |  |
 | `MyInfoService` | 서비스 | 내 정보 (40-my-info-screens, R-019 9-3). |  |
 
 ### web.user.service
@@ -589,23 +595,12 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | `KeywordVo` | 값 | 키워드(태그) 관리 값(AdminManage.xml). | 옛 구조 |
 | `MemberSessionVo` | 값 | 로그인 회원 세션 값(번호·아이디·닉네임·등급 등). |  |
 | `ProfileVo` | 값 | 회원 프로필 값(탈퇴 처리). | 옛 구조 |
-| `SpaceInfoVo` | 값 | 공간 정보 값. | 지울 후보 |
 | `TempUploadVo` | 값 | 업로드한 파일 정보(저장 이름·경로·크기). |  |
 | `TempVo` | 값 | 옛 임시 값. | 지울 후보 |
 | `UploadFileVo` | 값 | 옛 업로드 값. | 지울 후보 |
-| `WikiFavoriteVo` | 값 | 즐겨찾기 위키 한 줄(MemberManage.xml). | 옛 구조 |
+| `WikiFavoriteVo` | 값 | 즐겨찾기 위키 한 줄(UserFavorDQM.xml). | 옛 구조 |
 | `WikiLogVo` | 값 | 위키 활동 기록 한 줄. | 옛 구조 |
-| `WikiTagVo` | 값 | 태그와 위키 한 줄. | 옛 구조 |
 | `WikiVo` | 값 | 위키 목록 한 줄(옛 검색·태그 쿼리). | 옛 구조 |
-
-### web.wiki.common.dao
-
-[옛 구조] 즐겨찾기·인맥·포인트 쿼리 DAO(CommonManage.xml).
-
-| 클래스 | 종류 | 설명 | 상태 |
-|---|---|---|---|
-| `CommonDao` | 인터페이스 | 즐겨찾기·인맥 삭제와 포인트 쿼리 인터페이스(CommonManage.xml). | 옛 구조 |
-| `CommonDaoImpl` | DAO | CommonDao 구현. | 옛 구조 |
 
 ### web.wiki.common.service
 
@@ -621,11 +616,11 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 ### web.wiki.delete
 
-위키 삭제(처음 쓴 사람·등급 3·8·9, 하위 글 수)(새 구조, WikiDelete.xml).
+위키 삭제(처음 쓴 사람·등급 3·8·9, 하위 글 수)(새 구조, WikiDeleteDQM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `WikiDeleteDao` | DAO | 위키 삭제 권한·하위 글 조회(WikiDelete.xml, 43-author-wiki-delete) |  |
+| `WikiDeleteDQM` | DQM | 위키 삭제 조회 매퍼(DQM): 위키 정보·같은 글타래 행. |  |
 | `WikiDeleteService` | 서비스 | 위키 삭제 (43-author-wiki-delete, R-051 사용자 결정 2026-11-26). |  |
 
 ### web.wiki.keyword.controller
@@ -636,37 +631,19 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 |---|---|---|---|
 | `TagController` | 컨트롤러 | 키워드 화면은 React(34-wiki-list-screens, R-019 9-1, 데이터는 GET /api/tags·/api/tags/wikis). |  |
 
-### web.wiki.keyword.dao
-
-[지울 후보] 옛 태그 목록 DAO.
-
-| 클래스 | 종류 | 설명 | 상태 |
-|---|---|---|---|
-| `TagDao` | 인터페이스 | 옛 태그 목록 쿼리 인터페이스. | 지울 후보 |
-| `TagDaoImpl` | DAO | TagDao 구현. | 지울 후보 |
-
-### web.wiki.keyword.service
-
-[지울 후보] 옛 태그 서비스.
-
-| 클래스 | 종류 | 설명 | 상태 |
-|---|---|---|---|
-| `TagService` | 인터페이스 | 옛 태그 서비스 인터페이스. | 지울 후보 |
-| `TagServiceImpl` | 서비스 | TagService 구현. | 지울 후보 |
-
 ### web.wiki.list
 
-여러 공간을 가로지르는 위키 목록: 내 위키·검색·키워드(새 구조, WikiList.xml)와 옛 목록 주소 이동.
+여러 공간을 가로지르는 위키 목록: 내 위키·검색·키워드(새 구조, WikiListDQM)와 옛 목록 주소 이동.
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `LegacyRedirects` | 기타 | 옛 목록 주소(JSP 헤더 검색창, 태그 구름 링크, 메뉴)를 React 화면 주소로 바꾼다 (34-wiki-list-screens). |  |
-| `WikiListDao` | DAO | 여러 공간을 가로지르는 위키 목록 쿼리(WikiList.xml). |  |
+| `WikiListDQM` | DQM | 여러 공간을 가로지르는 위키 목록 조회 매퍼(DQM): 내 위키·검색·태그(R-043 viewableSpace). |  |
 | `WikiListService` | 서비스 | 내 위키·검색·키워드 목록 (34-wiki-list-screens, R-019 9-1). |  |
 
 ### web.wiki.markdown
 
-마크다운 위키: 렌더러·새니타이저, 문서 저장·리비전, 첨부, 템플릿, 댓글(MarkdownWiki.xml).
+마크다운 위키: 렌더러·새니타이저, 문서 저장·리비전, 첨부, 템플릿, 댓글(MarkdownWikiDQM, 쓰기는 WeWikiDEM 등 테이블 DEM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
@@ -675,7 +652,7 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | `MarkdownRenderer` | 부품 | 위키 마크다운 렌더러 (R-016 8단계). |  |
 | `MarkdownTemplateService` | 서비스 | 마크다운 템플릿 (R-016 8단계, 32-markdown-wiki-extras). |  |
 | `MarkdownTooLongException` | 예외 | 마크다운 원문이 MarkdownRenderer#MAX_LENGTH를 넘음 |  |
-| `MarkdownWikiDao` | DAO | 마크다운 위키 쿼리(MarkdownWiki.xml). |  |
+| `MarkdownWikiDQM` | DQM | 마크다운 위키 조회 매퍼(DQM): 위키·잠금·글타래 위치·첨부·서식·개정판·댓글. |  |
 | `MarkdownWikiService` | 서비스 | 마크다운 위키 문서 저장 (R-016 8단계, 30-markdown-engine). |  |
 | `RenderedMarkdown` | 기타 | 마크다운 렌더링 결과 (R-016 8단계). |  |
 | `WikiCommentService` | 서비스 | 위키 댓글 (31, React 보기 화면). |  |
@@ -683,11 +660,11 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 ### web.wiki.move
 
-위키 이동(다른 문서 아래·공간 맨 위로, 하위 글 함께)(새 구조, WikiMove.xml).
+위키 이동(다른 문서 아래·공간 맨 위로, 하위 글 함께)(새 구조, WikiMoveDQM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `WikiMoveDao` | DAO | 위키 이동 쿼리(WikiMove.xml, 65-wiki-move, R-066) |  |
+| `WikiMoveDQM` | DQM | 위키 이동 조회 매퍼(DQM): 위키 정보·글타래 잠금·순서·공간 그룹 관리자 확인·공간 목록. |  |
 | `WikiMoveService` | 서비스 | 위키 이동 (65-wiki-move, R-066 사용자 결정 2026-12-08). |  |
 
 ### web.wiki.parser.controller
@@ -698,17 +675,6 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 |---|---|---|---|
 | `TemplateController` | 컨트롤러 | 옛 템플릿 주소를 React 템플릿 화면(/app/templates)으로 이동시킨다. |  |
 | `WikiController` | 컨트롤러 | 옛 위키 주소. |  |
-
-### web.wiki.parser.dao
-
-[옛 구조] 위키 리비전 백업·파생 데이터·활동 기록·공감·보호 쿼리 DAO(WikiManage.xml).
-
-| 클래스 | 종류 | 설명 | 상태 |
-|---|---|---|---|
-| `WikiDao` | 인터페이스 | 위키 리비전 백업, 파생 데이터(링크·목차·각주·태그) 삭제, 활동 기록 쿼리 인터페이스(WikiManage.xml). | 옛 구조 |
-| `WikiDaoImpl` | DAO | WikiDao 구현. | 옛 구조 |
-| `WikiFunctionDao` | 인터페이스 | 위키 공감과 보호 상태 변경 쿼리 인터페이스(WikiManage.xml). | 옛 구조 |
-| `WikiFunctionDaoImpl` | DAO | WikiFunctionDao 구현. | 옛 구조 |
 
 ### web.wiki.parser.service
 
@@ -725,25 +691,51 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 | 파일 | 설명 |
 |---|---|
-| `Account.xml` | 로그인 전 계정 API (41-login-join-screens, R-019 9-3). |
-| `AdminContent.xml` | 관리자 첫 화면·콘텐츠 관리 조회 (42-admin-content-screens, R-019 9-4). |
-| `AdminManage.xml` | 관리자 공간·위키·키워드 변경 (옛 서비스가 부른다). |
-| `AdminMember.xml` | 관리자 회원·그룹 관리 (45-admin-member-screens, R-019 9-4). |
-| `AdminSystem.xml` | 헤더 메뉴(M·하위 C)와 접근 제어(IP 차단) (46-admin-system-screens, R-019 9-4). |
-| `CommonManage.xml` | [옛 구조] 옛 공통 쿼리: 태그·태그 위키 목록, 즐겨찾기·인맥 삭제, 포인트, 위키 검색. |
+| `AccountDQM.xml` | AccountDQM: 회원 가입 조회: 아이디·별명 중복 확인 (옛 Account.xml). |
+| `AdminContentDQM.xml` | AdminContentDQM: 관리자 콘텐츠 조회: 현황 수·공간·위키·키워드·게시글 목록 (옛 AdminContent.xml). |
+| `AdminMemberDQM.xml` | AdminMemberDQM: 관리자 회원·그룹 조회: 회원 목록·상세, 그룹·그룹 회원, 그룹 관리자 후보 (옛 AdminMember.xml). |
+| `AdminSystemDQM.xml` | AdminSystemDQM: 관리자 시스템 조회: 헤더 메뉴, 접근 허용 IP (옛 AdminSystem.xml). |
+| `CommonSQL.xml` | 여러 매퍼가 함께 쓰는 SQL 조각. |
 | `DashboardDQM.xml` | 대시보드 조회 쿼리(DashboardDQM 인터페이스, R-091 88, 처음 39-dashboard-screen). |
-| `MainManage.xml` | [옛 구조] 첫 화면 통계(위키·태그 수)와 내 활동·최근 위키 쿼리. |
-| `MarkdownWiki.xml` | 마크다운 위키 문서 (R-016 8단계, 30-markdown-engine). |
-| `MemberManage.xml` | [옛 구조] 회원 쿼리: 로그인 회원·비밀번호 저장 값·비밀번호 변경, 가입, 즐겨찾기 목록(viewableSpace), 탈퇴. |
-| `MyInfo.xml` | 내 정보 API (40-my-info-screens, R-019 9-3). |
-| `SpaceBoard.xml` | 공간 게시판 API (38-space-board-screens, R-019 9-2). |
-| `SpaceManage.xml` | 공간 권한 쿼리: 여러 공간 목록에 넣는 조각 viewableSpace와 그룹·회원 권한 행 확인(checkGroupIntoMe·checkUserIntoMe, 사용 중인 그룹·그룹 회원만). |
-| `SpaceSettings.xml` | 공간 관리 API (36-space-manage-screens, R-019 9-2). |
-| `SpaceView.xml` | 공간 보기 API (35-space-view-screens, R-019 9-2). |
-| `WikiDelete.xml` | 위키 삭제 권한·하위 글 (43-author-wiki-delete, R-051). |
-| `WikiList.xml` | 여러 공간을 가로지르는 위키 목록 (34-wiki-list-screens, R-019 9-1). |
-| `WikiManage.xml` | [옛 구조] 위키 리비전 백업, 파생 데이터(링크·목차·각주·태그) 삭제, 첨부 연결, 공감, 활동 기록 쿼리. |
-| `WikiMove.xml` | 위키 이동 (65-wiki-move, R-066). |
+| `LoginDQM.xml` | LoginDQM: 로그인 조회: 아이디로 세션 정보, 비밀번호 저장 값 (옛 MemberManage.xml). |
+| `MainDQM.xml` | MainDQM: 첫 화면 수 조회: 위키 수·태그 수 (옛 MainManage.xml). |
+| `MarkdownWikiDQM.xml` | MarkdownWikiDQM: 마크다운 위키 조회: 위키·잠금·글타래 위치·첨부·서식·개정판·댓글 (옛 MarkdownWiki.xml). |
+| `MyInfoDQM.xml` | MyInfoDQM: 내 정보 조회: 프로필·별명 중복·가입 요청·인맥 (옛 MyInfo.xml). |
+| `SpaceBoardDQM.xml` | SpaceBoardDQM: 공간 게시판 조회: 글 목록·글·댓글 (옛 SpaceBoard.xml). |
+| `SpaceDQM.xml` | SpaceDQM: 공간 권한 조회: 그룹·회원 권한 행 확인(사용 중인 그룹·그룹 회원만). |
+| `SpaceSettingsDQM.xml` | SpaceSettingsDQM: 공간 설정 조회: 이름 중복, 권한 행, 그룹·회원 고르기, 로고, 가입 요청·초대 (옛 SpaceSettings.xml). |
+| `SpaceViewDQM.xml` | SpaceViewDQM: 공간 보기 조회: 공간 목록·상세·구성원·가입 상태·위키 트리 (옛 SpaceView.xml). |
+| `UserFavorDQM.xml` | UserFavorDQM: 즐겨찾기 조회: 내 즐겨찾기 공간·위키 (옛 MemberManage.xml). |
+| `WeAccessDEM.xml` | WeAccessDEM: WE_ACCESS 테이블 등록·수정·삭제. |
+| `WeAddFriendDEM.xml` | WeAddFriendDEM: WE_ADD_FRIEND 테이블 등록·수정·삭제. |
+| `WeAlarmInfoDEM.xml` | WeAlarmInfoDEM: WE_ALARM_INFO 테이블 등록·수정·삭제. |
+| `WeBbsCommentDEM.xml` | WeBbsCommentDEM: WE_BBS_COMMENT 테이블 등록·수정·삭제. |
+| `WeBbsDEM.xml` | WeBbsDEM: WE_BBS 테이블 등록·수정·삭제. |
+| `WeFavoriteDEM.xml` | WeFavoriteDEM: WE_FAVORITE 테이블 등록·수정·삭제. |
+| `WeFileDEM.xml` | WeFileDEM: WE_FILE 테이블 등록·수정·삭제. |
+| `WeGroupInfoDEM.xml` | WeGroupInfoDEM: WE_GROUP_INFO 테이블 등록·수정·삭제. |
+| `WeGroupUserDEM.xml` | WeGroupUserDEM: WE_GROUP_USER 테이블 등록·수정·삭제. |
+| `WeMenuDEM.xml` | WeMenuDEM: WE_MENU 테이블 등록·수정·삭제. |
+| `WeProfileDEM.xml` | WeProfileDEM: WE_PROFILE 테이블 등록·수정·삭제. |
+| `WeSpaceDEM.xml` | WeSpaceDEM: WE_SPACE 테이블 등록·수정·삭제. |
+| `WeSpaceGroupDEM.xml` | WeSpaceGroupDEM: WE_SPACE_GROUP 테이블 등록·수정·삭제. |
+| `WeSpaceImageDEM.xml` | WeSpaceImageDEM: WE_SPACE_IMAGE 테이블 등록·수정·삭제. |
+| `WeSpaceJoinDEM.xml` | WeSpaceJoinDEM: WE_SPACE_JOIN 테이블 등록·수정·삭제. |
+| `WeSpaceUserDEM.xml` | WeSpaceUserDEM: WE_SPACE_USER 테이블 등록·수정·삭제. |
+| `WeTemplateDEM.xml` | WeTemplateDEM: WE_TEMPLATE 테이블 등록·수정·삭제. |
+| `WeUserDEM.xml` | WeUserDEM: WE_USER 테이블 등록·수정·삭제. |
+| `WeWikiAgreeDEM.xml` | WeWikiAgreeDEM: WE_WIKI_AGREE 테이블 등록·수정·삭제. |
+| `WeWikiBakDEM.xml` | WeWikiBakDEM: WE_WIKI_BAK 테이블 등록·수정·삭제. |
+| `WeWikiDEM.xml` | WeWikiDEM: WE_WIKI 테이블 등록·수정·삭제. |
+| `WeWikiFileDEM.xml` | WeWikiFileDEM: WE_WIKI_FILE 테이블 등록·수정·삭제. |
+| `WeWikiLinkDEM.xml` | WeWikiLinkDEM: WE_WIKI_LINK 테이블 등록·수정·삭제. |
+| `WeWikiLogDEM.xml` | WeWikiLogDEM: WE_WIKI_LOG 테이블 등록·수정·삭제. |
+| `WeWikiNoteDEM.xml` | WeWikiNoteDEM: WE_WIKI_NOTE 테이블 등록·수정·삭제. |
+| `WeWikiSummaryDEM.xml` | WeWikiSummaryDEM: WE_WIKI_SUMMARY 테이블 등록·수정·삭제. |
+| `WeWikiTagDEM.xml` | WeWikiTagDEM: WE_WIKI_TAG 테이블 등록·수정·삭제. |
+| `WikiDeleteDQM.xml` | WikiDeleteDQM: 위키 삭제 조회: 위키 정보·같은 글타래 행 (옛 WikiDelete.xml). |
+| `WikiListDQM.xml` | WikiListDQM: 여러 공간을 가로지르는 위키 목록 조회: 내 위키·검색·태그 (옛 WikiList.xml). |
+| `WikiMoveDQM.xml` | WikiMoveDQM: 위키 이동 조회: 위키 정보·글타래 잠금·순서·공간 그룹 관리자 확인·공간 목록 (옛 WikiMove.xml). |
 
 ## 화면 (`frontend/src`, 테스트 제외)
 

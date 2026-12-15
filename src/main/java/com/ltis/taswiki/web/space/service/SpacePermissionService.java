@@ -17,7 +17,7 @@ import com.ltis.taswiki.web.domain.WeWikiFile;
 import com.ltis.taswiki.web.domain.WeSpace;
 import com.ltis.taswiki.web.domain.WeSpaceJoin;
 import com.ltis.taswiki.web.domain.WeWiki;
-import com.ltis.taswiki.web.space.dao.SpaceDao;
+import com.ltis.taswiki.web.space.dao.SpaceDQM;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
@@ -39,8 +39,8 @@ public class SpacePermissionService {
 	@Resource(name = "entityService")
 	EntityService entityService;
 
-	@Resource(name = "spaceDao")
-	SpaceDao spaceDao;
+	@Resource(name = "spaceDQM")
+	SpaceDQM spaceDQM;
 
 	public boolean canManage(MemberSessionVo user, WeSpace space) {
 		if (user == null || user.getWeUserIdx() == null || space == null) {
@@ -222,14 +222,14 @@ public class SpacePermissionService {
 			return false;
 		}
 		if (type == AuthorityType.GROUP) {
-			List<Map<String, Object>> rows = spaceDao.checkGroupIntoMe(spaceIdx, userIdx, tranType);
+			List<Map<String, Object>> rows = spaceDQM.checkGroupIntoMe(spaceIdx, userIdx, tranType);
 			if (rows != null && !rows.isEmpty()) {
 				return true;
 			}
 			// 36(2026-11-25 사용자 결정): 그룹 공개 공간도 회원 권한 행(가입 승인·초대 수락·설정에서 지정)을 인정한다
 		}
 		if (type == AuthorityType.GROUP || type == AuthorityType.USER) {
-			Integer count = spaceDao.checkUserIntoMe(spaceIdx, userIdx, tranType);
+			Integer count = spaceDQM.checkUserIntoMe(spaceIdx, userIdx, tranType);
 			return count != null && count.intValue() > 0;
 		}
 		return false;

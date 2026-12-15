@@ -129,7 +129,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     await step('아이디 찾기 (fetch POST /api/account/find-id)', async () => {
       await page.getByRole('button', { name: '로그인이 안되나요?' }).click(); // 50: 옛 화면의 링크 이름
       const dialog = page.getByRole('dialog');
-      await dialog.getByLabel(/닉네임/).fill(process.env.FIND_NICK || '사용자');
+      await dialog.getByLabel(/닉네임/).fill(process.env.FIND_NICK || 'tester');
       await dialog.locator('input[type=password]').fill('taswiki1234');
       const [res] = await Promise.all([waitRes(page, '/api/account/find-id'), dialog.getByRole('button', { name: '찾기' }).click()]);
       console.log('     find-id: ' + res.status() + ' ' + (await res.text()).slice(0, 80));
@@ -567,7 +567,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await page.getByRole('button', { name: 'r034 브라우저 템플릿 삭제' }).click();
       const [res] = await Promise.all([waitRes(page, '/api/markdown/templates/'), page.getByRole('button', { name: '지우기' }).click()]);
       console.log('     templates DELETE: ' + res.status());
-      await page.getByRole('link', { name: 'r034 브라우저 템플릿' }).waitFor({ state: 'detached' });
+      await page.getByRole('link', { name: 'r034 브라우저 템플릿', exact: true }).waitFor({ state: 'detached' });
     });
   }
 
@@ -635,6 +635,8 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await user.getByRole('link', { name: '기본공간' }).click();
       await user.waitForURL('**/app/spaces/1');
       const tree = user.getByRole('list', { name: '위키 트리' });
+      // R-081: 하위 문서는 처음에 접혀 있어 부모의 펼치기 단추를 누른다
+      await user.getByRole('button', { name: 'r035 문서 01 하위 문서 펼치기' }).click();
       await tree.getByRole('link', { name: 'r035 하위 문서' }).waitFor();
       // 57: 처음 값은 20(맨 위 11개가 한 페이지)이라 10개씩을 고른다
       await user.getByRole('combobox', { name: '한 번에 볼 개수' }).selectOption('10');
@@ -648,6 +650,9 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     });
     await step('회원: 트리의 위키 → React 보기 → 공간 링크로 메인 복귀(화면 안 이동)', async () => {
       await user.getByRole('button', { name: '1페이지' }).click();
+      await user.getByRole('list', { name: '위키 트리' }).getByRole('link', { name: 'r035 문서 01', exact: true }).waitFor();
+      const expand = user.getByRole('button', { name: 'r035 문서 01 하위 문서 펼치기' });
+      if (await expand.count()) await expand.click();
       await user.getByRole('link', { name: 'r035 하위 문서' }).click();
       await user.waitForURL(/\/app\/wikis\/\d+$/);
       await user.getByRole('link', { name: '기본공간' }).first().click();
@@ -716,7 +721,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     await step('관리자: /space/joinManage/{공간} → React 가입 관리 → 승인 (fetch PUT)', async () => {
       await page.goto(B + '/space/joinManage/' + spaceIdx);
       await page.waitForURL('**/app/spaces/' + spaceIdx + '/members');
-      const [res] = await Promise.all([waitRes(page, '/joins/'), page.getByRole('button', { name: '사용자 승인' }).click()]);
+      const [res] = await Promise.all([waitRes(page, '/joins/'), page.getByRole('button', { name: 'tester 승인' }).click()]);
       await page.getByText(/가입 신청을 승인했습니다/).waitFor();
       await page.getByText('대기 중인 가입 신청이 없습니다.').waitFor();
       console.log('     PUT ' + res.status());
@@ -730,7 +735,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await page.goto(B + '/app/spaces/' + spaceIdx);
       await page.getByRole('link', { name: '공간 설정' }).click();
       await page.waitForURL('**/app/spaces/' + spaceIdx + '/settings');
-      await page.getByRole('region', { name: '위키를 볼 수 있는 사람' }).getByLabel(/고른 회원/).getByText('사용자', { exact: true }).waitFor();
+      await page.getByRole('region', { name: '위키를 볼 수 있는 사람' }).getByLabel(/고른 회원/).getByText('tester', { exact: true }).waitFor();
       await page.getByRole('textbox', { name: '공간 이름' }).fill('r036 공간 바꿈');
       const [res] = await Promise.all([waitRes(page, '/api/spaces/' + spaceIdx), page.getByRole('button', { name: '저장' }).click()]);
       await page.getByText('저장했습니다.').waitFor();
@@ -942,7 +947,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     await step('회원: 댓글 쓰기 (fetch POST) → 수정 (PUT)', async () => {
       await user.getByRole('textbox', { name: '댓글 쓰기' }).fill('r038 회원 댓글');
       const [r1] = await Promise.all([waitRes(user, '/comments'), user.getByRole('button', { name: '댓글 등록' }).click()]);
-      const mine = user.getByLabel('댓글 사용자');
+      const mine = user.getByLabel('댓글 tester');
       await mine.getByText('r038 회원 댓글').waitFor();
       await mine.getByRole('button', { name: '수정' }).click();
       await user.getByRole('textbox', { name: '댓글 수정' }).fill('r038 회원 댓글 고침');
@@ -1039,13 +1044,13 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await page.keyboard.press('Escape');
       await page.getByRole('button', { name: 'r042 공간 바뀜 관리' }).waitFor();
     });
-    await step('위키: /admin/wiki → 제목 찾기 → 상태를 보호로 → 하나 골라 삭제', async () => {
+    await step('위키: /admin/wiki → 제목 찾기 → 상태를 준보호로 → 하나 골라 삭제', async () => {
       await page.goto(B + '/admin/wiki');
       await page.waitForURL('**/app/admin/wikis');
       await page.getByLabel('제목').fill('r042');
       await page.getByRole('button', { name: '찾기' }).click();
       await page.getByLabel('r042 위키 하나 상태').waitFor();
-      const [st] = await Promise.all([waitRes(page, '/status'), page.getByLabel('r042 위키 하나 상태').selectOption('2')]);
+      const [st] = await Promise.all([waitRes(page, '/status'), page.getByLabel('r042 위키 하나 상태').selectOption('1')]);
       await page.getByLabel('r042 위키 둘 고르기').check();
       await page.getByRole('button', { name: '선택 위키 삭제' }).click();
       const [del] = await Promise.all([waitRes(page, '/api/admin/wikis?idxs='), page.getByRole('dialog').getByRole('button', { name: '지우기' }).click()]);

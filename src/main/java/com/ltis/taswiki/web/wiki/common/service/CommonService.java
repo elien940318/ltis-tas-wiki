@@ -26,7 +26,6 @@ import com.ltis.taswiki.web.domain.WeWikiLink;
 import com.ltis.taswiki.web.domain.WeWikiNote;
 import com.ltis.taswiki.web.domain.WeWikiSummary;
 import com.ltis.taswiki.web.domain.WeWikiTag;
-import com.ltis.taswiki.web.vo.WikiVo;
 
 
 /**
@@ -174,15 +173,6 @@ public interface CommonService {
 	public void updateUserPoint(Integer we_ins_user, int point) throws Throwable;
 	
 	public WeMenu getMenuInfo(Integer we_menu_idx) throws Throwable;
-
-
-	/**
-	 * 위키 본문 검색 
-	 * @param weWikiText
-	 * @return
-	 * @throws Throwable
-	 */
-	public List<WikiVo> getWikiSearchList(String wiki_text, Integer viewerIdx) throws Throwable;
 
 
 

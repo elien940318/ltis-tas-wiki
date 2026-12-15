@@ -7,6 +7,7 @@ import java.util.Map;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ltis.taswiki.api.ApiException;
@@ -27,8 +28,8 @@ public class AccountService {
 	public static final int NAME_MAX = 30;
 	public static final int NICK_MAX = 30;
 
-	@Resource(name = "accountDao")
-	private AccountDao dao;
+	@Autowired
+	private AccountDQM accountDQM;
 
 	@Resource(name = "loginService")
 	private LoginService loginService;
@@ -68,10 +69,10 @@ public class AccountService {
 		if (!PasswordService.isValidNewPassword(password)) {
 			throw ApiException.badRequest("비밀번호를 " + PasswordService.MIN_PASSWORD_LENGTH + "자 이상 입력하세요.");
 		}
-		if (dao.idTaken(id)) {
+		if (accountDQM.idTaken(id) > 0) {
 			throw ApiException.conflict("이미 쓰고 있는 아이디입니다.");
 		}
-		if (dao.nickTaken(k)) {
+		if (accountDQM.nickTaken(k) > 0) {
 			throw ApiException.conflict("이미 쓰고 있는 닉네임입니다.");
 		}
 		WeUser user = new WeUser();

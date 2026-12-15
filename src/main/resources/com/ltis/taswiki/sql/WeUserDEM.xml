@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeUserDEM: WE_USER 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.domain.WeUserDEM">
+
+	<!-- 승인 대기 회원을 승인한다 (R-033) -->
+	<update id="approve" parameterType="int">
+		UPDATE WE_USER /* WeUserDEM.approve - 회원 가입 승인 */
+		   SET WE_USER_AUTH_YN = 'Y', WE_USER_AUTH_DATE = NOW()
+		 WHERE WE_USER_IDX = #{userIdx}
+		   AND WE_USER_AUTH_YN = 'N'
+	</update>
+
+	<!-- R-018, R-034: 비밀번호 저장 값과 변경 필요 플래그(Y: 관리자 초기화, 다음 로그인 때 변경) -->
+	<update id="updatePassword">
+		UPDATE we_user /* WeUserDEM.updatePassword */
+		SET    WE_USER_PWD = #{pwd},
+		       WE_USER_PWD_RESET_YN = #{resetYn}
+		WHERE  WE_USER_IDX = #{userIdx}
+	</update>
+
+	<!-- 회원 정보를 리셋한다. (탈퇴) -->
+	<update id="updateAwayUser" parameterType="Integer">
+		UPDATE  we_user  /* WeUserDEM.updateAwayUser - 회원탈퇴 */
+		SET     WE_USER_NAME = '' ,
+				WE_USER_NICK = '' ,
+				WE_USER_PWD = '' ,
+				WE_USER_AUTH_YN = '' ,
+				WE_USER_AUTH = ''
+		WHERE	WE_USER_IDX = #{weUserIdx}
+	</update>
+
+	<update id="updateUser">
+		UPDATE WE_USER SET WE_USER_NAME = #{name}, WE_USER_NICK = #{nick} WHERE WE_USER_IDX = #{userIdx}
+	</update>
+
+</mapper>

@@ -12,13 +12,17 @@ import java.util.UUID;
 
 import javax.annotation.Resource;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.api.UploadedImage;
+import com.ltis.taswiki.web.domain.WeAddFriendDEM;
 import com.ltis.taswiki.web.domain.WePoint;
+import com.ltis.taswiki.web.domain.WeProfileDEM;
+import com.ltis.taswiki.web.domain.WeUserDEM;
 import com.ltis.taswiki.web.login.service.LoginService;
 import com.ltis.taswiki.web.login.service.PasswordService;
 import com.ltis.taswiki.web.system.TasWikiPaths;
@@ -40,8 +44,17 @@ public class MyInfoService {
 	public static final int NICK_MAX = 30;
 	public static final int SITE_MAX = 100;
 
-	@Resource(name = "myInfoDao")
-	private MyInfoDao dao;
+	@Autowired
+	private MyInfoDQM myInfoDQM;
+
+	@Autowired
+	private WeUserDEM weUserDEM;
+
+	@Autowired
+	private WeProfileDEM weProfileDEM;
+
+	@Autowired
+	private WeAddFriendDEM weAddFriendDEM;
 
 	@Resource(name = "loginService")
 	private LoginService loginService;
@@ -57,7 +70,7 @@ public class MyInfoService {
 
 	@Transactional(readOnly = true)
 	public Map<String, Object> profile(int userIdx) {
-		Map<String, Object> row = dao.profile(userIdx);
+		Map<String, Object> row = myInfoDQM.profile(userIdx);
 		if (row == null) {
 			throw ApiException.notFound("회원을 찾을 수 없습니다.");
 		}
@@ -87,10 +100,11 @@ public class MyInfoService {
 		if (s.length() > SITE_MAX) {
 			throw ApiException.badRequest("사이트는 " + SITE_MAX + "자까지 쓸 수 있습니다.");
 		}
-		if (dao.nickTaken(user.getWeUserIdx(), k)) {
+		if (myInfoDQM.nickTaken(user.getWeUserIdx(), k) > 0) {
 			throw ApiException.conflict("다른 회원이 쓰고 있는 닉네임입니다.");
 		}
-		dao.updateProfile(user.getWeUserIdx(), n, k, s);
+		weUserDEM.updateUser(user.getWeUserIdx(), n, k);
+		weProfileDEM.updateSite(user.getWeUserIdx(), s);
 		user.setWeUserName(n);
 		user.setWeUserNick(k);
 	}
@@ -115,13 +129,13 @@ public class MyInfoService {
 		Path target = Paths.get(TasWikiPaths.realRoot(), "profile", String.valueOf(userIdx), name);
 		Files.createDirectories(target.getParent());
 		Files.write(target, bytes);
-		dao.updatePhoto(userIdx, shortName(fileName), dir, name);
+		weProfileDEM.updatePhoto(userIdx, shortName(fileName), dir, name);
 		return photoUrl(dir, name);
 	}
 
 	/** 기본 그림으로(파일은 남는다) */
 	public void deletePhoto(int userIdx) {
-		dao.updatePhoto(userIdx, null, null, null);
+		weProfileDEM.updatePhoto(userIdx, null, null, null);
 	}
 
 	/** WE_FILE_REAL_NAME VARCHAR(50) */
@@ -163,8 +177,8 @@ public class MyInfoService {
 	@Transactional(readOnly = true)
 	public Map<String, Object> spaceJoins(int userIdx) {
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
-		data.put("requests", dao.joins(userIdx, "REQUEST"));
-		data.put("invites", dao.joins(userIdx, "INVITE"));
+		data.put("requests", myInfoDQM.joins(userIdx, "REQUEST"));
+		data.put("invites", myInfoDQM.joins(userIdx, "INVITE"));
 		return data;
 	}
 
@@ -179,18 +193,18 @@ public class MyInfoService {
 		if (targetIdx.intValue() == userIdx) {
 			return "본인을 관심인맥으로 추가할 수 없습니다.";
 		}
-		if (!dao.activeUser(targetIdx)) {
+		if (myInfoDQM.activeUser(targetIdx) == 0) {
 			throw ApiException.notFound("회원을 찾을 수 없습니다.");
 		}
-		String useYn = dao.friendRow(userIdx, targetIdx);
+		String useYn = myInfoDQM.friendRow(userIdx, targetIdx);
 		if ("Y".equals(useYn)) {
 			return "이미 관심인맥으로 등록되어 있습니다.";
 		}
 		if (useYn == null) {
-			dao.insertFriend(userIdx, targetIdx);
+			weAddFriendDEM.insertFriend(userIdx, targetIdx);
 			commonService.updateUserPoint(targetIdx, WePoint.ADD_FRIEND.point);
 		} else {
-			dao.reactivateFriend(userIdx, targetIdx);
+			weAddFriendDEM.reactivateFriend(userIdx, targetIdx);
 		}
 		return "관심인맥으로 등록했습니다.";
 	}
@@ -198,14 +212,14 @@ public class MyInfoService {
 	@Transactional(readOnly = true)
 	public Map<String, Object> friends(int userIdx) {
 		List<Map<String, Object>> toMe = new ArrayList<Map<String, Object>>();
-		for (Map<String, Object> row : dao.friendsToMe(userIdx)) {
+		for (Map<String, Object> row : myInfoDQM.friendsToMe(userIdx)) {
 			Map<String, Object> item = new LinkedHashMap<String, Object>(row);
 			Object m = item.get("mutual");
 			item.put("mutual", m instanceof Number ? ((Number) m).intValue() != 0 : Boolean.TRUE.equals(m));
 			toMe.add(item);
 		}
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
-		data.put("mine", dao.myFriends(userIdx));
+		data.put("mine", myInfoDQM.myFriends(userIdx));
 		data.put("toMe", toMe);
 		return data;
 	}

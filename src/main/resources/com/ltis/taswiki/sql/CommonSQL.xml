@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 여러 매퍼가 함께 쓰는 SQL 조각. viewableSpace: 로그인 회원이 볼 수 있는 공간 조건(R-043). 부르는 법 refid="CommonSQL.viewableSpace" (R-091 89, 옛 SpaceManage.xml) -->
+<mapper namespace="CommonSQL">
+
+	<!--
+		R-043: viewerIdx(로그인 회원 번호)가 볼 수 있는 공간인지. SpacePermissionService.canView와 같은 기준이다
+		(조회 또는 수정 ALLGROUP, 개설자, 등급 9, 공개 설정에 맞는 조회·수정 권한 행). 여러 공간을 가로지르는 목록 쿼리에 넣는다.
+		사용: <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="b.we_space_idx"/></include>
+		viewerIdx가 없으면 ALLGROUP 공간만 남는다(빠뜨려도 전체가 보이지 않게)
+		36(2026-11-25 사용자 결정): 그룹 공개 공간도 회원 권한 행(가입 승인·초대 수락·설정에서 지정한 회원)을 인정한다
+	-->
+	<sql id="viewableSpace">
+		EXISTS (
+			SELECT 1 FROM we_space vs
+			WHERE vs.we_space_idx = ${spaceCol}
+			AND ( vs.we_view_privacy = 'ALLGROUP' OR vs.we_edit_privacy = 'ALLGROUP'
+				OR vs.we_admin_idx = #{viewerIdx}
+				OR EXISTS (SELECT 1 FROM we_profile vp WHERE vp.we_user_idx = #{viewerIdx} AND vp.we_grade = 9)
+				OR (vs.we_view_privacy IN ('USER','GROUP') AND EXISTS (SELECT 1 FROM we_space_user vu WHERE vu.we_space_idx = vs.we_space_idx AND vu.we_user_idx = #{viewerIdx} AND vu.we_view_permit = '1'))
+				OR (vs.we_edit_privacy IN ('USER','GROUP') AND EXISTS (SELECT 1 FROM we_space_user vu WHERE vu.we_space_idx = vs.we_space_idx AND vu.we_user_idx = #{viewerIdx} AND vu.we_edit_permit = '1'))
+				OR (vs.we_view_privacy = 'GROUP' AND EXISTS (SELECT 1 FROM we_space_group vg INNER JOIN we_group_user vgu ON vg.we_group_idx = vgu.we_group_idx INNER JOIN we_group_info vgi ON vgi.we_group_idx = vg.we_group_idx WHERE vg.we_space_idx = vs.we_space_idx AND vgu.we_user_idx = #{viewerIdx} AND vgu.we_use_yn = 'Y' AND vgi.we_use_yn = 'Y' AND vg.we_view_permit = 1))
+				OR (vs.we_edit_privacy = 'GROUP' AND EXISTS (SELECT 1 FROM we_space_group vg INNER JOIN we_group_user vgu ON vg.we_group_idx = vgu.we_group_idx INNER JOIN we_group_info vgi ON vgi.we_group_idx = vg.we_group_idx WHERE vg.we_space_idx = vs.we_space_idx AND vgu.we_user_idx = #{viewerIdx} AND vgu.we_use_yn = 'Y' AND vgi.we_use_yn = 'Y' AND vg.we_edit_permit = 1))
+			)
+		)
+	</sql>
+
+</mapper>

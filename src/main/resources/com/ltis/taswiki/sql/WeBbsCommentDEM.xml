@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeBbsCommentDEM: WE_BBS_COMMENT 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.domain.WeBbsCommentDEM">
+
+	<insert id="insertComment">
+		INSERT INTO WE_BBS_COMMENT (WE_BBS_IDX, WE_USER_IP, WE_BBS_TEXT, WE_USE_YN, WE_INS_NAME, WE_INS_USER, WE_INS_DATE)
+		VALUES (#{postIdx}, #{ip}, #{text}, 'Y', #{userName}, #{userIdx}, NOW())
+	</insert>
+
+	<!-- 쓴 때는 그대로 둔다(옛 수정은 입력일을 수정한 때로 덮어썼다. 댓글 테이블에 수정일 칸이 없다) -->
+	<update id="updateComment">
+		UPDATE WE_BBS_COMMENT SET WE_BBS_TEXT = #{text}
+		 WHERE WE_BBS_COMMENT_IDX = #{commentIdx} AND WE_BBS_IDX = #{postIdx} AND WE_USE_YN = 'Y'
+	</update>
+
+	<update id="deleteComment">
+		UPDATE WE_BBS_COMMENT SET WE_USE_YN = 'N'
+		 WHERE WE_BBS_COMMENT_IDX = #{commentIdx} AND WE_BBS_IDX = #{postIdx} AND WE_USE_YN = 'Y'
+	</update>
+
+</mapper>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeFileDEM: WE_FILE 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.domain.WeFileDEM">
+
+	<delete id="deleteTempFile" parameterType="int">
+		DELETE FROM WE_FILE WHERE WE_FILE_IDX = #{fileIdx}
+	</delete>
+
+</mapper>

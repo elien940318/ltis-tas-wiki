@@ -15,14 +15,12 @@
 		<typeAlias type="com.ltis.taswiki.web.vo.MemberSessionVo" alias="memberSessionVo" />
 		<typeAlias type="com.ltis.taswiki.web.vo.WikiLogVo" alias="wikiLogVo" />
 		<typeAlias type="com.ltis.taswiki.web.vo.WikiFavoriteVo" alias="wikiFavoriteVo" />
-		<typeAlias type="com.ltis.taswiki.web.vo.WikiTagVo" alias="wikiTagVo" />
 		<typeAlias type="com.ltis.taswiki.web.vo.WikiVo" alias="wikiVo" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeWiki" alias="weWiki" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeSpace" alias="weSpace" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeWikiBak" alias="weWikiBak" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeMenu" alias="weMenu" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeSpaceJoin" alias="weSpaceJoin" />
-		<typeAlias type="com.ltis.taswiki.web.vo.SpaceInfoVo" alias="spaceInfoVo" />
 		<typeAlias type="com.ltis.taswiki.web.vo.KeywordVo" alias="keywordVo" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeFavorite" alias="weFavorite" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeAddFriend" alias="weAddFriend" />
@@ -41,24 +39,51 @@
 
 	<!--======= Difinition of MAPPER Path =======-->
 	<mappers>
-		<mapper resource="com/ltis/taswiki/sql/MemberManage.xml" />
-		<mapper resource="com/ltis/taswiki/sql/CommonManage.xml" />
-		<mapper resource="com/ltis/taswiki/sql/AdminManage.xml" />
-		<mapper resource="com/ltis/taswiki/sql/SpaceManage.xml" />
-		<mapper resource="com/ltis/taswiki/sql/MainManage.xml" />
-		<mapper resource="com/ltis/taswiki/sql/WikiManage.xml" />
-		<mapper resource="com/ltis/taswiki/sql/SpaceBoard.xml" />
+		<!-- R-091: 매퍼 인터페이스마다 XML 하나(sql/<인터페이스 이름>.xml). 공통 조각 CommonSQL을 먼저 -->
+		<mapper resource="com/ltis/taswiki/sql/CommonSQL.xml" />
+		<mapper resource="com/ltis/taswiki/sql/AccountDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/AdminContentDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/AdminMemberDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/AdminSystemDQM.xml" />
 		<mapper resource="com/ltis/taswiki/sql/DashboardDQM.xml" />
-		<mapper resource="com/ltis/taswiki/sql/MyInfo.xml" />
-		<mapper resource="com/ltis/taswiki/sql/Account.xml" />
-		<mapper resource="com/ltis/taswiki/sql/AdminContent.xml" />
-		<mapper resource="com/ltis/taswiki/sql/WikiDelete.xml" />
-		<mapper resource="com/ltis/taswiki/sql/WikiMove.xml" />
-		<mapper resource="com/ltis/taswiki/sql/AdminMember.xml" />
-		<mapper resource="com/ltis/taswiki/sql/AdminSystem.xml" />
-		<mapper resource="com/ltis/taswiki/sql/MarkdownWiki.xml" />
-		<mapper resource="com/ltis/taswiki/sql/WikiList.xml" />
-		<mapper resource="com/ltis/taswiki/sql/SpaceView.xml" />
-		<mapper resource="com/ltis/taswiki/sql/SpaceSettings.xml" />
+		<mapper resource="com/ltis/taswiki/sql/LoginDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/MainDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/MarkdownWikiDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/MyInfoDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/SpaceBoardDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/SpaceDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/SpaceSettingsDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/SpaceViewDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/UserFavorDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WikiDeleteDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WikiListDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WikiMoveDQM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeAccessDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeAddFriendDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeAlarmInfoDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeBbsCommentDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeBbsDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeFavoriteDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeFileDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeGroupInfoDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeGroupUserDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeMenuDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeProfileDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeSpaceDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeSpaceGroupDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeSpaceImageDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeSpaceJoinDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeSpaceUserDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeTemplateDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeUserDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeWikiAgreeDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeWikiBakDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeWikiDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeWikiFileDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeWikiLinkDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeWikiLogDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeWikiNoteDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeWikiSummaryDEM.xml" />
+		<mapper resource="com/ltis/taswiki/sql/WeWikiTagDEM.xml" />
 	</mappers>
 </configuration>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WikiMoveDQM: 위키 이동 조회: 위키 정보·글타래 잠금·순서·공간 그룹 관리자 확인·공간 목록 (옛 WikiMove.xml). R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.wiki.move.WikiMoveDQM">
+
+	<!-- 사용 중인 위키의 공간·처음 쓴 사람·글타래 위치 -->
+	<select id="info" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT WE_WIKI_IDX        AS wikiIdx
+		     , WE_SPACE_IDX       AS spaceIdx
+		     , WE_INS_USER        AS authorIdx
+		     , WE_WIKI_PARENT_IDX AS threadIdx
+		     , WE_WIKI_ORDER_IDX  AS orderIdx
+		     , WE_WIKI_DEPTH_IDX  AS depthIdx
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_IDX = #{wikiIdx} AND WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 글타래 맨 위 행을 잠근다(번호 순으로 부른다) -->
+	<select id="lock" parameterType="int" resultType="int">
+		SELECT WE_WIKI_IDX FROM WE_WIKI WHERE WE_WIKI_IDX = #{wikiIdx} FOR UPDATE
+	</select>
+
+	<!-- 같은 글타래의 사용 중인 문서(순서대로, WikiTree와 같은 정렬) -->
+	<select id="threadRows" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT WE_WIKI_IDX       AS wikiIdx
+		     , WE_WIKI_ORDER_IDX AS orderIdx
+		     , WE_WIKI_DEPTH_IDX AS depthIdx
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_PARENT_IDX = #{threadIdx} AND WE_USE_YN = 'Y'
+		 ORDER BY WE_WIKI_ORDER_IDX, WE_WIKI_IDX
+	</select>
+
+	<!-- 글타래에서 옮길 문서를 뺀 행(지운 행 포함)의 가장 큰 순서. 없으면 null -->
+	<select id="maxOrderExcept" resultType="java.lang.Integer">
+		SELECT MAX(WE_WIKI_ORDER_IDX)
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_PARENT_IDX = #{threadIdx}
+		   AND WE_WIKI_IDX NOT IN
+		<foreach collection="wikiIdxs" item="idx" open="(" separator="," close=")">#{idx}</foreach>
+	</select>
+
+	<!--
+	  내가 관리하는(WE_GROUP_OWNER) 사용 중 그룹이 그 공간의 지금 공개 범위에 맞는 그룹 권한 행에 있는지(66, R-067).
+	  조회 행은 view=1·insert=0·edit=0, 수정 행은 view=0·insert=1·edit=1(SpaceManage.checkGroupIntoMe와 같은 구분).
+	  범위가 GROUP이 아닐 때 남은 옛 행은 치지 않는다(SpacePermissionService와 같은 기준).
+	-->
+	<select id="managesSpaceGroup" resultType="int">
+		SELECT COUNT(*)
+		  FROM WE_SPACE s
+		  JOIN WE_SPACE_GROUP sg ON sg.WE_SPACE_IDX = s.WE_SPACE_IDX
+		  JOIN WE_GROUP_INFO g ON g.WE_GROUP_IDX = sg.WE_GROUP_IDX
+		 WHERE s.WE_SPACE_IDX = #{spaceIdx}
+		   AND g.WE_GROUP_OWNER = #{userIdx}
+		   AND g.WE_USE_YN = 'Y'
+		   AND ( (s.WE_VIEW_PRIVACY = 'GROUP' AND sg.WE_VIEW_PERMIT = 1 AND sg.WE_INSERT_PERMIT = 0 AND sg.WE_EDIT_PERMIT = 0)
+		      OR (s.WE_EDIT_PRIVACY = 'GROUP' AND sg.WE_VIEW_PERMIT = 0 AND sg.WE_INSERT_PERMIT = 1 AND sg.WE_EDIT_PERMIT = 1) )
+	</select>
+
+	<!-- 사용 중인 공간(이름순). 수정 권한은 서비스가 거른다 -->
+	<select id="spaces" resultType="java.util.LinkedHashMap">
+		SELECT WE_SPACE_IDX  AS spaceIdx
+		     , WE_SPACE_NAME AS name
+		  FROM WE_SPACE
+		 WHERE WE_USE_YN = 'Y'
+		 ORDER BY WE_SPACE_NAME, WE_SPACE_IDX
+	</select>
+
+</mapper>

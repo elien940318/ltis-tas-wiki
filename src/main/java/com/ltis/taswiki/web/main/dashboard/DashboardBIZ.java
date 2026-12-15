@@ -13,7 +13,7 @@ import com.ltis.taswiki.api.ApiException;
 
 /**
  * 대시보드 업무 로직: 구간 고르기·쪽 나눔·요약(R-091 88, 처음 39-dashboard-screen). 트랜잭션은 DashboardSVCImpl.
- * 공간이 있는 목록·수는 쿼리가 볼 수 있는 공간만 남긴다(SpaceManage.viewableSpace, R-043).
+ * 공간이 있는 목록·수는 쿼리가 볼 수 있는 공간만 남긴다(CommonSQL.viewableSpace, R-043).
  */
 @Component
 public class DashboardBIZ {

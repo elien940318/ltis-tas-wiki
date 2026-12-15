@@ -5,6 +5,7 @@ import java.util.Map;
 
 import javax.annotation.Resource;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ltis.taswiki.admin.service.AdminWikiService;
@@ -22,8 +23,8 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 @Service("wikiDeleteService")
 public class WikiDeleteService {
 
-	@Resource(name = "wikiDeleteDao")
-	private WikiDeleteDao dao;
+	@Autowired
+	private WikiDeleteDQM wikiDeleteDQM;
 
 	@Resource(name = "spacePermissionService")
 	private SpacePermissionService spacePermissionService;
@@ -46,11 +47,11 @@ public class WikiDeleteService {
 
 	/** 하위 글 수(같은 글타래에서 이 문서 뒤, 이 문서보다 깊은 문서가 이어지는 동안). 없거나 지운 문서면 0 */
 	public int childCount(int wikiIdx) {
-		Map<String, Object> info = dao.info(wikiIdx);
+		Map<String, Object> info = wikiDeleteDQM.info(wikiIdx);
 		if (info == null || !(info.get("threadIdx") instanceof Number)) {
 			return 0;
 		}
-		return countChildren(wikiIdx, dao.threadRows(((Number) info.get("threadIdx")).intValue()));
+		return countChildren(wikiIdx, wikiDeleteDQM.threadRows(((Number) info.get("threadIdx")).intValue()));
 	}
 
 	/** rows: 글타래의 문서(순서대로). 단위 테스트에서 부른다 */
@@ -80,7 +81,7 @@ public class WikiDeleteService {
 	/** 삭제. 수정 권한이 없으면 403(requireEditWiki), 지울 수 없는 회원 403, 없거나 이미 지운 문서 404. data: {flag, msg} */
 	public Map<String, Object> delete(MemberSessionVo user, int wikiIdx, int revision) throws Throwable {
 		spacePermissionService.requireEditWiki(user, wikiIdx);
-		Map<String, Object> info = dao.info(wikiIdx);
+		Map<String, Object> info = wikiDeleteDQM.info(wikiIdx);
 		if (info == null) {
 			throw ApiException.notFound("위키를 찾을 수 없습니다.");
 		}

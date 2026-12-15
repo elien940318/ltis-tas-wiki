@@ -11,6 +11,7 @@ import java.util.Set;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,8 +36,8 @@ public class AdminContentService {
 	/** 옛 위키 관리 화면의 상태(보호 코드). 5는 원본에도 없다. 2(보호=잠금)는 R-077에서 잠금 기능과 함께 뺐다 */
 	public static final Set<String> PROTECT_CODES = new HashSet<String>(Arrays.asList("0", "1", "3", "4", "6", "7", "8", "9"));
 
-	@Resource(name = "adminContentDao")
-	private AdminContentDao dao;
+	@Autowired
+	private AdminContentDQM adminContentDQM;
 
 	@Resource(name = "adminSpaceService")
 	private AdminSpaceService adminSpaceService;
@@ -52,7 +53,7 @@ public class AdminContentService {
 
 	/** 첫 화면: 수, 방문(옛 화면처럼 이 화면을 열면 센다), 최근 30일 공간·위키 */
 	public Map<String, Object> overview(HttpServletRequest request) {
-		Map<String, Object> c = dao.counts();
+		Map<String, Object> c = adminContentDQM.counts();
 		Map<String, Object> counts = new LinkedHashMap<String, Object>();
 		counts.put("users", c.get("userCount"));
 		counts.put("spaces", c.get("spaceCount"));
@@ -66,8 +67,8 @@ public class AdminContentService {
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("counts", counts);
 		data.put("visits", visits);
-		data.put("recentSpaces", dao.spaces(filter("recent", true)));
-		data.put("recentWikis", dao.wikis(filter("recent", true)));
+		data.put("recentSpaces", adminContentDQM.spaces(filter("recent", true)));
+		data.put("recentWikis", adminContentDQM.wikis(filter("recent", true)));
 		return data;
 	}
 
@@ -78,24 +79,24 @@ public class AdminContentService {
 		Map<String, Object> f = filter("recent", name == null && adminIdx == null);
 		f.put("q", name);
 		f.put("adminIdx", adminIdx);
-		return dao.spaces(f);
+		return adminContentDQM.spaces(f);
 	}
 
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> spaceNames() {
-		return dao.spaceNames();
+		return adminContentDQM.spaceNames();
 	}
 
 	/** 공간 상세와 그 공간의 위키 */
 	@Transactional(readOnly = true)
 	public Map<String, Object> space(int spaceIdx) {
-		Map<String, Object> space = dao.space(spaceIdx);
+		Map<String, Object> space = adminContentDQM.space(spaceIdx);
 		if (space == null) {
 			throw ApiException.notFound("공간을 찾을 수 없습니다.");
 		}
 		Map<String, Object> f = filter("recent", false);
 		f.put("spaceIdx", spaceIdx);
-		space.put("wikis", dao.wikis(f));
+		space.put("wikis", adminContentDQM.wikis(f));
 		return space;
 	}
 
@@ -110,7 +111,7 @@ public class AdminContentService {
 		if (d.length() > SPACE_DESC_MAX) {
 			throw ApiException.badRequest("설명은 " + SPACE_DESC_MAX + "자까지 쓸 수 있습니다.");
 		}
-		if (adminIdx == null || !dao.activeUser(adminIdx)) {
+		if (adminIdx == null || adminContentDQM.activeUser(adminIdx) == 0) {
 			throw ApiException.badRequest("공간 관리자를 고르세요.");
 		}
 		if (!"Y".equals(exposed) && !"N".equals(exposed)) {
@@ -126,7 +127,7 @@ public class AdminContentService {
 	}
 
 	private void requireSpace(int spaceIdx) {
-		if (dao.space(spaceIdx) == null) {
+		if (adminContentDQM.space(spaceIdx) == null) {
 			throw ApiException.notFound("공간을 찾을 수 없습니다.");
 		}
 	}
@@ -150,14 +151,14 @@ public class AdminContentService {
 		}
 		f.put("recent", none && !deleted);
 		f.put("deleted", deleted);
-		return dao.wikis(f);
+		return adminContentDQM.wikis(f);
 	}
 
 	public void updateWikiStatus(int wikiIdx, String status, int byUser) throws Throwable {
 		if (status == null || !PROTECT_CODES.contains(status)) {
 			throw ApiException.badRequest("상태를 고르세요.");
 		}
-		if (!dao.wikiExists(wikiIdx)) {
+		if (adminContentDQM.wikiExists(wikiIdx) == 0) {
 			throw ApiException.notFound("위키를 찾을 수 없습니다.");
 		}
 		adminWikiService.updateWikiStatus(wikiIdx, byUser, status);
@@ -184,7 +185,7 @@ public class AdminContentService {
 		Map<String, Object> p = new HashMap<String, Object>();
 		p.put("offset", Math.max(page, 0) * KEYWORD_PAGE);
 		p.put("limit", KEYWORD_PAGE + 1);
-		List<Map<String, Object>> rows = dao.keywords(p);
+		List<Map<String, Object>> rows = adminContentDQM.keywords(p);
 		boolean more = rows.size() > KEYWORD_PAGE;
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("items", more ? rows.subList(0, KEYWORD_PAGE) : rows);
@@ -205,12 +206,12 @@ public class AdminContentService {
 		f.put("author", blankToNull(author));
 		f.put("title", blankToNull(title));
 		f.put("text", blankToNull(text));
-		return dao.posts(f);
+		return adminContentDQM.posts(f);
 	}
 
 	@Transactional(readOnly = true)
 	public Map<String, Object> post(int postIdx) {
-		Map<String, Object> post = dao.post(postIdx);
+		Map<String, Object> post = adminContentDQM.post(postIdx);
 		if (post == null) {
 			throw ApiException.notFound("글을 찾을 수 없습니다.");
 		}

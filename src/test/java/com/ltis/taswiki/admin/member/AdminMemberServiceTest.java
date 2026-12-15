@@ -20,7 +20,12 @@ import java.util.Set;
 import org.junit.Test;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 
+import com.ltis.taswiki.MapperFakes;
 import com.ltis.taswiki.admin.GroupController;
+import com.ltis.taswiki.web.domain.WeGroupInfoDEM;
+import com.ltis.taswiki.web.domain.WeGroupUserDEM;
+import com.ltis.taswiki.web.domain.WeProfileDEM;
+import com.ltis.taswiki.web.domain.WeUserDEM;
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.web.login.service.LoginService;
 import com.ltis.taswiki.web.login.service.PasswordService;
@@ -29,7 +34,7 @@ import com.ltis.taswiki.web.login.service.PasswordService;
 public class AdminMemberServiceTest {
 
 	/** DB 대신 회원·그룹을 메모리에 둔다 */
-	static class FakeDao extends AdminMemberDao {
+	static class FakeDao {
 		final Map<Integer, Map<String, Object>> users = new HashMap<Integer, Map<String, Object>>();
 		final Map<Integer, Map<String, Object>> groups = new HashMap<Integer, Map<String, Object>>();
 		final Set<String> members = new HashSet<String>();
@@ -57,35 +62,29 @@ public class AdminMemberServiceTest {
 			groups.put(idx, g);
 		}
 
-		@Override
 		public List<Map<String, Object>> users(Map<String, Object> filter) {
 			lastFilter = filter;
 			return new ArrayList<Map<String, Object>>();
 		}
 
-		@Override
 		public Map<String, Object> user(int userIdx) {
 			return users.get(userIdx);
 		}
 
-		@Override
 		public List<Map<String, Object>> userGroups(int userIdx) {
 			return new ArrayList<Map<String, Object>>();
 		}
 
-		@Override
 		public int updateProfile(Map<String, Object> profile) {
 			savedProfile = profile;
 			return 1;
 		}
 
-		@Override
 		public int approve(int userIdx) {
 			approved = userIdx;
 			return 1;
 		}
 
-		@Override
 		public List<Map<String, Object>> managers() {
 			List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
 			for (Map<String, Object> u : users.values()) {
@@ -96,7 +95,6 @@ public class AdminMemberServiceTest {
 			return list;
 		}
 
-		@Override
 		public int activeUserCount(List<Integer> userIdxs) {
 			int n = 0;
 			for (Integer i : userIdxs) {
@@ -108,36 +106,40 @@ public class AdminMemberServiceTest {
 			return n;
 		}
 
-		@Override
 		public Map<String, Object> group(int groupIdx) {
 			return groups.get(groupIdx);
 		}
 
-		@Override
 		public int insertGroup(Map<String, Object> group) {
 			savedGroup = group;
 			group(nextGroup, false);
-			return nextGroup;
+			group.put("groupIdx", nextGroup); // 생성 키(useGeneratedKeys)
+			return 1;
 		}
 
-		@Override
 		public int updateGroup(Map<String, Object> group) {
 			savedGroup = group;
 			return 1;
 		}
 
-		@Override
 		public int deleteGroup(int groupIdx, int adminIdx) {
 			deletedGroup = groupIdx;
 			return 1;
 		}
 
-		@Override
-		public boolean addGroupUser(int groupIdx, int userIdx, int adminIdx) {
-			return members.add(groupIdx + ":" + userIdx);
+		public int activeGroupUser(int groupIdx, int userIdx) {
+			return members.contains(groupIdx + ":" + userIdx) ? 1 : 0;
 		}
 
-		@Override
+		public int reviveGroupUser(int groupIdx, int userIdx, int adminIdx) {
+			return 0;
+		}
+
+		public int insertGroupUser(int groupIdx, int userIdx, int adminIdx) {
+			members.add(groupIdx + ":" + userIdx);
+			return 1;
+		}
+
 		public int removeGroupUsers(int groupIdx, List<Integer> userIdxs, int adminIdx) {
 			removed = userIdxs;
 			return 1;
@@ -149,7 +151,11 @@ public class AdminMemberServiceTest {
 
 	private AdminMemberService service() throws Exception {
 		AdminMemberService s = new AdminMemberService();
-		set(s, "dao", dao);
+		set(s, "adminMemberDQM", MapperFakes.of(AdminMemberDQM.class, dao));
+		set(s, "weUserDEM", MapperFakes.of(WeUserDEM.class, dao));
+		set(s, "weProfileDEM", MapperFakes.of(WeProfileDEM.class, dao));
+		set(s, "weGroupInfoDEM", MapperFakes.of(WeGroupInfoDEM.class, dao));
+		set(s, "weGroupUserDEM", MapperFakes.of(WeGroupUserDEM.class, dao));
 		set(s, "passwordService", new PasswordService(PasswordEncoderFactories.createDelegatingPasswordEncoder()));
 		LoginService login = (LoginService) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { LoginService.class },
 				(proxy, method, args) -> {

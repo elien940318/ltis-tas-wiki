@@ -6,6 +6,7 @@
 | 선행 작업 | `39-dashboard-screen` |
 | 계획 | `02_plan/03_architecture/88-layering-foundation.md` |
 | 검증 | `04_verify/03_architecture/88-layering-foundation.md` |
+| 이후 변경 | 89-layering-data-mappers(`DashboardDQM.xml`의 조각 이름 `SpaceManage.viewableSpace` → `CommonSQL.viewableSpace`, 규칙 문서의 메서드 이름·DEM 위치·대응표 보강, `AutowiredSqlSessionDaoSupport`는 자체 ORM 때문에 지우지 않음) |
 | 날짜 | 2026-12-15 |
 
 ## 결과 요약

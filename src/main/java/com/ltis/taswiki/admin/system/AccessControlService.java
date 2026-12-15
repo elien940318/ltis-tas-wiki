@@ -7,10 +7,12 @@ import javax.annotation.Resource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ltis.taswiki.api.ApiException;
+import com.ltis.taswiki.web.domain.WeAccessDEM;
 import com.ltis.taswiki.web.wiki.common.service.RestrictIpService;
 
 /**
@@ -23,8 +25,11 @@ public class AccessControlService {
 
 	private static final Logger logger = LoggerFactory.getLogger(AccessControlService.class);
 
-	@Resource(name = "adminSystemDao")
-	private AdminSystemDao dao;
+	@Autowired
+	private AdminSystemDQM adminSystemDQM;
+
+	@Autowired
+	private WeAccessDEM weAccessDEM;
 
 	@Resource(name = "restrictIpService")
 	private RestrictIpService restrictIpService;
@@ -34,7 +39,7 @@ public class AccessControlService {
 	public Map<String, Object> list(String currentIp) {
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("currentIp", RestrictIpService.normalize(currentIp));
-		data.put("items", dao.accessList());
+		data.put("items", adminSystemDQM.accessList());
 		return data;
 	}
 
@@ -46,14 +51,14 @@ public class AccessControlService {
 		if (target.equals(RestrictIpService.normalize(currentIp))) {
 			throw ApiException.badRequest("지금 접속한 주소는 막을 수 없습니다.");
 		}
-		Map<String, Object> row = dao.accessByIp(target);
+		Map<String, Object> row = adminSystemDQM.accessByIp(target);
 		if (row != null && "Y".equals(row.get("useYn"))) {
 			throw ApiException.conflict("이미 막은 주소입니다.");
 		}
 		if (row != null) {
-			dao.setAccessUse(((Number) row.get("accessIdx")).intValue(), "Y", adminIdx);
+			weAccessDEM.setAccessUse(((Number) row.get("accessIdx")).intValue(), "Y", adminIdx);
 		} else {
-			dao.insertAccess(target, adminIdx);
+			weAccessDEM.insertAccess(target, adminIdx);
 		}
 		restrictIpService.reload();
 		logger.info("접근 제어 IP 추가: {}, 처리자 {}", target, adminIdx);
@@ -61,11 +66,11 @@ public class AccessControlService {
 
 	/** 사용 안 함으로(이력은 남는다) */
 	public void remove(int accessIdx, int adminIdx) {
-		Map<String, Object> row = dao.access(accessIdx);
+		Map<String, Object> row = adminSystemDQM.access(accessIdx);
 		if (row == null || !"Y".equals(row.get("useYn"))) {
 			throw ApiException.notFound("차단 주소가 없습니다.");
 		}
-		dao.setAccessUse(accessIdx, "N", adminIdx);
+		weAccessDEM.setAccessUse(accessIdx, "N", adminIdx);
 		restrictIpService.reload();
 		logger.info("접근 제어 IP 해제: {}, 처리자 {}", row.get("ip"), adminIdx);
 	}

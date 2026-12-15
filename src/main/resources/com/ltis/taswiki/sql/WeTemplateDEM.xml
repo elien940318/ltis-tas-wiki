@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeTemplateDEM: WE_TEMPLATE 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.domain.WeTemplateDEM">
+
+	<!-- WE_TEMPLATE_MARKUP은 옛 편집기용 컬럼이라 비워 둔다 -->
+	<insert id="insertTemplate" parameterType="java.util.HashMap"
+			useGeneratedKeys="true" keyProperty="templateIdx" keyColumn="WE_TEMPLATE_IDX">
+		INSERT INTO WE_TEMPLATE (
+		       WE_TEMPLATE_TYPE, WE_TEMPLATE_TEXT, WE_TEMPLATE_MARKUP, WE_TEMPLATE_NAME, WE_TEMPLATE_FORMAT
+		     , WE_USE_YN, WE_INS_USER, WE_INS_DATE
+		) VALUES (
+		       'MARKDOWN', #{markdown}, '', #{name}, 'MARKDOWN'
+		     , 'Y', #{userIdx}, NOW()
+		)
+	</insert>
+
+	<!-- 고치기(81, R-082). 지운 것(사용 N)·옛 형식은 바꾸지 않는다 -->
+	<update id="updateTemplate">
+		UPDATE WE_TEMPLATE
+		   SET WE_TEMPLATE_NAME = #{name}, WE_TEMPLATE_TEXT = #{markdown}
+		     , WE_UPD_USER = #{userIdx}, WE_UPD_DATE = NOW()
+		 WHERE WE_TEMPLATE_IDX = #{templateIdx}
+		   AND WE_USE_YN = 'Y'
+		   AND WE_TEMPLATE_FORMAT = 'MARKDOWN'
+	</update>
+
+	<update id="disableTemplate">
+		UPDATE WE_TEMPLATE
+		   SET WE_USE_YN = 'N', WE_UPD_USER = #{userIdx}, WE_UPD_DATE = NOW()
+		 WHERE WE_TEMPLATE_IDX = #{templateIdx}
+		   AND WE_TEMPLATE_FORMAT = 'MARKDOWN'
+	</update>
+
+</mapper>

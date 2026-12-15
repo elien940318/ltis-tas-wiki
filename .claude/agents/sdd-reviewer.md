@@ -24,7 +24,7 @@ CLAUDE.md에 아래 표에 없는 규칙이 새로 생겼으면 그 규칙도 �
 | 2 | 트랜잭션 (R-040) | 새로 들어간 `getTransaction(`이 `try/finally`로 감싸이고 finally에서 `TransactionUtil.rollbackIfActive`를 부르는지. 새 코드는 `@Transactional`인지 |
 | 3 | 기본 거부 (R-036·R-041) | 보안 XML에 새로 생긴 `permitAll`·`filters="none"`·`IS_AUTHENTICATED_ANONYMOUSLY`. 좁은 규칙이 넓은 규칙보다 먼저인지. `/resource/real`·`/resource/temp`가 열리지 않았는지 |
 | 4 | CSRF (R-026) | 상태를 바꾸는 `@GetMapping`/`RequestMethod.GET`, 업로드가 jquery.form이 아닌지, JS에서 토큰을 직접 넣었는지(`wiki.js`가 붙이므로 불필요) |
-| 5 | 공간 권한 (R-043) | 공간·위키·게시판·첨부·댓글을 다루는 새 경로에 `requireView`/`requireEdit`/`requireManage`가 있는지. 폼·경로의 `spaceIdx`나 화면이 보낸 회원 번호를 그대로 믿는지. 여러 공간을 가로지르는 목록 쿼리에 `SpaceManage.viewableSpace`가 있는지 |
+| 5 | 공간 권한 (R-043) | 공간·위키·게시판·첨부·댓글을 다루는 새 경로에 `requireView`/`requireEdit`/`requireManage`가 있는지. 폼·경로의 `spaceIdx`나 화면이 보낸 회원 번호를 그대로 믿는지. 여러 공간을 가로지르는 목록 쿼리에 `CommonSQL.viewableSpace`가 있는지 |
 | 6 | REST (R-022) | `/api/**`에서 회원 번호를 요청 값으로 받는지(`@LoginUser`를 써야 함), `WeUser` 등 도메인 객체를 그대로 응답하는지 |
 | 7 | 출력 이스케이프 (R-025) | JSP에 새로 들어간 `${...}` 출력에 HTML은 `fn:escapeXml`, JS 문자열 안은 `gf:js`가 있는지. JS에서 응답 값으로 HTML을 만들 때 `GliderWiki.Utils.escapeHtml`을 쓰는지 |
 | 8 | Spring Boot | `getRealPath` 사용, 새 `Filter` 빈이 보안 체인 안에서 쓰이는데 자동 등록을 끄지 않았는지 |

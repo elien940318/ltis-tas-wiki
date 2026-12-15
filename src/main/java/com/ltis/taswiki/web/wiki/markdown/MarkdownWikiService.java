@@ -5,6 +5,7 @@ import java.util.Map;
 
 import javax.annotation.Resource;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.HtmlUtils;
@@ -14,6 +15,14 @@ import com.ltis.taswiki.framework.util.DateUtil;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WePoint;
 import com.ltis.taswiki.web.domain.WeWiki;
+import com.ltis.taswiki.web.domain.WeWikiBakDEM;
+import com.ltis.taswiki.web.domain.WeWikiDEM;
+import com.ltis.taswiki.web.domain.WeWikiFileDEM;
+import com.ltis.taswiki.web.domain.WeWikiLinkDEM;
+import com.ltis.taswiki.web.domain.WeWikiLogDEM;
+import com.ltis.taswiki.web.domain.WeWikiNoteDEM;
+import com.ltis.taswiki.web.domain.WeWikiSummaryDEM;
+import com.ltis.taswiki.web.domain.WeWikiTagDEM;
 import com.ltis.taswiki.web.domain.WeWikiBak;
 import com.ltis.taswiki.web.domain.WeWikiLink;
 import com.ltis.taswiki.web.domain.WeWikiLog;
@@ -22,7 +31,6 @@ import com.ltis.taswiki.web.domain.WeWikiSummary;
 import com.ltis.taswiki.web.domain.WeWikiTag;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.wiki.common.service.CommonService;
-import com.ltis.taswiki.web.wiki.parser.dao.WikiDao;
 
 /**
  * 마크다운 위키 문서 저장 (R-016 8단계, 30-markdown-engine).
@@ -43,14 +51,35 @@ public class MarkdownWikiService {
 	@Resource(name = "entityService")
 	private EntityService entityService;
 
-	@Resource(name = "wikiDao")
-	private WikiDao wikiDao;
+	@Autowired
+	private WeWikiDEM weWikiDEM;
+
+	@Autowired
+	private WeWikiBakDEM weWikiBakDEM;
+
+	@Autowired
+	private WeWikiLinkDEM weWikiLinkDEM;
+
+	@Autowired
+	private WeWikiSummaryDEM weWikiSummaryDEM;
+
+	@Autowired
+	private WeWikiNoteDEM weWikiNoteDEM;
+
+	@Autowired
+	private WeWikiTagDEM weWikiTagDEM;
+
+	@Autowired
+	private WeWikiFileDEM weWikiFileDEM;
+
+	@Autowired
+	private WeWikiLogDEM weWikiLogDEM;
 
 	@Resource(name = "commonService")
 	private CommonService commonService;
 
-	@Resource(name = "markdownWikiDao")
-	private MarkdownWikiDao markdownWikiDao;
+	@Autowired
+	private MarkdownWikiDQM markdownWikiDQM;
 
 	@Resource(name = "markdownFileService")
 	private MarkdownFileService markdownFileService;
@@ -58,7 +87,7 @@ public class MarkdownWikiService {
 	/** 화면용 조회 값(사용 중인 위키만). 없으면 null */
 	@Transactional(readOnly = true)
 	public Map<String, Object> getWiki(int wikiIdx) {
-		return markdownWikiDao.getWiki(wikiIdx);
+		return markdownWikiDQM.getWiki(wikiIdx);
 	}
 
 	@Transactional(readOnly = true)
@@ -88,10 +117,15 @@ public class MarkdownWikiService {
 		wiki.setWe_user_ip(ip);
 		wiki.setWe_ins_user(user.getWeUserIdx());
 		if (parentIdx == null) {
-			markdownWikiDao.insertWiki(wiki);
+			// 글타래 맨 위 글: 자기 자신이 글타래(부모) 번호다
+			wiki.setWe_wiki_parent_idx(0);
+			wiki.setWe_wiki_order_idx(0);
+			wiki.setWe_wiki_depth_idx(0);
+			weWikiDEM.insertWiki(wiki);
+			weWikiDEM.setSelfParent(wiki.getWe_wiki_idx());
 		} else {
 			placeChild(wiki, spaceIdx, parentIdx);
-			markdownWikiDao.insertChildWiki(wiki);
+			weWikiDEM.insertWiki(wiki);
 		}
 		int wikiIdx = wiki.getWe_wiki_idx();
 
@@ -116,7 +150,7 @@ public class MarkdownWikiService {
 	 */
 	public int update(MemberSessionVo user, int wikiIdx, WikiDraft draft, List<String> uploads, int baseRevision, String ip)
 			throws Throwable {
-		Map<String, Object> current = markdownWikiDao.lockWiki(wikiIdx);
+		Map<String, Object> current = markdownWikiDQM.lockWiki(wikiIdx);
 		if (current == null) {
 			throw ApiException.notFound("위키를 찾을 수 없습니다.");
 		}
@@ -131,7 +165,7 @@ public class MarkdownWikiService {
 		// 지금 본을 리비전 백업으로(형식 포함)
 		WeWikiBak bak = new WeWikiBak();
 		bak.setWe_wiki_idx(wikiIdx);
-		wikiDao.insertSelectedWikiBak(bak);
+		weWikiBakDEM.insertSelectedWikiBak(bak);
 
 		int next = revision + 1;
 		WeWiki wiki = new WeWiki();
@@ -143,16 +177,16 @@ public class MarkdownWikiService {
 		wiki.setWe_edit_text(reason);
 		wiki.setWe_user_ip(ip);
 		wiki.setWe_upd_user(user.getWeUserIdx());
-		if (markdownWikiDao.updateWiki(wiki) != 1) {
+		if (weWikiDEM.updateWiki(wiki) != 1) {
 			throw new IllegalStateException("위키 수정 실패: wiki=" + wikiIdx);
 		}
 
 		// 이전 리비전의 파생 데이터는 사용 안 함으로, 첨부는 새 리비전으로(옛 수정 저장과 같음)
-		wikiDao.delWeWikiLink(wikiIdx, revision, "N");
-		wikiDao.delWeWikiSummary(wikiIdx, revision, "N");
-		wikiDao.delWeWikiNote(wikiIdx, revision, "N");
-		wikiDao.delWeWikiTag(wikiIdx, revision, "N");
-		wikiDao.updateWikiFile(wikiIdx, next, "Y");
+		weWikiLinkDEM.delWeWikiLink(wikiIdx, revision, "N");
+		weWikiSummaryDEM.delWeWikiSummary(wikiIdx, revision, "N");
+		weWikiNoteDEM.delWeWikiNote(wikiIdx, revision, "N");
+		weWikiTagDEM.delWeWikiTag(wikiIdx, revision, "N");
+		weWikiFileDEM.updateWikiFile(wikiIdx, next, "Y");
 		markdownFileService.attach(user, wikiIdx, next, uploads);
 
 		saveDerived(wikiIdx, next, rendered, draft.getTags());
@@ -163,19 +197,19 @@ public class MarkdownWikiService {
 
 	/** 조회수 +1 */
 	public void increaseViewCount(int wikiIdx) {
-		markdownWikiDao.increaseViewCount(wikiIdx);
+		weWikiDEM.increaseViewCount(wikiIdx);
 	}
 
 	/** 리비전 목록(새 것부터, 32) */
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> getRevisions(int wikiIdx) {
-		return markdownWikiDao.getRevisions(wikiIdx);
+		return markdownWikiDQM.getRevisions(wikiIdx);
 	}
 
 	/** 리비전 하나(제목·형식·원문). 없으면 null */
 	@Transactional(readOnly = true)
 	public Map<String, Object> getRevision(int wikiIdx, int revision) {
-		return markdownWikiDao.getRevision(wikiIdx, revision);
+		return markdownWikiDQM.getRevision(wikiIdx, revision);
 	}
 
 	/**
@@ -183,7 +217,7 @@ public class MarkdownWikiService {
 	 * 마크다운 리비전만(옛 형식 리비전은 400). 리비전 충돌 검사는 update와 같다.
 	 */
 	public int restore(MemberSessionVo user, int wikiIdx, int revision, int baseRevision, String ip) throws Throwable {
-		Map<String, Object> target = markdownWikiDao.getRevision(wikiIdx, revision);
+		Map<String, Object> target = markdownWikiDQM.getRevision(wikiIdx, revision);
 		if (target == null) {
 			throw ApiException.notFound("리비전을 찾을 수 없습니다.");
 		}
@@ -201,20 +235,20 @@ public class MarkdownWikiService {
 
 	/** 하위 글 자리(옛 WikiRegistDao.getMinDepthIdx·getMaxDepthIdx·updateParentDepthIdx와 같은 계산) */
 	private void placeChild(WeWiki wiki, int spaceIdx, int parentIdx) {
-		Map<String, Object> parent = markdownWikiDao.getThreadPosition(parentIdx);
+		Map<String, Object> parent = markdownWikiDQM.getThreadPosition(parentIdx);
 		if (parent == null || ((Number) parent.get("spaceIdx")).intValue() != spaceIdx) {
 			throw ApiException.badRequest("이 공간의 위키에만 하위 글을 쓸 수 있습니다.");
 		}
 		int thread = ((Number) parent.get("threadIdx")).intValue();
-		markdownWikiDao.lockThread(thread);
+		markdownWikiDQM.lockThread(thread);
 		// 잠근 뒤 다시 읽는다(그 사이 다른 하위 글이 순서를 밀었을 수 있다)
-		parent = markdownWikiDao.getThreadPosition(parentIdx);
+		parent = markdownWikiDQM.getThreadPosition(parentIdx);
 		int order = ((Number) parent.get("orderIdx")).intValue();
 		int depth = ((Number) parent.get("depthIdx")).intValue();
-		Integer sibling = markdownWikiDao.nextSiblingOrder(thread, order, depth);
-		int position = childPosition(sibling, markdownWikiDao.lastOrder(thread));
+		Integer sibling = markdownWikiDQM.nextSiblingOrder(thread, order, depth);
+		int position = childPosition(sibling, markdownWikiDQM.lastOrder(thread));
 		if (sibling != null) {
-			markdownWikiDao.shiftOrders(thread, position);
+			weWikiDEM.shiftOrders(thread, position);
 		}
 		wiki.setWe_wiki_parent_idx(thread);
 		wiki.setWe_wiki_order_idx(position);
@@ -281,7 +315,7 @@ public class MarkdownWikiService {
 		log.setWe_wiki_status("S");
 		log.setWe_user_idx(userIdx);
 		log.setWe_wiki_action_type(action);
-		wikiDao.insertWikiLog(log);
+		weWikiLogDEM.insertWikiLog(log);
 	}
 
 	static String cut(String value, int max) {

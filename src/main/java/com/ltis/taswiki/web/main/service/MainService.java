@@ -19,7 +19,7 @@ import com.ltis.taswiki.util.RequestManager;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.VisitCounter;
 import com.ltis.taswiki.web.domain.WeWikiTag;
-import com.ltis.taswiki.web.main.dao.MainDao;
+import com.ltis.taswiki.web.main.dao.MainDQM;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -42,8 +42,8 @@ public class MainService {
 	@Resource(name = "entityService")
 	private EntityService entityService;
 
-	@Resource(name = "mainDao")
-	private MainDao mainDao;
+	@Resource(name = "mainDQM")
+	private MainDQM mainDQM;
 
 	@Resource(name = "requestManager")
 	private RequestManager requestManager;
@@ -53,22 +53,12 @@ public class MainService {
 		return entityService.getListEntity(tags);
 	}
 
-	/**
-	 * 대시보드 내 활동 내역 - 사용안함 
-	 * @param userIdx
-	 * @return
-	 
-	public List<Map<String, String>> getMyActionList(Integer userIdx) {
-		return mainDao.getMyActionList(userIdx);
-	}
-	*/
-
 	public int getWikiCount() {
-		return mainDao.getWikiCount();
+		return mainDQM.getWikiCount();
 	}
 
 	public int getTagCount() {
-		return mainDao.getTagCount();
+		return mainDQM.getTagCount();
 	}
 
 	/**

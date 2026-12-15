@@ -14,10 +14,15 @@ import javax.annotation.Resource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ltis.taswiki.api.ApiException;
+import com.ltis.taswiki.web.domain.WeGroupInfoDEM;
+import com.ltis.taswiki.web.domain.WeGroupUserDEM;
+import com.ltis.taswiki.web.domain.WeProfileDEM;
+import com.ltis.taswiki.web.domain.WeUserDEM;
 import com.ltis.taswiki.web.login.service.LoginService;
 import com.ltis.taswiki.web.login.service.PasswordService;
 
@@ -42,8 +47,20 @@ public class AdminMemberService {
 
 	private static final Logger logger = LoggerFactory.getLogger(AdminMemberService.class);
 
-	@Resource(name = "adminMemberDao")
-	private AdminMemberDao dao;
+	@Autowired
+	private AdminMemberDQM adminMemberDQM;
+
+	@Autowired
+	private WeUserDEM weUserDEM;
+
+	@Autowired
+	private WeProfileDEM weProfileDEM;
+
+	@Autowired
+	private WeGroupInfoDEM weGroupInfoDEM;
+
+	@Autowired
+	private WeGroupUserDEM weGroupUserDEM;
 
 	@Resource(name = "passwordService")
 	private PasswordService passwordService;
@@ -67,7 +84,7 @@ public class AdminMemberService {
 		f.put("grade", grade);
 		f.put("groupIdx", groupIdx);
 		f.put("status", s);
-		return dao.users(f);
+		return adminMemberDQM.users(f);
 	}
 
 	/** 회원 상세: 목록 칸 + 이메일 + 가입 그룹 */
@@ -75,7 +92,7 @@ public class AdminMemberService {
 	public Map<String, Object> user(int userIdx) {
 		Map<String, Object> user = requireUser(userIdx);
 		Map<String, Object> data = new LinkedHashMap<String, Object>(user);
-		data.put("groups", dao.userGroups(userIdx));
+		data.put("groups", adminMemberDQM.userGroups(userIdx));
 		return data;
 	}
 
@@ -101,7 +118,7 @@ public class AdminMemberService {
 		p.put("grade", grade);
 		p.put("techYn", techYn);
 		p.put("point", point);
-		dao.updateProfile(p);
+		weProfileDEM.updateProfile(p);
 	}
 
 	/** 승인 대기 회원을 승인하고 기본 그룹(1번)에 넣는다 (R-033, R-038) */
@@ -110,8 +127,8 @@ public class AdminMemberService {
 		if (isAway(user) || !"N".equals(user.get("authYn"))) {
 			throw ApiException.badRequest("승인 대기 회원이 아닙니다.");
 		}
-		if (dao.approve(userIdx) == 1) {
-			dao.addGroupUser(DEFAULT_GROUP, userIdx, adminIdx);
+		if (weUserDEM.approve(userIdx) == 1) {
+			addGroupUser(DEFAULT_GROUP, userIdx, adminIdx);
 		}
 	}
 
@@ -139,18 +156,19 @@ public class AdminMemberService {
 
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> groups() {
-		return dao.groups();
+		return adminMemberDQM.groups();
 	}
 
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> managers() {
-		return dao.managers();
+		return adminMemberDQM.managers();
 	}
 
 	public int createGroup(String name, String type, String info, Integer ownerIdx, int adminIdx) {
 		Map<String, Object> g = groupValues(name, type, info, ownerIdx, adminIdx);
-		int groupIdx = dao.insertGroup(g);
-		dao.addGroupUser(groupIdx, ownerIdx, adminIdx);
+		weGroupInfoDEM.insertGroup(g);
+		int groupIdx = ((Number) g.get("groupIdx")).intValue();
+		addGroupUser(groupIdx, ownerIdx, adminIdx);
 		return groupIdx;
 	}
 
@@ -158,8 +176,8 @@ public class AdminMemberService {
 		requireGroup(groupIdx);
 		Map<String, Object> g = groupValues(name, type, info, ownerIdx, adminIdx);
 		g.put("groupIdx", groupIdx);
-		dao.updateGroup(g);
-		dao.addGroupUser(groupIdx, ownerIdx, adminIdx);
+		weGroupInfoDEM.updateGroup(g);
+		addGroupUser(groupIdx, ownerIdx, adminIdx);
 	}
 
 	/** 그룹과 그룹 회원을 사용 안 함으로. 기본 그룹은 지울 수 없다 */
@@ -168,14 +186,14 @@ public class AdminMemberService {
 		if (isRequired(group)) {
 			throw ApiException.badRequest("기본 그룹은 지울 수 없습니다.");
 		}
-		dao.removeGroupUsers(groupIdx, null, adminIdx);
-		dao.deleteGroup(groupIdx, adminIdx);
+		weGroupUserDEM.removeGroupUsers(groupIdx, null, adminIdx);
+		weGroupInfoDEM.deleteGroup(groupIdx, adminIdx);
 	}
 
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> groupUsers(int groupIdx) {
 		requireGroup(groupIdx);
-		return dao.groupUsers(groupIdx);
+		return adminMemberDQM.groupUsers(groupIdx);
 	}
 
 	/** 회원을 그룹에 넣는다. 돌려주는 값: 새로 넣은 회원 수(이미 있던 회원은 그대로) */
@@ -185,12 +203,12 @@ public class AdminMemberService {
 		if (ids.size() > ADD_MAX) {
 			throw ApiException.badRequest("한 번에 " + ADD_MAX + "명까지 넣을 수 있습니다.");
 		}
-		if (dao.activeUserCount(ids) != ids.size()) {
+		if (adminMemberDQM.activeUserCount(ids) != ids.size()) {
 			throw ApiException.badRequest("승인된 회원만 넣을 수 있습니다.");
 		}
 		int added = 0;
 		for (Integer userIdx : ids) {
-			if (dao.addGroupUser(groupIdx, userIdx, adminIdx)) {
+			if (addGroupUser(groupIdx, userIdx, adminIdx)) {
 				added++;
 			}
 		}
@@ -199,10 +217,21 @@ public class AdminMemberService {
 
 	public int removeGroupUsers(int groupIdx, List<Integer> userIdxs, int adminIdx) {
 		requireGroup(groupIdx);
-		return dao.removeGroupUsers(groupIdx, distinct(userIdxs), adminIdx);
+		return weGroupUserDEM.removeGroupUsers(groupIdx, distinct(userIdxs), adminIdx);
 	}
 
 	// ---- 보조 ----
+
+	/** 회원을 그룹에 넣는다. 이미 들어 있으면 false, 지운 행이 있으면 되살린다 (89: 옛 AdminMemberDao에서 옮김) */
+	private boolean addGroupUser(int groupIdx, int userIdx, int adminIdx) {
+		if (adminMemberDQM.activeGroupUser(groupIdx, userIdx) > 0) {
+			return false;
+		}
+		if (weGroupUserDEM.reviveGroupUser(groupIdx, userIdx, adminIdx) == 0) {
+			weGroupUserDEM.insertGroupUser(groupIdx, userIdx, adminIdx);
+		}
+		return true;
+	}
 
 	private Map<String, Object> groupValues(String name, String type, String info, Integer ownerIdx, int adminIdx) {
 		String n = name == null ? "" : name.trim();
@@ -229,7 +258,7 @@ public class AdminMemberService {
 	}
 
 	private boolean isManager(int userIdx) {
-		for (Map<String, Object> m : dao.managers()) {
+		for (Map<String, Object> m : adminMemberDQM.managers()) {
 			if (Integer.valueOf(userIdx).equals(toInt(m.get("userIdx")))) {
 				return true;
 			}
@@ -238,7 +267,7 @@ public class AdminMemberService {
 	}
 
 	private Map<String, Object> requireUser(int userIdx) {
-		Map<String, Object> user = dao.user(userIdx);
+		Map<String, Object> user = adminMemberDQM.user(userIdx);
 		if (user == null) {
 			throw ApiException.notFound("회원이 없습니다.");
 		}
@@ -246,7 +275,7 @@ public class AdminMemberService {
 	}
 
 	private Map<String, Object> requireGroup(int groupIdx) {
-		Map<String, Object> group = dao.group(groupIdx);
+		Map<String, Object> group = adminMemberDQM.group(groupIdx);
 		if (group == null) {
 			throw ApiException.notFound("그룹이 없습니다.");
 		}

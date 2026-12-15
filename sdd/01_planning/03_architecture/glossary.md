@@ -41,7 +41,7 @@
 | 지울 후보 | 쓰는 곳이 없는 클래스. 코드 목록의 상태 칸. 지우는 것은 따로 작업한다 |
 | 자체 ORM | 원본의 `@Table`·`@Column` 엔티티로 SQL을 만드는 장치(`framework.orm`). 새 코드는 MyBatis 매퍼를 쓴다 |
 | 매퍼 | MyBatis SQL 파일(`src/main/resources/com/ltis/taswiki/sql/*.xml`) |
-| `viewableSpace` | 여러 공간을 가로지르는 목록 쿼리에 넣는 "볼 수 있는 공간만" 조건 조각(`SpaceManage.xml`) |
+| `viewableSpace` | 여러 공간을 가로지르는 목록 쿼리에 넣는 "볼 수 있는 공간만" 조건 조각(`sql/CommonSQL.xml`의 `CommonSQL.viewableSpace`, R-091 89 전에는 `SpaceManage.xml`) |
 | 데이터 폴더 | 업로드 파일·방문 수를 두는 폴더(`TASWIKI_DATA_DIR`, Docker 볼륨) |
 | 개발 DB / 시드 DB | 로컬 Docker MySQL의 지금 데이터 / Flyway V1과 개발 시드만 넣은 처음 상태 |
 | sdd | 이 저장소의 작업 기록 체계: 기획(`01_planning`) → 계획(`02_plan`) → 구현(`03_build`) → 검증(`04_verify`) → 운영(`05_operate`) |

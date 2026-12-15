@@ -1,4 +1,4 @@
 /**
- * [옛 구조] 첫 화면 통계 쿼리(MainManage.xml).
+ * 첫 화면 통계 조회 매퍼(MainDQM).
  */
 package com.ltis.taswiki.web.main.dao;

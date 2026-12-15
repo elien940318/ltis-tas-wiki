@@ -14,8 +14,10 @@ import java.util.Map;
 
 import org.junit.Test;
 
+import com.ltis.taswiki.MapperFakes;
 import com.ltis.taswiki.admin.SystemController;
 import com.ltis.taswiki.api.ApiException;
+import com.ltis.taswiki.web.domain.WeMenuDEM;
 
 /** 헤더 메뉴 주소 검사·종류 규칙·트리·옛 주소 (46-admin-system-screens) */
 public class MenuManageServiceTest {
@@ -33,13 +35,12 @@ public class MenuManageServiceTest {
 		return r;
 	}
 
-	static class FakeDao extends AdminSystemDao {
+	static class FakeDao {
 		final List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
 		Map<String, Object> inserted;
 		Map<String, Object> updated;
 		Integer deleted;
 
-		@Override
 		public List<Map<String, Object>> menus(Integer grade) {
 			List<Map<String, Object>> out = new ArrayList<Map<String, Object>>();
 			for (Map<String, Object> r : rows) {
@@ -50,7 +51,6 @@ public class MenuManageServiceTest {
 			return out;
 		}
 
-		@Override
 		public Map<String, Object> menu(int menuIdx) {
 			for (Map<String, Object> r : rows) {
 				if (r.get("menuIdx").equals(menuIdx)) {
@@ -60,7 +60,6 @@ public class MenuManageServiceTest {
 			return null;
 		}
 
-		@Override
 		public int childCount(int menuIdx) {
 			int n = 0;
 			for (Map<String, Object> r : rows) {
@@ -71,19 +70,17 @@ public class MenuManageServiceTest {
 			return n;
 		}
 
-		@Override
 		public int insertMenu(Map<String, Object> menu) {
 			inserted = menu;
-			return 99;
+			menu.put("menuIdx", 99); // 생성 키(useGeneratedKeys)
+			return 1;
 		}
 
-		@Override
 		public int updateMenu(Map<String, Object> menu) {
 			updated = menu;
 			return 1;
 		}
 
-		@Override
 		public int deleteMenu(int menuIdx) {
 			deleted = menuIdx;
 			return 1;
@@ -94,9 +91,12 @@ public class MenuManageServiceTest {
 
 	private MenuManageService service() throws Exception {
 		MenuManageService s = new MenuManageService();
-		Field f = MenuManageService.class.getDeclaredField("dao");
+		Field f = MenuManageService.class.getDeclaredField("adminSystemDQM");
 		f.setAccessible(true);
-		f.set(s, dao);
+		f.set(s, MapperFakes.of(AdminSystemDQM.class, dao));
+		Field d = MenuManageService.class.getDeclaredField("weMenuDEM");
+		d.setAccessible(true);
+		d.set(s, MapperFakes.of(WeMenuDEM.class, dao));
 		dao.rows.add(row(1, "M", 0, "대시보드", "/app/dashboard", 1, "Y"));
 		dao.rows.add(row(2, "M", 0, "공간", "", 0, "Y"));
 		dao.rows.add(row(3, "C", 2, "전체 공간", "/app/spaces", 1, "Y"));

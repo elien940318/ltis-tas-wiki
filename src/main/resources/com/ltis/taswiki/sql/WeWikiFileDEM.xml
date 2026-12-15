@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeWikiFileDEM: WE_WIKI_FILE 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.domain.WeWikiFileDEM">
+
+	<insert id="insertWikiFile" parameterType="java.util.HashMap">
+		INSERT INTO WE_WIKI_FILE (
+		       WE_WIKI_IDX, WE_FILE_REAL_NAME, WE_FILE_SAVE_NAME, WE_FILE_SAVE_PATH
+		     , WE_FILE_TYPE, WE_FILE_SIZE, WE_WIKI_REVISION, WE_FILE_DOWN, WE_USE_YN
+		) VALUES (
+		       #{wikiIdx}, #{name}, #{saveName}, #{savePath}
+		     , #{type}, #{size}, #{revision}, 0, 'Y'
+		)
+	</insert>
+
+	<update id="disableWikiFile" parameterType="int">
+		UPDATE WE_WIKI_FILE SET WE_USE_YN = 'N' WHERE WE_FILE_IDX = #{fileIdx}
+	</update>
+
+	<update id="updateWikiFile">
+	<![CDATA[
+		UPDATE we_wiki_file /* WeWikiFileDEM.updateWikiFile - 기존 파일들을 버전업한다. */
+		SET    we_wiki_revision = #{weWikiRevision}
+	    WHERE  we_wiki_idx = #{weWikiIdx}
+	    AND    we_use_yn =  #{weUseYn}
+	]]>
+	</update>
+
+</mapper>

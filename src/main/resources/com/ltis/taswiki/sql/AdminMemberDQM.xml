@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- AdminMemberDQM: 관리자 회원·그룹 조회: 회원 목록·상세, 그룹·그룹 회원, 그룹 관리자 후보 (옛 AdminMember.xml). R-091 89 -->
+<mapper namespace="com.ltis.taswiki.admin.member.AdminMemberDQM">
+
+	<sql id="userColumns">
+		u.WE_USER_IDX AS userIdx
+		     , u.WE_USER_ID AS userId
+		     , u.WE_USER_NICK AS nick
+		     , u.WE_USER_NAME AS name
+		     , p.WE_GRADE AS grade
+		     , p.WE_POINT AS point
+		     , p.WE_TECH_YN AS techYn
+		     , u.WE_USER_AUTH_YN AS authYn
+		     , p.WE_AWAY_YN AS away
+		     , DATE_FORMAT(u.WE_USER_JOIN_DATE, '%Y-%m-%d %H:%i:%s') AS joinedAt
+		     , DATE_FORMAT(p.WE_VISIT_DATE, '%Y-%m-%d %H:%i:%s') AS visitedAt
+	</sql>
+
+	<sql id="groupColumns">
+		g.WE_GROUP_IDX AS groupIdx
+		     , g.WE_GROUP_NAME AS name
+		     , g.WE_GROUP_TYPE AS type
+		     , g.WE_GROUP_INFO AS info
+		     , g.WE_GROUP_OWNER AS ownerIdx
+		     , u.WE_USER_NICK AS ownerNick
+		     , CASE WHEN g.WE_REQUIRED_YN = 'Y' THEN 1 ELSE 0 END AS required
+		     , (SELECT COUNT(*) FROM WE_GROUP_USER gu WHERE gu.WE_GROUP_IDX = g.WE_GROUP_IDX AND gu.WE_USE_YN = 'Y') AS memberCount
+		     , DATE_FORMAT(g.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+	</sql>
+
+	<!-- status: all(탈퇴 제외)·pending(승인 대기)·away(탈퇴). q: 아이디·닉네임·이름 -->
+	<select id="users" parameterType="java.util.HashMap" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="userColumns" />
+		  FROM WE_USER u
+		 INNER JOIN WE_PROFILE p ON p.WE_USER_IDX = u.WE_USER_IDX
+		 WHERE 1 = 1
+		<choose>
+			<when test="status == 'away'">  AND p.WE_AWAY_YN = 'Y'</when>
+			<when test="status == 'pending'">  AND p.WE_AWAY_YN = 'N' AND u.WE_USER_AUTH_YN = 'N'</when>
+			<otherwise>  AND p.WE_AWAY_YN = 'N'</otherwise>
+		</choose>
+		<if test="q != null">
+		   AND (u.WE_USER_ID LIKE CONCAT('%', #{q}, '%') OR u.WE_USER_NICK LIKE CONCAT('%', #{q}, '%') OR u.WE_USER_NAME LIKE CONCAT('%', #{q}, '%'))
+		</if>
+		<if test="grade != null">  AND p.WE_GRADE = #{grade}</if>
+		<if test="groupIdx != null">
+		   AND EXISTS (SELECT 1 FROM WE_GROUP_USER gu WHERE gu.WE_USER_IDX = u.WE_USER_IDX AND gu.WE_GROUP_IDX = #{groupIdx} AND gu.WE_USE_YN = 'Y')
+		</if>
+		 ORDER BY u.WE_USER_IDX DESC
+		 LIMIT 200
+	</select>
+
+	<select id="user" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="userColumns" />
+		     , p.WE_USER_EMAIL AS email
+		  FROM WE_USER u
+		 INNER JOIN WE_PROFILE p ON p.WE_USER_IDX = u.WE_USER_IDX
+		 WHERE u.WE_USER_IDX = #{userIdx}
+	</select>
+
+	<!-- 회원이 들어 있는 그룹(사용 중인 그룹만) -->
+	<select id="userGroups" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT g.WE_GROUP_IDX AS groupIdx
+		     , g.WE_GROUP_NAME AS name
+		  FROM WE_GROUP_INFO g
+		 WHERE g.WE_USE_YN = 'Y'
+		   AND EXISTS (SELECT 1 FROM WE_GROUP_USER gu WHERE gu.WE_GROUP_IDX = g.WE_GROUP_IDX AND gu.WE_USER_IDX = #{userIdx} AND gu.WE_USE_YN = 'Y')
+		 ORDER BY g.WE_GROUP_IDX
+	</select>
+
+	<!-- 그룹 관리자로 고를 수 있는 회원: 등급 3 이상, 승인, 탈퇴 아님 -->
+	<select id="managers" resultType="java.util.LinkedHashMap">
+		SELECT u.WE_USER_IDX AS userIdx
+		     , u.WE_USER_ID AS userId
+		     , u.WE_USER_NICK AS nick
+		     , u.WE_USER_NAME AS name
+		  FROM WE_USER u
+		 INNER JOIN WE_PROFILE p ON p.WE_USER_IDX = u.WE_USER_IDX
+		 WHERE u.WE_USER_AUTH_YN = 'Y'
+		   AND p.WE_AWAY_YN = 'N'
+		   AND p.WE_GRADE &gt;= 3
+		 ORDER BY u.WE_USER_NICK
+	</select>
+
+	<!-- 그룹에 넣을 수 있는 회원(승인, 탈퇴 아님)인지 -->
+	<select id="activeUserCount" parameterType="java.util.List" resultType="int">
+		SELECT COUNT(*)
+		  FROM WE_USER u
+		 INNER JOIN WE_PROFILE p ON p.WE_USER_IDX = u.WE_USER_IDX
+		 WHERE u.WE_USER_AUTH_YN = 'Y'
+		   AND p.WE_AWAY_YN = 'N'
+		   AND u.WE_USER_IDX IN <foreach collection="list" item="i" open="(" separator="," close=")">#{i}</foreach>
+	</select>
+
+	<select id="groups" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="groupColumns" />
+		  FROM WE_GROUP_INFO g
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = g.WE_GROUP_OWNER
+		 WHERE g.WE_USE_YN = 'Y'
+		 ORDER BY g.WE_GROUP_IDX
+	</select>
+
+	<!-- 내 그룹(82, R-083): 그룹 관리자가 본인인 사용 중 그룹 -->
+	<select id="ownedGroups" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="groupColumns" />
+		  FROM WE_GROUP_INFO g
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = g.WE_GROUP_OWNER
+		 WHERE g.WE_USE_YN = 'Y'
+		   AND g.WE_GROUP_OWNER = #{userIdx}
+		 ORDER BY g.WE_GROUP_NAME, g.WE_GROUP_IDX
+	</select>
+
+	<select id="group" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT <include refid="groupColumns" />
+		  FROM WE_GROUP_INFO g
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = g.WE_GROUP_OWNER
+		 WHERE g.WE_USE_YN = 'Y'
+		   AND g.WE_GROUP_IDX = #{groupIdx}
+	</select>
+
+	<select id="groupUsers" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT u.WE_USER_IDX AS userIdx
+		     , u.WE_USER_ID AS userId
+		     , u.WE_USER_NICK AS nick
+		     , u.WE_USER_NAME AS name
+		     , DATE_FORMAT(MAX(gu.WE_INS_DATE), '%Y-%m-%d %H:%i:%s') AS addedAt
+		  FROM WE_GROUP_USER gu
+		 INNER JOIN WE_USER u ON u.WE_USER_IDX = gu.WE_USER_IDX
+		 WHERE gu.WE_GROUP_IDX = #{groupIdx}
+		   AND gu.WE_USE_YN = 'Y'
+		 GROUP BY u.WE_USER_IDX, u.WE_USER_ID, u.WE_USER_NICK, u.WE_USER_NAME
+		 ORDER BY u.WE_USER_NICK
+	</select>
+
+	<!-- 그룹 회원 넣기(서비스): 이미 사용 중이면 그대로 → 빠졌던 회원(사용 안 함 행)은 한 행만 다시 사용으로 → 행이 없으면 새로 넣는다 -->
+	<select id="activeGroupUser" resultType="int">
+		SELECT COUNT(*) FROM WE_GROUP_USER
+		 WHERE WE_GROUP_IDX = #{groupIdx} AND WE_USER_IDX = #{userIdx} AND WE_USE_YN = 'Y'
+	</select>
+
+</mapper>

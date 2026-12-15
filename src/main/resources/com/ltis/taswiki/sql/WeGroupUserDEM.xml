@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeGroupUserDEM: WE_GROUP_USER 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.domain.WeGroupUserDEM">
+
+	<update id="reviveGroupUser">
+		UPDATE WE_GROUP_USER /* WeGroupUserDEM.reviveGroupUser - 빠졌던 그룹 회원 되살리기 */
+		   SET WE_USE_YN = 'Y', WE_INS_DATE = NOW(), WE_INS_USER = #{adminIdx}
+		 WHERE WE_GROUP_IDX = #{groupIdx}
+		   AND WE_USER_IDX = #{userIdx}
+		   AND IFNULL(WE_USE_YN, 'N') &lt;&gt; 'Y'
+		 LIMIT 1
+	</update>
+
+	<insert id="insertGroupUser">
+		INSERT INTO WE_GROUP_USER /* WeGroupUserDEM.insertGroupUser - 그룹 회원 넣기 */
+		       (WE_GROUP_IDX, WE_USER_IDX, WE_USE_YN, WE_INS_DATE, WE_INS_USER)
+		SELECT #{groupIdx}, #{userIdx}, 'Y', NOW(), #{adminIdx}
+		  FROM DUAL
+		 WHERE NOT EXISTS (SELECT 1 FROM WE_GROUP_USER WHERE WE_GROUP_IDX = #{groupIdx} AND WE_USER_IDX = #{userIdx})
+	</insert>
+
+	<!-- userIdxs가 없으면 그룹 회원 모두(그룹 삭제) -->
+	<update id="removeGroupUsers">
+		UPDATE WE_GROUP_USER /* WeGroupUserDEM.removeGroupUsers - 그룹 회원 빼기 */
+		   SET WE_USE_YN = 'N', WE_INS_DATE = NOW(), WE_INS_USER = #{adminIdx}
+		 WHERE WE_GROUP_IDX = #{groupIdx}
+		   AND WE_USE_YN = 'Y'
+		<if test="userIdxs != null">
+		   AND WE_USER_IDX IN <foreach collection="userIdxs" item="i" open="(" separator="," close=")">#{i}</foreach>
+		</if>
+	</update>
+
+</mapper>

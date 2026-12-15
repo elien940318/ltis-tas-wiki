@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class LayeringRuleTest {
 
 	private static final String SQL_DIR = "com/ltis/taswiki/sql/";
+	private static final String COMMON_SQL = "CommonSQL";
 	private static final List<Class<?>> CLASSES = new ArrayList<Class<?>>();
 	private static String mybatisConfig;
 
@@ -130,6 +131,31 @@ public class LayeringRuleTest {
 				if (!m.isDefault() && !Modifier.isStatic(m.getModifiers()) && !xml.contains("id=\"" + m.getName() + "\"")) {
 					errors.add(path + ": 메서드 " + m.getName() + " 의 문장(id)이 없다");
 				}
+			}
+		}
+		check(errors);
+	}
+
+	/** 89: 옛 기능별 XML(문자열 문장 이름)이 남지 않게. 공통 조각은 CommonSQL.xml 하나 */
+	@Test
+	public void SQL_폴더의_XML은_매퍼_이름이거나_공통_조각이다() throws Exception {
+		List<String> errors = new ArrayList<String>();
+		Resource[] xmls = new PathMatchingResourcePatternResolver().getResources("classpath*:" + SQL_DIR + "*.xml");
+		assertTrue("SQL XML이 없다", xmls.length > 0);
+		for (Resource r : xmls) {
+			if (r.getURL().toString().contains("test-classes")) {
+				continue;
+			}
+			String name = r.getFilename().replace(".xml", "");
+			boolean mapper = false;
+			for (Class<?> c : CLASSES) {
+				mapper |= c.isAnnotationPresent(Mapper.class) && c.getSimpleName().equals(name);
+			}
+			if (!mapper && !COMMON_SQL.equals(name)) {
+				errors.add(SQL_DIR + r.getFilename() + ": 매퍼 인터페이스가 없는 XML(옛 구조). 매퍼 이름 XML 또는 " + COMMON_SQL + ".xml에 둔다");
+			}
+			if (!mybatisConfig.contains("\"" + SQL_DIR + r.getFilename() + "\"")) {
+				errors.add(SQL_DIR + r.getFilename() + ": mybatis-config.xml의 <mappers>에 등록되지 않았다");
 			}
 		}
 		check(errors);

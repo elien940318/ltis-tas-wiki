@@ -12,7 +12,8 @@ package com.ltis.taswiki.admin.service;
 import java.util.Date;
 import java.util.List;
 
-import com.ltis.taswiki.admin.dao.AdminSpaceDao;
+import com.ltis.taswiki.web.domain.WeSpaceDEM;
+import com.ltis.taswiki.web.domain.WeWikiDEM;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeBbs;
 import com.ltis.taswiki.web.domain.WeSpace;
@@ -39,7 +40,10 @@ public class AdminSpaceServiceImpl implements AdminSpaceService {
 	private EntityService entityService;
 		
 	@Autowired
-	private AdminSpaceDao adminSpaceDao;
+	private WeSpaceDEM weSpaceDEM;
+
+	@Autowired
+	private WeWikiDEM weWikiDEM;
 	
 	@Autowired
 	private CommonService commonService;
@@ -58,7 +62,7 @@ public class AdminSpaceServiceImpl implements AdminSpaceService {
 		space.setWe_space_exposed(spaceExposed);
 		space.setWe_upd_user(weUserIdx);
 		
-		return adminSpaceDao.updateSpaceByAdmin(space);
+		return weSpaceDEM.updateSpaceByAdmin(space);
 	}
 
 	
@@ -72,7 +76,7 @@ public class AdminSpaceServiceImpl implements AdminSpaceService {
 		int result = entityService.updateEntity(space);
 		
 	 	if(result > 0) { 
-	 		adminSpaceDao.updateWikiUseYn(weSpaceIdx, weUserIdx);
+	 		weWikiDEM.updateWikiUseYn(weSpaceIdx, weUserIdx);
 	 	}
 		
 		Object[] returnArrayObject = new Object[2];

@@ -17,6 +17,7 @@ import java.util.Map;
 import org.junit.Test;
 
 import com.ltis.taswiki.admin.AdminController;
+import com.ltis.taswiki.MapperFakes;
 import com.ltis.taswiki.admin.ContentController;
 import com.ltis.taswiki.admin.service.AdminSpaceService;
 import com.ltis.taswiki.admin.service.AdminWikiService;
@@ -25,41 +26,35 @@ import com.ltis.taswiki.api.ApiException;
 /** 관리자 콘텐츠 입력 검사·조회 조건·키워드 쪽 나누기·옛 주소 (42-admin-content-screens) */
 public class AdminContentServiceTest {
 
-	static class FakeDao extends AdminContentDao {
+	static class FakeDao {
 		Map<String, Object> lastFilter;
 		boolean spaceExists = true;
 		boolean wikiExists = true;
 		boolean userExists = true;
 		int keywordRows;
 
-		@Override
 		public List<Map<String, Object>> spaces(Map<String, Object> filter) {
 			lastFilter = filter;
 			return new ArrayList<Map<String, Object>>();
 		}
 
-		@Override
 		public List<Map<String, Object>> wikis(Map<String, Object> filter) {
 			lastFilter = filter;
 			return new ArrayList<Map<String, Object>>();
 		}
 
-		@Override
 		public Map<String, Object> space(int spaceIdx) {
 			return spaceExists ? new HashMap<String, Object>() : null;
 		}
 
-		@Override
-		public boolean wikiExists(int wikiIdx) {
-			return wikiExists;
+		public int wikiExists(int wikiIdx) {
+			return wikiExists ? 1 : 0;
 		}
 
-		@Override
-		public boolean activeUser(int userIdx) {
-			return userExists;
+		public int activeUser(int userIdx) {
+			return userExists ? 1 : 0;
 		}
 
-		@Override
 		public List<Map<String, Object>> keywords(Map<String, Object> page) {
 			lastFilter = page;
 			List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
@@ -117,7 +112,7 @@ public class AdminContentServiceTest {
 
 	private AdminContentService service() throws Exception {
 		AdminContentService s = new AdminContentService();
-		set(s, "dao", dao);
+		set(s, "adminContentDQM", MapperFakes.of(AdminContentDQM.class, dao));
 		set(s, "adminSpaceService", spaces);
 		set(s, "adminWikiService", wikis);
 		return s;

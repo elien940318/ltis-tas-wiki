@@ -11,8 +11,6 @@ package com.ltis.taswiki.web.wiki.parser.service;
 
 import java.util.Date;
 
-import javax.annotation.Resource;
-
 import org.apache.commons.lang.StringUtils;
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.web.common.service.EntityService;
@@ -23,9 +21,8 @@ import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.domain.WeWiki;
 import com.ltis.taswiki.web.domain.WeWikiAgree;
 import com.ltis.taswiki.web.system.SystemConst;
-import com.ltis.taswiki.web.wiki.common.dao.CommonDao;
 import com.ltis.taswiki.web.wiki.common.service.CommonService;
-import com.ltis.taswiki.web.wiki.parser.dao.WikiFunctionDao;
+import com.ltis.taswiki.web.domain.WeWikiAgreeDEM;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,10 +47,7 @@ public class WikiFunctionServiceImpl implements WikiFunctionService {
 	private CommonService commonService;
 
 	@Autowired
-	private WikiFunctionDao wikiFunctionDao;
-
-	@Resource(name = "commonDao")
-	private CommonDao commonDao;
+	private WeWikiAgreeDEM weWikiAgreeDEM;
 
 	@SuppressWarnings("unchecked")
 	@Override
@@ -96,7 +90,7 @@ public class WikiFunctionServiceImpl implements WikiFunctionService {
 
 					logger.debug("###  wewikiagree ### : " + wewikiagree.toString());
 
-					result = wikiFunctionDao.insertWeAgree(wewikiagree);
+					result = weWikiAgreeDEM.insertWeAgree(wewikiagree);
 					logger.debug("#공감하기 result : " + result);
 					
 					

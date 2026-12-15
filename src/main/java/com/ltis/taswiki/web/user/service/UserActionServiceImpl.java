@@ -21,7 +21,6 @@ import com.ltis.taswiki.web.domain.JoinType;
 import com.ltis.taswiki.web.domain.WeSpaceJoin;
 import com.ltis.taswiki.web.space.settings.SpaceSettingsService;
 import com.ltis.taswiki.web.system.SystemConst;
-import com.ltis.taswiki.web.user.dao.UserActionDao;
 import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.WikiLogVo;
@@ -41,9 +40,6 @@ import org.springframework.stereotype.Service;
 public class UserActionServiceImpl implements UserActionService {
 	Logger logger = LoggerFactory.getLogger(this.getClass());
 
-	@Autowired
-	private UserActionDao userActionDao;
-	
 	@Autowired
 	private EntityService entityService;
 

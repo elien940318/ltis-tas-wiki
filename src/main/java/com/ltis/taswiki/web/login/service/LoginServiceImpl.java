@@ -20,7 +20,8 @@ import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeGroupUser;
 import com.ltis.taswiki.web.domain.WeProfile;
 import com.ltis.taswiki.web.domain.WeUser;
-import com.ltis.taswiki.web.login.dao.LoginDao;
+import com.ltis.taswiki.web.domain.WeUserDEM;
+import com.ltis.taswiki.web.login.dao.LoginDQM;
 import com.ltis.taswiki.web.system.SystemConst;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.wiki.common.service.CommonService;
@@ -52,7 +53,10 @@ public class LoginServiceImpl implements LoginService {
 	private PlatformTransactionManager tx;
 
 	@Autowired
-	private LoginDao loginDao;
+	private LoginDQM loginDQM;
+
+	@Autowired
+	private WeUserDEM weUserDEM;
 
 	@Autowired
 	private EntityService entityService;
@@ -67,19 +71,19 @@ public class LoginServiceImpl implements LoginService {
 	public MemberSessionVo getRowWeUserById(String id) throws Throwable{
 		WeUser weUser = new WeUser();
 		weUser.setWe_user_id(id);
-		return loginDao.getRowWeUserById(weUser);
+		return loginDQM.getRowWeUserById(weUser);
 	}
 
 
 
 	@Override
 	public String getLoginPassword(String userId) throws Throwable {
-		return loginDao.getLoginPassword(userId);
+		return loginDQM.getLoginPassword(userId);
 	}
 
 	@Override
 	public int updatePassword(int userIdx, String encodedPassword, String resetYn) throws Throwable {
-		return loginDao.updatePassword(userIdx, encodedPassword, resetYn);
+		return weUserDEM.updatePassword(userIdx, encodedPassword, resetYn);
 	}
 
 	/**

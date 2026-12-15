@@ -7,17 +7,21 @@ import java.util.Map;
 
 import javax.annotation.Resource;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.api.WikiTreeNodeVo;
+import com.ltis.taswiki.web.domain.WeAlarmInfoDEM;
+import com.ltis.taswiki.web.domain.WeFavoriteDEM;
 import com.ltis.taswiki.web.domain.WeSpace;
+import com.ltis.taswiki.web.domain.WeWikiDEM;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
-import com.ltis.taswiki.web.space.view.SpaceViewDao;
+import com.ltis.taswiki.web.space.view.SpaceViewDQM;
 import com.ltis.taswiki.web.space.view.WikiTree;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiDao;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiDQM;
 
 /**
  * 위키 이동 (65-wiki-move, R-066 사용자 결정 2026-12-08).
@@ -32,14 +36,23 @@ import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiDao;
 @Transactional(rollbackFor = Throwable.class)
 public class WikiMoveService {
 
-	@Resource(name = "wikiMoveDao")
-	WikiMoveDao dao;
+	@Autowired
+	WikiMoveDQM wikiMoveDQM;
 
-	@Resource(name = "markdownWikiDao")
-	MarkdownWikiDao markdownWikiDao;
+	@Autowired
+	WeWikiDEM weWikiDEM;
 
-	@Resource(name = "spaceViewDao")
-	SpaceViewDao spaceViewDao;
+	@Autowired
+	WeFavoriteDEM weFavoriteDEM;
+
+	@Autowired
+	WeAlarmInfoDEM weAlarmInfoDEM;
+
+	@Autowired
+	MarkdownWikiDQM markdownWikiDQM;
+
+	@Autowired
+	SpaceViewDQM spaceViewDQM;
 
 	@Resource(name = "spacePermissionService")
 	SpacePermissionService spacePermissionService;
@@ -63,7 +76,7 @@ public class WikiMoveService {
 		if (isAdminOrAuthor(user, authorIdx)) {
 			return true;
 		}
-		return isGroupManagerGrade(user) && dao.managesSpaceGroup(user.getWeUserIdx(), sourceSpaceIdx);
+		return isGroupManagerGrade(user) && wikiMoveDQM.managesSpaceGroup(user.getWeUserIdx(), sourceSpaceIdx) > 0;
 	}
 
 	private static boolean isAdminOrAuthor(MemberSessionVo user, Object authorIdx) {
@@ -85,7 +98,7 @@ public class WikiMoveService {
 		Map<String, Object> info = requireMovable(user, wikiIdx);
 		int current = num(info.get("spaceIdx"));
 		List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
-		for (Map<String, Object> row : dao.spaces()) {
+		for (Map<String, Object> row : wikiMoveDQM.spaces()) {
 			int spaceIdx = num(row.get("spaceIdx"));
 			if (!spacePermissionService.canEdit(user, spacePermissionService.getSpace(spaceIdx))) {
 				continue;
@@ -105,7 +118,7 @@ public class WikiMoveService {
 		requireMovable(user, wikiIdx);
 		requireTargetSpace(user, spaceIdx);
 		List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
-		flatten(WikiTree.build(spaceViewDao.wikiTreeRows(spaceIdx)), 0, wikiIdx, list);
+		flatten(WikiTree.build(spaceViewDQM.wikiTreeRows(spaceIdx)), 0, wikiIdx, list);
 		return list;
 	}
 
@@ -132,7 +145,7 @@ public class WikiMoveService {
 		int targetSpace;
 		Map<String, Object> parent = null;
 		if (parentIdx != null) {
-			parent = dao.info(parentIdx);
+			parent = wikiMoveDQM.info(parentIdx);
 			if (parent == null) {
 				throw ApiException.badRequest("옮길 위치의 문서를 찾을 수 없습니다.");
 			}
@@ -151,22 +164,22 @@ public class WikiMoveService {
 		// 원래 글타래와 옮길 글타래를 번호 순으로 잠그고(동시에 하위 글을 쓰거나 옮길 때 순서가 겹치지 않게) 다시 읽는다
 		int sourceThread = num(info.get("threadIdx"));
 		int targetThread = parent != null ? num(parent.get("threadIdx")) : wikiIdx;
-		dao.lock(Math.min(sourceThread, targetThread));
+		wikiMoveDQM.lock(Math.min(sourceThread, targetThread));
 		if (sourceThread != targetThread) {
-			dao.lock(Math.max(sourceThread, targetThread));
+			wikiMoveDQM.lock(Math.max(sourceThread, targetThread));
 		}
-		info = dao.info(wikiIdx);
+		info = wikiMoveDQM.info(wikiIdx);
 		if (info == null || num(info.get("threadIdx")) != sourceThread) {
 			throw ApiException.conflict("그 사이 문서 위치가 바뀌었습니다. 다시 시도하세요.");
 		}
 		if (parent != null) {
-			parent = dao.info(parentIdx);
+			parent = wikiMoveDQM.info(parentIdx);
 			if (parent == null || num(parent.get("threadIdx")) != targetThread) {
 				throw ApiException.conflict("그 사이 옮길 위치가 바뀌었습니다. 다시 시도하세요.");
 			}
 		}
 
-		List<Map<String, Object>> rows = dao.threadRows(sourceThread);
+		List<Map<String, Object>> rows = wikiMoveDQM.threadRows(sourceThread);
 		List<Map<String, Object>> moving = subtree(wikiIdx, rows);
 		List<Integer> idxs = idxs(moving);
 		if (parentIdx != null && idxs.contains(parentIdx)) {
@@ -182,22 +195,23 @@ public class WikiMoveService {
 		if (parent != null) {
 			int order = num(parent.get("orderIdx"));
 			int depth = num(parent.get("depthIdx"));
-			Integer sibling = markdownWikiDao.nextSiblingOrder(targetThread, order, depth);
-			start = sibling != null ? sibling : markdownWikiDao.lastOrder(targetThread) + 1;
+			Integer sibling = markdownWikiDQM.nextSiblingOrder(targetThread, order, depth);
+			start = sibling != null ? sibling : markdownWikiDQM.lastOrder(targetThread) + 1;
 			if (sibling != null) {
-				dao.shiftOrders(targetThread, start, moving.size());
+				weWikiDEM.shiftOrdersBy(targetThread, start, moving.size());
 			}
 			baseDepth = depth + 1;
 		} else {
-			Integer max = dao.maxOrderExcept(targetThread, idxs);
+			Integer max = wikiMoveDQM.maxOrderExcept(targetThread, idxs);
 			start = max == null ? 0 : max + 1;
 			baseDepth = 0;
 		}
 		for (int[] p : positions(moving, start, baseDepth)) {
-			dao.updatePosition(p[0], targetSpace, targetThread, p[1], p[2]);
+			weWikiDEM.updatePosition(p[0], targetSpace, targetThread, p[1], p[2]);
 		}
 		if (num(info.get("spaceIdx")) != targetSpace) {
-			dao.moveSpaceRows(idxs, targetSpace);
+			weFavoriteDEM.moveFavorites(idxs, targetSpace);
+			weAlarmInfoDEM.moveAlarms(idxs, targetSpace);
 		}
 
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
@@ -210,7 +224,7 @@ public class WikiMoveService {
 
 	/** 사용 중인 문서이고 원래 공간 수정 권한 + (처음 쓴 사람, 등급 9, 그룹 공간의 등급 3·8 관리자). 아니면 404·403 */
 	private Map<String, Object> requireMovable(MemberSessionVo user, int wikiIdx) throws Throwable {
-		Map<String, Object> info = dao.info(wikiIdx);
+		Map<String, Object> info = wikiMoveDQM.info(wikiIdx);
 		if (info == null) {
 			throw ApiException.notFound("위키를 찾을 수 없습니다.");
 		}

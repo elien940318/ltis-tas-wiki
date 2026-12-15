@@ -11,10 +11,12 @@ import java.util.Set;
 
 import javax.annotation.Resource;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ltis.taswiki.api.ApiException;
+import com.ltis.taswiki.web.domain.WeMenuDEM;
 
 /**
  * 헤더 메뉴(맨 위 M과 그 하위 C) 조회·관리 (46-admin-system-screens, R-019 9-4. 사용자 결정: React 헤더가 메뉴 데이터를 읽는다).
@@ -31,8 +33,11 @@ public class MenuManageService {
 	/** 0 모두, 1 일반사용자, 3 그룹관리자, 8 사이트운영자, 9 시스템어드민 */
 	public static final Set<Integer> LEVELS = new HashSet<Integer>(Arrays.asList(0, 1, 3, 8, 9));
 
-	@Resource(name = "adminSystemDao")
-	private AdminSystemDao dao;
+	@Autowired
+	private AdminSystemDQM adminSystemDQM;
+
+	@Autowired
+	private WeMenuDEM weMenuDEM;
 
 	/**
 	 * 화면에 링크로 그려도 되는 주소인지: 같은 사이트의 상대 주소만(`/`로 시작, `//`·`\`·공백·제어 문자 없음).
@@ -54,21 +59,21 @@ public class MenuManageService {
 	/** React 헤더: 사용 중이고 등급으로 볼 수 있는 맨 위 메뉴와 하위 메뉴. 안전하지 않은 주소는 null */
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> headerMenus(int grade) {
-		List<Map<String, Object>> tree = tree(dao.menus(grade), false);
+		List<Map<String, Object>> tree = tree(adminSystemDQM.menus(grade), false);
 		return tree;
 	}
 
 	/** 관리 화면: 모든 헤더 메뉴(숨긴 것 포함) */
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> allMenus() {
-		return tree(dao.menus(null), true);
+		return tree(adminSystemDQM.menus(null), true);
 	}
 
 	/** 부모가 없으면 맨 위(M), 부모가 맨 위 메뉴면 하위(C) */
 	public int create(Integer parentIdx, String name, String url, Integer orderIdx, Integer accessLevel, String useYn) {
 		boolean child = parentIdx != null;
 		if (child) {
-			Map<String, Object> parent = dao.menu(parentIdx);
+			Map<String, Object> parent = adminSystemDQM.menu(parentIdx);
 			if (parent == null || !"M".equals(parent.get("type"))) {
 				throw ApiException.badRequest("하위 메뉴는 맨 위 메뉴 아래에만 만들 수 있습니다.");
 			}
@@ -77,37 +82,38 @@ public class MenuManageService {
 		m.put("parentIdx", child ? parentIdx : 0);
 		m.put("depth", child ? 2 : 1);
 		m.put("type", child ? "C" : "M");
-		return dao.insertMenu(m);
+		weMenuDEM.insertMenu(m);
+		return ((Number) m.get("menuIdx")).intValue();
 	}
 
 	public void update(int menuIdx, String name, String url, Integer orderIdx, Integer accessLevel, String useYn) {
 		Map<String, Object> menu = requireMenu(menuIdx);
 		Map<String, Object> m = values("C".equals(menu.get("type")), name, url, orderIdx, accessLevel, useYn);
 		m.put("menuIdx", menuIdx);
-		dao.updateMenu(m);
+		weMenuDEM.updateMenu(m);
 	}
 
 	/** 하위 메뉴가 있으면 지울 수 없다(먼저 지우거나 숨긴다) */
 	public void delete(int menuIdx) {
 		requireMenu(menuIdx);
-		if (dao.childCount(menuIdx) > 0) {
+		if (adminSystemDQM.childCount(menuIdx) > 0) {
 			throw ApiException.badRequest("하위 메뉴를 먼저 지우세요.");
 		}
-		dao.deleteMenu(menuIdx);
+		weMenuDEM.deleteMenu(menuIdx);
 	}
 
 	// ---- 보조 ----
 
 	/** M이거나 부모가 M인 C만 헤더 메뉴. 그 밖(T·S 등)은 404 */
 	private Map<String, Object> requireMenu(int menuIdx) {
-		Map<String, Object> menu = dao.menu(menuIdx);
+		Map<String, Object> menu = adminSystemDQM.menu(menuIdx);
 		if (menu != null) {
 			if ("M".equals(menu.get("type"))) {
 				return menu;
 			}
 			if ("C".equals(menu.get("type"))) {
 				Integer parentIdx = toInt(menu.get("parentIdx"));
-				Map<String, Object> parent = parentIdx == null ? null : dao.menu(parentIdx);
+				Map<String, Object> parent = parentIdx == null ? null : adminSystemDQM.menu(parentIdx);
 				if (parent != null && "M".equals(parent.get("type"))) {
 					return menu;
 				}

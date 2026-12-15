@@ -17,8 +17,7 @@ import java.util.Map;
 
 import javax.inject.Inject;
 
-import com.ltis.taswiki.admin.dao.AdminSpaceDao;
-import com.ltis.taswiki.admin.dao.AdminWikiDao;
+import com.ltis.taswiki.web.domain.WeWikiDEM;
 import com.ltis.taswiki.framework.exception.DBHandleException;
 import com.ltis.taswiki.web.common.service.EntityService;
 import com.ltis.taswiki.web.domain.WeGroupUser;
@@ -54,13 +53,10 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 	private EntityService entityService;
 	
 	@Autowired
-	private AdminWikiDao adminWikiDao;
+	private WeWikiDEM weWikiDEM;
 	
 	@Autowired
 	private CommonService commonService;
-	
-	@Autowired
-	private AdminSpaceDao adminSpaceDao;
 	
 	@Autowired
 	private AdminKeywordService adminKeywordService;
@@ -82,7 +78,7 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 			domain.setWe_wiki_protect("9");		// 관리자 삭제 
 
 			try {
-				result = adminWikiDao.updateWeWikiByAdmin(domain);
+				result = weWikiDEM.updateWeWikiByAdmin(domain);
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
@@ -109,7 +105,7 @@ Logger logger = LoggerFactory.getLogger(this.getClass());
 		
 		try {
 			//위키 삭제
-			adminWikiDao.updateWeWikiByAdmin( domain );
+			weWikiDEM.updateWeWikiByAdmin( domain );
 			//태그(키워드)삭제
 			adminKeywordService.deleteKeywordWiki(wikiIdx, wikiRevision, weUserIdx);
 			

@@ -9,42 +9,60 @@ import java.util.Collections;
 
 import org.junit.Test;
 
+import com.ltis.taswiki.MapperFakes;
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.api.UploadedImage;
+import com.ltis.taswiki.web.domain.WeAddFriendDEM;
+import com.ltis.taswiki.web.domain.WeProfileDEM;
+import com.ltis.taswiki.web.domain.WeUserDEM;
 import com.ltis.taswiki.web.user.controller.MyInfoController;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /** 내 정보 입력 검사·닉네임 중복·사진 주소·옛 주소 (40-my-info-screens) */
 public class MyInfoServiceTest {
 
-	/** 프로필 저장 인자를 기록하는 DAO. taken이면 닉네임이 다른 회원 것 */
-	static class FakeDao extends MyInfoDao {
+	/** 프로필 저장 인자를 기록하는 가짜 매퍼(MyInfoDQM·WeUserDEM·WeProfileDEM·WeAddFriendDEM). taken이면 닉네임이 다른 회원 것 */
+	static class FakeDao {
 		boolean taken;
 		int savedUser = -1;
 		String savedName;
 		String savedNick;
 		String savedSite;
 
-		@Override
-		public boolean nickTaken(int userIdx, String nick) {
-			return taken;
+		public int nickTaken(int userIdx, String nick) {
+			return taken ? 1 : 0;
 		}
 
-		@Override
-		public void updateProfile(int userIdx, String name, String nick, String site) {
+		public int updateUser(int userIdx, String name, String nick) {
 			savedUser = userIdx;
 			savedName = name;
 			savedNick = nick;
+			return 1;
+		}
+
+		public int updateSite(int userIdx, String site) {
 			savedSite = site;
+			return 1;
 		}
 	}
 
 	private static MyInfoService service(FakeDao dao) throws Exception {
 		MyInfoService s = new MyInfoService();
-		Field f = MyInfoService.class.getDeclaredField("dao");
-		f.setAccessible(true);
-		f.set(s, dao);
+		inject(s, dao);
 		return s;
+	}
+
+	private static void inject(MyInfoService s, FakeDao dao) throws Exception {
+		set(s, "myInfoDQM", MapperFakes.of(MyInfoDQM.class, dao));
+		set(s, "weUserDEM", MapperFakes.of(WeUserDEM.class, dao));
+		set(s, "weProfileDEM", MapperFakes.of(WeProfileDEM.class, dao));
+		set(s, "weAddFriendDEM", MapperFakes.of(WeAddFriendDEM.class, dao));
+	}
+
+	private static void set(MyInfoService s, String name, Object value) throws Exception {
+		Field f = MyInfoService.class.getDeclaredField(name);
+		f.setAccessible(true);
+		f.set(s, value);
 	}
 
 	private static MemberSessionVo me() {
@@ -128,31 +146,27 @@ public class MyInfoServiceTest {
 	public void 인맥_추가는_지운_관계를_다시_켠다() throws Throwable {
 		final String[] row = { "N" };
 		final java.util.List<String> calls = new java.util.ArrayList<String>();
-		MyInfoDao dao = new FakeDao() {
-			@Override
-			public boolean activeUser(int userIdx) {
-				return userIdx != 99;
+		FakeDao dao = new FakeDao() {
+			public int activeUser(int userIdx) {
+				return userIdx != 99 ? 1 : 0;
 			}
 
-			@Override
 			public String friendRow(int userIdx, int targetIdx) {
 				return row[0];
 			}
 
-			@Override
-			public void insertFriend(int userIdx, int targetIdx) {
+			public int insertFriend(int userIdx, int targetIdx) {
 				calls.add("insert " + userIdx + "->" + targetIdx);
+				return 1;
 			}
 
-			@Override
-			public void reactivateFriend(int userIdx, int targetIdx) {
+			public int reactivateFriend(int userIdx, int targetIdx) {
 				calls.add("reactivate " + userIdx + "->" + targetIdx);
+				return 1;
 			}
 		};
 		MyInfoService s = new MyInfoService();
-		Field d = MyInfoService.class.getDeclaredField("dao");
-		d.setAccessible(true);
-		d.set(s, dao);
+		inject(s, dao);
 		com.ltis.taswiki.web.wiki.common.service.CommonService common = org.mockito.Mockito.mock(com.ltis.taswiki.web.wiki.common.service.CommonService.class);
 		Field c = MyInfoService.class.getDeclaredField("commonService");
 		c.setAccessible(true);

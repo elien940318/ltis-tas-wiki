@@ -8,10 +8,11 @@ import java.util.Map;
 
 import javax.annotation.Resource;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ltis.taswiki.admin.member.AdminMemberDao;
+import com.ltis.taswiki.admin.member.AdminMemberDQM;
 import com.ltis.taswiki.admin.member.AdminMemberService;
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
@@ -27,8 +28,8 @@ public class MyGroupService {
 	/** 그룹 관리자로 다룰 수 있는 최소 등급(그룹관리자). 관리자 화면도 그룹 관리자를 등급 3 이상에서 고른다 */
 	public static final int MANAGER_GRADE = 3;
 
-	@Resource(name = "adminMemberDao")
-	private AdminMemberDao dao;
+	@Autowired
+	private AdminMemberDQM adminMemberDQM;
 
 	@Resource(name = "adminMemberService")
 	private AdminMemberService adminMemberService;
@@ -39,7 +40,7 @@ public class MyGroupService {
 		if (!isManagerGrade(user)) {
 			return Collections.emptyList();
 		}
-		return dao.ownedGroups(user.getWeUserIdx());
+		return adminMemberDQM.ownedGroups(user.getWeUserIdx());
 	}
 
 	/** 그룹 회원(번호·닉네임·이름·넣은 날·그룹 관리자 여부). 아이디는 내보내지 않는다 */
@@ -89,7 +90,7 @@ public class MyGroupService {
 	}
 
 	private Map<String, Object> requireOwned(MemberSessionVo user, int groupIdx) {
-		Map<String, Object> group = dao.group(groupIdx);
+		Map<String, Object> group = adminMemberDQM.group(groupIdx);
 		if (group == null) {
 			throw ApiException.notFound("그룹이 없습니다.");
 		}

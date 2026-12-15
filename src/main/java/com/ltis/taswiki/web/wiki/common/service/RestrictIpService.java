@@ -14,13 +14,12 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.annotation.Resource;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.google.common.net.InetAddresses;
-import com.ltis.taswiki.admin.system.AdminSystemDao;
+import com.ltis.taswiki.admin.system.AdminSystemDQM;
 
 /**
  * 접근 제어 IP 목록을 DB에서 읽어 두고 IPRestrictFilter가 확인하게 한다.
@@ -30,8 +29,8 @@ import com.ltis.taswiki.admin.system.AdminSystemDao;
  */
 public class RestrictIpService {
 
-	@Resource(name = "adminSystemDao")
-	private AdminSystemDao adminSystemDao;
+	@Autowired
+	private AdminSystemDQM adminSystemDQM;
 
 	/** null이면 다음 판정 때 DB에서 다시 읽는다 */
 	private volatile Set<String> cache;
@@ -46,7 +45,7 @@ public class RestrictIpService {
 		Set<String> c = cache;
 		if (c == null) {
 			Set<String> loaded = new HashSet<String>();
-			for (String ip : adminSystemDao.activeIps()) {
+			for (String ip : adminSystemDQM.activeIps()) {
 				String n = normalize(ip);
 				if (n != null) {
 					loaded.add(n);

@@ -25,18 +25,19 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.web.system.security.IPRestrictFilter;
+import com.ltis.taswiki.MapperFakes;
+import com.ltis.taswiki.web.domain.WeAccessDEM;
 import com.ltis.taswiki.web.wiki.common.service.RestrictIpService;
 
 /** 접근 제어: IP 형식·중복·자기 주소, 메모리 목록, 필터는 접속 주소만 본다 (46-admin-system-screens) */
 public class AccessControlServiceTest {
 
 	/** WE_ACCESS 대신 메모리. activeIps를 부른 횟수를 센다 */
-	static class FakeDao extends AdminSystemDao {
+	static class FakeDao {
 		final Map<Integer, String[]> rows = new HashMap<Integer, String[]>(); // 번호 → {ip, 사용}
 		int loads;
 		int next = 1;
 
-		@Override
 		public List<String> activeIps() {
 			loads++;
 			List<String> ips = new ArrayList<String>();
@@ -48,12 +49,10 @@ public class AccessControlServiceTest {
 			return ips;
 		}
 
-		@Override
 		public List<Map<String, Object>> accessList() {
 			return new ArrayList<Map<String, Object>>();
 		}
 
-		@Override
 		public Map<String, Object> accessByIp(String ip) {
 			for (Map.Entry<Integer, String[]> e : rows.entrySet()) {
 				if (e.getValue()[0].equals(ip)) {
@@ -63,7 +62,6 @@ public class AccessControlServiceTest {
 			return null;
 		}
 
-		@Override
 		public Map<String, Object> access(int accessIdx) {
 			String[] r = rows.get(accessIdx);
 			if (r == null) {
@@ -76,12 +74,11 @@ public class AccessControlServiceTest {
 			return m;
 		}
 
-		@Override
-		public void insertAccess(String ip, int adminIdx) {
+		public int insertAccess(String ip, int adminIdx) {
 			rows.put(next++, new String[] { ip, "Y" });
+			return 1;
 		}
 
-		@Override
 		public int setAccessUse(int accessIdx, String useYn, int adminIdx) {
 			rows.get(accessIdx)[1] = useYn;
 			return 1;
@@ -92,9 +89,10 @@ public class AccessControlServiceTest {
 	private final RestrictIpService restrict = new RestrictIpService();
 
 	private AccessControlService service() throws Exception {
-		set(RestrictIpService.class, restrict, "adminSystemDao", dao);
+		set(RestrictIpService.class, restrict, "adminSystemDQM", MapperFakes.of(AdminSystemDQM.class, dao));
 		AccessControlService s = new AccessControlService();
-		set(AccessControlService.class, s, "dao", dao);
+		set(AccessControlService.class, s, "adminSystemDQM", MapperFakes.of(AdminSystemDQM.class, dao));
+		set(AccessControlService.class, s, "weAccessDEM", MapperFakes.of(WeAccessDEM.class, dao));
 		set(AccessControlService.class, s, "restrictIpService", restrict);
 		return s;
 	}

@@ -2,7 +2,7 @@ package com.ltis.taswiki.api;
 
 /**
  * 여러 공간을 가로지르는 위키 목록의 한 줄 (34-wiki-list-screens): 내 위키, 검색, 태그의 위키.
- * MyBatis(WikiList.xml)가 바로 채운다. 날짜는 쿼리가 만든 문자열(yyyy-MM-dd HH:mm:ss) 그대로다.
+ * MyBatis(WikiListDQM.xml)가 바로 채운다. 날짜는 쿼리가 만든 문자열(yyyy-MM-dd HH:mm:ss) 그대로다.
  * 본문·작성자 번호 같은 값은 넣지 않는다(화면에 필요한 값만, api-conventions.md).
  */
 public class WikiListItemVo {

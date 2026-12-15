@@ -1,4 +1,4 @@
 /**
- * [옛 구조] 회원 활동·즐겨찾기·탈퇴 DAO(인터페이스 + Impl).
+ * 즐겨찾기 조회 매퍼(UserFavorDQM).
  */
 package com.ltis.taswiki.web.user.dao;

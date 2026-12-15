@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- MarkdownWikiDQM: 마크다운 위키 조회: 위키·잠금·글타래 위치·첨부·서식·개정판·댓글 (옛 MarkdownWiki.xml). R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.wiki.markdown.MarkdownWikiDQM">
+
+	<!-- 화면용 조회(사용 중인 위키). 공간 이름·작성자 닉네임 -->
+	<select id="getWiki" parameterType="int" resultType="java.util.HashMap">
+		SELECT w.WE_WIKI_IDX       AS wikiIdx
+		     , w.WE_SPACE_IDX      AS spaceIdx
+		     , s.WE_SPACE_NAME     AS spaceName
+		     , w.WE_WIKI_TITLE     AS title
+		     , w.WE_WIKI_FORMAT    AS format
+		     , w.WE_WIKI_TEXT      AS markdown
+		     , w.WE_WIKI_REVISION  AS revision
+		     , w.WE_WIKI_VIEW_CNT  AS viewCount
+		     , w.WE_WIKI_AGREE     AS agreeCount
+		     , DATE_FORMAT(w.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		     , w.WE_INS_USER       AS authorIdx
+		     , u.WE_USER_NICK      AS authorNick
+		     , DATE_FORMAT(IFNULL(w.WE_UPD_DATE, w.WE_INS_DATE), '%Y-%m-%d %H:%i:%s') AS updatedAt
+		  FROM WE_WIKI w
+		  LEFT JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = w.WE_INS_USER
+		 WHERE w.WE_WIKI_IDX = #{wikiIdx}
+		   AND w.WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 수정 전 행 잠금(SELECT … FOR UPDATE, 같은 위키를 동시에 저장하면 한쪽은 리비전 검사에서 409). 지운 위키 잠금 기능(R-077)과는 다르다 -->
+	<select id="lockWiki" parameterType="int" resultType="java.util.HashMap">
+		SELECT WE_WIKI_IDX      AS wikiIdx
+		     , WE_SPACE_IDX     AS spaceIdx
+		     , WE_WIKI_REVISION AS revision
+		     , WE_WIKI_FORMAT   AS format
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_IDX = #{wikiIdx}
+		   AND WE_USE_YN = 'Y'
+		   FOR UPDATE
+	</select>
+
+	<!-- 위키 댓글 목록(사용 중인 것, 쓴 순서). 이름은 회원 닉네임(없으면 저장된 이름) -->
+	<select id="getComments" parameterType="int" resultType="java.util.HashMap">
+		SELECT c.WE_WIKI_COMMENT_IDX AS commentIdx
+		     , c.WE_BBS_TEXT         AS text
+		     , c.WE_INS_USER         AS authorIdx
+		     , IFNULL(u.WE_USER_NICK, c.WE_INS_NAME) AS authorNick
+		     , DATE_FORMAT(c.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		  FROM WE_WIKI_COMMENT c
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = c.WE_INS_USER
+		 WHERE c.WE_WIKI_IDX = #{wikiIdx}
+		   AND c.WE_USE_YN = 'Y'
+		 ORDER BY c.WE_WIKI_COMMENT_IDX
+	</select>
+
+	<!-- ===== 하위 글 위치 (32, 옛 WikiManage.getMinDepthIdx·getMaxDepthIdx·updateParentDepthIdx와 같은 계산) ===== -->
+	<!-- 부모 위키의 글타래·순서·깊이(사용 중인 것) -->
+	<select id="getThreadPosition" parameterType="int" resultType="java.util.HashMap">
+		SELECT WE_WIKI_IDX        AS wikiIdx
+		     , WE_SPACE_IDX       AS spaceIdx
+		     , WE_WIKI_PARENT_IDX AS threadIdx
+		     , WE_WIKI_ORDER_IDX  AS orderIdx
+		     , WE_WIKI_DEPTH_IDX  AS depthIdx
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_IDX = #{wikiIdx}
+		   AND WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 글타래 맨 위 글을 잠근다(같은 글타래에 동시에 하위 글을 만들 때 순서가 겹치지 않게) -->
+	<select id="lockThread" parameterType="int" resultType="int">
+		SELECT WE_WIKI_IDX FROM WE_WIKI WHERE WE_WIKI_IDX = #{threadIdx} FOR UPDATE
+	</select>
+
+	<!-- 부모 뒤에서 부모와 같거나 얕은 첫 글의 순서(없으면 null: 글타래 끝에 붙인다) -->
+	<select id="nextSiblingOrder" resultType="java.lang.Integer">
+		<![CDATA[
+		SELECT MIN(WE_WIKI_ORDER_IDX)
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_PARENT_IDX = #{threadIdx}
+		   AND WE_WIKI_ORDER_IDX > #{orderIdx}
+		   AND WE_WIKI_DEPTH_IDX <= #{depthIdx}
+		]]>
+	</select>
+
+	<select id="lastOrder" parameterType="int" resultType="int">
+		SELECT IFNULL(MAX(WE_WIKI_ORDER_IDX), 0) FROM WE_WIKI WHERE WE_WIKI_PARENT_IDX = #{threadIdx}
+	</select>
+
+	<!-- ===== 첨부 (32). 본문 주소는 저장 이름(/api/files/{saveName}) ===== -->
+	<!-- 저장 전 임시 첨부(WE_FILE, 올린 사람) -->
+	<select id="getTempFile" parameterType="string" resultType="java.util.HashMap">
+		SELECT WE_FILE_IDX       AS fileIdx
+		     , WE_FILE_REAL_NAME AS name
+		     , WE_FILE_SAVE_NAME AS saveName
+		     , WE_FILE_SAVE_PATH AS savePath
+		     , WE_FILE_TYPE      AS type
+		     , WE_FILE_SIZE      AS size
+		     , WE_USER_IDX       AS userIdx
+		  FROM WE_FILE
+		 WHERE WE_FILE_SAVE_NAME = #{saveName}
+		 ORDER BY WE_FILE_IDX DESC
+		 LIMIT 1
+	</select>
+
+	<!-- 위키 첨부(사용 중인 것). 같은 저장 이름이 여러 줄이면 마지막 것 -->
+	<select id="getWikiFileBySaveName" parameterType="string" resultType="java.util.HashMap">
+		SELECT WE_FILE_IDX       AS fileIdx
+		     , WE_WIKI_IDX       AS wikiIdx
+		     , WE_FILE_REAL_NAME AS name
+		     , WE_FILE_SAVE_NAME AS saveName
+		     , WE_FILE_SAVE_PATH AS savePath
+		     , WE_FILE_TYPE      AS type
+		     , WE_FILE_SIZE      AS size
+		  FROM WE_WIKI_FILE
+		 WHERE WE_FILE_SAVE_NAME = #{saveName}
+		   AND WE_USE_YN = 'Y'
+		 ORDER BY WE_FILE_IDX DESC
+		 LIMIT 1
+	</select>
+
+	<select id="getWikiFile" parameterType="int" resultType="java.util.HashMap">
+		SELECT WE_FILE_IDX AS fileIdx, WE_WIKI_IDX AS wikiIdx, WE_FILE_SAVE_NAME AS saveName
+		  FROM WE_WIKI_FILE
+		 WHERE WE_FILE_IDX = #{fileIdx}
+		   AND WE_USE_YN = 'Y'
+	</select>
+
+	<!-- 위키의 첨부 목록(사용 중인 것, 올린 순서) -->
+	<select id="getWikiFiles" parameterType="int" resultType="java.util.HashMap">
+		SELECT WE_FILE_IDX       AS fileIdx
+		     , WE_FILE_REAL_NAME AS name
+		     , WE_FILE_SAVE_NAME AS saveName
+		     , WE_FILE_TYPE      AS type
+		     , WE_FILE_SIZE      AS size
+		  FROM WE_WIKI_FILE
+		 WHERE WE_WIKI_IDX = #{wikiIdx}
+		   AND WE_USE_YN = 'Y'
+		 ORDER BY WE_FILE_IDX
+	</select>
+
+	<!-- ===== 마크다운 템플릿 (32, WE_TEMPLATE_FORMAT = MARKDOWN) ===== -->
+	<select id="getTemplates" resultType="java.util.HashMap">
+		SELECT t.WE_TEMPLATE_IDX  AS templateIdx
+		     , t.WE_TEMPLATE_NAME AS name
+		     , t.WE_INS_USER      AS authorIdx
+		     , u.WE_USER_NICK     AS authorNick
+		     , DATE_FORMAT(t.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		  FROM WE_TEMPLATE t
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = t.WE_INS_USER
+		 WHERE t.WE_USE_YN = 'Y'
+		   AND t.WE_TEMPLATE_FORMAT = 'MARKDOWN'
+		 ORDER BY t.WE_TEMPLATE_NAME, t.WE_TEMPLATE_IDX
+	</select>
+
+	<select id="getTemplate" parameterType="int" resultType="java.util.HashMap">
+		SELECT WE_TEMPLATE_IDX  AS templateIdx
+		     , WE_TEMPLATE_NAME AS name
+		     , WE_TEMPLATE_TEXT AS markdown
+		     , WE_INS_USER      AS authorIdx
+		  FROM WE_TEMPLATE
+		 WHERE WE_TEMPLATE_IDX = #{templateIdx}
+		   AND WE_USE_YN = 'Y'
+		   AND WE_TEMPLATE_FORMAT = 'MARKDOWN'
+	</select>
+
+	<!-- ===== 리비전 (32). 지금 본(WE_WIKI) + 백업(WE_WIKI_BAK, 리비전마다 마지막 백업) ===== -->
+	<select id="getRevisions" parameterType="int" resultType="java.util.HashMap">
+		SELECT r.revision  AS revision
+		     , r.title     AS title
+		     , r.format    AS format
+		     , r.editorIdx AS editorIdx
+		     , u.WE_USER_NICK AS editorNick
+		     , DATE_FORMAT(r.savedAt, '%Y-%m-%d %H:%i:%s') AS savedAt
+		     , r.reason    AS reason
+		     , r.current   AS current
+		  FROM (
+		        SELECT w.WE_WIKI_REVISION AS revision, w.WE_WIKI_TITLE AS title, w.WE_WIKI_FORMAT AS format
+		             , IFNULL(w.WE_UPD_USER, w.WE_INS_USER) AS editorIdx
+		             , IFNULL(w.WE_UPD_DATE, w.WE_INS_DATE) AS savedAt
+		             , w.WE_EDIT_TEXT AS reason, 1 AS current
+		          FROM WE_WIKI w
+		         WHERE w.WE_WIKI_IDX = #{wikiIdx}
+		           AND w.WE_USE_YN = 'Y'
+		        UNION ALL
+		        SELECT b.WE_WIKI_REVISION AS revision, b.WE_WIKI_TITLE AS title, b.WE_WIKI_FORMAT AS format
+		             , IFNULL(b.WE_UPD_USER, b.WE_INS_USER) AS editorIdx
+		             , IFNULL(b.WE_UPD_DATE, b.WE_INS_DATE) AS savedAt
+		             , b.WE_EDIT_TEXT AS reason, 0 AS current
+		          FROM WE_WIKI_BAK b
+		         WHERE b.WE_WIKI_IDX = #{wikiIdx}
+		           AND b.WE_WIKI_REVISION &lt; (SELECT w2.WE_WIKI_REVISION FROM WE_WIKI w2 WHERE w2.WE_WIKI_IDX = #{wikiIdx})
+		           AND b.WE_BAK_IDX = (SELECT MAX(b2.WE_BAK_IDX) FROM WE_WIKI_BAK b2
+		                                WHERE b2.WE_WIKI_IDX = b.WE_WIKI_IDX AND b2.WE_WIKI_REVISION = b.WE_WIKI_REVISION)
+		       ) r
+		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = r.editorIdx
+		 ORDER BY r.revision DESC
+	</select>
+
+	<!-- 리비전 하나(지금 본이면 WE_WIKI, 아니면 그 리비전의 마지막 백업) -->
+	<select id="getRevision" resultType="java.util.HashMap">
+		SELECT r.revision AS revision, r.title AS title, r.format AS format, r.markdown AS markdown
+		  FROM (
+		        SELECT w.WE_WIKI_REVISION AS revision, w.WE_WIKI_TITLE AS title, w.WE_WIKI_FORMAT AS format, w.WE_WIKI_TEXT AS markdown
+		          FROM WE_WIKI w
+		         WHERE w.WE_WIKI_IDX = #{wikiIdx}
+		           AND w.WE_USE_YN = 'Y'
+		           AND w.WE_WIKI_REVISION = #{revision}
+		        UNION ALL
+		        SELECT b.WE_WIKI_REVISION AS revision, b.WE_WIKI_TITLE AS title, b.WE_WIKI_FORMAT AS format, b.WE_WIKI_TEXT AS markdown
+		          FROM WE_WIKI_BAK b
+		         WHERE b.WE_WIKI_IDX = #{wikiIdx}
+		           AND b.WE_WIKI_REVISION = #{revision}
+		           AND b.WE_BAK_IDX = (SELECT MAX(b2.WE_BAK_IDX) FROM WE_WIKI_BAK b2
+		                                WHERE b2.WE_WIKI_IDX = b.WE_WIKI_IDX AND b2.WE_WIKI_REVISION = b.WE_WIKI_REVISION)
+		       ) r
+		 LIMIT 1
+	</select>
+
+</mapper>

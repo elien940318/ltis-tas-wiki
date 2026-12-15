@@ -9,6 +9,7 @@
 | 작성일 | 2026-12-15 |
 | 구현 기록 | `03_build/03_architecture/88-layering-foundation.md` |
 | 검증 기록 | `04_verify/03_architecture/88-layering-foundation.md` |
+| 이후 변경 | 89-layering-data-mappers(`DashboardDQM.xml`의 조각 이름 `SpaceManage.viewableSpace` → `CommonSQL.viewableSpace`, 규칙 문서의 메서드 이름·DEM 위치·대응표 보강, `AutowiredSqlSessionDaoSupport`는 자체 ORM 때문에 지우지 않음) |
 
 ## 사용자 요구와 결정 (2026-12-15)
 - 요구: 회사 표준 서비스 개발 구조(컨트롤러 → `SVC` 인터페이스·`SVCImpl` → `BIZ` → `DEM`·`DQM` 매퍼 인터페이스 → Mapper XML)에 익숙한 개발자가 이 서비스를 쉽게 유지보수하게 한다. 변경 비용은 최대한 줄인다.

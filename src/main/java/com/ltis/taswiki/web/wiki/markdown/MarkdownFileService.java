@@ -20,6 +20,7 @@ import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -27,6 +28,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.framework.util.DateUtil;
 import com.ltis.taswiki.web.domain.WeFile;
+import com.ltis.taswiki.web.domain.WeFileDEM;
+import com.ltis.taswiki.web.domain.WeWikiFileDEM;
 import com.ltis.taswiki.web.system.TasWikiPaths;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import com.ltis.taswiki.web.vo.TempUploadVo;
@@ -68,8 +71,14 @@ public class MarkdownFileService {
 	@Value("#{config['file.maxSize']}")
 	private String uploadMaxSize;
 
-	@Resource(name = "markdownWikiDao")
-	private MarkdownWikiDao markdownWikiDao;
+	@Autowired
+	private MarkdownWikiDQM markdownWikiDQM;
+
+	@Autowired
+	private WeWikiFileDEM weWikiFileDEM;
+
+	@Autowired
+	private WeFileDEM weFileDEM;
 
 	@Resource(name = "commonService")
 	private CommonService commonService;
@@ -176,11 +185,11 @@ public class MarkdownFileService {
 	public int attach(MemberSessionVo user, int wikiIdx, int revision, List<String> saveNames) throws Throwable {
 		int count = 0;
 		for (String saveName : saveNames) {
-			Map<String, Object> attached = markdownWikiDao.getWikiFileBySaveName(saveName);
+			Map<String, Object> attached = markdownWikiDQM.getWikiFileBySaveName(saveName);
 			if (attached != null && ((Number) attached.get("wikiIdx")).intValue() == wikiIdx) {
 				continue;
 			}
-			Map<String, Object> temp = markdownWikiDao.getTempFile(saveName);
+			Map<String, Object> temp = markdownWikiDQM.getTempFile(saveName);
 			if (temp == null || temp.get("userIdx") == null
 					|| ((Number) temp.get("userIdx")).intValue() != user.getWeUserIdx().intValue()) {
 				throw ApiException.badRequest("붙일 수 없는 첨부입니다: " + saveName);
@@ -196,8 +205,8 @@ public class MarkdownFileService {
 			row.put("type", temp.get("type"));
 			row.put("size", temp.get("size"));
 			row.put("revision", revision);
-			markdownWikiDao.insertWikiFile(row);
-			markdownWikiDao.deleteTempFile(((Number) temp.get("fileIdx")).intValue());
+			weWikiFileDEM.insertWikiFile(row);
+			weFileDEM.deleteTempFile(((Number) temp.get("fileIdx")).intValue());
 			count++;
 		}
 		return count;
@@ -206,7 +215,7 @@ public class MarkdownFileService {
 	/** 위키의 첨부 목록(화면용) */
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> list(int wikiIdx) {
-		List<Map<String, Object>> rows = markdownWikiDao.getWikiFiles(wikiIdx);
+		List<Map<String, Object>> rows = markdownWikiDQM.getWikiFiles(wikiIdx);
 		for (Map<String, Object> row : rows) {
 			String saveName = (String) row.get("saveName");
 			row.put("url", urlOf(saveName));
@@ -218,11 +227,11 @@ public class MarkdownFileService {
 	/** 위키 첨부 하나(사용 중인 것). 없으면 null */
 	@Transactional(readOnly = true)
 	public Map<String, Object> getWikiFile(int fileIdx) {
-		return markdownWikiDao.getWikiFile(fileIdx);
+		return markdownWikiDQM.getWikiFile(fileIdx);
 	}
 
 	public void disable(int fileIdx) {
-		markdownWikiDao.disableWikiFile(fileIdx);
+		weWikiFileDEM.disableWikiFile(fileIdx);
 	}
 
 	/**
@@ -234,12 +243,12 @@ public class MarkdownFileService {
 		if (!isValidSaveName(saveName)) {
 			return null;
 		}
-		Map<String, Object> attached = markdownWikiDao.getWikiFileBySaveName(saveName);
+		Map<String, Object> attached = markdownWikiDQM.getWikiFileBySaveName(saveName);
 		if (attached != null) {
 			return new StoredFile(((Number) attached.get("wikiIdx")).intValue(), (String) attached.get("name"),
 					resolve(TasWikiPaths.realRoot(), (String) attached.get("savePath"), saveName));
 		}
-		Map<String, Object> temp = markdownWikiDao.getTempFile(saveName);
+		Map<String, Object> temp = markdownWikiDQM.getTempFile(saveName);
 		if (temp != null && temp.get("userIdx") != null
 				&& ((Number) temp.get("userIdx")).intValue() == user.getWeUserIdx().intValue()) {
 			return new StoredFile(null, (String) temp.get("name"),

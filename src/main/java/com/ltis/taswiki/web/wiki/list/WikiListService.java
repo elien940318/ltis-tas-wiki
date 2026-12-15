@@ -2,8 +2,7 @@ package com.ltis.taswiki.web.wiki.list;
 
 import java.util.List;
 
-import javax.annotation.Resource;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,26 +23,26 @@ public class WikiListService {
 	public static final int TAG_WIKI_LIMIT = 200;
 	public static final int QUERY_MAX = 100;
 
-	@Resource(name = "wikiListDao")
-	private WikiListDao wikiListDao;
+	@Autowired
+	private WikiListDQM wikiListDQM;
 
 	public List<WikiListItemVo> myWikis(int viewerIdx) {
-		return wikiListDao.myWikis(viewerIdx);
+		return wikiListDQM.myWikis(viewerIdx);
 	}
 
 	public SearchResult search(int viewerIdx, String query) {
 		String q = cleanQuery(query, "검색어");
-		List<WikiListItemVo> rows = wikiListDao.search(viewerIdx, likePattern(q), SEARCH_LIMIT + 1);
+		List<WikiListItemVo> rows = wikiListDQM.search(viewerIdx, likePattern(q), SEARCH_LIMIT + 1);
 		return SearchResult.of(q, rows, SEARCH_LIMIT);
 	}
 
 	public List<TagCountVo> tags(int viewerIdx) {
-		return wikiListDao.tags(viewerIdx, TAG_LIMIT);
+		return wikiListDQM.tags(viewerIdx, TAG_LIMIT);
 	}
 
 	public SearchResult tagWikis(int viewerIdx, String tag) {
 		String t = cleanQuery(tag, "키워드");
-		List<WikiListItemVo> rows = wikiListDao.tagWikis(viewerIdx, t, TAG_WIKI_LIMIT + 1);
+		List<WikiListItemVo> rows = wikiListDQM.tagWikis(viewerIdx, t, TAG_WIKI_LIMIT + 1);
 		return SearchResult.of(t, rows, TAG_WIKI_LIMIT);
 	}
 

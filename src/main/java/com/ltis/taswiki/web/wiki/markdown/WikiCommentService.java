@@ -6,6 +6,7 @@ import java.util.Map;
 
 import javax.annotation.Resource;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,15 +25,15 @@ public class WikiCommentService {
 
 	public static final int TEXT_MAX = 1000;
 
-	@Resource(name = "markdownWikiDao")
-	private MarkdownWikiDao markdownWikiDao;
+	@Autowired
+	private MarkdownWikiDQM markdownWikiDQM;
 
 	@Resource(name = "entityService")
 	private EntityService entityService;
 
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> list(int wikiIdx) {
-		return markdownWikiDao.getComments(wikiIdx);
+		return markdownWikiDQM.getComments(wikiIdx);
 	}
 
 	/** 이 위키의 사용 중인 댓글. 없거나 다른 위키의 것이면 404 */

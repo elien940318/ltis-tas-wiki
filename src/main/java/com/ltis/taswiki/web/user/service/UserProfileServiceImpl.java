@@ -27,7 +27,8 @@ import com.ltis.taswiki.web.domain.WeFile;
 import com.ltis.taswiki.web.domain.WeProfile;
 import com.ltis.taswiki.web.domain.WeUser;
 import com.ltis.taswiki.web.login.service.PasswordService;
-import com.ltis.taswiki.web.user.dao.UserProfileDao;
+import com.ltis.taswiki.web.domain.WeProfileDEM;
+import com.ltis.taswiki.web.domain.WeUserDEM;
 import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.ProfileVo;
 import com.ltis.taswiki.web.wiki.common.service.CommonService;
@@ -67,7 +68,10 @@ public class UserProfileServiceImpl implements UserProfileService {
 	private PasswordService passwordService;
 
 	@Autowired
-	private UserProfileDao userProfileDao;
+	private WeUserDEM weUserDEM;
+
+	@Autowired
+	private WeProfileDEM weProfileDEM;
 	
 
 	
@@ -81,10 +85,10 @@ public class UserProfileServiceImpl implements UserProfileService {
 		
 		try{
 			// 기본테이블 리셋
-			result = userProfileDao.updateAwayUser(weUserIdx);
+			result = weUserDEM.updateAwayUser(weUserIdx);
 			
 			// 프로필 테이블 리셋 
-			result = userProfileDao.updateAwayProfile(weUserIdx);
+			result = weProfileDEM.updateAwayProfile(weUserIdx);
 			
 			TransactionUtil.commitIfActive(tx, status);
 		} catch (Exception e) {

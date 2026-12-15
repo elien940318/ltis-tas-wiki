@@ -1,15 +1,16 @@
 package com.ltis.taswiki.web.wiki.markdown;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.api.ApiResponses;
+import com.ltis.taswiki.web.domain.WeTemplateDEM;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
@@ -23,18 +24,21 @@ public class MarkdownTemplateService {
 
 	public static final int NAME_MAX = 100;
 
-	@Resource(name = "markdownWikiDao")
-	private MarkdownWikiDao markdownWikiDao;
+	@Autowired
+	private MarkdownWikiDQM markdownWikiDQM;
+
+	@Autowired
+	private WeTemplateDEM weTemplateDEM;
 
 	@Transactional(readOnly = true)
 	public List<Map<String, Object>> list() {
-		return markdownWikiDao.getTemplates();
+		return markdownWikiDQM.getTemplates();
 	}
 
 	/** 없거나 지운 것이면 404 */
 	@Transactional(readOnly = true)
 	public Map<String, Object> get(int templateIdx) {
-		Map<String, Object> row = markdownWikiDao.getTemplate(templateIdx);
+		Map<String, Object> row = markdownWikiDQM.getTemplate(templateIdx);
 		if (row == null) {
 			throw ApiException.notFound("템플릿을 찾을 수 없습니다.");
 		}
@@ -44,7 +48,12 @@ public class MarkdownTemplateService {
 	public int create(MemberSessionVo user, String name, String markdown) {
 		String n = cleanName(name);
 		checkMarkdown(markdown);
-		return markdownWikiDao.insertTemplate(n, markdown, user.getWeUserIdx());
+		Map<String, Object> p = new HashMap<String, Object>();
+		p.put("name", n);
+		p.put("markdown", markdown);
+		p.put("userIdx", user.getWeUserIdx());
+		weTemplateDEM.insertTemplate(p);
+		return ((Number) p.get("templateIdx")).intValue();
 	}
 
 	/** 이름·원문 고치기(81, R-082). 없거나 지운 것이면 404, 작성자·관리자가 아니면 403 */
@@ -55,7 +64,7 @@ public class MarkdownTemplateService {
 		}
 		String n = cleanName(name);
 		checkMarkdown(markdown);
-		if (markdownWikiDao.updateTemplate(templateIdx, n, markdown, user.getWeUserIdx()) == 0) {
+		if (weTemplateDEM.updateTemplate(templateIdx, n, markdown, user.getWeUserIdx()) == 0) {
 			throw ApiException.notFound("템플릿을 찾을 수 없습니다.");
 		}
 	}
@@ -65,7 +74,7 @@ public class MarkdownTemplateService {
 		if (!canDelete(user, row.get("authorIdx"))) {
 			throw ApiException.forbidden();
 		}
-		markdownWikiDao.disableTemplate(templateIdx, user.getWeUserIdx());
+		weTemplateDEM.disableTemplate(templateIdx, user.getWeUserIdx());
 	}
 
 	/** 작성자 본인 또는 관리자(등급 9) */

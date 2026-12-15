@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
- * 대시보드 조회 쿼리(DashboardDQM.xml, R-091 88). 공간이 있는 목록·수는 볼 수 있는 공간만 남긴다(SpaceManage.viewableSpace, R-043).
+ * 대시보드 조회 쿼리(DashboardDQM.xml, R-091 88). 공간이 있는 목록·수는 볼 수 있는 공간만 남긴다(CommonSQL.viewableSpace, R-043).
  * viewerIdx는 로그인 세션의 회원 번호. 목록은 offset·size(한 쪽 + 1건)로 자른다.
  */
 @Mapper

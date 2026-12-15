@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//ibatis.apache.org//DTD Mapper 3.0//EN" "http://ibatis.apache.org/dtd/ibatis-3-mapper.dtd">
 <!--
-  대시보드 조회 쿼리(DashboardDQM 인터페이스, R-091 88, 처음 39-dashboard-screen). 공간이 있는 목록·수에는 모두 SpaceManage.viewableSpace를 넣는다(R-043).
+  대시보드 조회 쿼리(DashboardDQM 인터페이스, R-091 88, 처음 39-dashboard-screen). 공간이 있는 목록·수에는 모두 CommonSQL.viewableSpace를 넣는다(R-043).
   파라미터(@Param) viewerIdx는 로그인 세션의 회원 번호다. 목록은 offset·size(한 쪽 + 1건, 다음 쪽이 있는지 보려고)로 자른다.
 -->
 <mapper namespace="com.ltis.taswiki.web.main.dashboard.DashboardDQM">
@@ -22,7 +22,7 @@
 		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = w.WE_INS_USER
 		 WHERE w.WE_USE_YN = 'Y'
 		   AND s.WE_USE_YN = 'Y'
-		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+		   AND <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
 		<choose>
 		<when test="order == 'title'"> ORDER BY w.WE_WIKI_TITLE, w.WE_WIKI_IDX</when>
 		<otherwise> ORDER BY w.WE_INS_DATE DESC, w.WE_WIKI_IDX DESC</otherwise>
@@ -43,7 +43,7 @@
 		  FROM WE_SPACE s
 		  LEFT JOIN WE_USER u ON u.WE_USER_IDX = s.WE_INS_USER
 		 WHERE s.WE_USE_YN = 'Y'
-		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="s.WE_SPACE_IDX"/></include>
+		   AND <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="s.WE_SPACE_IDX"/></include>
 		 ORDER BY s.WE_INS_DATE DESC, s.WE_SPACE_IDX DESC
 		 LIMIT #{offset}, #{size}
 	</select>
@@ -62,7 +62,7 @@
 		 WHERE b.WE_USE_YN = 'Y'
 		   AND s.WE_USE_YN = 'Y'
 		   AND s.WE_SPACE_EXPOSED = 'Y'
-		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="b.WE_SPACE_IDX"/></include>
+		   AND <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="b.WE_SPACE_IDX"/></include>
 		 ORDER BY b.WE_INS_DATE DESC, b.WE_BBS_IDX DESC
 		 LIMIT #{offset}, #{size}
 	</select>
@@ -83,7 +83,7 @@
 		  LEFT JOIN WE_PROFILE p ON p.WE_USER_IDX = COALESCE(w.WE_UPD_USER, w.WE_INS_USER)
 		 WHERE w.WE_USE_YN = 'Y'
 		   AND s.WE_USE_YN = 'Y'
-		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+		   AND <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
 		 ORDER BY COALESCE(w.WE_UPD_DATE, w.WE_INS_DATE) DESC, w.WE_WIKI_IDX DESC
 		 LIMIT #{offset}, #{size}
 	</select>
@@ -92,7 +92,7 @@
 	<select id="countSpaces" resultType="int">
 		SELECT COUNT(*) FROM WE_SPACE s
 		 WHERE s.WE_USE_YN = 'Y'
-		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="s.WE_SPACE_IDX"/></include>
+		   AND <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="s.WE_SPACE_IDX"/></include>
 	</select>
 
 	<select id="countWikis" resultType="int">
@@ -100,7 +100,7 @@
 		  JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
 		 WHERE w.WE_USE_YN = 'Y'
 		   AND s.WE_USE_YN = 'Y'
-		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+		   AND <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
 	</select>
 
 	<!-- 베스트 공감 Top 5(공감 1건 이상) -->
@@ -111,7 +111,7 @@
 		 WHERE w.WE_USE_YN = 'Y'
 		   AND s.WE_USE_YN = 'Y'
 		   AND w.WE_WIKI_AGREE > 0
-		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+		   AND <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
 		 ORDER BY w.WE_WIKI_AGREE DESC, w.WE_WIKI_IDX DESC
 		 LIMIT 5
 	</select>
@@ -126,7 +126,7 @@
 		   AND f.WE_USE_YN = 'Y'
 		   AND w.WE_USE_YN = 'Y'
 		   AND s.WE_USE_YN = 'Y'
-		   AND <include refid="SpaceManage.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+		   AND <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
 		 GROUP BY w.WE_WIKI_IDX, w.WE_WIKI_TITLE
 		 ORDER BY count DESC, w.WE_WIKI_IDX DESC
 		 LIMIT 5
