@@ -22,7 +22,7 @@ export interface AccessItem {
   createdAt: string | null;
 }
 
-/** 서버 MenuManageService.LEVELS와 같다 */
+/** 서버 MenuManageBIZ.LEVELS와 같다 */
 export const LEVEL_LABELS: Record<string, string> = {
   '0': '모두',
   '1': '일반사용자',

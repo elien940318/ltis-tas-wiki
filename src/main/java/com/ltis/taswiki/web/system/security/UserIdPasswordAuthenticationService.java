@@ -9,14 +9,13 @@
  */
 package com.ltis.taswiki.web.system.security;
 
-import javax.annotation.Resource;
+import com.ltis.taswiki.web.login.service.LoginSVC;
 
 import org.apache.commons.lang.StringUtils;
 import com.ltis.taswiki.framework.exception.AuthenticationNotException;
 import com.ltis.taswiki.framework.exception.PasswordMismatchException;
 import com.ltis.taswiki.framework.exception.UserNotFoundException;
 import com.ltis.taswiki.framework.util.StringUtil;
-import com.ltis.taswiki.web.login.service.LoginService;
 import com.ltis.taswiki.web.login.service.PasswordService;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import org.slf4j.Logger;
@@ -37,8 +36,8 @@ public class UserIdPasswordAuthenticationService implements AuthenticationServic
 
 	Logger logger = LoggerFactory.getLogger(this.getClass());
 	
-	@Resource(name = "loginService")
-	LoginService loginService;
+	@Autowired
+	LoginSVC loginSVC;
 
 	@Autowired
 	PasswordService passwordService;
@@ -54,7 +53,7 @@ public class UserIdPasswordAuthenticationService implements AuthenticationServic
 
 		userId = userId.toLowerCase();
 
-		MemberSessionVo result = loginService.getRowWeUserById(userId);
+		MemberSessionVo result = loginSVC.getRowWeUserById(userId);
 
 		if (result == null) {
 			throw new UserNotFoundException(messages.getMessage("account.authenticationFailure"));
@@ -62,7 +61,7 @@ public class UserIdPasswordAuthenticationService implements AuthenticationServic
 
 		if (StringUtil.strNull(result.getWeUserAuthYn()).equals("Y")) {
 			// R-018: 저장 값(BCrypt)과 비교한다. 저장 값은 세션 객체에 담지 않으므로 따로 조회한다
-			if (!passwordService.matches(password, loginService.getLoginPassword(userId))) {
+			if (!passwordService.matches(password, loginSVC.getLoginPassword(userId))) {
 				throw new PasswordMismatchException(messages.getMessage("account.passwordmismatch"));
 			}
 		} else {

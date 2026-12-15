@@ -63,7 +63,7 @@ export interface AdminPost {
   createdAt: string | null;
 }
 
-/** 옛 위키 관리 화면의 상태(보호 코드). 서버 AdminContentService.PROTECT_CODES와 같다. 2(보호=잠금)는 R-077에서 뺐다 */
+/** 옛 위키 관리 화면의 상태(보호 코드). 서버 AdminContentBIZ.PROTECT_CODES와 같다. 2(보호=잠금)는 R-077에서 뺐다 */
 export const PROTECT_LABELS: Record<string, string> = {
   '0': '기본',
   '1': '준보호',

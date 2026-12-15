@@ -12,7 +12,7 @@ export interface Comment {
   canEdit: boolean;
 }
 
-/** 서버가 받는 댓글 길이(WikiCommentService.TEXT_MAX, PostForm.COMMENT_MAX) */
+/** 서버가 받는 댓글 길이(WikiCommentBIZ.TEXT_MAX, PostForm.COMMENT_MAX) */
 export const COMMENT_MAX = 1000;
 
 /** base: 댓글이 달린 대상의 API 주소(예: /api/wikis/3) */

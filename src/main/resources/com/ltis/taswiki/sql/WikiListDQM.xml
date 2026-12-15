@@ -30,7 +30,7 @@
 		 ORDER BY s.WE_SPACE_NAME, w.WE_SPACE_IDX, w.WE_WIKI_IDX DESC
 	</select>
 
-	<!-- 제목 또는 본문 검색. pattern은 LIKE 특수 문자를 이스케이프한 값(WikiListService.likePattern). 제목에 있는 것을 먼저 -->
+	<!-- 제목 또는 본문 검색. pattern은 LIKE 특수 문자를 이스케이프한 값(WikiListBIZ.likePattern). 제목에 있는 것을 먼저 -->
 	<select id="search" resultType="com.ltis.taswiki.api.WikiListItemVo">
 		<include refid="itemColumns"/>
 		   AND (w.WE_WIKI_TITLE LIKE #{pattern} OR w.WE_WIKI_TEXT LIKE #{pattern})

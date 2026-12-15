@@ -1,11 +1,13 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownTemplateSVC;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownTemplateBIZ;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,7 +18,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownTemplateService;
 
 /**
  * 마크다운 템플릿 API (32-markdown-wiki-extras). 템플릿은 공간에 딸리지 않아 로그인만 보면 읽을 수 있다(옛 템플릿과 같음).
@@ -25,18 +26,18 @@ import com.ltis.taswiki.web.wiki.markdown.MarkdownTemplateService;
 @Controller
 public class MarkdownTemplateApiController {
 
-	@Resource(name = "markdownTemplateService")
-	private MarkdownTemplateService markdownTemplateService;
+	@Autowired
+	private MarkdownTemplateSVC markdownTemplateSVC;
 
 	@RequestMapping(value = "/api/markdown/templates", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> list(@LoginUser MemberSessionVo loginUser) {
 		ApiResponses.requireLogin(loginUser);
 		List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
-		for (Map<String, Object> row : markdownTemplateService.list()) {
+		for (Map<String, Object> row : markdownTemplateSVC.list()) {
 			Map<String, Object> item = new LinkedHashMap<String, Object>(row);
-			item.put("canDelete", MarkdownTemplateService.canDelete(loginUser, row.get("authorIdx")));
-			item.put("canEdit", MarkdownTemplateService.canEdit(loginUser, row.get("authorIdx")));
+			item.put("canDelete", MarkdownTemplateBIZ.canDelete(loginUser, row.get("authorIdx")));
+			item.put("canEdit", MarkdownTemplateBIZ.canEdit(loginUser, row.get("authorIdx")));
 			items.add(item);
 		}
 		return ApiResponses.ok(items);
@@ -46,10 +47,10 @@ public class MarkdownTemplateApiController {
 	@ResponseBody
 	public Map<String, Object> get(@LoginUser MemberSessionVo loginUser, @PathVariable("templateIdx") Integer templateIdx) {
 		ApiResponses.requireLogin(loginUser);
-		Map<String, Object> row = markdownTemplateService.get(templateIdx);
+		Map<String, Object> row = markdownTemplateSVC.get(templateIdx);
 		Map<String, Object> data = new LinkedHashMap<String, Object>(row);
-		data.put("canEdit", MarkdownTemplateService.canEdit(loginUser, row.get("authorIdx")));
-		data.put("canDelete", MarkdownTemplateService.canDelete(loginUser, row.get("authorIdx")));
+		data.put("canEdit", MarkdownTemplateBIZ.canEdit(loginUser, row.get("authorIdx")));
+		data.put("canDelete", MarkdownTemplateBIZ.canDelete(loginUser, row.get("authorIdx")));
 		return ApiResponses.ok(data);
 	}
 
@@ -57,7 +58,7 @@ public class MarkdownTemplateApiController {
 	@ResponseBody
 	public Map<String, Object> create(@LoginUser MemberSessionVo loginUser, @RequestBody TemplateRequest request) {
 		ApiResponses.requireLogin(loginUser);
-		int idx = markdownTemplateService.create(loginUser, request.getName(), request.getMarkdown());
+		int idx = markdownTemplateSVC.create(loginUser, request.getName(), request.getMarkdown());
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("templateIdx", idx);
 		return ApiResponses.ok(data);
@@ -69,7 +70,7 @@ public class MarkdownTemplateApiController {
 	public Map<String, Object> update(@LoginUser MemberSessionVo loginUser, @PathVariable("templateIdx") Integer templateIdx,
 			@RequestBody TemplateRequest request) {
 		ApiResponses.requireLogin(loginUser);
-		markdownTemplateService.update(loginUser, templateIdx, request.getName(), request.getMarkdown());
+		markdownTemplateSVC.update(loginUser, templateIdx, request.getName(), request.getMarkdown());
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("templateIdx", templateIdx);
 		return ApiResponses.ok(data);
@@ -79,7 +80,7 @@ public class MarkdownTemplateApiController {
 	@ResponseBody
 	public Map<String, Object> delete(@LoginUser MemberSessionVo loginUser, @PathVariable("templateIdx") Integer templateIdx) {
 		ApiResponses.requireLogin(loginUser);
-		markdownTemplateService.delete(loginUser, templateIdx);
+		markdownTemplateSVC.delete(loginUser, templateIdx);
 		return ApiResponses.ok(null);
 	}
 

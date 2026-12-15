@@ -1,5 +1,7 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.space.board.SpaceBoardSVC;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,7 +20,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.web.domain.WeSpace;
 import com.ltis.taswiki.web.space.board.PostForm;
-import com.ltis.taswiki.web.space.board.SpaceBoardService;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
@@ -31,8 +32,8 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 @Controller
 public class SpaceBoardApiController {
 
-	@Resource(name = "spaceBoardService")
-	private SpaceBoardService service;
+	@Autowired
+	private SpaceBoardSVC spaceBoardSVC;
 
 	@Resource(name = "spacePermissionService")
 	private SpacePermissionService spacePermissionService;
@@ -43,7 +44,7 @@ public class SpaceBoardApiController {
 			@RequestParam(value = "page", required = false) Integer page,
 			@RequestParam(value = "size", required = false) Integer size) throws Throwable {
 		requireView(loginUser, spaceIdx);
-		return ApiResponses.ok(service.page(spaceIdx, page, size));
+		return ApiResponses.ok(spaceBoardSVC.page(spaceIdx, page, size));
 	}
 
 	@RequestMapping(value = "/api/spaces/{spaceIdx}/posts", method = RequestMethod.POST)
@@ -52,7 +53,7 @@ public class SpaceBoardApiController {
 			@RequestBody PostForm form, HttpServletRequest http) throws Throwable {
 		requireView(loginUser, spaceIdx);
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
-		data.put("postIdx", service.create(loginUser, spaceIdx, form == null ? new PostForm() : form, http.getRemoteAddr()));
+		data.put("postIdx", spaceBoardSVC.create(loginUser, spaceIdx, form == null ? new PostForm() : form, http.getRemoteAddr()));
 		return ApiResponses.ok(data);
 	}
 
@@ -61,7 +62,7 @@ public class SpaceBoardApiController {
 	public Map<String, Object> post(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@PathVariable("postIdx") Integer postIdx) throws Throwable {
 		WeSpace space = requireView(loginUser, spaceIdx);
-		Map<String, Object> post = new LinkedHashMap<String, Object>(service.post(spaceIdx, postIdx));
+		Map<String, Object> post = new LinkedHashMap<String, Object>(spaceBoardSVC.post(spaceIdx, postIdx));
 		post.put("canEdit", canModify(loginUser, space, post.get("authorIdx")));
 		return ApiResponses.ok(post);
 	}
@@ -71,7 +72,7 @@ public class SpaceBoardApiController {
 	public Map<String, Object> update(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@PathVariable("postIdx") Integer postIdx, @RequestBody PostForm form) throws Throwable {
 		requirePostAuthorOrManager(loginUser, spaceIdx, postIdx);
-		service.update(loginUser, spaceIdx, postIdx, form == null ? new PostForm() : form);
+		spaceBoardSVC.update(loginUser, spaceIdx, postIdx, form == null ? new PostForm() : form);
 		return ApiResponses.ok(null);
 	}
 
@@ -80,7 +81,7 @@ public class SpaceBoardApiController {
 	public Map<String, Object> delete(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@PathVariable("postIdx") Integer postIdx) throws Throwable {
 		requirePostAuthorOrManager(loginUser, spaceIdx, postIdx);
-		service.delete(loginUser, spaceIdx, postIdx);
+		spaceBoardSVC.delete(loginUser, spaceIdx, postIdx);
 		return ApiResponses.ok(null);
 	}
 
@@ -90,7 +91,7 @@ public class SpaceBoardApiController {
 	public Map<String, Object> view(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@PathVariable("postIdx") Integer postIdx) throws Throwable {
 		requireView(loginUser, spaceIdx);
-		service.addHit(spaceIdx, postIdx);
+		spaceBoardSVC.addHit(spaceIdx, postIdx);
 		return ApiResponses.ok(null);
 	}
 
@@ -100,9 +101,9 @@ public class SpaceBoardApiController {
 	public Map<String, Object> comments(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@PathVariable("postIdx") Integer postIdx) throws Throwable {
 		WeSpace space = requireView(loginUser, spaceIdx);
-		service.post(spaceIdx, postIdx);
+		spaceBoardSVC.post(spaceIdx, postIdx);
 		List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
-		for (Map<String, Object> row : service.comments(postIdx)) {
+		for (Map<String, Object> row : spaceBoardSVC.comments(postIdx)) {
 			Map<String, Object> item = new LinkedHashMap<String, Object>(row);
 			item.put("canEdit", canModify(loginUser, space, row.get("authorIdx")));
 			items.add(item);
@@ -115,8 +116,8 @@ public class SpaceBoardApiController {
 	public Map<String, Object> createComment(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@PathVariable("postIdx") Integer postIdx, @RequestBody PostForm body, HttpServletRequest http) throws Throwable {
 		requireView(loginUser, spaceIdx);
-		service.post(spaceIdx, postIdx);
-		service.createComment(loginUser, postIdx, body == null ? null : body.getText(), http.getRemoteAddr());
+		spaceBoardSVC.post(spaceIdx, postIdx);
+		spaceBoardSVC.createComment(loginUser, postIdx, body == null ? null : body.getText(), http.getRemoteAddr());
 		return ApiResponses.ok(null);
 	}
 
@@ -125,7 +126,7 @@ public class SpaceBoardApiController {
 	public Map<String, Object> updateComment(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@PathVariable("postIdx") Integer postIdx, @PathVariable("commentIdx") Integer commentIdx, @RequestBody PostForm body) throws Throwable {
 		requireCommentAuthorOrManager(loginUser, spaceIdx, postIdx, commentIdx);
-		service.updateComment(postIdx, commentIdx, body == null ? null : body.getText());
+		spaceBoardSVC.updateComment(postIdx, commentIdx, body == null ? null : body.getText());
 		return ApiResponses.ok(null);
 	}
 
@@ -134,7 +135,7 @@ public class SpaceBoardApiController {
 	public Map<String, Object> deleteComment(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@PathVariable("postIdx") Integer postIdx, @PathVariable("commentIdx") Integer commentIdx) throws Throwable {
 		requireCommentAuthorOrManager(loginUser, spaceIdx, postIdx, commentIdx);
-		service.deleteComment(postIdx, commentIdx);
+		spaceBoardSVC.deleteComment(postIdx, commentIdx);
 		return ApiResponses.ok(null);
 	}
 
@@ -145,7 +146,7 @@ public class SpaceBoardApiController {
 
 	private void requirePostAuthorOrManager(MemberSessionVo loginUser, Integer spaceIdx, Integer postIdx) throws Throwable {
 		WeSpace space = requireView(loginUser, spaceIdx);
-		Map<String, Object> post = service.post(spaceIdx, postIdx);
+		Map<String, Object> post = spaceBoardSVC.post(spaceIdx, postIdx);
 		if (!canModify(loginUser, space, post.get("authorIdx"))) {
 			throw ApiException.forbidden();
 		}
@@ -153,8 +154,8 @@ public class SpaceBoardApiController {
 
 	private void requireCommentAuthorOrManager(MemberSessionVo loginUser, Integer spaceIdx, Integer postIdx, Integer commentIdx) throws Throwable {
 		WeSpace space = requireView(loginUser, spaceIdx);
-		service.post(spaceIdx, postIdx);
-		if (!canModify(loginUser, space, service.commentAuthor(postIdx, commentIdx))) {
+		spaceBoardSVC.post(spaceIdx, postIdx);
+		if (!canModify(loginUser, space, spaceBoardSVC.commentAuthor(postIdx, commentIdx))) {
 			throw ApiException.forbidden();
 		}
 	}

@@ -1,5 +1,9 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.wiki.parser.service.WikiFunctionSVC;
+import com.ltis.taswiki.web.wiki.parser.service.WikiFunctionBIZ;
+import com.ltis.taswiki.web.wiki.delete.WikiDeleteSVC;
 import java.util.Map;
 
 import javax.annotation.Resource;
@@ -14,8 +18,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.wiki.delete.WikiDeleteService;
-import com.ltis.taswiki.web.wiki.parser.service.WikiFunctionService;
 
 /**
  * 위키 기능 버튼 (R-022: DWR WikiFunctionService·AdminWikiService.entityDeleteWiki 대체. 공간 권한 목록 API는 36에서 공간 설정 API로 대체·삭제).
@@ -23,11 +25,11 @@ import com.ltis.taswiki.web.wiki.parser.service.WikiFunctionService;
 @Controller
 public class WikiApiController {
 
-	@Resource(name = "wikiFunctionServiceImpl")
-	private WikiFunctionService wikiFunctionService;
+	@Autowired
+	private WikiFunctionSVC wikiFunctionSVC;
 
-	@Resource(name = "wikiDeleteService")
-	private WikiDeleteService wikiDeleteService;
+	@Autowired
+	private WikiDeleteSVC wikiDeleteSVC;
 
 	// R-043: 공간 권한의 서버 판정
 	@Resource(name = "spacePermissionService")
@@ -40,7 +42,7 @@ public class WikiApiController {
 			throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
-		return ApiResponses.ok(wikiFunctionService.updateAgreeUserInsert(wikiIdx, loginUser.getWeUserIdx()));
+		return ApiResponses.ok(wikiFunctionSVC.updateAgreeUserInsert(wikiIdx, loginUser.getWeUserIdx()));
 	}
 
 	/** 신고하기 */
@@ -50,7 +52,7 @@ public class WikiApiController {
 			throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
-		return ApiResponses.message(wikiFunctionService.addWikiQuota(wikiIdx));
+		return ApiResponses.message(wikiFunctionSVC.addWikiQuota(wikiIdx));
 	}
 
 	/**
@@ -63,6 +65,6 @@ public class WikiApiController {
 			@RequestParam("revision") Integer revision) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		// R-043: 공간은 위키 번호로 서버가 찾는다. 작성자도 서버가 찾는다(R-051)
-		return ApiResponses.ok(wikiDeleteService.delete(loginUser, wikiIdx, revision));
+		return ApiResponses.ok(wikiDeleteSVC.delete(loginUser, wikiIdx, revision));
 	}
 }

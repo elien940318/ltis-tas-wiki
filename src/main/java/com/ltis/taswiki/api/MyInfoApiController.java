@@ -1,9 +1,10 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.user.myinfo.MyInfoSVC;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -19,7 +20,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.user.myinfo.MyInfoService;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
@@ -30,14 +30,14 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 @Controller
 public class MyInfoApiController {
 
-	@Resource(name = "myInfoService")
-	private MyInfoService service;
+	@Autowired
+	private MyInfoSVC myInfoSVC;
 
 	@RequestMapping(value = "/api/me/profile", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> profile(@LoginUser MemberSessionVo loginUser) {
 		ApiResponses.requireLogin(loginUser);
-		return ApiResponses.ok(service.profile(loginUser.getWeUserIdx()));
+		return ApiResponses.ok(myInfoSVC.profile(loginUser.getWeUserIdx()));
 	}
 
 	@RequestMapping(value = "/api/me/profile", method = RequestMethod.PUT)
@@ -45,7 +45,7 @@ public class MyInfoApiController {
 	public Map<String, Object> updateProfile(@LoginUser MemberSessionVo loginUser, @RequestBody ProfileRequest body) {
 		ApiResponses.requireLogin(loginUser);
 		ProfileRequest b = body == null ? new ProfileRequest() : body;
-		service.updateProfile(loginUser, b.getName(), b.getNick(), b.getSite());
+		myInfoSVC.updateProfile(loginUser, b.getName(), b.getNick(), b.getSite());
 		return ApiResponses.message("저장했습니다.");
 	}
 
@@ -59,7 +59,7 @@ public class MyInfoApiController {
 			throw ApiException.badRequest("파일을 고르세요.");
 		}
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
-		data.put("photoUrl", service.savePhoto(loginUser.getWeUserIdx(), file.getOriginalFilename(), file.getBytes()));
+		data.put("photoUrl", myInfoSVC.savePhoto(loginUser.getWeUserIdx(), file.getOriginalFilename(), file.getBytes()));
 		return ApiResponses.ok(data);
 	}
 
@@ -67,7 +67,7 @@ public class MyInfoApiController {
 	@ResponseBody
 	public Map<String, Object> deletePhoto(@LoginUser MemberSessionVo loginUser) {
 		ApiResponses.requireLogin(loginUser);
-		service.deletePhoto(loginUser.getWeUserIdx());
+		myInfoSVC.deletePhoto(loginUser.getWeUserIdx());
 		return ApiResponses.message("기본 그림으로 바꿨습니다.");
 	}
 
@@ -76,7 +76,7 @@ public class MyInfoApiController {
 	public Map<String, Object> changePassword(@LoginUser MemberSessionVo loginUser, @RequestBody PasswordRequest body) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		PasswordRequest b = body == null ? new PasswordRequest() : body;
-		service.changePassword(loginUser, b.getCurrentPassword(), b.getNewPassword());
+		myInfoSVC.changePassword(loginUser, b.getCurrentPassword(), b.getNewPassword());
 		return ApiResponses.message("비밀번호를 바꿨습니다.");
 	}
 
@@ -86,7 +86,7 @@ public class MyInfoApiController {
 	public Map<String, Object> away(@LoginUser MemberSessionVo loginUser, @RequestBody PasswordRequest body,
 			HttpServletRequest request, HttpServletResponse response) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
-		service.away(loginUser, body == null ? null : body.getPassword());
+		myInfoSVC.away(loginUser, body == null ? null : body.getPassword());
 		new CookieClearingLogoutHandler("SPRING_SECURITY_REMEMBER_ME_COOKIE").logout(request, response, null);
 		new SecurityContextLogoutHandler().logout(request, response, SecurityContextHolder.getContext().getAuthentication());
 		return ApiResponses.message("탈퇴 처리했습니다. 이용해 주셔서 감사합니다.");
@@ -97,7 +97,7 @@ public class MyInfoApiController {
 	@ResponseBody
 	public Map<String, Object> spaceJoins(@LoginUser MemberSessionVo loginUser) {
 		ApiResponses.requireLogin(loginUser);
-		return ApiResponses.ok(service.spaceJoins(loginUser.getWeUserIdx()));
+		return ApiResponses.ok(myInfoSVC.spaceJoins(loginUser.getWeUserIdx()));
 	}
 
 	/** 내가 추가한 인맥·나를 추가한 인맥. 추가·삭제는 POST /api/friends, DELETE /api/friends/{회원} */
@@ -105,7 +105,7 @@ public class MyInfoApiController {
 	@ResponseBody
 	public Map<String, Object> friends(@LoginUser MemberSessionVo loginUser) {
 		ApiResponses.requireLogin(loginUser);
-		return ApiResponses.ok(service.friends(loginUser.getWeUserIdx()));
+		return ApiResponses.ok(myInfoSVC.friends(loginUser.getWeUserIdx()));
 	}
 
 	public static class ProfileRequest {

@@ -6,6 +6,7 @@
 | 선행 작업 | `88-layering-foundation` |
 | 계획 | `02_plan/03_architecture/89-layering-data-mappers.md` |
 | 검증 | `04_verify/03_architecture/89-layering-data-mappers.md` |
+| 이후 변경 | 90-layering-service-svc-biz(89가 DEM·DQM을 부르게 고친 서비스 28개가 BIZ로 이름이 바뀌고 SVC·SVCImpl이 생김, 서비스 테스트 이름 `XxxBIZTest`) |
 | 날짜 | 2026-12-15 |
 
 ## 결과 요약

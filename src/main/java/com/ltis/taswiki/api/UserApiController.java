@@ -1,8 +1,13 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.wiki.common.service.CommonSVC;
+import com.ltis.taswiki.web.wiki.common.service.CommonBIZ;
+import com.ltis.taswiki.web.user.service.UserActionSVC;
+import com.ltis.taswiki.web.user.service.UserActionBIZ;
+import com.ltis.taswiki.web.user.myinfo.MyInfoSVC;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,10 +17,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.user.service.UserActionService;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.wiki.common.service.CommonService;
-import com.ltis.taswiki.web.user.myinfo.MyInfoService;
 
 /**
  * 회원·인맥·즐겨찾기·공간 가입 (R-022: DWR CommonService·UserActionService·WikiFunctionService 일부 대체).
@@ -24,14 +26,14 @@ import com.ltis.taswiki.web.user.myinfo.MyInfoService;
 @Controller
 public class UserApiController {
 
-	@Resource(name = "commonService")
-	private CommonService commonService;
+	@Autowired
+	private CommonSVC commonSVC;
 
-	@Resource(name = "userActionService")
-	private UserActionService userActionService;
+	@Autowired
+	private UserActionSVC userActionSVC;
 
-	@Resource(name = "myInfoService")
-	private MyInfoService myInfoService;
+	@Autowired
+	private MyInfoSVC myInfoSVC;
 
 	/** 관심인맥 추가 */
 	@RequestMapping(value = "/api/friends", method = RequestMethod.POST)
@@ -40,7 +42,7 @@ public class UserApiController {
 			throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		// 40: 지운 인맥도 다시 추가되게 MyInfoService로 옮김
-		return ApiResponses.message(myInfoService.addFriend(loginUser.getWeUserIdx(), request.getTargetUserIdx()));
+		return ApiResponses.message(myInfoSVC.addFriend(loginUser.getWeUserIdx(), request.getTargetUserIdx()));
 	}
 
 	/** 관심인맥 삭제. data: 바뀐 행 수 */
@@ -49,7 +51,7 @@ public class UserApiController {
 	public Map<String, Object> deleteFriend(@LoginUser MemberSessionVo loginUser,
 			@PathVariable("targetUserIdx") Integer targetUserIdx) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
-		return ApiResponses.ok(commonService.delRelation(loginUser.getWeUserIdx(), targetUserIdx));
+		return ApiResponses.ok(commonSVC.delRelation(loginUser.getWeUserIdx(), targetUserIdx));
 	}
 
 	/** 즐겨찾기 삭제. type: SPACE 또는 WIKI. data: 바뀐 행 수 */
@@ -61,7 +63,7 @@ public class UserApiController {
 		if (!"SPACE".equals(type) && !"WIKI".equals(type)) {
 			throw ApiException.badRequest("즐겨찾기 종류가 올바르지 않습니다.");
 		}
-		return ApiResponses.ok(commonService.delFavoriteByType(loginUser.getWeUserIdx(), type, targetIdx));
+		return ApiResponses.ok(commonSVC.delFavoriteByType(loginUser.getWeUserIdx(), type, targetIdx));
 	}
 
 	/**
@@ -73,7 +75,7 @@ public class UserApiController {
 	public Map<String, Object> updateSpaceJoin(@LoginUser MemberSessionVo loginUser, @PathVariable("joinIdx") Integer joinIdx,
 			@RequestBody SpaceJoinRequest request) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
-		return ApiResponses.ok(userActionService.updateSpaceJoinStatus(loginUser.getWeUserIdx(), joinIdx,
+		return ApiResponses.ok(userActionSVC.updateSpaceJoinStatus(loginUser.getWeUserIdx(), joinIdx,
 				request.getSpaceIdx(), request.getStatus()));
 	}
 

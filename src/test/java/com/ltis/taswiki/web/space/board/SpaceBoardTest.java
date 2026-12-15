@@ -61,15 +61,15 @@ public class SpaceBoardTest {
 
 	@Test
 	public void 쪽_계산은_고른_개수_단위() {
-		assertEquals(0, SpaceBoardService.totalPages(0, 10));
-		assertEquals(1, SpaceBoardService.totalPages(1, 10));
-		assertEquals(1, SpaceBoardService.totalPages(10, 10));
-		assertEquals(2, SpaceBoardService.totalPages(11, 10));
-		assertEquals(3, SpaceBoardService.totalPages(101, 50));
-		assertEquals(0, SpaceBoardService.offset(1, 10));
-		assertEquals(20, SpaceBoardService.offset(3, 10));
-		assertEquals(200, SpaceBoardService.offset(3, 100));
-		assertEquals(Integer.MAX_VALUE, SpaceBoardService.offset(Integer.MAX_VALUE, 100)); // 넘침 없이
+		assertEquals(0, SpaceBoardBIZ.totalPages(0, 10));
+		assertEquals(1, SpaceBoardBIZ.totalPages(1, 10));
+		assertEquals(1, SpaceBoardBIZ.totalPages(10, 10));
+		assertEquals(2, SpaceBoardBIZ.totalPages(11, 10));
+		assertEquals(3, SpaceBoardBIZ.totalPages(101, 50));
+		assertEquals(0, SpaceBoardBIZ.offset(1, 10));
+		assertEquals(20, SpaceBoardBIZ.offset(3, 10));
+		assertEquals(200, SpaceBoardBIZ.offset(3, 100));
+		assertEquals(Integer.MAX_VALUE, SpaceBoardBIZ.offset(Integer.MAX_VALUE, 100)); // 넘침 없이
 	}
 
 	@Test

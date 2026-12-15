@@ -12,7 +12,7 @@ public class PostForm {
 	public static final int TITLE_MAX = 200;
 	/** WE_BBS_TEXT TEXT(65535바이트, utf8 한 글자 3바이트) 안 */
 	public static final int TEXT_MAX = 20000;
-	/** 위키 댓글과 같다(WikiCommentService.TEXT_MAX) */
+	/** 위키 댓글과 같다(WikiCommentBIZ.TEXT_MAX) */
 	public static final int COMMENT_MAX = 1000;
 
 	private String title;

@@ -1,8 +1,9 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.user.service.UserFavorSVC;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -10,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.user.service.UserFavorService;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
@@ -21,8 +21,8 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 @Controller
 public class MeApiController {
 
-	@Resource(name = "userFavorService")
-	private UserFavorService userFavorService;
+	@Autowired
+	private UserFavorSVC userFavorSVC;
 
 	/** 로그인 회원 요약(공통 레이아웃의 닉네임·관리자 메뉴) */
 	@RequestMapping(value = "/api/me", method = RequestMethod.GET)
@@ -36,7 +36,7 @@ public class MeApiController {
 	@ResponseBody
 	public Map<String, Object> favorites(@LoginUser MemberSessionVo loginUser) throws Throwable {
 		Integer userIdx = ApiResponses.requireLogin(loginUser).getWeUserIdx();
-		return ApiResponses.ok(FavoritesVo.of(userFavorService.getMyFavoriteSpaceList(userIdx),
-				userFavorService.getMyFavoriteWikiList(userIdx)));
+		return ApiResponses.ok(FavoritesVo.of(userFavorSVC.getMyFavoriteSpaceList(userIdx),
+				userFavorSVC.getMyFavoriteWikiList(userIdx)));
 	}
 }

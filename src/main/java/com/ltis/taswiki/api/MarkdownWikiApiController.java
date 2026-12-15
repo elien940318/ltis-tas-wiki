@@ -1,5 +1,12 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.wiki.move.WikiMoveSVC;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiSVC;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiBIZ;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownFileBIZ;
+import com.ltis.taswiki.web.wiki.delete.WikiDeleteSVC;
+import com.ltis.taswiki.web.wiki.delete.WikiDeleteBIZ;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,13 +27,9 @@ import com.ltis.taswiki.web.domain.WeWikiTag;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownFileService;
 import com.ltis.taswiki.web.wiki.markdown.MarkdownRenderer;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiService;
 import com.ltis.taswiki.web.wiki.markdown.RenderedMarkdown;
 import com.ltis.taswiki.web.wiki.markdown.WikiDraft;
-import com.ltis.taswiki.web.wiki.delete.WikiDeleteService;
-import com.ltis.taswiki.web.wiki.move.WikiMoveService;
 
 /**
  * 마크다운 위키 문서 API (R-016 8단계, 30-markdown-engine). React 위키 화면(31)이 쓴다.
@@ -39,17 +42,17 @@ public class MarkdownWikiApiController {
 	@Resource(name = "markdownRenderer")
 	private MarkdownRenderer markdownRenderer;
 
-	@Resource(name = "markdownWikiService")
-	private MarkdownWikiService markdownWikiService;
+	@Autowired
+	private MarkdownWikiSVC markdownWikiSVC;
 
-	@Resource(name = "wikiDeleteService")
-	private WikiDeleteService wikiDeleteService;
+	@Autowired
+	private WikiDeleteSVC wikiDeleteSVC;
 
 	@Resource(name = "spacePermissionService")
 	private SpacePermissionService spacePermissionService;
 
-	@Resource(name = "wikiMoveService")
-	private WikiMoveService wikiMoveService;
+	@Autowired
+	private WikiMoveSVC wikiMoveSVC;
 
 	/** 미리보기(저장하지 않음) */
 	@RequestMapping(value = "/api/markdown/render", method = RequestMethod.POST)
@@ -74,7 +77,7 @@ public class MarkdownWikiApiController {
 	public Map<String, Object> get(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		WeSpace space = spacePermissionService.requireView(loginUser, spacePermissionService.spaceOfWiki(wikiIdx));
-		Map<String, Object> row = markdownWikiService.getWiki(wikiIdx);
+		Map<String, Object> row = markdownWikiSVC.getWiki(wikiIdx);
 		if (row == null) {
 			throw ApiException.notFound("위키를 찾을 수 없습니다.");
 		}
@@ -98,16 +101,16 @@ public class MarkdownWikiApiController {
 		// 위키 잠금은 R-077에서 지웠다. 수정은 공간 수정 권한만 본다
 		data.put("canEdit", canEdit);
 		// 삭제 버튼: 공간 수정 권한 + (등급 3·8·9 또는 처음 쓴 사람), 하위 글 수는 확인 창 안내용(R-051 43)
-		data.put("canDelete", WikiDeleteService.canDelete(loginUser, row.get("authorIdx"), canEdit));
-		data.put("childCount", wikiDeleteService.childCount(wikiIdx));
+		data.put("canDelete", WikiDeleteBIZ.canDelete(loginUser, row.get("authorIdx"), canEdit));
+		data.put("childCount", wikiDeleteSVC.childCount(wikiIdx));
 		// 이동 버튼: 공간 수정 권한 + (처음 쓴 사람, 등급 9, 관리하는 그룹 공간의 등급 3·8)(R-066 65, R-067 66). 옮길 공간 권한은 이동 API가 검사한다
-		data.put("canMove", wikiMoveService.canMove(loginUser, space.getWe_space_idx(), row.get("authorIdx"), canEdit));
+		data.put("canMove", wikiMoveSVC.canMove(loginUser, space.getWe_space_idx(), row.get("authorIdx"), canEdit));
 		List<String> tags = new ArrayList<String>();
-		for (WeWikiTag tag : markdownWikiService.getTags(wikiIdx, revision)) {
+		for (WeWikiTag tag : markdownWikiSVC.getTags(wikiIdx, revision)) {
 			tags.add(tag.getWe_tag());
 		}
 		data.put("tags", tags);
-		if (MarkdownWikiService.FORMAT_MARKDOWN.equals(format)) {
+		if (MarkdownWikiBIZ.FORMAT_MARKDOWN.equals(format)) {
 			String markdown = (String) row.get("markdown");
 			RenderedMarkdown rendered = markdownRenderer.render(markdown);
 			data.put("markdown", markdown);
@@ -129,9 +132,9 @@ public class MarkdownWikiApiController {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireEdit(loginUser, spaceIdx);
 		WikiDraft draft = WikiDraft.of(request.getTitle(), request.getMarkdown(), request.getTags(), null);
-		List<String> uploads = MarkdownFileService.cleanSaveNames(request.getUploads());
+		List<String> uploads = MarkdownFileBIZ.cleanSaveNames(request.getUploads());
 		// parentIdx가 있으면 그 위키의 하위 글(같은 공간이어야 함, 32)
-		int wikiIdx = markdownWikiService.create(loginUser, spaceIdx, request.getParentIdx(), draft, uploads, http.getRemoteAddr());
+		int wikiIdx = markdownWikiSVC.create(loginUser, spaceIdx, request.getParentIdx(), draft, uploads, http.getRemoteAddr());
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("wikiIdx", wikiIdx);
 		data.put("revision", 1);
@@ -149,8 +152,8 @@ public class MarkdownWikiApiController {
 			throw ApiException.badRequest("편집을 시작한 리비전(baseRevision)이 없습니다.");
 		}
 		WikiDraft draft = WikiDraft.of(request.getTitle(), request.getMarkdown(), request.getTags(), request.getEditReason());
-		List<String> uploads = MarkdownFileService.cleanSaveNames(request.getUploads());
-		int revision = markdownWikiService.update(loginUser, wikiIdx, draft, uploads, request.getBaseRevision(), http.getRemoteAddr());
+		List<String> uploads = MarkdownFileBIZ.cleanSaveNames(request.getUploads());
+		int revision = markdownWikiSVC.update(loginUser, wikiIdx, draft, uploads, request.getBaseRevision(), http.getRemoteAddr());
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("wikiIdx", wikiIdx);
 		data.put("revision", revision);
@@ -164,7 +167,7 @@ public class MarkdownWikiApiController {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
 		List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
-		for (Map<String, Object> row : markdownWikiService.getRevisions(wikiIdx)) {
+		for (Map<String, Object> row : markdownWikiSVC.getRevisions(wikiIdx)) {
 			Map<String, Object> item = new LinkedHashMap<String, Object>(row);
 			item.put("current", row.get("current") != null && ((Number) row.get("current")).intValue() == 1);
 			items.add(item);
@@ -179,7 +182,7 @@ public class MarkdownWikiApiController {
 			@PathVariable("revision") Integer revision) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
-		Map<String, Object> row = markdownWikiService.getRevision(wikiIdx, revision);
+		Map<String, Object> row = markdownWikiSVC.getRevision(wikiIdx, revision);
 		if (row == null) {
 			throw ApiException.notFound("리비전을 찾을 수 없습니다.");
 		}
@@ -188,7 +191,7 @@ public class MarkdownWikiApiController {
 		data.put("revision", row.get("revision"));
 		data.put("title", row.get("title"));
 		data.put("format", row.get("format"));
-		if (MarkdownWikiService.FORMAT_MARKDOWN.equals(row.get("format"))) {
+		if (MarkdownWikiBIZ.FORMAT_MARKDOWN.equals(row.get("format"))) {
 			String markdown = (String) row.get("markdown");
 			data.put("markdown", markdown);
 			data.put("html", markdownRenderer.render(markdown).getHtml());
@@ -206,7 +209,7 @@ public class MarkdownWikiApiController {
 		if (request.getBaseRevision() == null) {
 			throw ApiException.badRequest("지금 리비전(baseRevision)이 없습니다.");
 		}
-		int next = markdownWikiService.restore(loginUser, wikiIdx, revision, request.getBaseRevision(), http.getRemoteAddr());
+		int next = markdownWikiSVC.restore(loginUser, wikiIdx, revision, request.getBaseRevision(), http.getRemoteAddr());
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("wikiIdx", wikiIdx);
 		data.put("revision", next);

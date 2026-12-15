@@ -1,11 +1,12 @@
 package com.ltis.taswiki.api.admin;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.admin.member.AdminMemberSVC;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.ltis.taswiki.admin.member.AdminMemberService;
 import com.ltis.taswiki.api.ApiResponses;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
@@ -27,8 +27,8 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 @Controller
 public class AdminUserApiController {
 
-	@Resource(name = "adminMemberService")
-	private AdminMemberService service;
+	@Autowired
+	private AdminMemberSVC adminMemberSVC;
 
 	// ---- 회원 ----
 
@@ -41,14 +41,14 @@ public class AdminUserApiController {
 			@RequestParam(value = "groupIdx", required = false) Integer groupIdx,
 			@RequestParam(value = "status", required = false) String status) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(service.users(q, grade, groupIdx, status));
+		return ApiResponses.ok(adminMemberSVC.users(q, grade, groupIdx, status));
 	}
 
 	@RequestMapping(value = "/api/admin/users/{userIdx}", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> user(@LoginUser MemberSessionVo loginUser, @PathVariable("userIdx") int userIdx) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(service.user(userIdx));
+		return ApiResponses.ok(adminMemberSVC.user(userIdx));
 	}
 
 	/** 등급·전문사용자·포인트 수정 */
@@ -57,7 +57,7 @@ public class AdminUserApiController {
 	public Map<String, Object> updateUser(@LoginUser MemberSessionVo loginUser, @PathVariable("userIdx") int userIdx,
 			@RequestBody ProfileRequest request) {
 		ApiResponses.requireAdmin(loginUser);
-		service.updateProfile(userIdx, request.getGrade(), request.getTechYn(), request.getPoint(), loginUser.getWeUserIdx());
+		adminMemberSVC.updateProfile(userIdx, request.getGrade(), request.getTechYn(), request.getPoint(), loginUser.getWeUserIdx());
 		return ApiResponses.message("저장했습니다.");
 	}
 
@@ -65,7 +65,7 @@ public class AdminUserApiController {
 	@ResponseBody
 	public Map<String, Object> approve(@LoginUser MemberSessionVo loginUser, @PathVariable("userIdx") int userIdx) {
 		ApiResponses.requireAdmin(loginUser);
-		service.approve(userIdx, loginUser.getWeUserIdx());
+		adminMemberSVC.approve(userIdx, loginUser.getWeUserIdx());
 		return ApiResponses.message("승인했습니다.");
 	}
 
@@ -75,7 +75,7 @@ public class AdminUserApiController {
 	public Map<String, Object> resetPassword(@LoginUser MemberSessionVo loginUser, @PathVariable("userIdx") int userIdx)
 			throws Throwable {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(Collections.singletonMap("tempPassword", service.resetPassword(userIdx, loginUser.getWeUserIdx())));
+		return ApiResponses.ok(Collections.singletonMap("tempPassword", adminMemberSVC.resetPassword(userIdx, loginUser.getWeUserIdx())));
 	}
 
 	// ---- 그룹 ----
@@ -84,7 +84,7 @@ public class AdminUserApiController {
 	@ResponseBody
 	public Map<String, Object> groups(@LoginUser MemberSessionVo loginUser) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(service.groups());
+		return ApiResponses.ok(adminMemberSVC.groups());
 	}
 
 	/** 그룹 관리자로 고를 수 있는 회원(등급 3 이상) */
@@ -92,7 +92,7 @@ public class AdminUserApiController {
 	@ResponseBody
 	public Map<String, Object> managers(@LoginUser MemberSessionVo loginUser) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(service.managers());
+		return ApiResponses.ok(adminMemberSVC.managers());
 	}
 
 	/** 그룹 만들기. data: {groupIdx} */
@@ -100,7 +100,7 @@ public class AdminUserApiController {
 	@ResponseBody
 	public Map<String, Object> createGroup(@LoginUser MemberSessionVo loginUser, @RequestBody GroupRequest request) {
 		ApiResponses.requireAdmin(loginUser);
-		int groupIdx = service.createGroup(request.getName(), request.getType(), request.getInfo(), request.getOwnerIdx(),
+		int groupIdx = adminMemberSVC.createGroup(request.getName(), request.getType(), request.getInfo(), request.getOwnerIdx(),
 				loginUser.getWeUserIdx());
 		return ApiResponses.ok(Collections.singletonMap("groupIdx", groupIdx));
 	}
@@ -110,7 +110,7 @@ public class AdminUserApiController {
 	public Map<String, Object> updateGroup(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") int groupIdx,
 			@RequestBody GroupRequest request) {
 		ApiResponses.requireAdmin(loginUser);
-		service.updateGroup(groupIdx, request.getName(), request.getType(), request.getInfo(), request.getOwnerIdx(),
+		adminMemberSVC.updateGroup(groupIdx, request.getName(), request.getType(), request.getInfo(), request.getOwnerIdx(),
 				loginUser.getWeUserIdx());
 		return ApiResponses.message("저장했습니다.");
 	}
@@ -120,7 +120,7 @@ public class AdminUserApiController {
 	@ResponseBody
 	public Map<String, Object> deleteGroup(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") int groupIdx) {
 		ApiResponses.requireAdmin(loginUser);
-		service.deleteGroup(groupIdx, loginUser.getWeUserIdx());
+		adminMemberSVC.deleteGroup(groupIdx, loginUser.getWeUserIdx());
 		return ApiResponses.message("지웠습니다.");
 	}
 
@@ -128,7 +128,7 @@ public class AdminUserApiController {
 	@ResponseBody
 	public Map<String, Object> groupUsers(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") int groupIdx) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(service.groupUsers(groupIdx));
+		return ApiResponses.ok(adminMemberSVC.groupUsers(groupIdx));
 	}
 
 	/** 그룹에 회원 넣기. data: {added: 새로 넣은 회원 수} */
@@ -137,7 +137,7 @@ public class AdminUserApiController {
 	public Map<String, Object> addGroupUsers(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") int groupIdx,
 			@RequestBody GroupUsersRequest request) {
 		ApiResponses.requireAdmin(loginUser);
-		int added = service.addGroupUsers(groupIdx, request.getUserIdxs(), loginUser.getWeUserIdx());
+		int added = adminMemberSVC.addGroupUsers(groupIdx, request.getUserIdxs(), loginUser.getWeUserIdx());
 		return ApiResponses.ok(Collections.singletonMap("added", added));
 	}
 
@@ -151,7 +151,7 @@ public class AdminUserApiController {
 		for (String id : AdminApiSupport.idList(userIdxs).split(",")) {
 			ids.add(Integer.valueOf(id));
 		}
-		service.removeGroupUsers(groupIdx, ids, loginUser.getWeUserIdx());
+		adminMemberSVC.removeGroupUsers(groupIdx, ids, loginUser.getWeUserIdx());
 		return ApiResponses.message("뺐습니다.");
 	}
 

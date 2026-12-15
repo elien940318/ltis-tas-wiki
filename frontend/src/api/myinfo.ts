@@ -36,7 +36,7 @@ export interface Friend {
   mutual?: boolean;
 }
 
-/** 서버 MyInfoService와 같다 */
+/** 서버 MyInfoBIZ와 같다 */
 export const NAME_MAX = 30;
 export const NICK_MAX = 30;
 export const SITE_MAX = 100;

@@ -1,5 +1,8 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownFileSVC;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownFileBIZ;
 import java.io.File;
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -22,7 +25,6 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownFileService;
 
 /**
  * 마크다운 위키 첨부 API (32-markdown-wiki-extras).
@@ -33,8 +35,8 @@ import com.ltis.taswiki.web.wiki.markdown.MarkdownFileService;
 @Controller
 public class WikiFileApiController {
 
-	@Resource(name = "markdownFileService")
-	private MarkdownFileService markdownFileService;
+	@Autowired
+	private MarkdownFileSVC markdownFileSVC;
 
 	@Resource(name = "spacePermissionService")
 	private SpacePermissionService spacePermissionService;
@@ -45,14 +47,14 @@ public class WikiFileApiController {
 	public Map<String, Object> upload(@LoginUser MemberSessionVo loginUser,
 			@RequestParam(value = "file", required = false) MultipartFile file) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
-		return ApiResponses.ok(markdownFileService.upload(loginUser, file));
+		return ApiResponses.ok(markdownFileSVC.upload(loginUser, file));
 	}
 
 	@RequestMapping(value = "/api/files/{saveName:.+}", method = RequestMethod.GET)
 	public void file(@LoginUser MemberSessionVo loginUser, @PathVariable("saveName") String saveName,
 			HttpServletResponse response) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
-		MarkdownFileService.StoredFile stored = markdownFileService.find(loginUser, saveName);
+		MarkdownFileBIZ.StoredFile stored = markdownFileSVC.find(loginUser, saveName);
 		if (stored == null) {
 			throw ApiException.notFound("파일을 찾을 수 없습니다.");
 		}
@@ -63,7 +65,7 @@ public class WikiFileApiController {
 		if (file == null || !file.isFile()) {
 			throw ApiException.notFound("파일을 찾을 수 없습니다.");
 		}
-		String image = MarkdownFileService.imageContentType(saveName);
+		String image = MarkdownFileBIZ.imageContentType(saveName);
 		response.setContentType(image != null ? image : "application/octet-stream");
 		response.setHeader("Content-Disposition", (image != null ? "inline" : "attachment") + "; filename*=UTF-8''"
 				+ encodeName(stored.getName() == null ? saveName : stored.getName()));
@@ -80,7 +82,7 @@ public class WikiFileApiController {
 	public Map<String, Object> list(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
-		List<Map<String, Object>> files = markdownFileService.list(wikiIdx);
+		List<Map<String, Object>> files = markdownFileSVC.list(wikiIdx);
 		return ApiResponses.ok(files);
 	}
 
@@ -91,11 +93,11 @@ public class WikiFileApiController {
 			@PathVariable("fileIdx") Integer fileIdx) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireEditWiki(loginUser, wikiIdx);
-		Map<String, Object> row = markdownFileService.getWikiFile(fileIdx);
+		Map<String, Object> row = markdownFileSVC.getWikiFile(fileIdx);
 		if (row == null || ((Number) row.get("wikiIdx")).intValue() != wikiIdx.intValue()) {
 			throw ApiException.notFound("첨부를 찾을 수 없습니다.");
 		}
-		markdownFileService.disable(fileIdx);
+		markdownFileSVC.disable(fileIdx);
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("fileIdx", fileIdx);
 		return ApiResponses.ok(data);

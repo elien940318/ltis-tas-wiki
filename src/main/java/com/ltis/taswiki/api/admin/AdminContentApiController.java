@@ -1,10 +1,11 @@
 package com.ltis.taswiki.api.admin;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.admin.content.AdminContentSVC;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Controller;
@@ -15,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.ltis.taswiki.admin.content.AdminContentService;
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.api.ApiResponses;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
@@ -28,8 +28,8 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 @Controller
 public class AdminContentApiController {
 
-	@Resource(name = "adminContentService")
-	private AdminContentService adminContentService;
+	@Autowired
+	private AdminContentSVC adminContentSVC;
 
 	// ---- 첫 화면 (42) ----
 	/** {counts:{users, spaces, wikis, tags, groups}, visits:{total, today}, recentSpaces, recentWikis} */
@@ -37,7 +37,7 @@ public class AdminContentApiController {
 	@ResponseBody
 	public Map<String, Object> overview(@LoginUser MemberSessionVo loginUser, HttpServletRequest request) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminContentService.overview(request));
+		return ApiResponses.ok(adminContentSVC.overview(request));
 	}
 
 	// ---- 공간 (42: 화면에 필요한 칸만. 옛 상세 API는 도메인 객체 배열이었다) ----
@@ -48,7 +48,7 @@ public class AdminContentApiController {
 			@RequestParam(value = "adminIdx", required = false) Integer adminIdx,
 			@RequestParam(value = "scope", required = false) String scope) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok("all".equals(scope) ? adminContentService.spaceNames() : adminContentService.spaces(q, adminIdx));
+		return ApiResponses.ok("all".equals(scope) ? adminContentSVC.spaceNames() : adminContentSVC.spaces(q, adminIdx));
 	}
 
 	/** 공간 상세 + wikis */
@@ -56,7 +56,7 @@ public class AdminContentApiController {
 	@ResponseBody
 	public Map<String, Object> space(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminContentService.space(spaceIdx));
+		return ApiResponses.ok(adminContentSVC.space(spaceIdx));
 	}
 
 	@RequestMapping(value = "/api/admin/spaces/{spaceIdx}", method = RequestMethod.PUT)
@@ -64,7 +64,7 @@ public class AdminContentApiController {
 	public Map<String, Object> updateSpace(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@RequestBody SpaceRequest request) throws Throwable {
 		ApiResponses.requireAdmin(loginUser);
-		adminContentService.updateSpace(spaceIdx, request.getName(), request.getDescription(), request.getAdminIdx(),
+		adminContentSVC.updateSpace(spaceIdx, request.getName(), request.getDescription(), request.getAdminIdx(),
 				request.getExposed(), loginUser.getWeUserIdx());
 		return ApiResponses.message("저장했습니다.");
 	}
@@ -75,7 +75,7 @@ public class AdminContentApiController {
 	public Map<String, Object> deleteSpace(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx)
 			throws Throwable {
 		ApiResponses.requireAdmin(loginUser);
-		adminContentService.deleteSpace(spaceIdx, loginUser.getWeUserIdx());
+		adminContentSVC.deleteSpace(spaceIdx, loginUser.getWeUserIdx());
 		return ApiResponses.message("지웠습니다.");
 	}
 
@@ -89,7 +89,7 @@ public class AdminContentApiController {
 			@RequestParam(value = "protect", required = false) String protect,
 			@RequestParam(value = "deleted", required = false, defaultValue = "false") boolean deleted) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminContentService.wikis(author, title, text, space, protect, deleted));
+		return ApiResponses.ok(adminContentSVC.wikis(author, title, text, space, protect, deleted));
 	}
 
 	/** 위키 여러 개 관리자 삭제. idxs: 쉼표로 구분한 위키 번호 */
@@ -102,7 +102,7 @@ public class AdminContentApiController {
 		for (String id : AdminApiSupport.idList(idxs).split(",")) {
 			list.add(Integer.valueOf(id));
 		}
-		adminContentService.deleteWikis(list, loginUser.getWeUserIdx());
+		adminContentSVC.deleteWikis(list, loginUser.getWeUserIdx());
 		return ApiResponses.message("지웠습니다.");
 	}
 
@@ -112,7 +112,7 @@ public class AdminContentApiController {
 	public Map<String, Object> updateWikiStatus(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx,
 			@RequestBody StatusRequest request) throws Throwable {
 		ApiResponses.requireAdmin(loginUser);
-		adminContentService.updateWikiStatus(wikiIdx, request.getStatus(), loginUser.getWeUserIdx());
+		adminContentSVC.updateWikiStatus(wikiIdx, request.getStatus(), loginUser.getWeUserIdx());
 		return ApiResponses.message("바꿨습니다.");
 	}
 
@@ -123,7 +123,7 @@ public class AdminContentApiController {
 	public Map<String, Object> keywords(@LoginUser MemberSessionVo loginUser,
 			@RequestParam(value = "page", required = false, defaultValue = "0") Integer page) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminContentService.keywords(page));
+		return ApiResponses.ok(adminContentSVC.keywords(page));
 	}
 
 	@RequestMapping(value = "/api/admin/keywords/{tagIdx}", method = RequestMethod.DELETE)
@@ -131,7 +131,7 @@ public class AdminContentApiController {
 	public Map<String, Object> deleteKeyword(@LoginUser MemberSessionVo loginUser, @PathVariable("tagIdx") Integer tagIdx)
 			throws Throwable {
 		ApiResponses.requireAdmin(loginUser);
-		adminContentService.deleteKeyword(tagIdx, loginUser.getWeUserIdx());
+		adminContentSVC.deleteKeyword(tagIdx, loginUser.getWeUserIdx());
 		return ApiResponses.message("지웠습니다.");
 	}
 
@@ -143,7 +143,7 @@ public class AdminContentApiController {
 			@RequestParam(value = "author", required = false) String author, @RequestParam(value = "title", required = false) String title,
 			@RequestParam(value = "text", required = false) String text) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminContentService.posts(spaceIdx, author, title, text));
+		return ApiResponses.ok(adminContentSVC.posts(spaceIdx, author, title, text));
 	}
 
 	/** {postIdx, title, text}. 본문은 화면이 글자로 보인다 */
@@ -151,7 +151,7 @@ public class AdminContentApiController {
 	@ResponseBody
 	public Map<String, Object> post(@LoginUser MemberSessionVo loginUser, @PathVariable("postIdx") Integer postIdx) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(adminContentService.post(postIdx));
+		return ApiResponses.ok(adminContentSVC.post(postIdx));
 	}
 
 	public static class SpaceRequest {

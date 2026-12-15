@@ -1,11 +1,12 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.user.myinfo.MyGroupSVC;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,31 +17,30 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.user.myinfo.MyGroupService;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
 /**
- * 내 그룹 API (82, R-083): 그룹 관리자가 자기 그룹의 회원을 보고 넣고 뺀다. 그룹 관리자 확인은 MyGroupService가 한다(회원 번호는 세션).
+ * 내 그룹 API (82, R-083): 그룹 관리자가 자기 그룹의 회원을 보고 넣고 뺀다. 그룹 관리자 확인은 MyGroupBIZ가 한다(회원 번호는 세션).
  */
 @Controller
 public class MyGroupApiController {
 
-	@Resource(name = "myGroupService")
-	private MyGroupService service;
+	@Autowired
+	private MyGroupSVC myGroupSVC;
 
 	/** 내가 관리하는 그룹(등급 3 아래면 빈 목록) */
 	@RequestMapping(value = "/api/me/groups", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> groups(@LoginUser MemberSessionVo loginUser) {
 		ApiResponses.requireLogin(loginUser);
-		return ApiResponses.ok(service.groups(loginUser));
+		return ApiResponses.ok(myGroupSVC.groups(loginUser));
 	}
 
 	@RequestMapping(value = "/api/me/groups/{groupIdx}/users", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> members(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") int groupIdx) {
 		ApiResponses.requireLogin(loginUser);
-		return ApiResponses.ok(service.members(loginUser, groupIdx));
+		return ApiResponses.ok(myGroupSVC.members(loginUser, groupIdx));
 	}
 
 	/** 그룹에 회원 넣기. data: {added: 새로 넣은 회원 수} */
@@ -49,7 +49,7 @@ public class MyGroupApiController {
 	public Map<String, Object> add(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") int groupIdx,
 			@RequestBody UsersRequest request) {
 		ApiResponses.requireLogin(loginUser);
-		int added = service.add(loginUser, groupIdx, request == null ? null : request.getUserIdxs());
+		int added = myGroupSVC.add(loginUser, groupIdx, request == null ? null : request.getUserIdxs());
 		return ApiResponses.ok(Collections.singletonMap("added", added));
 	}
 
@@ -59,7 +59,7 @@ public class MyGroupApiController {
 	public Map<String, Object> remove(@LoginUser MemberSessionVo loginUser, @PathVariable("groupIdx") int groupIdx,
 			@RequestParam(value = "userIdxs", required = false) String userIdxs) {
 		ApiResponses.requireLogin(loginUser);
-		service.remove(loginUser, groupIdx, ids(userIdxs));
+		myGroupSVC.remove(loginUser, groupIdx, ids(userIdxs));
 		return ApiResponses.message("뺐습니다.");
 	}
 

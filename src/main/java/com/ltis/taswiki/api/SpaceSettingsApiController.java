@@ -1,5 +1,7 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.space.settings.SpaceSettingsSVC;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +19,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.space.settings.SpaceForm;
-import com.ltis.taswiki.web.space.settings.SpaceSettingsService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 
@@ -31,8 +32,8 @@ public class SpaceSettingsApiController {
 	/** 공간을 만들 수 있는 최소 등급(보안 설정의 /space/form leastLevel(3)과 같다) */
 	public static final int CREATE_GRADE = 3;
 
-	@Resource(name = "spaceSettingsService")
-	private SpaceSettingsService service;
+	@Autowired
+	private SpaceSettingsSVC spaceSettingsSVC;
 
 	@Resource(name = "spacePermissionService")
 	private SpacePermissionService spacePermissionService;
@@ -45,7 +46,7 @@ public class SpaceSettingsApiController {
 			throw ApiException.forbidden();
 		}
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
-		data.put("spaceIdx", service.create(loginUser.getWeUserIdx(), form));
+		data.put("spaceIdx", spaceSettingsSVC.create(loginUser.getWeUserIdx(), form));
 		return ApiResponses.ok(data);
 	}
 
@@ -53,7 +54,7 @@ public class SpaceSettingsApiController {
 	@ResponseBody
 	public Map<String, Object> settings(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx) throws Throwable {
 		requireManage(loginUser, spaceIdx);
-		return ApiResponses.ok(service.settings(spaceIdx));
+		return ApiResponses.ok(spaceSettingsSVC.settings(spaceIdx));
 	}
 
 	@RequestMapping(value = "/api/spaces/{spaceIdx}", method = RequestMethod.PUT)
@@ -61,7 +62,7 @@ public class SpaceSettingsApiController {
 	public Map<String, Object> update(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@RequestBody SpaceForm form) throws Throwable {
 		requireManage(loginUser, spaceIdx);
-		service.update(loginUser.getWeUserIdx(), spaceIdx, form);
+		spaceSettingsSVC.update(loginUser.getWeUserIdx(), spaceIdx, form);
 		return ApiResponses.message("저장했습니다.");
 	}
 
@@ -75,7 +76,7 @@ public class SpaceSettingsApiController {
 			throw ApiException.badRequest("파일을 고르세요.");
 		}
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
-		data.put("logoUrl", service.saveLogo(spaceIdx, file.getOriginalFilename(), file.getBytes()));
+		data.put("logoUrl", spaceSettingsSVC.saveLogo(spaceIdx, file.getOriginalFilename(), file.getBytes()));
 		return ApiResponses.ok(data);
 	}
 
@@ -83,7 +84,7 @@ public class SpaceSettingsApiController {
 	@ResponseBody
 	public Map<String, Object> deleteLogo(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx) throws Throwable {
 		requireManage(loginUser, spaceIdx);
-		service.deleteLogo(spaceIdx);
+		spaceSettingsSVC.deleteLogo(spaceIdx);
 		return ApiResponses.message("기본 그림으로 바꿨습니다.");
 	}
 
@@ -92,7 +93,7 @@ public class SpaceSettingsApiController {
 	@ResponseBody
 	public Map<String, Object> groups(@LoginUser MemberSessionVo loginUser) {
 		ApiResponses.requireLogin(loginUser);
-		return ApiResponses.ok(service.groups());
+		return ApiResponses.ok(spaceSettingsSVC.groups());
 	}
 
 	/** 회원 검색(닉네임·이름) */
@@ -100,14 +101,14 @@ public class SpaceSettingsApiController {
 	@ResponseBody
 	public Map<String, Object> users(@LoginUser MemberSessionVo loginUser, @RequestParam(value = "q", required = false) String q) {
 		ApiResponses.requireLogin(loginUser);
-		return ApiResponses.ok(service.users(q));
+		return ApiResponses.ok(spaceSettingsSVC.users(q));
 	}
 
 	@RequestMapping(value = "/api/spaces/{spaceIdx}/joins", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> joins(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx) throws Throwable {
 		requireManage(loginUser, spaceIdx);
-		return ApiResponses.ok(service.joins(spaceIdx));
+		return ApiResponses.ok(spaceSettingsSVC.joins(spaceIdx));
 	}
 
 	/** 가입 신청 승인·거절 {action: approve | reject} */
@@ -117,7 +118,7 @@ public class SpaceSettingsApiController {
 			@PathVariable("joinIdx") Integer joinIdx, @RequestBody Map<String, Object> body) throws Throwable {
 		requireManage(loginUser, spaceIdx);
 		Object action = body == null ? null : body.get("action");
-		service.decideJoin(spaceIdx, joinIdx, action == null ? null : action.toString());
+		spaceSettingsSVC.decideJoin(spaceIdx, joinIdx, action == null ? null : action.toString());
 		return ApiResponses.message("approve".equals(action) ? "승인했습니다." : "거절했습니다.");
 	}
 
@@ -127,7 +128,7 @@ public class SpaceSettingsApiController {
 	public Map<String, Object> invite(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx,
 			@RequestBody InviteRequest body) throws Throwable {
 		requireManage(loginUser, spaceIdx);
-		return ApiResponses.ok(service.invite(loginUser.getWeUserIdx(), spaceIdx, body == null ? null : body.getUserIdxs()));
+		return ApiResponses.ok(spaceSettingsSVC.invite(loginUser.getWeUserIdx(), spaceIdx, body == null ? null : body.getUserIdxs()));
 	}
 
 	private void requireManage(MemberSessionVo loginUser, Integer spaceIdx) throws Throwable {

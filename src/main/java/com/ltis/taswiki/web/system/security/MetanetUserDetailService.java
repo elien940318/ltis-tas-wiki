@@ -14,7 +14,7 @@ import java.util.Collection;
 
 import com.ltis.taswiki.framework.exception.MetanetException;
 import com.ltis.taswiki.web.domain.AuthorityType;
-import com.ltis.taswiki.web.login.service.LoginService;
+import com.ltis.taswiki.web.login.service.LoginSVC;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
 import org.springframework.dao.DataAccessException;
 import org.springframework.security.core.GrantedAuthority;
@@ -31,10 +31,10 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
  *
  */
 public class MetanetUserDetailService implements UserDetailsService {
-	private LoginService loginService;
+	private LoginSVC loginSVC;
 
-	public void setLoginService(LoginService loginService) {
-		this.loginService = loginService;
+	public void setLoginSVC(LoginSVC loginSVC) {
+		this.loginSVC = loginSVC;
 	}
 
 	@Override
@@ -43,17 +43,17 @@ public class MetanetUserDetailService implements UserDetailsService {
 		String storedPassword;
 
 		try {
-			result = loginService.getRowWeUserById(userId);
+			result = loginSVC.getRowWeUserById(userId);
 			// R-018: 비밀번호 칸에 저장 값({bcrypt}…)을 넣는다. 자동 로그인 쿠키 서명에 들어가서 비밀번호를 바꾸면 쿠키가 무효가 된다.
 			// 전에는 모든 회원이 상수 "PASSWORD"라 키만 알면 쿠키를 위조할 수 있었다. 로그인 뒤 세션의 인증 객체에서는 Spring Security가 지운다
-			storedPassword = (result == null) ? null : loginService.getLoginPassword(result.getWeUserId());
+			storedPassword = (result == null) ? null : loginSVC.getLoginPassword(result.getWeUserId());
 		} catch (Throwable e) {
 			throw new MetanetException("로그인한 회원정보 가져오는 도중 오류발생!", e);
 		}
 
 		if(result != null) {
 			//최종방문일 업데이트 추가
-			loginService.updateLastVisitDate(result.getWeUserIdx());
+			loginSVC.updateLastVisitDate(result.getWeUserIdx());
 
 			return new MetanetUserDetails(result.getWeUserId(), storedPassword == null ? "" : storedPassword,
 					true, true, true, true, createAuthorities(result), result);

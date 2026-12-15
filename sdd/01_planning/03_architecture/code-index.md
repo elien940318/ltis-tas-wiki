@@ -3,8 +3,8 @@
 > 이 파일은 `sdd/99_toolchain/codemap/build_codemap.py`가 만든다. 직접 고치지 않는다. 설명을 바꾸려면 코드 안 주석을 고친다(규칙은 그 스크립트와 README).
 > 기능별로 어느 파일을 보는지는 `code-map.md`(기능 지도)를 본다.
 
-- 자바 클래스 273개(패키지 58개), 매퍼 45개, 화면 파일 59개
-- 상태: `옛 구조` 80개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 28개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
+- 자바 클래스 309개(패키지 58개), 매퍼 45개, 화면 파일 59개
+- 상태: `옛 구조` 70개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 28개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
 
 ## 자바
 
@@ -34,8 +34,10 @@
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
+| `AdminContentBIZ` | BIZ | 관리자 첫 화면·콘텐츠 관리 (42-admin-content-screens, R-019 9-4). |  |
 | `AdminContentDQM` | DQM | 관리자 콘텐츠 조회 매퍼(DQM): 현황 수, 공간·위키·키워드·게시글 목록과 상세. |  |
-| `AdminContentService` | 서비스 | 관리자 첫 화면·콘텐츠 관리 (42-admin-content-screens, R-019 9-4). |  |
+| `AdminContentSVC` | SVC | 관리자 첫 화면·콘텐츠 관리 서비스(R-091 90). |  |
+| `AdminContentSVCImpl` | SVCImpl | 관리자 첫 화면·콘텐츠 관리 서비스 구현(R-091 90). |  |
 
 ### admin.member
 
@@ -43,8 +45,10 @@
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
+| `AdminMemberBIZ` | BIZ | 관리자 회원·그룹 관리 (45-admin-member-screens, R-019 9-4). |  |
 | `AdminMemberDQM` | DQM | 관리자 회원·그룹 조회 매퍼(DQM): 회원 목록·상세, 그룹·그룹 회원, 그룹 관리자 후보. |  |
-| `AdminMemberService` | 서비스 | 관리자 회원·그룹 관리 (45-admin-member-screens, R-019 9-4). |  |
+| `AdminMemberSVC` | SVC | 관리자 회원·그룹 관리 서비스(R-091 90). |  |
+| `AdminMemberSVCImpl` | SVCImpl | 관리자 회원·그룹 관리 서비스 구현(R-091 90). |  |
 
 ### admin.service
 
@@ -52,13 +56,10 @@
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `AdminKeywordService` | 인터페이스 | 키워드(태그) 삭제 서비스 인터페이스. | 옛 구조 |
-| `AdminKeywordServiceImpl` | 서비스 | AdminKeywordService 구현. | 옛 구조 |
+| `AdminKeywordBIZ` | BIZ | 키워드(태그) 삭제 업무 로직. | 옛 구조 |
 | `AdminMainService` | 기타 | 내용이 없는 옛 관리자 서비스. | 지울 후보 |
-| `AdminSpaceService` | 인터페이스 | 관리자 공간 수정·삭제 서비스 인터페이스. | 옛 구조 |
-| `AdminSpaceServiceImpl` | 서비스 | AdminSpaceService 구현. | 옛 구조 |
-| `AdminWikiService` | 인터페이스 | 위키 삭제(여러 개·한 개)와 상태 변경 서비스 인터페이스. | 옛 구조 |
-| `AdminWikiServiceImpl` | 서비스 | AdminWikiService 구현. | 옛 구조 |
+| `AdminSpaceBIZ` | BIZ | 관리자 공간 수정·삭제 업무 로직. | 옛 구조 |
+| `AdminWikiBIZ` | BIZ | 위키 삭제(여러 개·한 개)와 상태 변경 업무 로직. | 옛 구조 |
 
 ### admin.system
 
@@ -66,9 +67,13 @@
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `AccessControlService` | 서비스 | 접근 제어(IP 차단) 관리 (46-admin-system-screens, R-019 9-4). |  |
+| `AccessControlBIZ` | BIZ | 접근 제어(IP 차단) 관리 (46-admin-system-screens, R-019 9-4). |  |
+| `AccessControlSVC` | SVC | 접근 제어(IP 차단) 관리 서비스(R-091 90). |  |
+| `AccessControlSVCImpl` | SVCImpl | 접근 제어(IP 차단) 관리 서비스 구현(R-091 90). |  |
 | `AdminSystemDQM` | DQM | 관리자 시스템 조회 매퍼(DQM): 헤더 메뉴, 접근 허용 IP. |  |
-| `MenuManageService` | 서비스 | 헤더 메뉴(맨 위 M과 그 하위 C) 조회·관리 (46-admin-system-screens, R-019 9-4. |  |
+| `MenuManageBIZ` | BIZ | 헤더 메뉴(맨 위 M과 그 하위 C) 조회·관리 (46-admin-system-screens, R-019 9-4. |  |
+| `MenuManageSVC` | SVC | 헤더 메뉴 조회·관리 서비스(R-091 90). |  |
+| `MenuManageSVCImpl` | SVCImpl | 헤더 메뉴 조회·관리 서비스 구현(R-091 90). |  |
 
 ### api
 
@@ -373,8 +378,10 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
+| `AccountBIZ` | BIZ | 로그인 전 계정 기능 (41-login-join-screens, R-019 9-3): 첫 화면 통계, 가입, 아이디 찾기. |  |
 | `AccountDQM` | DQM | 회원 가입 조회 매퍼(DQM): 아이디·별명 중복 확인. |  |
-| `AccountService` | 서비스 | 로그인 전 계정 기능 (41-login-join-screens, R-019 9-3): 첫 화면 통계, 가입, 아이디 찾기. |  |
+| `AccountSVC` | SVC | 로그인 전 계정 기능(첫 화면 통계·가입·아이디 찾기) 서비스(R-091 90). |  |
+| `AccountSVCImpl` | SVCImpl | 로그인 전 계정 기능(첫 화면 통계·가입·아이디 찾기) 서비스 구현(R-091 90). |  |
 | `DevLoginAccounts` | 부품 | 로그인 화면에 보여 줄 개발용 시험 계정 목록 (R-076). |  |
 
 ### web.login.controller
@@ -399,8 +406,9 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `LoginService` | 인터페이스 | 로그인 회원 조회·비밀번호 변경·마지막 방문 시각 서비스 인터페이스. | 옛 구조 |
-| `LoginServiceImpl` | 서비스 | LoginService 구현. | 옛 구조 |
+| `LoginBIZ` | BIZ | 로그인 회원 조회·가입 저장·비밀번호 변경·마지막 방문 시각 업무 로직. | 옛 구조 |
+| `LoginSVC` | SVC | 로그인할 때 회원 조회(Spring Security의 MetanetUserDetailService·UserIdPasswordAuthenticationService가 부른다) 서비스(R-091 90). |  |
+| `LoginSVCImpl` | SVCImpl | 로그인할 때 회원 조회(Spring Security의 MetanetUserDetailService·UserIdPasswordAuthenticationService가 부른다) 서비스 구현(R-091 90). |  |
 | `PasswordService` | 서비스 | 비밀번호 저장·비교와 아이디 규칙 (R-018, R-034). |  |
 
 ### web.main.controller
@@ -436,7 +444,7 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `MainService` | 서비스 | 첫 화면 통계와 방문 수 서비스. | 옛 구조 |
+| `MainBIZ` | BIZ | 첫 화면 통계와 방문 수 서비스. | 옛 구조 |
 
 ### web.space.board
 
@@ -445,8 +453,10 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `PostForm` | 값 | 게시글 쓰기·수정 본문 {title, text} (38-space-board-screens). |  |
+| `SpaceBoardBIZ` | BIZ | 공간 게시판 (38-space-board-screens, R-019 9-2). |  |
 | `SpaceBoardDQM` | DQM | 공간 게시판 조회 매퍼(DQM): 글 수·글 목록·글·댓글. |  |
-| `SpaceBoardService` | 서비스 | 공간 게시판 (38-space-board-screens, R-019 9-2). |  |
+| `SpaceBoardSVC` | SVC | 공간 게시판 서비스(R-091 90). |  |
+| `SpaceBoardSVCImpl` | SVCImpl | 공간 게시판 서비스 구현(R-091 90). |  |
 
 ### web.space.controller
 
@@ -481,8 +491,10 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `SpaceForm` | 값 | 공간 만들기·수정 요청 본문 (36-space-manage-screens). |  |
+| `SpaceSettingsBIZ` | BIZ | 공간 만들기·설정·로고·가입 관리 (36-space-manage-screens, R-019 9-2). |  |
 | `SpaceSettingsDQM` | DQM | 공간 설정 조회 매퍼(DQM): 이름 중복, 권한 행, 그룹·회원 고르기, 로고, 가입 요청·초대. |  |
-| `SpaceSettingsService` | 서비스 | 공간 만들기·설정·로고·가입 관리 (36-space-manage-screens, R-019 9-2). |  |
+| `SpaceSettingsSVC` | SVC | 공간 만들기·설정·로고·가입 관리 서비스(R-091 90). |  |
+| `SpaceSettingsSVCImpl` | SVCImpl | 공간 만들기·설정·로고·가입 관리 서비스 구현(R-091 90). |  |
 
 ### web.space.view
 
@@ -490,8 +502,10 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
+| `SpaceViewBIZ` | BIZ | 공간 보기 (35-space-view-screens, R-019 9-2). |  |
 | `SpaceViewDQM` | DQM | 공간 보기 조회 매퍼(DQM): 공간 목록·상세·구성원·가입 상태·위키 트리. |  |
-| `SpaceViewService` | 서비스 | 공간 보기 (35-space-view-screens, R-019 9-2). |  |
+| `SpaceViewSVC` | SVC | 공간 보기 서비스(R-091 90). |  |
+| `SpaceViewSVCImpl` | SVCImpl | 공간 보기 서비스 구현(R-091 90). |  |
 | `WikiTree` | 기타 | 공간 위키를 상하위 관계로 묶고 맨 위 문서 단위로 페이지를 나눈다 (35-space-view-screens, 사용자 결정 2026-11-25). |  |
 
 ### web.system
@@ -567,9 +581,13 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `MyGroupService` | 서비스 | 그룹 관리자가 자기 그룹의 회원을 넣고 뺀다 (82, R-083). |  |
+| `MyGroupBIZ` | BIZ | 그룹 관리자가 자기 그룹의 회원을 넣고 뺀다 (82, R-083). |  |
+| `MyGroupSVC` | SVC | 그룹 관리자의 자기 그룹 회원 관리 서비스(R-091 90). |  |
+| `MyGroupSVCImpl` | SVCImpl | 그룹 관리자의 자기 그룹 회원 관리 서비스 구현(R-091 90). |  |
+| `MyInfoBIZ` | BIZ | 내 정보 (40-my-info-screens, R-019 9-3). |  |
 | `MyInfoDQM` | DQM | 내 정보 조회 매퍼(DQM): 프로필·별명 중복·가입 요청·인맥. |  |
-| `MyInfoService` | 서비스 | 내 정보 (40-my-info-screens, R-019 9-3). |  |
+| `MyInfoSVC` | SVC | 내 정보 서비스(R-091 90). |  |
+| `MyInfoSVCImpl` | SVCImpl | 내 정보 서비스 구현(R-091 90). |  |
 
 ### web.user.service
 
@@ -577,12 +595,13 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `UserActionService` | 인터페이스 | 공간 가입 신청·초대 상태 변경 서비스 인터페이스. | 옛 구조 |
-| `UserActionServiceImpl` | 서비스 | UserActionService 구현. | 옛 구조 |
-| `UserFavorService` | 인터페이스 | 내 즐겨찾기 목록 서비스 인터페이스. | 옛 구조 |
-| `UserFavorServiceImpl` | 서비스 | UserFavorService 구현. | 옛 구조 |
-| `UserProfileService` | 인터페이스 | 회원 탈퇴 서비스 인터페이스. | 옛 구조 |
-| `UserProfileServiceImpl` | 서비스 | UserProfileService 구현. | 옛 구조 |
+| `UserActionBIZ` | BIZ | 공간 가입 신청·초대 상태 변경 업무 로직. | 옛 구조 |
+| `UserActionSVC` | SVC | 공간 가입 신청·초대 상태 변경 서비스(R-091 90). |  |
+| `UserActionSVCImpl` | SVCImpl | 공간 가입 신청·초대 상태 변경 서비스 구현(R-091 90). |  |
+| `UserFavorBIZ` | BIZ | 내 즐겨찾기 목록 업무 로직. | 옛 구조 |
+| `UserFavorSVC` | SVC | 내 즐겨찾기 목록 서비스(R-091 90). |  |
+| `UserFavorSVCImpl` | SVCImpl | 내 즐겨찾기 목록 서비스 구현(R-091 90). |  |
+| `UserProfileBIZ` | BIZ | 회원 탈퇴 업무 로직. | 옛 구조 |
 
 ### web.vo
 
@@ -609,8 +628,9 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `ApacheFileUtilService` | 서비스 | 파일 복사 서비스. | 지울 후보 |
-| `CommonService` | 인터페이스 | 즐겨찾기 추가·삭제, 인맥 삭제, 임시 첨부, 포인트 서비스 인터페이스. | 옛 구조 |
-| `CommonServiceImpl` | 서비스 | CommonService 구현. | 옛 구조 |
+| `CommonBIZ` | BIZ | 즐겨찾기 추가·삭제, 인맥 삭제, 임시 첨부, 포인트 등 여러 기능이 함께 쓰는 업무 로직. | 옛 구조 |
+| `CommonSVC` | SVC | 공간 즐겨찾기 추가·즐겨찾기 삭제·인맥 삭제 서비스(R-091 90). |  |
+| `CommonSVCImpl` | SVCImpl | 공간 즐겨찾기 추가·즐겨찾기 삭제·인맥 삭제 서비스 구현(R-091 90). |  |
 | `FileService` | 인터페이스 | 파일 복사 인터페이스. | 지울 후보 |
 | `RestrictIpService` | 기타 | 접근 제어 IP 목록을 DB에서 읽어 두고 IPRestrictFilter가 확인하게 한다. |  |
 
@@ -620,8 +640,10 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
+| `WikiDeleteBIZ` | BIZ | 위키 삭제 (43-author-wiki-delete, R-051 사용자 결정 2026-11-26). |  |
 | `WikiDeleteDQM` | DQM | 위키 삭제 조회 매퍼(DQM): 위키 정보·같은 글타래 행. |  |
-| `WikiDeleteService` | 서비스 | 위키 삭제 (43-author-wiki-delete, R-051 사용자 결정 2026-11-26). |  |
+| `WikiDeleteSVC` | SVC | 위키 삭제 서비스(R-091 90). |  |
+| `WikiDeleteSVCImpl` | SVCImpl | 위키 삭제 서비스 구현(R-091 90). |  |
 
 ### web.wiki.keyword.controller
 
@@ -638,8 +660,10 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `LegacyRedirects` | 기타 | 옛 목록 주소(JSP 헤더 검색창, 태그 구름 링크, 메뉴)를 React 화면 주소로 바꾼다 (34-wiki-list-screens). |  |
+| `WikiListBIZ` | BIZ | 내 위키·검색·키워드 목록 (34-wiki-list-screens, R-019 9-1). |  |
 | `WikiListDQM` | DQM | 여러 공간을 가로지르는 위키 목록 조회 매퍼(DQM): 내 위키·검색·태그(R-043 viewableSpace). |  |
-| `WikiListService` | 서비스 | 내 위키·검색·키워드 목록 (34-wiki-list-screens, R-019 9-1). |  |
+| `WikiListSVC` | SVC | 내 위키·검색·키워드 목록 서비스(R-091 90). |  |
+| `WikiListSVCImpl` | SVCImpl | 내 위키·검색·키워드 목록 서비스 구현(R-091 90). |  |
 
 ### web.wiki.markdown
 
@@ -647,15 +671,23 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `MarkdownFileService` | 서비스 | 마크다운 위키 첨부 (R-016 8단계, 32-markdown-wiki-extras). |  |
+| `MarkdownFileBIZ` | BIZ | 마크다운 위키 첨부 (R-016 8단계, 32-markdown-wiki-extras). |  |
+| `MarkdownFileSVC` | SVC | 마크다운 위키 첨부 서비스(R-091 90). |  |
+| `MarkdownFileSVCImpl` | SVCImpl | 마크다운 위키 첨부 서비스 구현(R-091 90). |  |
 | `MarkdownHtmlPolicy` | 기타 | 마크다운 렌더링 결과에 쓰는 HTML 허용 목록 (R-016 8단계, R-025). |  |
 | `MarkdownRenderer` | 부품 | 위키 마크다운 렌더러 (R-016 8단계). |  |
-| `MarkdownTemplateService` | 서비스 | 마크다운 템플릿 (R-016 8단계, 32-markdown-wiki-extras). |  |
+| `MarkdownTemplateBIZ` | BIZ | 마크다운 템플릿 (R-016 8단계, 32-markdown-wiki-extras). |  |
+| `MarkdownTemplateSVC` | SVC | 마크다운 템플릿 서비스(R-091 90). |  |
+| `MarkdownTemplateSVCImpl` | SVCImpl | 마크다운 템플릿 서비스 구현(R-091 90). |  |
 | `MarkdownTooLongException` | 예외 | 마크다운 원문이 MarkdownRenderer#MAX_LENGTH를 넘음 |  |
+| `MarkdownWikiBIZ` | BIZ | 마크다운 위키 문서 저장 (R-016 8단계, 30-markdown-engine). |  |
 | `MarkdownWikiDQM` | DQM | 마크다운 위키 조회 매퍼(DQM): 위키·잠금·글타래 위치·첨부·서식·개정판·댓글. |  |
-| `MarkdownWikiService` | 서비스 | 마크다운 위키 문서 저장 (R-016 8단계, 30-markdown-engine). |  |
+| `MarkdownWikiSVC` | SVC | 마크다운 위키 문서 서비스(R-091 90). |  |
+| `MarkdownWikiSVCImpl` | SVCImpl | 마크다운 위키 문서 서비스 구현(R-091 90). |  |
 | `RenderedMarkdown` | 기타 | 마크다운 렌더링 결과 (R-016 8단계). |  |
-| `WikiCommentService` | 서비스 | 위키 댓글 (31, React 보기 화면). |  |
+| `WikiCommentBIZ` | BIZ | 위키 댓글 (31, React 보기 화면). |  |
+| `WikiCommentSVC` | SVC | 위키 댓글 서비스(R-091 90). |  |
+| `WikiCommentSVCImpl` | SVCImpl | 위키 댓글 서비스 구현(R-091 90). |  |
 | `WikiDraft` | 기타 | 저장할 마크다운 위키 값(검사를 마친 값). |  |
 
 ### web.wiki.move
@@ -664,8 +696,10 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
+| `WikiMoveBIZ` | BIZ | 위키 이동 (65-wiki-move, R-066 사용자 결정 2026-12-08). |  |
 | `WikiMoveDQM` | DQM | 위키 이동 조회 매퍼(DQM): 위키 정보·글타래 잠금·순서·공간 그룹 관리자 확인·공간 목록. |  |
-| `WikiMoveService` | 서비스 | 위키 이동 (65-wiki-move, R-066 사용자 결정 2026-12-08). |  |
+| `WikiMoveSVC` | SVC | 위키 이동 서비스(R-091 90). |  |
+| `WikiMoveSVCImpl` | SVCImpl | 위키 이동 서비스 구현(R-091 90). |  |
 
 ### web.wiki.parser.controller
 
@@ -682,10 +716,12 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `WikiFunctionService` | 인터페이스 | 위키 공감·신고 서비스 인터페이스. | 옛 구조 |
-| `WikiFunctionServiceImpl` | 서비스 | WikiFunctionService 구현. | 옛 구조 |
-| `WikiService` | 인터페이스 | 위키 즐겨찾기 추가 서비스 인터페이스. | 옛 구조 |
-| `WikiServiceImpl` | 서비스 | WikiService 구현. | 옛 구조 |
+| `WikiBIZ` | BIZ | 위키 즐겨찾기 추가 업무 로직. | 옛 구조 |
+| `WikiFunctionBIZ` | BIZ | 위키 공감·신고 업무 로직. | 옛 구조 |
+| `WikiFunctionSVC` | SVC | 위키 공감·신고 서비스(R-091 90). |  |
+| `WikiFunctionSVCImpl` | SVCImpl | 위키 공감·신고 서비스 구현(R-091 90). |  |
+| `WikiSVC` | SVC | 위키 즐겨찾기 추가 서비스(R-091 90). |  |
+| `WikiSVCImpl` | SVCImpl | 위키 즐겨찾기 추가 서비스 구현(R-091 90). |  |
 
 ## MyBatis 매퍼 (`src/main/resources/com/ltis/taswiki/sql`)
 

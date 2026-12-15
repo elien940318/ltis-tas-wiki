@@ -3,7 +3,7 @@
 최종 갱신: 2026-12-09 (R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
 
 - 권한은 **회원 등급**과 **공간 권한**을 따로 판정한다. 서버가 판정하고, 화면은 API 응답의 `canEdit`·`canMove` 같은 칸으로 버튼을 고를 뿐이다.
-- 근거 코드: 공간 권한 `SpacePermissionService`, 경로 권한 `src/main/resources/spring/security/applicationContext-web-security.xml`, 기능별 판정은 각 서비스(`WikiDeleteService.canDelete`, `WikiMoveService.canMove` 등)
+- 근거 코드: 공간 권한 `SpacePermissionService`, 경로 권한 `src/main/resources/spring/security/applicationContext-web-security.xml`, 기능별 판정은 각 서비스(`WikiDeleteBIZ.canDelete`, `WikiMoveBIZ.canMove` 등)
 - "사용자가 왜 이 버튼이 안 보이냐"고 물으면 ① 로그인·등급 → ② 그 공간의 권한(조회·수정·관리) → ③ 기능별 추가 조건 순서로 본다.
 
 ## 1. 회원 등급

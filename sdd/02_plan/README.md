@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **90**
+- 다음 작업 번호: **91**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -94,5 +94,6 @@
 | 85 | 02_screen | 왼쪽 위 로고 글자를 "지방세Wiki"로 | R-088 | 완료 | — | [계획](02_screen/85-logo-local-tax-wiki.md) · [구현](../03_build/02_screen/85-logo-local-tax-wiki.md) · [검증](../04_verify/02_screen/85-logo-local-tax-wiki.md) |
 | 86 | 02_screen | 탭·로그인 상자·오류 화면 제목도 운영 서비스에 맞춤 | R-089 | 완료 | — | [계획](02_screen/86-titles-local-tax-wiki.md) · [구현](../03_build/02_screen/86-titles-local-tax-wiki.md) · [검증](../04_verify/02_screen/86-titles-local-tax-wiki.md) |
 | 87 | 02_screen | 헤더 "마크다운 활용"과 오른쪽 안내 창 | R-090 | 완료 | — | [계획](02_screen/87-markdown-guide.md) · [구현](../03_build/02_screen/87-markdown-guide.md) · [검증](../04_verify/02_screen/87-markdown-guide.md) |
-| 88 | 03_architecture | 서비스·데이터 계층 표준 구조: 규칙·기반·대시보드 시범 | R-091 | 완료 | 89 | [계획](03_architecture/88-layering-foundation.md) · [구현](../03_build/03_architecture/88-layering-foundation.md) · [검증](../04_verify/03_architecture/88-layering-foundation.md) |
-| 89 | 03_architecture | 서비스·데이터 계층 표준 구조: 데이터 계층(DAO → DEM·DQM) | R-091 | 완료 | — | [계획](03_architecture/89-layering-data-mappers.md) · [구현](../03_build/03_architecture/89-layering-data-mappers.md) · [검증](../04_verify/03_architecture/89-layering-data-mappers.md) |
+| 88 | 03_architecture | 서비스·데이터 계층 표준 구조: 규칙·기반·대시보드 시범 | R-091 | 완료 | 89, 90 | [계획](03_architecture/88-layering-foundation.md) · [구현](../03_build/03_architecture/88-layering-foundation.md) · [검증](../04_verify/03_architecture/88-layering-foundation.md) |
+| 89 | 03_architecture | 서비스·데이터 계층 표준 구조: 데이터 계층(DAO → DEM·DQM) | R-091 | 완료 | 90 | [계획](03_architecture/89-layering-data-mappers.md) · [구현](../03_build/03_architecture/89-layering-data-mappers.md) · [검증](../04_verify/03_architecture/89-layering-data-mappers.md) |
+| 90 | 03_architecture | 서비스·데이터 계층 표준 구조: 서비스 계층(SVC·SVCImpl·BIZ) | R-091 | 완료 | — | [계획](03_architecture/90-layering-service-svc-biz.md) · [구현](../03_build/03_architecture/90-layering-service-svc-biz.md) · [검증](../04_verify/03_architecture/90-layering-service-svc-biz.md) |

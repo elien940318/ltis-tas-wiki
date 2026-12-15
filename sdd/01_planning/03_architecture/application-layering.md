@@ -1,10 +1,10 @@
 # 서비스·데이터 계층 구조 (현재 기준)
 
-최종 갱신: 2026-12-15 (R-091 `02_plan/03_architecture/89-layering-data-mappers.md`: 데이터 계층을 모두 DEM·DQM으로. 처음 `88-layering-foundation.md`: 규칙·기반·대시보드 시범)
+최종 갱신: 2026-12-15 (R-091 `02_plan/03_architecture/90-layering-service-svc-biz.md`: 업무 서비스를 SVC·SVCImpl·BIZ로. `89-layering-data-mappers.md`: 데이터 계층을 모두 DEM·DQM으로. 처음 `88-layering-foundation.md`: 규칙·기반·대시보드 시범)
 
 회사 표준 서비스 개발 구조(SVC·BIZ·DEM·DQM)에 익숙한 개발자가 이 서비스를 바로 유지보수하도록, Application Service Layer와 Data Access Layer를 그 구조로 맞춘다. 변경 비용을 줄이려고 **이름·호출 흐름·SQL 찾는 법만** 표준과 같게 하고, VO·패키지·API 주소는 지금 것을 쓴다(R-091 B안, 2026-12-15 사용자 결정). 다른 점은 아래 "표준과 다른 점"에 모두 적는다.
 
-진행: 88에서 대시보드를 시범으로 옮겼고, 89에서 데이터 계층(옛 DAO)을 모두 DEM·DQM으로 바꿨다(아래 "옛 DAO → 매퍼 대응표"). 서비스는 아직 옛 `*Service`가 DEM·DQM을 바로 부르며, 90에서 `SVC`·`SVCImpl`·`BIZ`로 나눈다. 옮기기 전 코드는 "옛 구조"를 본다.
+진행: 88에서 대시보드를 시범으로 옮겼고, 89에서 데이터 계층(옛 DAO)을 모두 DEM·DQM으로(아래 "옛 DAO → 매퍼 대응표"), 90에서 업무 서비스 28개를 BIZ로 바꾸고 컨트롤러가 부르는 23개에 SVC·SVCImpl을 씌웠다("옛 서비스 → 새 이름 대응표"). 남은 `*Service`는 표준 구조 밖의 공통 서비스뿐이다("공통 서비스"). 옮기기 전 코드는 "옛 구조"를 본다.
 
 ## 호출 흐름
 ```
@@ -23,6 +23,10 @@
                                     src/main/resources/com/ltis/taswiki/sql/<인터페이스 이름>.xml ──▶ MySQL
 ```
 예(대시보드): `DashboardApiController` → `DashboardSVC`·`DashboardSVCImpl` → `DashboardBIZ` → `DashboardDQM` → `sql/DashboardDQM.xml`.
+예(위키 삭제, BIZ가 다른 BIZ를 부름): `WikiApiController` → `WikiDeleteSVC`·`WikiDeleteSVCImpl`(트랜잭션) → `WikiDeleteBIZ` → `AdminWikiBIZ`·`AdminKeywordBIZ` → `WeWikiDEM`·`WeWikiTagDEM`.
+
+- SVC는 컨트롤러가 부르는 메서드만 갖는다. 다른 BIZ만 부르는 업무(`AdminKeywordBIZ`·`AdminSpaceBIZ`·`AdminWikiBIZ`·`MainBIZ`·`UserProfileBIZ`)는 SVC 없이 BIZ만 있다.
+- Spring Security가 부르는 클래스(`MetanetUserDetailService`·`UserIdPasswordAuthenticationService`)도 컨트롤러처럼 SVC(`LoginSVC`)를 부른다.
 
 ## 구성 요소와 이름
 | 구성 | 이름 | 형태 | 하는 일 |
@@ -49,12 +53,14 @@
 | SVCImpl | BIZ(여럿) | DEM·DQM(바로 부르지 않는다) |
 | BIZ | DEM·DQM, 다른 BIZ, 공통 서비스(`SpacePermissionService`·`PasswordService` 등) | 컨트롤러, SVC(되부름) |
 
-- 위 표와 이름 규칙은 단위 테스트 `LayeringRuleTest`(B4)가 검사한다: DEM·DQM은 `@Mapper` 인터페이스이고 같은 이름 XML이 등록돼 있으며 namespace·문장 id가 맞음, `sql/`의 XML은 매퍼 이름이거나 `CommonSQL.xml`(89), SVC는 인터페이스, SVCImpl은 같은 이름 SVC를 구현한 `@Service`, BIZ는 `@Component`, SVCImpl·컨트롤러에 DEM·DQM 필드 없음, 컨트롤러에 BIZ 필드 없음.
+- 컨트롤러는 BIZ의 **static** 상수·판단 함수·결과 타입은 쓴다(`MarkdownTemplateBIZ.canEdit`, `MarkdownFileBIZ.cleanSaveNames`·`StoredFile`, `MarkdownWikiBIZ.FORMAT_MARKDOWN`, `WikiDeleteBIZ.canDelete`, `SpaceViewBIZ.JoinInfo`). 상태가 없는 코드라 주입하지 않으므로 의존 방향 규칙에 걸리지 않는다. SVC 시그니처의 결과 타입도 BIZ의 중첩 클래스를 그대로 쓴다(`WikiListBIZ.SearchResult`).
+
+- 위 표와 이름 규칙은 단위 테스트 `LayeringRuleTest`(B4)가 검사한다: DEM·DQM은 `@Mapper` 인터페이스이고 같은 이름 XML이 등록돼 있으며 namespace·문장 id가 맞음, `sql/`의 XML은 매퍼 이름이거나 `CommonSQL.xml`(89), SVC는 인터페이스, SVCImpl은 같은 이름 SVC를 구현한 `@Service`, BIZ는 `@Component`, SVCImpl·컨트롤러에 DEM·DQM 필드 없음, 컨트롤러에 BIZ 필드 없음. 90부터: `@Service`는 SVCImpl과 공통 서비스 목록뿐, SVCImpl의 필드는 BIZ뿐, BIZ에 SVC 필드 없음.
 
 ## 지금 규칙과의 관계 (바뀌지 않는 것)
 - **회원 번호(R-022)**: SVC 메서드는 회원 번호를 요청 객체에 넣지 않고 **따로 인자로** 받는다. 컨트롤러가 `@LoginUser` 세션에서 꺼내 넘긴다.
 - **권한(R-043)**: 지금처럼 업무 로직 안(새 구조에서는 BIZ)에서 `SpacePermissionService`로 검사하고, 여러 공간 목록 쿼리에는 `CommonSQL.viewableSpace`를 넣는다.
-- **트랜잭션(R-040)**: 새 코드는 SVCImpl의 `@Transactional`만 쓴다. BIZ에는 붙이지 않는다. 옛 프로그램 방식(`tx.getTransaction()`) 코드는 옮길 때까지 R-040 규칙(`try/finally` + `rollbackIfActive`)대로 둔다.
+- **트랜잭션(R-040)**: SVCImpl의 `@Transactional`만 쓴다. BIZ에는 붙이지 않는다(BIZ끼리 부르면 같은 트랜잭션). SVCImpl 클래스에 `@Transactional(rollbackFor = Throwable.class)`, 조회만 하는 메서드에 `@Transactional(readOnly = true)`(모두 조회면 클래스에 `readOnly = true`). 프로그램 방식(`tx.getTransaction()`) 코드는 90에서 모두 선언 방식으로 바꿨다. 예외 대신 실패 결과를 돌려주며 롤백해야 하면 `TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()`(`AdminWikiBIZ.entityDeleteWiki`).
 - **예외**: 지금 예외를 그대로 쓴다. API는 `ApiException`(상태 코드·`code`), 화면 요청은 `sendError`(R-044).
 - **API 주소**: 지금 REST 규칙(`05_api/api-conventions.md`) 그대로. 표준의 `/api/[서비스]/[오퍼레이션]`은 쓰지 않는다.
 
@@ -100,7 +106,57 @@
 
 부르는 곳이 없던 것은 옮기지 않고 지웠다: 태그 서비스 체인(`TagService`·`TagDao`), `UserActionDao`, `MainService.getMyActionList`, `CommonService.getWikiSearchList`, `SpaceDao.getSpaceInfo` 등과 `SpaceInfoVo`·`WikiTagVo`, XML에만 있던 문장(목록은 `02_plan/03_architecture/89-layering-data-mappers.md`).
 
+## 공통 서비스 (표준 구조 밖, 90)
+BIZ가 부르는 공통 기능이거나 프레임워크가 부르는 클래스라서 `*Service` 이름을 그대로 둔다. 새 업무 서비스는 이 목록에 넣지 않고 SVC·SVCImpl·BIZ로 만든다(`LayeringRuleTest`가 `@Service` 클래스를 이 목록과 SVCImpl로 제한한다).
+
+| 클래스 | 하는 일 |
+|---|---|
+| `SpacePermissionService` | 공간 권한 검사(R-043). 컨트롤러와 BIZ가 부른다 |
+| `PasswordService` | 비밀번호 만들기·비교, 아이디 정규화(R-018) |
+| `EntityService`·`EntityServiceImpl` | 자체 ORM(`[옛 구조]`) |
+| `UserIdPasswordAuthenticationService`·`MetanetUserDetailService` | Spring Security 로그인·회원 정보(보안 XML의 빈). `LoginSVC`를 부른다 |
+| `RestrictIpService` | IP 차단 목록(보안 XML의 빈, `IPRestrictFilter`) |
+| `ApacheFileUtilService` | 파일 복사 도구 |
+| `InitialAdminCreator` | 첫 기동 때 관리자 계정 만들기 |
+
+## 옛 서비스 → 새 이름 대응표 (90)
+클래스 이름만 바꿨고 메서드 이름·시그니처는 그대로다. 옛 인터페이스+구현 쌍은 구현을 BIZ로 바꾸고 인터페이스를 지웠다. 테스트도 `XxxServiceTest` → `XxxBIZTest`.
+
+| 옛 서비스 | BIZ | SVC·SVCImpl |
+|---|---|---|
+| `AdminContentService` | `AdminContentBIZ` | `AdminContentSVC` |
+| `AdminMemberService` | `AdminMemberBIZ` | `AdminMemberSVC` |
+| `AdminKeywordService`·`Impl` | `AdminKeywordBIZ` | — |
+| `AdminSpaceService`·`Impl` | `AdminSpaceBIZ` | — |
+| `AdminWikiService`·`Impl` | `AdminWikiBIZ` | — |
+| `AccessControlService` | `AccessControlBIZ` | `AccessControlSVC` |
+| `MenuManageService` | `MenuManageBIZ` | `MenuManageSVC` |
+| `AccountService` | `AccountBIZ` | `AccountSVC` |
+| `LoginService`·`Impl` | `LoginBIZ` | `LoginSVC`(보안 클래스용) |
+| `MainService` | `MainBIZ` | — |
+| `SpaceBoardService` | `SpaceBoardBIZ` | `SpaceBoardSVC` |
+| `SpaceSettingsService` | `SpaceSettingsBIZ` | `SpaceSettingsSVC` |
+| `SpaceViewService` | `SpaceViewBIZ` | `SpaceViewSVC` |
+| `MyGroupService` | `MyGroupBIZ` | `MyGroupSVC` |
+| `MyInfoService` | `MyInfoBIZ` | `MyInfoSVC` |
+| `UserActionService`·`Impl` | `UserActionBIZ` | `UserActionSVC` |
+| `UserFavorService`·`Impl` | `UserFavorBIZ` | `UserFavorSVC` |
+| `UserProfileService`·`Impl` | `UserProfileBIZ` | — |
+| `CommonService`·`Impl` | `CommonBIZ` | `CommonSVC` |
+| `WikiDeleteService` | `WikiDeleteBIZ` | `WikiDeleteSVC` |
+| `WikiListService` | `WikiListBIZ` | `WikiListSVC` |
+| `MarkdownFileService` | `MarkdownFileBIZ` | `MarkdownFileSVC` |
+| `MarkdownTemplateService` | `MarkdownTemplateBIZ` | `MarkdownTemplateSVC` |
+| `MarkdownWikiService` | `MarkdownWikiBIZ` | `MarkdownWikiSVC` |
+| `WikiCommentService` | `WikiCommentBIZ` | `WikiCommentSVC` |
+| `WikiMoveService` | `WikiMoveBIZ` | `WikiMoveSVC` |
+| `WikiFunctionService`·`Impl` | `WikiFunctionBIZ` | `WikiFunctionSVC` |
+| `WikiService`·`Impl`(빈 `wikiRegistService`) | `WikiBIZ` | `WikiSVC` |
+
+- 빈 이름으로 주입하던 `@Resource(name = "...")`는 모두 `@Autowired`(타입)로 바꿨다. 보안 XML의 `MetanetUserDetailService`는 `loginSVC` 속성에 빈 `loginSVCImpl`을 넣는다.
+- 트랜잭션 범위가 조금 넓어졌다: 옛 서비스에 트랜잭션 표시가 없던 메서드(`AccountService.join`, `WikiDeleteService.delete`, `UserActionService.updateSpaceJoinStatus`, `WikiFunctionService`·`WikiService`의 쓰기 등)는 안쪽 서비스 호출마다 따로 커밋했지만, 이제 SVCImpl에서 요청 하나가 한 트랜잭션이다. 응답은 같다.
+
 ## 옛 구조 (옮기기 전)
 - **DAO 클래스(89에서 없어짐)**: `*Dao`·`*DaoImpl`이 `AutowiredSqlSessionDaoSupport`를 상속하고 문자열 문장 이름(`"SpaceView.getSpace"`)으로 `getSqlSession()`을 불렀다. `AutowiredSqlSessionDaoSupport`는 자체 ORM(`EntityDaoImpl`)이 아직 상속하므로 남아 있다.
-- **서비스**: `*Service`·`*ServiceImpl`에 트랜잭션과 로직이 함께 있다. 90에서 `BIZ`로 이름을 바꾸고 `SVC`·`SVCImpl`을 씌운다.
+- **서비스(90에서 없어짐)**: `*Service`·`*ServiceImpl`에 트랜잭션과 로직이 함께 있었고 컨트롤러가 바로 불렀다. 빈 이름(`@Resource(name = "loginService")`)으로 주입하는 곳이 많았고, 가입·탈퇴·위키 관리자 삭제는 프로그램 방식 트랜잭션을 스스로 열었다.
 - **자체 ORM**: `framework/orm`·`web/common/service/EntityService`(어노테이션으로 테이블 CRUD를 만듦)는 그대로 둔다. 그 기능을 고칠 때 DEM으로 바꾼다. `WeWiki`의 `WE_WIKI_FORMAT`·`WE_DEL_*` 규칙(CLAUDE.md "마크다운 위키")은 이 ORM 때문이다.

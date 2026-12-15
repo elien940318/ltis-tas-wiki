@@ -60,8 +60,8 @@ public class PasswordServiceTest {
 
 	@Test
 	public void 아이디_찾기는_이메일이_아닌_아이디도_가린다() {
-		assertEquals("meta_kc****", LoginServiceImpl.maskUserId("meta_kcg_01"));
-		assertEquals("u***@taswiki.local", LoginServiceImpl.maskUserId("user@taswiki.local"));
-		assertEquals("a***", LoginServiceImpl.maskUserId("abcd"));
+		assertEquals("meta_kc****", LoginBIZ.maskUserId("meta_kcg_01"));
+		assertEquals("u***@taswiki.local", LoginBIZ.maskUserId("user@taswiki.local"));
+		assertEquals("a***", LoginBIZ.maskUserId("abcd"));
 	}
 }

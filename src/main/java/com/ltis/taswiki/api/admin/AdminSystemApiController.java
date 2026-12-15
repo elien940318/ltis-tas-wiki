@@ -1,9 +1,11 @@
 package com.ltis.taswiki.api.admin;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.admin.system.MenuManageSVC;
+import com.ltis.taswiki.admin.system.AccessControlSVC;
 import java.util.Collections;
 import java.util.Map;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Controller;
@@ -13,8 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.ltis.taswiki.admin.system.AccessControlService;
-import com.ltis.taswiki.admin.system.MenuManageService;
 import com.ltis.taswiki.api.ApiResponses;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
@@ -26,11 +26,11 @@ import com.ltis.taswiki.web.vo.MemberSessionVo;
 @Controller
 public class AdminSystemApiController {
 
-	@Resource(name = "menuManageService")
-	private MenuManageService menuService;
+	@Autowired
+	private MenuManageSVC menuManageSVC;
 
-	@Resource(name = "accessControlService")
-	private AccessControlService accessService;
+	@Autowired
+	private AccessControlSVC accessControlSVC;
 
 	// ---- 헤더 메뉴 ----
 
@@ -39,7 +39,7 @@ public class AdminSystemApiController {
 	@ResponseBody
 	public Map<String, Object> menus(@LoginUser MemberSessionVo loginUser) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(menuService.allMenus());
+		return ApiResponses.ok(menuManageSVC.allMenus());
 	}
 
 	/** 만들기. parentIdx가 없으면 맨 위 메뉴. data: {menuIdx} */
@@ -47,7 +47,7 @@ public class AdminSystemApiController {
 	@ResponseBody
 	public Map<String, Object> createMenu(@LoginUser MemberSessionVo loginUser, @RequestBody MenuRequest request) {
 		ApiResponses.requireAdmin(loginUser);
-		int menuIdx = menuService.create(request.getParentIdx(), request.getName(), request.getUrl(), request.getOrderIdx(),
+		int menuIdx = menuManageSVC.create(request.getParentIdx(), request.getName(), request.getUrl(), request.getOrderIdx(),
 				request.getAccessLevel(), request.getUseYn());
 		return ApiResponses.ok(Collections.singletonMap("menuIdx", menuIdx));
 	}
@@ -57,7 +57,7 @@ public class AdminSystemApiController {
 	public Map<String, Object> updateMenu(@LoginUser MemberSessionVo loginUser, @PathVariable("menuIdx") int menuIdx,
 			@RequestBody MenuRequest request) {
 		ApiResponses.requireAdmin(loginUser);
-		menuService.update(menuIdx, request.getName(), request.getUrl(), request.getOrderIdx(), request.getAccessLevel(),
+		menuManageSVC.update(menuIdx, request.getName(), request.getUrl(), request.getOrderIdx(), request.getAccessLevel(),
 				request.getUseYn());
 		return ApiResponses.message("저장했습니다.");
 	}
@@ -66,7 +66,7 @@ public class AdminSystemApiController {
 	@ResponseBody
 	public Map<String, Object> deleteMenu(@LoginUser MemberSessionVo loginUser, @PathVariable("menuIdx") int menuIdx) {
 		ApiResponses.requireAdmin(loginUser);
-		menuService.delete(menuIdx);
+		menuManageSVC.delete(menuIdx);
 		return ApiResponses.message("지웠습니다.");
 	}
 
@@ -77,7 +77,7 @@ public class AdminSystemApiController {
 	@ResponseBody
 	public Map<String, Object> access(@LoginUser MemberSessionVo loginUser, HttpServletRequest request) {
 		ApiResponses.requireAdmin(loginUser);
-		return ApiResponses.ok(accessService.list(request.getRemoteAddr()));
+		return ApiResponses.ok(accessControlSVC.list(request.getRemoteAddr()));
 	}
 
 	@RequestMapping(value = "/api/admin/access", method = RequestMethod.POST)
@@ -85,7 +85,7 @@ public class AdminSystemApiController {
 	public Map<String, Object> addAccess(@LoginUser MemberSessionVo loginUser, HttpServletRequest request,
 			@RequestBody AccessRequest body) {
 		ApiResponses.requireAdmin(loginUser);
-		accessService.add(body.getIp(), request.getRemoteAddr(), loginUser.getWeUserIdx());
+		accessControlSVC.add(body.getIp(), request.getRemoteAddr(), loginUser.getWeUserIdx());
 		return ApiResponses.message("막았습니다.");
 	}
 
@@ -93,7 +93,7 @@ public class AdminSystemApiController {
 	@ResponseBody
 	public Map<String, Object> removeAccess(@LoginUser MemberSessionVo loginUser, @PathVariable("accessIdx") int accessIdx) {
 		ApiResponses.requireAdmin(loginUser);
-		accessService.remove(accessIdx, loginUser.getWeUserIdx());
+		accessControlSVC.remove(accessIdx, loginUser.getWeUserIdx());
 		return ApiResponses.message("풀었습니다.");
 	}
 

@@ -107,7 +107,7 @@ public class SpaceSettingsTest {
 
 	private static void assertLogoRejected(String name, byte[] bytes) {
 		try {
-			SpaceSettingsService.Logo.check(name, bytes);
+			SpaceSettingsBIZ.Logo.check(name, bytes);
 			fail("400이어야 한다");
 		} catch (ApiException e) {
 			assertEquals(400, e.getStatus());
@@ -116,7 +116,7 @@ public class SpaceSettingsTest {
 
 	@Test
 	public void 로고는_실제_그림만_받는다() throws Exception {
-		SpaceSettingsService.Logo logo = SpaceSettingsService.Logo.check("Logo.PNG", png());
+		SpaceSettingsBIZ.Logo logo = SpaceSettingsBIZ.Logo.check("Logo.PNG", png());
 		assertEquals("png", logo.ext);
 		assertEquals(3, logo.width);
 		assertEquals(2, logo.height);
@@ -124,7 +124,7 @@ public class SpaceSettingsTest {
 		assertLogoRejected("page.html", png()); // 확장자
 		assertLogoRejected("fake.png", "<html><script>alert(1)</script></html>".getBytes("UTF-8")); // 그림이 아님
 		assertLogoRejected("empty.png", new byte[0]);
-		assertLogoRejected("big.png", new byte[(int) SpaceSettingsService.LOGO_MAX_BYTES + 1]);
+		assertLogoRejected("big.png", new byte[(int) SpaceSettingsBIZ.LOGO_MAX_BYTES + 1]);
 	}
 
 	/**
@@ -153,9 +153,9 @@ public class SpaceSettingsTest {
 
 	@Test
 	public void 로고_주소와_검색_패턴() {
-		assertNull(SpaceSettingsService.logoUrl(null, null));
-		assertEquals("/resource/real/space/3/a.png", SpaceSettingsService.logoUrl("/space/3", "a.png"));
-		assertEquals("%100\\%%", SpaceSettingsService.likePattern("100%"));
-		assertEquals("%a\\_b%", SpaceSettingsService.likePattern("a_b"));
+		assertNull(SpaceSettingsBIZ.logoUrl(null, null));
+		assertEquals("/resource/real/space/3/a.png", SpaceSettingsBIZ.logoUrl("/space/3", "a.png"));
+		assertEquals("%100\\%%", SpaceSettingsBIZ.likePattern("100%"));
+		assertEquals("%a\\_b%", SpaceSettingsBIZ.likePattern("a_b"));
 	}
 }

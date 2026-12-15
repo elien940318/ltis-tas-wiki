@@ -52,7 +52,7 @@ public class UserAuthenticationFailureHandler extends SimpleUrlAuthenticationFai
 				request.getParameter(DEFAULT_TARGET_PARAMETER), exception));
 	}
 
-	/** 실패 뒤 이동 주소(단위 테스트 AccountServiceTest) */
+	/** 실패 뒤 이동 주소(단위 테스트 AccountBIZTest) */
 	public static String failureUrl(String failTarget, String forwardUrl, AuthenticationException exception) {
 		String reason = exception instanceof DisabledException ? "disabled" : "bad";
 		String entryUrl = isLocalPath(failTarget) ? failTarget : LOGIN_PAGE;

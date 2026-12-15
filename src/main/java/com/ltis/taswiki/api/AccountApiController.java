@@ -1,9 +1,10 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.login.account.AccountSVC;
 import java.util.Collections;
 import java.util.Map;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Controller;
@@ -12,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.ltis.taswiki.web.login.account.AccountService;
 
 /**
  * 로그인 전 계정 기능 (R-022: DWR LoginService 대체, 41-login-join-screens: 첫 화면 통계·가입). 로그인 없이 호출한다.
@@ -21,21 +21,21 @@ import com.ltis.taswiki.web.login.account.AccountService;
 @Controller
 public class AccountApiController {
 
-	@Resource(name = "accountService")
-	private AccountService accountService;
+	@Autowired
+	private AccountSVC accountSVC;
 
 	/** 로그인 화면의 통계: {totalVisits, todayVisits, wikiCount, tagCount} */
 	@RequestMapping(value = "/api/account/home", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> home(HttpServletRequest request) {
-		return ApiResponses.ok(accountService.homeStats(request));
+		return ApiResponses.ok(accountSVC.homeStats(request));
 	}
 
 	/** 가입(관리자 승인 전 계정). 겹치는 아이디·닉네임은 409 */
 	@RequestMapping(value = "/api/account/join", method = RequestMethod.POST)
 	@ResponseBody
 	public Map<String, Object> join(@RequestBody JoinRequest request) throws Throwable {
-		accountService.join(request.getUserId(), request.getName(), request.getNick(), request.getPassword());
+		accountSVC.join(request.getUserId(), request.getName(), request.getNick(), request.getPassword());
 		return ApiResponses.message("가입했습니다. 관리자가 승인하면 로그인할 수 있습니다.");
 	}
 
@@ -43,7 +43,7 @@ public class AccountApiController {
 	@RequestMapping(value = "/api/account/find-id", method = RequestMethod.POST)
 	@ResponseBody
 	public Map<String, Object> findId(@RequestBody FindIdRequest request) throws Throwable {
-		String masked = accountService.findId(request.getNick(), request.getPassword());
+		String masked = accountSVC.findId(request.getNick(), request.getPassword());
 		return ApiResponses.ok(Collections.singletonMap("maskedId", masked));
 	}
 

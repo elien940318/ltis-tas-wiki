@@ -47,7 +47,7 @@
 
 
 	<bean id="userDetailsService" class="com.ltis.taswiki.web.system.security.MetanetUserDetailService">
-		<property name="loginService" ref="loginService" />
+		<property name="loginSVC" ref="loginSVCImpl" />
 	</bean>
 
 	<!-- R-018 (2026-11-24): 비밀번호 저장 방식. DelegatingPasswordEncoder(기본 BCrypt, 저장 값 {bcrypt}…).

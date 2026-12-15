@@ -1,5 +1,9 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.wiki.common.service.CommonSVC;
+import com.ltis.taswiki.web.space.view.SpaceViewSVC;
+import com.ltis.taswiki.web.space.view.SpaceViewBIZ;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -15,11 +19,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.ltis.taswiki.web.domain.FavorityType;
 import com.ltis.taswiki.web.domain.WeSpace;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
-import com.ltis.taswiki.web.space.view.SpaceViewService;
 import com.ltis.taswiki.web.space.view.WikiTree;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.wiki.common.service.CommonService;
 
 /**
  * 공간 보기 API (35-space-view-screens, R-019 9-2). 옛 화면 /space, /space/main/{공간}, /space/{공간}을 대체한다.
@@ -28,20 +30,20 @@ import com.ltis.taswiki.web.wiki.common.service.CommonService;
 @Controller
 public class SpaceApiController {
 
-	@Resource(name = "spaceViewService")
-	private SpaceViewService spaceViewService;
+	@Autowired
+	private SpaceViewSVC spaceViewSVC;
 
 	@Resource(name = "spacePermissionService")
 	private SpacePermissionService spacePermissionService;
 
-	@Resource(name = "commonService")
-	private CommonService commonService;
+	@Autowired
+	private CommonSVC commonSVC;
 
 	/** 공간 목록. scope: all(기본) | joined | owned */
 	@RequestMapping(value = "/api/spaces", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> spaces(@LoginUser MemberSessionVo loginUser, @RequestParam(value = "scope", required = false) String scope) {
-		return ApiResponses.ok(spaceViewService.spaces(ApiResponses.requireLogin(loginUser).getWeUserIdx(), scope));
+		return ApiResponses.ok(spaceViewSVC.spaces(ApiResponses.requireLogin(loginUser).getWeUserIdx(), scope));
 	}
 
 	/** 공간 정보와 이 회원의 권한·가입 상태 */
@@ -50,10 +52,10 @@ public class SpaceApiController {
 	public Map<String, Object> space(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		WeSpace space = spacePermissionService.requireView(loginUser, spaceIdx);
-		Map<String, Object> data = spaceViewService.space(loginUser.getWeUserIdx(), spaceIdx);
+		Map<String, Object> data = spaceViewSVC.space(loginUser.getWeUserIdx(), spaceIdx);
 		data.put("canEdit", spacePermissionService.canEdit(loginUser, space));
 		data.put("canManage", spacePermissionService.canManage(loginUser, space));
-		SpaceViewService.JoinInfo join = spaceViewService.joinInfo(loginUser.getWeUserIdx(), spacePermissionService.isAdmin(loginUser), spaceIdx);
+		SpaceViewBIZ.JoinInfo join = spaceViewSVC.joinInfo(loginUser.getWeUserIdx(), spacePermissionService.isAdmin(loginUser), spaceIdx);
 		data.put("joinStatus", join.getState().name());
 		data.put("canRequestJoin", join.isCanRequestJoin());
 		return ApiResponses.ok(data);
@@ -67,7 +69,7 @@ public class SpaceApiController {
 			@RequestParam(value = "size", required = false) Integer size) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireView(loginUser, spaceIdx);
-		WikiTree.Page p = spaceViewService.wikiTree(spaceIdx, page, size);
+		WikiTree.Page p = spaceViewSVC.wikiTree(spaceIdx, page, size);
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("page", p.getPage());
 		data.put("pageSize", p.getPageSize());
@@ -83,7 +85,7 @@ public class SpaceApiController {
 	public Map<String, Object> favorite(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireView(loginUser, spaceIdx);
-		int result = commonService.addFavorite(loginUser.getWeUserIdx(), FavorityType.SPACE, spaceIdx, 0);
+		int result = commonSVC.addFavorite(loginUser.getWeUserIdx(), FavorityType.SPACE, spaceIdx, 0);
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("added", result > 0);
 		return ApiResponses.ok(data);
@@ -94,7 +96,7 @@ public class SpaceApiController {
 	@ResponseBody
 	public Map<String, Object> requestJoin(@LoginUser MemberSessionVo loginUser, @PathVariable("spaceIdx") Integer spaceIdx) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
-		spaceViewService.requestJoin(loginUser.getWeUserIdx(), spacePermissionService.isAdmin(loginUser), spaceIdx);
+		spaceViewSVC.requestJoin(loginUser.getWeUserIdx(), spacePermissionService.isAdmin(loginUser), spaceIdx);
 		return ApiResponses.message("가입 신청했습니다. 공간 관리자가 승인하면 볼 수 있습니다.");
 	}
 }

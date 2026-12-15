@@ -10,6 +10,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
@@ -25,7 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 서비스·데이터 계층 이름 규칙 검사(R-091 88). 규칙은 sdd/01_planning/03_architecture/application-layering.md.
+ * 서비스·데이터 계층 이름 규칙 검사(R-091 88, 89·90에서 규칙 더함). 규칙은 sdd/01_planning/03_architecture/application-layering.md.
  * 앱 클래스(테스트 클래스 제외)를 이름 접미사로 모아 구조·의존 방향·매퍼 XML을 확인한다.
  */
 public class LayeringRuleTest {
@@ -190,6 +191,47 @@ public class LayeringRuleTest {
 		for (Class<?> c : endingWith("BIZ")) {
 			if (c.isInterface() || Modifier.isAbstract(c.getModifiers()) || !c.isAnnotationPresent(Component.class)) {
 				errors.add(c.getName() + ": BIZ는 @Component 클래스여야 한다");
+			}
+		}
+		check(errors);
+	}
+
+	/** 90: 표준 구조 밖에 두는 공통 서비스(application-layering.md "공통 서비스"). 새 업무 서비스는 여기에 넣지 않고 SVC·SVCImpl·BIZ로 만든다 */
+	private static final List<String> COMMON_SERVICES = Arrays.asList("SpacePermissionService", "PasswordService",
+			"EntityServiceImpl", "UserIdPasswordAuthenticationService", "ApacheFileUtilService", "InitialAdminCreator");
+
+	@Test
+	public void Service는_SVCImpl이거나_공통_서비스다() {
+		List<String> errors = new ArrayList<String>();
+		for (Class<?> c : CLASSES) {
+			if (c.isAnnotationPresent(Service.class) && !c.getSimpleName().endsWith("SVCImpl")
+					&& !COMMON_SERVICES.contains(c.getSimpleName())) {
+				errors.add(c.getName() + ": 업무 서비스는 SVC·SVCImpl(@Service)·BIZ(@Component)로 나눈다(옛 *Service 구조)");
+			}
+		}
+		check(errors);
+	}
+
+	@Test
+	public void SVCImpl은_BIZ만_갖고_BIZ는_SVC를_갖지_않는다() {
+		List<String> errors = new ArrayList<String>();
+		for (Class<?> c : CLASSES) {
+			boolean svcImpl = c.getSimpleName().endsWith("SVCImpl");
+			boolean biz = c.getSimpleName().endsWith("BIZ");
+			if (!svcImpl && !biz) {
+				continue;
+			}
+			for (Field f : c.getDeclaredFields()) {
+				if (Modifier.isStatic(f.getModifiers()) || f.isSynthetic()) {
+					continue;
+				}
+				String t = f.getType().getSimpleName();
+				if (svcImpl && !t.endsWith("BIZ")) {
+					errors.add(c.getName() + "." + f.getName() + ": SVCImpl은 BIZ만 부른다(로직은 BIZ에)");
+				}
+				if (biz && (t.endsWith("SVC") || t.endsWith("SVCImpl"))) {
+					errors.add(c.getName() + "." + f.getName() + ": BIZ는 SVC를 부르지 않는다(다른 BIZ를 부른다)");
+				}
 			}
 		}
 		check(errors);

@@ -52,7 +52,7 @@ export interface Manager {
   name: string | null;
 }
 
-/** 서버 AdminMemberService.GRADES와 같다 */
+/** 서버 AdminMemberBIZ.GRADES와 같다 */
 export const GRADE_LABELS: Record<string, string> = {
   '1': '일반사용자',
   '3': '그룹관리자',

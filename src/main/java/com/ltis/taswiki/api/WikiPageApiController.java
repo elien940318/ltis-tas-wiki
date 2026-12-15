@@ -1,5 +1,9 @@
 package com.ltis.taswiki.api;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.ltis.taswiki.web.wiki.parser.service.WikiSVC;
+import com.ltis.taswiki.web.wiki.markdown.WikiCommentSVC;
+import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiSVC;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,9 +24,6 @@ import com.ltis.taswiki.web.domain.WeWikiComment;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiService;
-import com.ltis.taswiki.web.wiki.markdown.WikiCommentService;
-import com.ltis.taswiki.web.wiki.parser.service.WikiService;
 
 /**
  * React 위키 보기 화면의 동작 (31): 조회수, 즐겨찾기, 댓글.
@@ -34,14 +35,14 @@ public class WikiPageApiController {
 	@Resource(name = "spacePermissionService")
 	private SpacePermissionService spacePermissionService;
 
-	@Resource(name = "markdownWikiService")
-	private MarkdownWikiService markdownWikiService;
+	@Autowired
+	private MarkdownWikiSVC markdownWikiSVC;
 
-	@Resource(name = "wikiCommentService")
-	private WikiCommentService wikiCommentService;
+	@Autowired
+	private WikiCommentSVC wikiCommentSVC;
 
-	@Resource(name = "wikiRegistService")
-	private WikiService wikiService;
+	@Autowired
+	private WikiSVC wikiSVC;
 
 	/** 조회수 +1. 보기 화면이 처음 열릴 때 한 번 부른다(조회 API는 부작용 없이 둔다) */
 	@RequestMapping(value = "/api/wikis/{wikiIdx}/views", method = RequestMethod.POST)
@@ -49,7 +50,7 @@ public class WikiPageApiController {
 	public Map<String, Object> view(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
-		markdownWikiService.increaseViewCount(wikiIdx);
+		markdownWikiSVC.increaseViewCount(wikiIdx);
 		return ApiResponses.ok(null);
 	}
 
@@ -60,7 +61,7 @@ public class WikiPageApiController {
 		ApiResponses.requireLogin(loginUser);
 		int spaceIdx = spacePermissionService.spaceOfWiki(wikiIdx);
 		spacePermissionService.requireView(loginUser, spaceIdx);
-		int result = wikiService.addFavorite(loginUser.getWeUserIdx(), spaceIdx, wikiIdx);
+		int result = wikiSVC.addFavorite(loginUser.getWeUserIdx(), spaceIdx, wikiIdx);
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("added", result > 0);
 		return ApiResponses.ok(data);
@@ -74,7 +75,7 @@ public class WikiPageApiController {
 		WeSpace space = spacePermissionService.requireView(loginUser, spacePermissionService.spaceOfWiki(wikiIdx));
 		boolean manager = spacePermissionService.canManage(loginUser, space);
 		List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
-		for (Map<String, Object> row : wikiCommentService.list(wikiIdx)) {
+		for (Map<String, Object> row : wikiCommentSVC.list(wikiIdx)) {
 			Map<String, Object> item = new LinkedHashMap<String, Object>(row);
 			Object author = row.get("authorIdx");
 			boolean own = author != null && ((Number) author).intValue() == loginUser.getWeUserIdx().intValue();
@@ -90,7 +91,7 @@ public class WikiPageApiController {
 			@RequestBody CommentRequest request, HttpServletRequest http) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		spacePermissionService.requireViewWiki(loginUser, wikiIdx);
-		wikiCommentService.create(loginUser, wikiIdx, request.getText(), http.getRemoteAddr());
+		wikiCommentSVC.create(loginUser, wikiIdx, request.getText(), http.getRemoteAddr());
 		return ApiResponses.ok(null);
 	}
 
@@ -99,7 +100,7 @@ public class WikiPageApiController {
 	public Map<String, Object> updateComment(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx,
 			@PathVariable("commentIdx") Integer commentIdx, @RequestBody CommentRequest request) throws Throwable {
 		WeWikiComment comment = requireCommentAuthorOrManager(loginUser, wikiIdx, commentIdx);
-		wikiCommentService.update(comment, request.getText());
+		wikiCommentSVC.update(comment, request.getText());
 		return ApiResponses.ok(null);
 	}
 
@@ -108,7 +109,7 @@ public class WikiPageApiController {
 	public Map<String, Object> deleteComment(@LoginUser MemberSessionVo loginUser, @PathVariable("wikiIdx") Integer wikiIdx,
 			@PathVariable("commentIdx") Integer commentIdx) throws Throwable {
 		WeWikiComment comment = requireCommentAuthorOrManager(loginUser, wikiIdx, commentIdx);
-		wikiCommentService.delete(comment);
+		wikiCommentSVC.delete(comment);
 		return ApiResponses.ok(null);
 	}
 
@@ -116,7 +117,7 @@ public class WikiPageApiController {
 	private WeWikiComment requireCommentAuthorOrManager(MemberSessionVo loginUser, Integer wikiIdx, Integer commentIdx) throws Throwable {
 		ApiResponses.requireLogin(loginUser);
 		WeSpace space = spacePermissionService.requireView(loginUser, spacePermissionService.spaceOfWiki(wikiIdx));
-		WeWikiComment comment = wikiCommentService.get(wikiIdx, commentIdx);
+		WeWikiComment comment = wikiCommentSVC.get(wikiIdx, commentIdx);
 		boolean own = comment.getWe_ins_user() != null && comment.getWe_ins_user().intValue() == loginUser.getWeUserIdx().intValue();
 		if (!own && !spacePermissionService.canManage(loginUser, space)) {
 			throw ApiException.forbidden();

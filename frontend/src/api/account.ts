@@ -25,7 +25,7 @@ export interface JoinInput {
   password: string;
 }
 
-/** 서버 AccountService·PasswordService와 같다 */
+/** 서버 AccountBIZ·PasswordService와 같다 */
 export const NAME_MAX = 30;
 export const NICK_MAX = 30;
 export const USER_ID_MAX = 50;

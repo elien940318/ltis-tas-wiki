@@ -14,7 +14,7 @@ import com.ltis.taswiki.api.WikiTreeNodeVo;
 /**
  * 공간 위키를 상하위 관계로 묶고 맨 위 문서 단위로 페이지를 나눈다 (35-space-view-screens, 사용자 결정 2026-11-25).
  *
- * 위키의 상하위는 옛 게시판 답글 방식으로 저장되어 있다(옛 공간 메인 쿼리, 35에서 지움. 하위 글 저장은 32 MarkdownWikiService.placeChild):
+ * 위키의 상하위는 옛 게시판 답글 방식으로 저장되어 있다(옛 공간 메인 쿼리, 35에서 지움. 하위 글 저장은 32 MarkdownWikiBIZ.placeChild):
  * - we_wiki_parent_idx = 글타래 번호(맨 위 문서의 번호. 맨 위 문서는 자기 번호, MarkdownWiki.setSelfParent)
  * - we_wiki_order_idx = 글타래 안의 순서(앞에서부터 깊이 우선), we_wiki_depth_idx = 들여쓰기 깊이(맨 위 0)
  * 그래서 글타래별로 순서대로 놓고, 각 문서를 앞에 나온 문서 중 자기보다 얕은 가장 가까운 문서 아래에 붙인다.
