@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **88**
+- 다음 작업 번호: **89**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -47,7 +47,7 @@
 | 36 | 02_screen | 공간 관리 화면 React 전환 (9단계 9-2, 2/3) | R-019, R-043 | 완료 | 40 | [계획](02_screen/36-space-manage-screens.md) · [구현](../03_build/02_screen/36-space-manage-screens.md) · [검증](../04_verify/02_screen/36-space-manage-screens.md) |
 | 37 | 03_architecture | commons-io를 commons-fileupload 1.5에 맞춤 (공간 로고 업로드 500) | R-050 | 완료 | — | [계획](03_architecture/37-commons-io-upgrade.md) · [구현](../03_build/03_architecture/37-commons-io-upgrade.md) · [검증](../04_verify/03_architecture/37-commons-io-upgrade.md) |
 | 38 | 02_screen | 공간 게시판 React 전환 (9단계 9-2, 3/3) | R-019, R-043 | 완료 | 56, 57 | [계획](02_screen/38-space-board-screens.md) · [구현](../03_build/02_screen/38-space-board-screens.md) · [검증](../04_verify/02_screen/38-space-board-screens.md) |
-| 39 | 02_screen | 대시보드 React 전환 (9단계 9-3, 1/3) | R-019, R-043 | 완료 | — | [계획](02_screen/39-dashboard-screen.md) · [구현](../03_build/02_screen/39-dashboard-screen.md) · [검증](../04_verify/02_screen/39-dashboard-screen.md) |
+| 39 | 02_screen | 대시보드 React 전환 (9단계 9-3, 1/3) | R-019, R-043 | 완료 | 88 | [계획](02_screen/39-dashboard-screen.md) · [구현](../03_build/02_screen/39-dashboard-screen.md) · [검증](../04_verify/02_screen/39-dashboard-screen.md) |
 | 40 | 02_screen | 내 정보 화면 React 전환 (9단계 9-3, 2/3) | R-019, R-043, R-034 | 완료 | 48 | [계획](02_screen/40-my-info-screens.md) · [구현](../03_build/02_screen/40-my-info-screens.md) · [검증](../04_verify/02_screen/40-my-info-screens.md) |
 | 41 | 02_screen | 로그인·가입 화면 React 전환 (9단계 9-3, 3/3) | R-019, R-041, R-034, R-036 | 완료 | 42, 50, 60 | [계획](02_screen/41-login-join-screens.md) · [구현](../03_build/02_screen/41-login-join-screens.md) · [검증](../04_verify/02_screen/41-login-join-screens.md) |
 | 42 | 02_screen | 관리자 기반·콘텐츠 화면 React 전환 (9단계 9-4, 1/3) | R-019, R-043, R-049 | 완료 | 43, 45, 46, 56 | [계획](02_screen/42-admin-content-screens.md) · [구현](../03_build/02_screen/42-admin-content-screens.md) · [검증](../04_verify/02_screen/42-admin-content-screens.md) |
@@ -94,3 +94,4 @@
 | 85 | 02_screen | 왼쪽 위 로고 글자를 "지방세Wiki"로 | R-088 | 완료 | — | [계획](02_screen/85-logo-local-tax-wiki.md) · [구현](../03_build/02_screen/85-logo-local-tax-wiki.md) · [검증](../04_verify/02_screen/85-logo-local-tax-wiki.md) |
 | 86 | 02_screen | 탭·로그인 상자·오류 화면 제목도 운영 서비스에 맞춤 | R-089 | 완료 | — | [계획](02_screen/86-titles-local-tax-wiki.md) · [구현](../03_build/02_screen/86-titles-local-tax-wiki.md) · [검증](../04_verify/02_screen/86-titles-local-tax-wiki.md) |
 | 87 | 02_screen | 헤더 "마크다운 활용"과 오른쪽 안내 창 | R-090 | 완료 | — | [계획](02_screen/87-markdown-guide.md) · [구현](../03_build/02_screen/87-markdown-guide.md) · [검증](../04_verify/02_screen/87-markdown-guide.md) |
+| 88 | 03_architecture | 서비스·데이터 계층 표준 구조: 규칙·기반·대시보드 시범 | R-091 | 완료 | — | [계획](03_architecture/88-layering-foundation.md) · [구현](../03_build/03_architecture/88-layering-foundation.md) · [검증](../04_verify/03_architecture/88-layering-foundation.md) |

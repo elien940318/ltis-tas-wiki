@@ -3,7 +3,7 @@
 > 이 파일은 `sdd/99_toolchain/codemap/build_codemap.py`가 만든다. 직접 고치지 않는다. 설명을 바꾸려면 코드 안 주석을 고친다(규칙은 그 스크립트와 README).
 > 기능별로 어느 파일을 보는지는 `code-map.md`(기능 지도)를 본다.
 
-- 자바 클래스 270개(패키지 63개), 매퍼 19개, 화면 파일 59개
+- 자바 클래스 272개(패키지 63개), 매퍼 19개, 화면 파일 59개
 - 상태: `옛 구조` 101개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 35개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
 
 ## 자바
@@ -410,12 +410,14 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 
 ### web.main.dashboard
 
-대시보드(새 구조: 서비스 + DAO + Dashboard.xml).
+대시보드(표준 계층 구조 시범, R-091 88: DashboardSVC·SVCImpl → DashboardBIZ → DashboardDQM → DashboardDQM.xml).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `DashboardDao` | DAO | 대시보드 쿼리(Dashboard.xml, 39-dashboard-screen). |  |
-| `DashboardService` | 서비스 | 대시보드 (39-dashboard-screen, R-019 9-3). |  |
+| `DashboardBIZ` | BIZ | 대시보드 업무 로직: 구간 고르기·쪽 나눔·요약(R-091 88, 처음 39-dashboard-screen). |  |
+| `DashboardDQM` | DQM | 대시보드 조회 쿼리(DashboardDQM.xml, R-091 88). |  |
+| `DashboardSVC` | SVC | 대시보드 서비스(R-091 88). |  |
+| `DashboardSVCImpl` | SVCImpl | 대시보드 서비스 구현(R-091 88). |  |
 
 ### web.main.service
 
@@ -729,7 +731,7 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | `AdminMember.xml` | 관리자 회원·그룹 관리 (45-admin-member-screens, R-019 9-4). |
 | `AdminSystem.xml` | 헤더 메뉴(M·하위 C)와 접근 제어(IP 차단) (46-admin-system-screens, R-019 9-4). |
 | `CommonManage.xml` | [옛 구조] 옛 공통 쿼리: 태그·태그 위키 목록, 즐겨찾기·인맥 삭제, 포인트, 위키 검색. |
-| `Dashboard.xml` | 대시보드 API (39-dashboard-screen, R-019 9-3). |
+| `DashboardDQM.xml` | 대시보드 조회 쿼리(DashboardDQM 인터페이스, R-091 88, 처음 39-dashboard-screen). |
 | `MainManage.xml` | [옛 구조] 첫 화면 통계(위키·태그 수)와 내 활동·최근 위키 쿼리. |
 | `MarkdownWiki.xml` | 마크다운 위키 문서 (R-016 8단계, 30-markdown-engine). |
 | `MemberManage.xml` | [옛 구조] 회원 쿼리: 로그인 회원·비밀번호 저장 값·비밀번호 변경, 가입, 즐겨찾기 목록(viewableSpace), 탈퇴. |

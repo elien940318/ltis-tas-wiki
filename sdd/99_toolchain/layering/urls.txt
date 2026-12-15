@@ -1,0 +1,18 @@
+# 계정 주소 (GET만). 작업이 옮긴 기능의 조회 API를 더한다.
+# 88 대시보드 (DashboardDQM)
+admin /api/dashboard
+user /api/dashboard
+admin /api/dashboard/recent-wikis?page=1
+admin /api/dashboard/recent-wikis?page=2
+admin /api/dashboard/all-wikis?page=1
+admin /api/dashboard/all-wikis?page=3
+admin /api/dashboard/spaces?page=1
+admin /api/dashboard/notices?page=1
+admin /api/dashboard/updates?page=1
+user /api/dashboard/recent-wikis?page=1
+user /api/dashboard/all-wikis?page=2
+user /api/dashboard/spaces?page=1
+user /api/dashboard/notices?page=1
+user /api/dashboard/updates?page=1
+user /api/dashboard/updates?page=2
+user /api/dashboard/unknown

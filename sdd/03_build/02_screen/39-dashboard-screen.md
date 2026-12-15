@@ -4,6 +4,7 @@
 |---|---|
 | 요구사항 | R-019, R-043 (`01_planning/01_feature/requirements.md`) |
 | 선행 작업 | `34-wiki-list-screens`, `35-space-view-screens`, `38-space-board-screens` |
+| 이후 변경 | `88-layering-foundation`(대시보드를 표준 계층으로: `DashboardService`·`DashboardDao`·`Dashboard.xml` → `DashboardSVC`·`DashboardSVCImpl`·`DashboardBIZ`·`DashboardDQM`·`DashboardDQM.xml`) |
 | 계획 | `02_plan/02_screen/39-dashboard-screen.md` |
 | 검증 | `04_verify/02_screen/39-dashboard-screen.md` |
 | 날짜 | 2026-11-25 |

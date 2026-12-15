@@ -32,6 +32,16 @@
 		<property name="configLocation" value="classpath:spring/mybatis/mybatis-config.xml"/>
 	</bean>
 
+	<!--
+		R-091 (88): 데이터 계층은 @Mapper 인터페이스(테이블 CRUD는 XxxDEM, 조회는 XxxDQM)다. 규칙은 sdd/01_planning/03_architecture/application-layering.md.
+		@Mapper가 붙은 인터페이스만 빈으로 만든다. SQL은 com/ltis/taswiki/sql/<인터페이스 이름>.xml(namespace = 인터페이스 전체 이름)이고 mybatis-config.xml에 등록한다.
+	-->
+	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+		<property name="basePackage" value="com.ltis.taswiki" />
+		<property name="annotationClass" value="org.apache.ibatis.annotations.Mapper" />
+		<property name="sqlSessionFactoryBeanName" value="sqlSessionFactory" />
+	</bean>
+
 	<bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
 	    <property name="dataSource" ref="dataSource" />
 	</bean>

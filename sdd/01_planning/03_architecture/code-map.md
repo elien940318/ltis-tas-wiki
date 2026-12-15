@@ -1,10 +1,11 @@
 # 기능 지도 (어느 기능을 고치려면 어느 파일을 보는가)
 
-최종 갱신: 2026-12-14 (R-090 마크다운 활용 안내 `02_plan/02_screen/87-markdown-guide.md`. R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`. R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-072 `02_plan/03_architecture/71-code-map.md`)
+최종 갱신: 2026-12-15 (R-091 표준 계층 구조 시범 `02_plan/03_architecture/88-layering-foundation.md`: 대시보드. R-090 마크다운 활용 안내 `02_plan/02_screen/87-markdown-guide.md`. R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`. R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-072 `02_plan/03_architecture/71-code-map.md`)
 
 - 기능마다 화면부터 DB까지 거쳐 가는 파일을 적는다. 클래스 하나하나의 설명과 상태(`옛 구조`·`지울 후보`)는 자동 생성 목록 `code-index.md`를 본다.
 - 표기
   - 화면은 `frontend/src` 아래 경로, API는 주소(`/api/...`)와 컨트롤러, 서비스·DAO는 클래스 이름, 매퍼는 `src/main/resources/com/ltis/taswiki/sql`의 파일 이름이다.
+  - 표준 계층으로 옮긴 기능(R-091, 규칙은 `application-layering.md`)은 서비스 칸에 `SVC`·`SVCImpl` → `BIZ`, DAO 칸에 `DEM`·`DQM`과 같은 이름의 XML을 적는다.
   - 권한의 "조회·수정·관리"는 공간 권한(`SpacePermissionService`), 숫자는 회원 등급(1·3·8·9, `runtime-architecture.md` "회원 등급")이다.
 - 기능을 더하거나 경로를 바꾸면 이 표를 같이 고친다. 이 문서는 "지금 상태"다.
 
@@ -26,7 +27,7 @@
 
 | 기능 | 화면 | API | 서비스 | DAO·매퍼 | 테이블 | 권한 |
 |---|---|---|---|---|---|---|
-| 대시보드 | `pages/DashboardPage.tsx`, `api/dashboard.ts` | `/api/dashboard`·`/{section}`(`DashboardApiController`) | `DashboardService` | `DashboardDao`·`Dashboard.xml` | `WE_WIKI`, `WE_SPACE`, `WE_BBS`, `WE_FAVORITE`, `WE_PROFILE`, `WE_WIKI_AGREE` | 로그인(볼 수 있는 공간만, `viewableSpace`) |
+| 대시보드 | `pages/DashboardPage.tsx`, `api/dashboard.ts` | `/api/dashboard`·`/{section}`(`DashboardApiController`) | `DashboardSVC`·`DashboardSVCImpl` → `DashboardBIZ` (표준 계층, R-091) | `DashboardDQM`·`DashboardDQM.xml` | `WE_WIKI`, `WE_SPACE`, `WE_BBS`, `WE_FAVORITE`, `WE_PROFILE`, `WE_WIKI_AGREE` | 로그인(볼 수 있는 공간만, `viewableSpace`) |
 | 즐겨찾기 목록 | `pages/FavoritesPage.tsx`, `api/me.ts` | `/api/me/favorites`(`MeApiController`) | `UserFavorService` | `UserFavorDao`·`MemberManage.xml` | `WE_FAVORITE` | 본인(볼 수 있는 공간만) |
 | 즐겨찾기 추가·삭제 | `pages/WikiViewPage.tsx`, `pages/SpaceMainPage.tsx`, 목록의 별 | `/api/wikis/{idx}/favorite`(`WikiPageApiController`), `/api/spaces/{idx}/favorite`(`SpaceApiController`), `DELETE /api/favorites/{type}/{idx}`(`UserApiController`) | `WikiService`, `CommonService` | `CommonDao`·`CommonManage.xml` | `WE_FAVORITE` | 조회 |
 | 내 위키·검색·키워드 | `pages/MyWikisPage.tsx`, `SearchPage.tsx`, `TagsPage.tsx`, `components/WikiGroups.tsx`, `api/lists.ts` | `/api/me/wikis`, `/api/search/wikis`, `/api/tags`, `/api/tags/wikis`(`WikiListApiController`) | `WikiListService` | `WikiListDao`·`WikiList.xml` | `WE_WIKI`, `WE_WIKI_TAG`, `WE_SPACE` | 로그인(볼 수 있는 공간만) |

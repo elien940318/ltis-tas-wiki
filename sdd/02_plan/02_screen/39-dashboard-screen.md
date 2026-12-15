@@ -6,6 +6,7 @@
 | 로드맵 | 9단계 9-3 (`06-refactoring-roadmap.md` 4장, 진행 현황) |
 | 상태 | 완료 (2026-11-25) |
 | 선행 작업 | `34-wiki-list-screens`(키워드 API), `35-space-view-screens`(공간 즐겨찾기), `38-space-board-screens`(게시판 화면) |
+| 이후 변경 | `88-layering-foundation`(대시보드를 표준 계층으로: `DashboardService`·`DashboardDao`·`Dashboard.xml` → `DashboardSVC`·`DashboardSVCImpl`·`DashboardBIZ`·`DashboardDQM`·`DashboardDQM.xml`) |
 | 작성일 | 2026-11-25 |
 | 구현 기록 | `03_build/02_screen/39-dashboard-screen.md` |
 | 검증 기록 | `04_verify/02_screen/39-dashboard-screen.md` |

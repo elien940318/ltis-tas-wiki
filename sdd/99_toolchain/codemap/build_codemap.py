@@ -97,6 +97,10 @@ def split_status(desc):
 
 def kind_of(text, name, decl_kind, pos):
     head = text[:pos]
+    # 표준 계층(R-091, application-layering.md)은 이름 접미사가 곧 종류다
+    for suffix in ('SVCImpl', 'SVC', 'BIZ', 'DEM', 'DQM'):
+        if name.endswith(suffix):
+            return suffix
     if decl_kind == 'interface':
         return '인터페이스'
     if decl_kind == 'enum':

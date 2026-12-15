@@ -1,4 +1,4 @@
 /**
- * 대시보드(새 구조: 서비스 + DAO + Dashboard.xml).
+ * 대시보드(표준 계층 구조 시범, R-091 88: DashboardSVC·SVCImpl → DashboardBIZ → DashboardDQM → DashboardDQM.xml).
  */
 package com.ltis.taswiki.web.main.dashboard;

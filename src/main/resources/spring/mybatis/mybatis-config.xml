@@ -48,7 +48,7 @@
 		<mapper resource="com/ltis/taswiki/sql/MainManage.xml" />
 		<mapper resource="com/ltis/taswiki/sql/WikiManage.xml" />
 		<mapper resource="com/ltis/taswiki/sql/SpaceBoard.xml" />
-		<mapper resource="com/ltis/taswiki/sql/Dashboard.xml" />
+		<mapper resource="com/ltis/taswiki/sql/DashboardDQM.xml" />
 		<mapper resource="com/ltis/taswiki/sql/MyInfo.xml" />
 		<mapper resource="com/ltis/taswiki/sql/Account.xml" />
 		<mapper resource="com/ltis/taswiki/sql/AdminContent.xml" />

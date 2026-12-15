@@ -6,20 +6,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-import javax.annotation.Resource;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import com.ltis.taswiki.api.ApiException;
 
 /**
- * 대시보드 (39-dashboard-screen, R-019 9-3). 사용자 결정: 옛 화면의 상자를 모두 옮긴다.
+ * 대시보드 업무 로직: 구간 고르기·쪽 나눔·요약(R-091 88, 처음 39-dashboard-screen). 트랜잭션은 DashboardSVCImpl.
  * 공간이 있는 목록·수는 쿼리가 볼 수 있는 공간만 남긴다(SpaceManage.viewableSpace, R-043).
  */
-@Service("dashboardService")
-@Transactional(readOnly = true)
-public class DashboardService {
+@Component
+public class DashboardBIZ {
 
 	/** 목록 한 쪽(옛 화면의 5건씩 펼치기와 같다) */
 	public static final int PAGE_SIZE = 5;
@@ -29,21 +26,19 @@ public class DashboardService {
 	private static final Pattern TAG = Pattern.compile("<[^<>]*>");
 	private static final Pattern SPACES = Pattern.compile("\\s+");
 
-	/** 목록 구간과 쿼리. 다른 값은 400 */
+	/** 목록 구간. 다른 값은 400. order는 위키 목록에서만 쓴다 */
 	enum Section {
-		RECENT_WIKIS("recent-wikis", "Dashboard.wikis", "recent"),
-		ALL_WIKIS("all-wikis", "Dashboard.wikis", "title"),
-		SPACES("spaces", "Dashboard.spaces", null),
-		NOTICES("notices", "Dashboard.notices", null),
-		UPDATES("updates", "Dashboard.updates", null);
+		RECENT_WIKIS("recent-wikis", "recent"),
+		ALL_WIKIS("all-wikis", "title"),
+		SPACES("spaces", null),
+		NOTICES("notices", null),
+		UPDATES("updates", null);
 
 		final String path;
-		final String statement;
 		final String order;
 
-		Section(String path, String statement, String order) {
+		Section(String path, String order) {
 			this.path = path;
-			this.statement = statement;
 			this.order = order;
 		}
 
@@ -57,27 +52,27 @@ public class DashboardService {
 		}
 	}
 
-	@Resource(name = "dashboardDao")
-	private DashboardDao dao;
+	@Autowired
+	private DashboardDQM dashboardDQM;
 
 	/** 수와 랭킹 */
-	public Map<String, Object> summary(int viewerIdx) {
+	public Map<String, Object> getSummary(int viewerIdx) {
 		Map<String, Object> ranking = new LinkedHashMap<String, Object>();
-		ranking.put("agree", dao.top("Dashboard.topAgree", viewerIdx));
-		ranking.put("favorite", dao.top("Dashboard.topFavorite", viewerIdx));
-		ranking.put("point", dao.top("Dashboard.topPoint", viewerIdx));
+		ranking.put("agree", dashboardDQM.listTopAgree(viewerIdx));
+		ranking.put("favorite", dashboardDQM.listTopFavorite(viewerIdx));
+		ranking.put("point", dashboardDQM.listTopPoint());
 		Map<String, Object> data = new LinkedHashMap<String, Object>();
-		data.put("spaceCount", dao.count("Dashboard.spaceCount", viewerIdx));
-		data.put("wikiCount", dao.count("Dashboard.wikiCount", viewerIdx));
+		data.put("spaceCount", dashboardDQM.countSpaces(viewerIdx));
+		data.put("wikiCount", dashboardDQM.countWikis(viewerIdx));
 		data.put("ranking", ranking);
 		return data;
 	}
 
 	/** 목록 한 쪽 {items, hasMore}. 0 이하는 1쪽 */
-	public Map<String, Object> section(int viewerIdx, String path, Integer page) {
+	public Map<String, Object> getSection(int viewerIdx, String path, Integer page) {
 		Section section = Section.of(path);
 		int p = page == null || page < 1 ? 1 : page;
-		List<Map<String, Object>> rows = dao.list(section.statement, viewerIdx, section.order, (p - 1) * PAGE_SIZE, PAGE_SIZE + 1);
+		List<Map<String, Object>> rows = rows(section, viewerIdx, (p - 1) * PAGE_SIZE, PAGE_SIZE + 1);
 		boolean hasMore = rows.size() > PAGE_SIZE;
 		List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
 		for (int i = 0; i < Math.min(rows.size(), PAGE_SIZE); i++) {
@@ -88,6 +83,20 @@ public class DashboardService {
 		data.put("items", items);
 		data.put("hasMore", hasMore);
 		return data;
+	}
+
+	/** 구간에 맞는 조회 쿼리 */
+	private List<Map<String, Object>> rows(Section section, int viewerIdx, int offset, int size) {
+		switch (section) {
+		case SPACES:
+			return dashboardDQM.listSpaces(viewerIdx, offset, size);
+		case NOTICES:
+			return dashboardDQM.listNotices(viewerIdx, offset, size);
+		case UPDATES:
+			return dashboardDQM.listUpdates(viewerIdx, offset, size);
+		default:
+			return dashboardDQM.listWikis(viewerIdx, section.order, offset, size);
+		}
 	}
 
 	/** 쿼리의 0·1을 참·거짓으로, 본문은 요약으로 바꾼다 */
