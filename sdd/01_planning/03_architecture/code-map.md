@@ -1,6 +1,6 @@
 # 기능 지도 (어느 기능을 고치려면 어느 파일을 보는가)
 
-최종 갱신: 2026-12-09 (R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`. R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-072 `02_plan/03_architecture/71-code-map.md`)
+최종 갱신: 2026-12-14 (R-090 마크다운 활용 안내 `02_plan/02_screen/87-markdown-guide.md`. R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`. R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-072 `02_plan/03_architecture/71-code-map.md`)
 
 - 기능마다 화면부터 DB까지 거쳐 가는 파일을 적는다. 클래스 하나하나의 설명과 상태(`옛 구조`·`지울 후보`)는 자동 생성 목록 `code-index.md`를 본다.
 - 표기
