@@ -7,6 +7,7 @@
 | 계획 | `02_plan/03_architecture/90-layering-service-svc-biz.md` |
 | 검증 | `04_verify/03_architecture/90-layering-service-svc-biz.md` |
 | 날짜 | 2026-12-15 |
+| 이후 변경 | 91-layering-cleanup(공통 서비스 목록에서 쓰지 않던 `ApacheFileUtilService`를 지움) |
 
 ## 결과 요약
 - 옛 업무 서비스 28개를 `XxxBIZ`(`@Component`)로 이름 바꿨다(`git mv`, 로직·메서드 이름·시그니처 그대로). 옛 인터페이스+구현 쌍 10개는 구현을 BIZ로 바꾸고 인터페이스를 지웠다.

@@ -198,7 +198,7 @@ public class LayeringRuleTest {
 
 	/** 90: 표준 구조 밖에 두는 공통 서비스(application-layering.md "공통 서비스"). 새 업무 서비스는 여기에 넣지 않고 SVC·SVCImpl·BIZ로 만든다 */
 	private static final List<String> COMMON_SERVICES = Arrays.asList("SpacePermissionService", "PasswordService",
-			"EntityServiceImpl", "UserIdPasswordAuthenticationService", "ApacheFileUtilService", "InitialAdminCreator");
+			"EntityServiceImpl", "UserIdPasswordAuthenticationService", "InitialAdminCreator");
 
 	@Test
 	public void Service는_SVCImpl이거나_공통_서비스다() {

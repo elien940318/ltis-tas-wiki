@@ -1,6 +1,6 @@
 # 권한 표 (누가 무엇을 할 수 있는가)
 
-최종 갱신: 2026-12-09 (R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
+최종 갱신: 2026-12-15 (R-091 서비스 이름 `02_plan/03_architecture/90-layering-service-svc-biz.md`. R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
 
 - 권한은 **회원 등급**과 **공간 권한**을 따로 판정한다. 서버가 판정하고, 화면은 API 응답의 `canEdit`·`canMove` 같은 칸으로 버튼을 고를 뿐이다.
 - 근거 코드: 공간 권한 `SpacePermissionService`, 경로 권한 `src/main/resources/spring/security/applicationContext-web-security.xml`, 기능별 판정은 각 서비스(`WikiDeleteBIZ.canDelete`, `WikiMoveBIZ.canMove` 등)

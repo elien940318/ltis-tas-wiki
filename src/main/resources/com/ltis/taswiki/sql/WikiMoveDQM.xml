@@ -41,7 +41,7 @@
 
 	<!--
 	  내가 관리하는(WE_GROUP_OWNER) 사용 중 그룹이 그 공간의 지금 공개 범위에 맞는 그룹 권한 행에 있는지(66, R-067).
-	  조회 행은 view=1·insert=0·edit=0, 수정 행은 view=0·insert=1·edit=1(SpaceManage.checkGroupIntoMe와 같은 구분).
+	  조회 행은 view=1·insert=0·edit=0, 수정 행은 view=0·insert=1·edit=1(SpaceDQM.checkGroupIntoMe와 같은 구분).
 	  범위가 GROUP이 아닐 때 남은 옛 행은 치지 않는다(SpacePermissionService와 같은 기준).
 	-->
 	<select id="managesSpaceGroup" resultType="int">

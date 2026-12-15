@@ -1,6 +1,6 @@
 # 용어집
 
-최종 갱신: 2026-12-09 (R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
+최종 갱신: 2026-12-15 (R-091 서비스·데이터 계층 표준 구조 용어 `02_plan/03_architecture/91-layering-cleanup.md`. 그 전 R-077 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
 
 화면·코드·문서에 같이 나오는 말의 뜻이다. 테이블·컬럼은 `04_data/data-dictionary.md`, 권한은 `09_security/permission-matrix.md`를 본다.
 
@@ -37,10 +37,16 @@
 | 말 | 뜻 |
 |---|---|
 | 원본 | 이 프로젝트가 시작한 GPL-3.0 코드베이스 GliderWiki(패키지 `org.gliderwiki`, 지금 `com.ltis.taswiki`) |
-| 옛 구조 | 원본에서 온 코드 방식(인터페이스+Impl, 자체 ORM 엔티티 등). 아직 쓰지만 새 코드의 본보기로 삼지 않는다. 코드 목록의 상태 칸 |
+| 옛 구조 | 원본에서 온 코드 방식(자체 ORM 엔티티, 원본 VO 등). 아직 쓰지만 새 코드의 본보기로 삼지 않는다. 코드 목록의 상태 칸. 표준 구조의 SVC·SVCImpl(인터페이스+구현)과는 다르다 |
 | 지울 후보 | 쓰는 곳이 없는 클래스. 코드 목록의 상태 칸. 지우는 것은 따로 작업한다 |
 | 자체 ORM | 원본의 `@Table`·`@Column` 엔티티로 SQL을 만드는 장치(`framework.orm`). 새 코드는 MyBatis 매퍼를 쓴다 |
-| 매퍼 | MyBatis SQL 파일(`src/main/resources/com/ltis/taswiki/sql/*.xml`) |
+| 표준 구조 | 서비스·데이터 계층의 회사 표준 구조(R-091): 컨트롤러 → SVC·SVCImpl → BIZ → DEM·DQM → Mapper XML. 규칙은 `application-layering.md` |
+| SVC·SVCImpl | 컨트롤러가 부르는 서비스 인터페이스(`XxxSVC`)와 그 구현(`XxxSVCImpl`, `@Service`). 구현은 트랜잭션 경계만 두고 BIZ에 위임한다 |
+| BIZ | 업무 로직과 권한 검사를 두는 클래스(`XxxBIZ`, `@Component`). 다른 BIZ와 매퍼를 부른다 |
+| DEM | 테이블 하나의 등록·수정·삭제와 키 조회 매퍼 인터페이스. 테이블 이름을 쓴다(`WeWikiDEM`) |
+| DQM | 조회만 하는 매퍼 인터페이스. 업무 이름을 쓴다(`WikiListDQM`) |
+| 매퍼 | MyBatis `@Mapper` 인터페이스(DEM·DQM)와 같은 이름의 SQL 파일(`src/main/resources/com/ltis/taswiki/sql/<인터페이스 이름>.xml`). R-091 89 전에는 DAO 클래스와 업무별 XML이었다 |
+| 공통 서비스 | 표준 구조 밖에 남긴 `*Service` 클래스(`SpacePermissionService`·`PasswordService` 등). 목록은 `application-layering.md` "공통 서비스" |
 | `viewableSpace` | 여러 공간을 가로지르는 목록 쿼리에 넣는 "볼 수 있는 공간만" 조건 조각(`sql/CommonSQL.xml`의 `CommonSQL.viewableSpace`, R-091 89 전에는 `SpaceManage.xml`) |
 | 데이터 폴더 | 업로드 파일·방문 수를 두는 폴더(`TASWIKI_DATA_DIR`, Docker 볼륨) |
 | 개발 DB / 시드 DB | 로컬 Docker MySQL의 지금 데이터 / Flyway V1과 개발 시드만 넣은 처음 상태 |

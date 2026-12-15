@@ -3,8 +3,8 @@
 > 이 파일은 `sdd/99_toolchain/codemap/build_codemap.py`가 만든다. 직접 고치지 않는다. 설명을 바꾸려면 코드 안 주석을 고친다(규칙은 그 스크립트와 README).
 > 기능별로 어느 파일을 보는지는 `code-map.md`(기능 지도)를 본다.
 
-- 자바 클래스 309개(패키지 58개), 매퍼 45개, 화면 파일 59개
-- 상태: `옛 구조` 70개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 28개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
+- 자바 클래스 303개(패키지 58개), 매퍼 45개, 화면 파일 59개
+- 상태: `옛 구조` 67개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 25개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
 
 ## 자바
 
@@ -57,7 +57,6 @@
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `AdminKeywordBIZ` | BIZ | 키워드(태그) 삭제 업무 로직. | 옛 구조 |
-| `AdminMainService` | 기타 | 내용이 없는 옛 관리자 서비스. | 지울 후보 |
 | `AdminSpaceBIZ` | BIZ | 관리자 공간 수정·삭제 업무 로직. | 옛 구조 |
 | `AdminWikiBIZ` | BIZ | 위키 삭제(여러 개·한 개)와 상태 변경 업무 로직. | 옛 구조 |
 
@@ -347,7 +346,7 @@ MyBatis 공통 부품(자체 ORM DAO의 부모 클래스, 날짜 타입 처리�
 | `WeWikiFileDEM` | DEM | WE_WIKI_FILE 테이블 매퍼(DEM): 위키 첨부 등록·사용 여부. |  |
 | `WeWikiLink` | 엔티티 | 엔티티: WE_WIKI_LINK(위키 안 링크). | 옛 구조 |
 | `WeWikiLinkDEM` | DEM | WE_WIKI_LINK 테이블 매퍼(DEM): 위키 링크 행 사용 여부. |  |
-| `WeWikiLog` | 기타 | 위키 활동 기록 한 줄(WikiManage.insertWikiLog). | 옛 구조 |
+| `WeWikiLog` | 기타 | 위키 활동 기록 한 줄(WeWikiLogDEM.insertWikiLog). | 옛 구조 |
 | `WeWikiLogDEM` | DEM | WE_WIKI_LOG 테이블 매퍼(DEM): 위키 작업 기록. |  |
 | `WeWikiNote` | 엔티티 | 엔티티: WE_WIKI_NOTE(위키 각주). | 옛 구조 |
 | `WeWikiNoteDEM` | DEM | WE_WIKI_NOTE 테이블 매퍼(DEM): 위키 각주 행 사용 여부. |  |
@@ -611,15 +610,12 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 |---|---|---|---|
 | `BaseObjectBean` | 기타 | 엔티티·값 객체의 공통 부모(toString·equals와 옛 결과 칸). |  |
 | `JsonResponse` | 기타 | 옛 AJAX 응답 묶음. | 지울 후보 |
-| `KeywordVo` | 값 | 키워드(태그) 관리 값(AdminManage.xml). | 옛 구조 |
 | `MemberSessionVo` | 값 | 로그인 회원 세션 값(번호·아이디·닉네임·등급 등). |  |
 | `ProfileVo` | 값 | 회원 프로필 값(탈퇴 처리). | 옛 구조 |
 | `TempUploadVo` | 값 | 업로드한 파일 정보(저장 이름·경로·크기). |  |
 | `TempVo` | 값 | 옛 임시 값. | 지울 후보 |
 | `UploadFileVo` | 값 | 옛 업로드 값. | 지울 후보 |
 | `WikiFavoriteVo` | 값 | 즐겨찾기 위키 한 줄(UserFavorDQM.xml). | 옛 구조 |
-| `WikiLogVo` | 값 | 위키 활동 기록 한 줄. | 옛 구조 |
-| `WikiVo` | 값 | 위키 목록 한 줄(옛 검색·태그 쿼리). | 옛 구조 |
 
 ### web.wiki.common.service
 
@@ -627,11 +623,9 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `ApacheFileUtilService` | 서비스 | 파일 복사 서비스. | 지울 후보 |
 | `CommonBIZ` | BIZ | 즐겨찾기 추가·삭제, 인맥 삭제, 임시 첨부, 포인트 등 여러 기능이 함께 쓰는 업무 로직. | 옛 구조 |
 | `CommonSVC` | SVC | 공간 즐겨찾기 추가·즐겨찾기 삭제·인맥 삭제 서비스(R-091 90). |  |
 | `CommonSVCImpl` | SVCImpl | 공간 즐겨찾기 추가·즐겨찾기 삭제·인맥 삭제 서비스 구현(R-091 90). |  |
-| `FileService` | 인터페이스 | 파일 복사 인터페이스. | 지울 후보 |
 | `RestrictIpService` | 기타 | 접근 제어 IP 목록을 DB에서 읽어 두고 IPRestrictFilter가 확인하게 한다. |  |
 
 ### web.wiki.delete

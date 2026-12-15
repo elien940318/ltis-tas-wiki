@@ -13,23 +13,14 @@
 		<typeAlias type="com.ltis.taswiki.web.domain.WeUser" alias="weUser" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeProfile" alias="weProfile" />
 		<typeAlias type="com.ltis.taswiki.web.vo.MemberSessionVo" alias="memberSessionVo" />
-		<typeAlias type="com.ltis.taswiki.web.vo.WikiLogVo" alias="wikiLogVo" />
 		<typeAlias type="com.ltis.taswiki.web.vo.WikiFavoriteVo" alias="wikiFavoriteVo" />
-		<typeAlias type="com.ltis.taswiki.web.vo.WikiVo" alias="wikiVo" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeWiki" alias="weWiki" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeSpace" alias="weSpace" />
-		<typeAlias type="com.ltis.taswiki.web.domain.WeWikiBak" alias="weWikiBak" />
-		<typeAlias type="com.ltis.taswiki.web.domain.WeMenu" alias="weMenu" />
-		<typeAlias type="com.ltis.taswiki.web.domain.WeSpaceJoin" alias="weSpaceJoin" />
-		<typeAlias type="com.ltis.taswiki.web.vo.KeywordVo" alias="keywordVo" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeFavorite" alias="weFavorite" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeAddFriend" alias="weAddFriend" />
-		<typeAlias type="com.ltis.taswiki.web.domain.WeGroupInfo" alias="weGroupInfo" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeGroupUser" alias="WeGroupUser" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeWikiAgree" alias="weWikiAgree" />
-		<typeAlias type="com.ltis.taswiki.web.domain.WeBbs" alias="weBbs" />
 		<typeAlias type="com.ltis.taswiki.web.domain.WeWikiLog" alias="weWikiLog" />
-		<typeAlias type="com.ltis.taswiki.web.domain.WeTemplate" alias="weTemplate" />
 	</typeAliases>
 
 	<!-- R-015 5단계: 커넥터 8의 DATETIME(LocalDateTime)을 예전처럼 Timestamp로(HashMap 결과의 JSP fmt:formatDate) -->

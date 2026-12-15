@@ -9,6 +9,7 @@
 | 작성일 | 2026-12-15 |
 | 구현 기록 | `03_build/03_architecture/90-layering-service-svc-biz.md` |
 | 검증 기록 | `04_verify/03_architecture/90-layering-service-svc-biz.md` |
+| 이후 변경 | 91-layering-cleanup(공통 서비스 목록에서 쓰지 않던 `ApacheFileUtilService`를 지움) |
 
 ## 목표
 옛 업무 서비스(`*Service`·`*ServiceImpl`, 트랜잭션과 로직이 함께 있음)를 표준 구조로 나눈다. 로직은 이름만 바꾼 `XxxBIZ`(`@Component`)에 그대로 두고, 컨트롤러가 부르는 메서드만 모은 `XxxSVC`(인터페이스)와 트랜잭션 경계 `XxxSVCImpl`(`@Service`, BIZ에 위임만)을 씌운다. 컨트롤러는 SVC만 주입한다. 동작(응답·권한·트랜잭션 범위)은 바꾸지 않는다.

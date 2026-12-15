@@ -17,7 +17,7 @@
 
 	<update id="delWeWikiTag">
 	<![CDATA[
-		UPDATE we_wiki_tag /* WikiManage.delWeWikiweTag - 기존 태그들을 삭제한다. */
+		UPDATE we_wiki_tag /* WeWikiTagDEM.delWeWikiTag - 기존 태그들을 삭제한다. */
 		SET    we_use_yn =  #{weUseYn}
 	    WHERE  we_wiki_idx = #{weWikiIdx}
 	    AND    we_wiki_revision = #{weWikiRevision}

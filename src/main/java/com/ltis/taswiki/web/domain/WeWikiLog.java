@@ -16,7 +16,7 @@ import com.ltis.taswiki.web.vo.BaseObjectBean;
 
 
 /**
- * [옛 구조] 위키 활동 기록 한 줄(WikiManage.insertWikiLog).
+ * [옛 구조] 위키 활동 기록 한 줄(WeWikiLogDEM.insertWikiLog).
  *
  * @author yion
  *

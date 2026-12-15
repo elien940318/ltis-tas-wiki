@@ -22,7 +22,6 @@ import com.ltis.taswiki.web.space.settings.SpaceSettingsBIZ;
 import com.ltis.taswiki.web.system.SystemConst;
 import com.ltis.taswiki.web.vo.BaseObjectBean;
 import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.vo.WikiLogVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

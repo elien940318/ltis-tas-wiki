@@ -5,7 +5,7 @@
 
 	<insert id="insertSelectedWikiBak" parameterType="com.ltis.taswiki.web.domain.WeWikiBak">
 		<!-- 리비전 교체하면 BAK 테이블에 기존 데이터 저장 -->
-		INSERT INTO WE_WIKI_BAK (	/* WikiManage.insertWeWikiBak - 기존 위키를 Bak 테이블에 저장한다 */
+		INSERT INTO WE_WIKI_BAK (	/* WeWikiBakDEM.insertSelectedWikiBak - 기존 위키를 Bak 테이블에 저장한다 */
 		       WE_BAK_IDX
 		     , WE_WIKI_IDX
 		     , WE_WIKI_TITLE

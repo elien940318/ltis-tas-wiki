@@ -1,10 +1,10 @@
 # 서비스·데이터 계층 구조 (현재 기준)
 
-최종 갱신: 2026-12-15 (R-091 `02_plan/03_architecture/90-layering-service-svc-biz.md`: 업무 서비스를 SVC·SVCImpl·BIZ로. `89-layering-data-mappers.md`: 데이터 계층을 모두 DEM·DQM으로. 처음 `88-layering-foundation.md`: 규칙·기반·대시보드 시범)
+최종 갱신: 2026-12-15 (R-091 완료 `02_plan/03_architecture/91-layering-cleanup.md`: 남은 정리. `90-layering-service-svc-biz.md`: 업무 서비스를 SVC·SVCImpl·BIZ로. `89-layering-data-mappers.md`: 데이터 계층을 모두 DEM·DQM으로. 처음 `88-layering-foundation.md`: 규칙·기반·대시보드 시범)
 
 회사 표준 서비스 개발 구조(SVC·BIZ·DEM·DQM)에 익숙한 개발자가 이 서비스를 바로 유지보수하도록, Application Service Layer와 Data Access Layer를 그 구조로 맞춘다. 변경 비용을 줄이려고 **이름·호출 흐름·SQL 찾는 법만** 표준과 같게 하고, VO·패키지·API 주소는 지금 것을 쓴다(R-091 B안, 2026-12-15 사용자 결정). 다른 점은 아래 "표준과 다른 점"에 모두 적는다.
 
-진행: 88에서 대시보드를 시범으로 옮겼고, 89에서 데이터 계층(옛 DAO)을 모두 DEM·DQM으로(아래 "옛 DAO → 매퍼 대응표"), 90에서 업무 서비스 28개를 BIZ로 바꾸고 컨트롤러가 부르는 23개에 SVC·SVCImpl을 씌웠다("옛 서비스 → 새 이름 대응표"). 남은 `*Service`는 표준 구조 밖의 공통 서비스뿐이다("공통 서비스"). 옮기기 전 코드는 "옛 구조"를 본다.
+진행: 88에서 대시보드를 시범으로 옮겼고, 89에서 데이터 계층(옛 DAO)을 모두 DEM·DQM으로(아래 "옛 DAO → 매퍼 대응표"), 90에서 업무 서비스 28개를 BIZ로 바꾸고 컨트롤러가 부르는 23개에 SVC·SVCImpl을 씌웠다("옛 서비스 → 새 이름 대응표"). 남은 `*Service`는 표준 구조 밖의 공통 서비스뿐이다("공통 서비스"). 91에서 쓰지 않는 클래스(`AdminMainService`·`FileService`·`ApacheFileUtilService`, VO 3개)와 MyBatis 별칭 9개를 지우고 R-091을 끝냈다. 설정과 매퍼 XML이 읽히는지는 `MybatisConfigTest`(B4)가 본다(별칭은 대소문자를 가리지 않는다). 옮기기 전 코드는 "옛 구조"를 본다.
 
 ## 호출 흐름
 ```
@@ -116,7 +116,6 @@ BIZ가 부르는 공통 기능이거나 프레임워크가 부르는 클래스�
 | `EntityService`·`EntityServiceImpl` | 자체 ORM(`[옛 구조]`) |
 | `UserIdPasswordAuthenticationService`·`MetanetUserDetailService` | Spring Security 로그인·회원 정보(보안 XML의 빈). `LoginSVC`를 부른다 |
 | `RestrictIpService` | IP 차단 목록(보안 XML의 빈, `IPRestrictFilter`) |
-| `ApacheFileUtilService` | 파일 복사 도구 |
 | `InitialAdminCreator` | 첫 기동 때 관리자 계정 만들기 |
 
 ## 옛 서비스 → 새 이름 대응표 (90)

@@ -50,7 +50,7 @@
 		UPDATE WE_WIKI SET WE_WIKI_PARENT_IDX = WE_WIKI_IDX WHERE WE_WIKI_IDX = #{wikiIdx}
 	</update>
 
-	<!-- 수정: 리비전을 올린다(이전 본은 먼저 WikiManage.insertSelectedWikiBak으로 복사).
+	<!-- 수정: 리비전을 올린다(이전 본은 먼저 WeWikiBakDEM.insertSelectedWikiBak으로 복사).
 	     47: 옛 형식(GLIDER) 문서도 저장하면 마크다운 문서가 된다(사용자 결정. 옛 본은 리비전 백업에 형식과 함께 남는다) -->
 	<update id="updateWiki" parameterType="com.ltis.taswiki.web.domain.WeWiki">
 		UPDATE WE_WIKI
