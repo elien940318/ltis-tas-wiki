@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * React 화면의 시작 파일 (R-019 7단계).

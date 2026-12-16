@@ -1,8 +1,8 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownFileSVC;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownFileBIZ;
+import com.ltis.taswiki.web.wiki.markdown.svc.MarkdownFileSVC;
+import com.ltis.taswiki.web.wiki.markdown.biz.MarkdownFileBIZ;
 import java.io.File;
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -24,7 +24,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 마크다운 위키 첨부 API (32-markdown-wiki-extras).

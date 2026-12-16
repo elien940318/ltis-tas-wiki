@@ -1,7 +1,7 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.admin.system.MenuManageSVC;
+import com.ltis.taswiki.admin.system.svc.MenuManageSVC;
 import java.util.Map;
 
 
@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * React 헤더 메뉴 (46-admin-system-screens, 사용자 결정: 헤더가 메뉴 데이터를 읽는다). 로그인한 회원의 등급으로 거른다.

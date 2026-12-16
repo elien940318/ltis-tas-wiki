@@ -31,8 +31,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 public class LayeringRuleTest {
 
-	private static final String SQL_DIR = "com/ltis/taswiki/sql/";
-	private static final String COMMON_SQL = "CommonSQL";
+	/** 92: 매퍼 XML은 인터페이스 옆(resources 같은 경로). 공통 조각은 공통 패키지에 하나 */
+	private static final String COMMON_SQL_PATH = "com/ltis/taswiki/web/common/biz/dao/CommonSQL.xml";
 	private static final List<Class<?>> CLASSES = new ArrayList<Class<?>>();
 	private static String mybatisConfig;
 
@@ -116,7 +116,7 @@ public class LayeringRuleTest {
 			if (!c.isAnnotationPresent(Mapper.class)) {
 				continue;
 			}
-			String path = SQL_DIR + c.getSimpleName() + ".xml";
+			String path = c.getName().replace('.', '/') + ".xml";
 			String xml = read(path);
 			if (xml == null) {
 				errors.add(c.getName() + ": " + path + " 이 없다");
@@ -137,26 +137,57 @@ public class LayeringRuleTest {
 		check(errors);
 	}
 
-	/** 89: 옛 기능별 XML(문자열 문장 이름)이 남지 않게. 공통 조각은 CommonSQL.xml 하나 */
+	/** 89: 옛 기능별 XML(문자열 문장 이름)이 남지 않게. 92: XML은 매퍼 인터페이스 옆에만, 공통 조각은 CommonSQL.xml 하나 */
 	@Test
-	public void SQL_폴더의_XML은_매퍼_이름이거나_공통_조각이다() throws Exception {
+	public void 앱_패키지의_XML은_인터페이스_옆_매퍼이거나_공통_조각이다() throws Exception {
 		List<String> errors = new ArrayList<String>();
-		Resource[] xmls = new PathMatchingResourcePatternResolver().getResources("classpath*:" + SQL_DIR + "*.xml");
-		assertTrue("SQL XML이 없다", xmls.length > 0);
+		Resource[] xmls = new PathMatchingResourcePatternResolver().getResources("classpath*:com/ltis/taswiki/**/*.xml");
+		assertTrue("매퍼 XML이 없다", xmls.length > 0);
 		for (Resource r : xmls) {
-			if (r.getURL().toString().contains("test-classes")) {
+			String url = r.getURL().toString();
+			if (url.contains("test-classes")) {
 				continue;
 			}
-			String name = r.getFilename().replace(".xml", "");
+			String path = url.substring(url.lastIndexOf("com/ltis/taswiki/"));
+			if (!path.contains("/biz/dao/") && !path.contains("/sql/") && !path.matches(".*D[EQ]M\\.xml")) {
+				continue; // 매퍼가 아닌 설정 XML(메시지·보안)
+			}
 			boolean mapper = false;
 			for (Class<?> c : CLASSES) {
-				mapper |= c.isAnnotationPresent(Mapper.class) && c.getSimpleName().equals(name);
+				mapper |= c.isAnnotationPresent(Mapper.class) && path.equals(c.getName().replace('.', '/') + ".xml");
 			}
-			if (!mapper && !COMMON_SQL.equals(name)) {
-				errors.add(SQL_DIR + r.getFilename() + ": 매퍼 인터페이스가 없는 XML(옛 구조). 매퍼 이름 XML 또는 " + COMMON_SQL + ".xml에 둔다");
+			if (!mapper && !COMMON_SQL_PATH.equals(path)) {
+				errors.add(path + ": 같은 경로·이름의 매퍼 인터페이스가 없는 XML. 매퍼 인터페이스 옆 또는 " + COMMON_SQL_PATH + "에 둔다");
 			}
-			if (!mybatisConfig.contains("\"" + SQL_DIR + r.getFilename() + "\"")) {
-				errors.add(SQL_DIR + r.getFilename() + ": mybatis-config.xml의 <mappers>에 등록되지 않았다");
+			if (!mybatisConfig.contains("\"" + path + "\"")) {
+				errors.add(path + ": mybatis-config.xml의 <mappers>에 등록되지 않았다");
+			}
+		}
+		check(errors);
+	}
+
+	/** 92(R-092): 기능 패키지 아래 svc(SVC)·svc.impl(SVCImpl)·biz(BIZ)·biz.dao(DEM·DQM)에 둔다. SVC·SVCImpl·BIZ 짝은 같은 기능 패키지 */
+	@Test
+	public void 계층마다_정한_폴더에_있다() {
+		List<String> errors = new ArrayList<String>();
+		for (Class<?> c : CLASSES) {
+			String name = c.getSimpleName();
+			String pkg = c.getPackage().getName();
+			String want = name.endsWith("SVCImpl") ? ".svc.impl" : name.endsWith("SVC") ? ".svc"
+					: name.endsWith("BIZ") ? ".biz" : isMapperName(c) ? ".biz.dao" : null;
+			if (want != null && !pkg.endsWith(want)) {
+				errors.add(c.getName() + ": " + want.substring(1) + " 패키지에 있어야 한다");
+			}
+			if (name.endsWith("SVCImpl") || name.endsWith("SVC")) {
+				String feature = pkg.replaceAll("\\.svc(\\.impl)?$", "");
+				String base = name.replaceAll("SVC(Impl)?$", "");
+				boolean pair = false;
+				for (Class<?> b : CLASSES) {
+					pair |= b.getName().equals(feature + ".biz." + base + "BIZ");
+				}
+				if (!pair) {
+					errors.add(c.getName() + ": 같은 기능 패키지의 biz에 " + base + "BIZ가 없다");
+				}
 			}
 		}
 		check(errors);
@@ -169,17 +200,19 @@ public class LayeringRuleTest {
 			if (!c.isInterface()) {
 				errors.add(c.getName() + ": SVC는 인터페이스여야 한다");
 			}
-			if (!CLASSES.contains(classOrNull(c.getName() + "Impl"))) {
-				errors.add(c.getName() + ": 구현 클래스 " + c.getSimpleName() + "Impl 이 없다");
+			// 92: 구현은 svc.impl 패키지(SpaceViewSVC → svc.impl.SpaceViewSVCImpl)
+			if (!CLASSES.contains(classOrNull(c.getPackage().getName() + ".impl." + c.getSimpleName() + "Impl"))) {
+				errors.add(c.getName() + ": 구현 클래스 impl." + c.getSimpleName() + "Impl 이 없다");
 			}
 		}
 		for (Class<?> c : endingWith("SVCImpl")) {
-			Class<?> svc = classOrNull(c.getName().substring(0, c.getName().length() - "Impl".length()));
+			String svcPkg = c.getPackage().getName().replaceAll("\\.impl$", "");
+			Class<?> svc = classOrNull(svcPkg + "." + c.getSimpleName().substring(0, c.getSimpleName().length() - "Impl".length()));
 			if (c.isInterface() || Modifier.isAbstract(c.getModifiers()) || !c.isAnnotationPresent(Service.class)) {
 				errors.add(c.getName() + ": SVCImpl은 @Service 클래스여야 한다");
 			}
 			if (svc == null || !svc.isAssignableFrom(c)) {
-				errors.add(c.getName() + ": 같은 패키지의 " + c.getSimpleName().replace("Impl", "") + " 를 구현해야 한다");
+				errors.add(c.getName() + ": 상위 svc 패키지의 " + c.getSimpleName().replace("Impl", "") + " 를 구현해야 한다");
 			}
 		}
 		check(errors);

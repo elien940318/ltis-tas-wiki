@@ -5,7 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /** 게시판 작성자 판정 (38-space-board-screens). 공간 관리 권한은 SpacePermissionServiceTest가 본다 */
 public class SpaceBoardApiControllerTest {

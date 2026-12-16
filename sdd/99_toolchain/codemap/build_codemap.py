@@ -18,7 +18,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 JAVA = os.path.join(ROOT, 'src', 'main', 'java')
 BASE_PKG = 'com.ltis.taswiki'
-MAPPERS = os.path.join(ROOT, 'src', 'main', 'resources', 'com', 'ltis', 'taswiki', 'sql')
+MAPPERS = os.path.join(ROOT, 'src', 'main', 'resources', 'com', 'ltis', 'taswiki')  # R-092: 매퍼 XML은 인터페이스 옆(…/biz/dao/)
 FRONT = os.path.join(ROOT, 'frontend', 'src')
 OUT = os.path.join(ROOT, 'sdd', '01_planning', '03_architecture', 'code-index.md')
 STATUSES = ('옛 구조', '지울 후보')
@@ -177,12 +177,17 @@ def comment_first_line(text, xml=False):
 
 def mapper_items():
     items, problems = [], []
-    for f in sorted(os.listdir(MAPPERS)):
-        if f.endswith('.xml'):
-            desc = comment_first_line(read(os.path.join(MAPPERS, f)), xml=True)
-            items.append({'name': f, 'desc': desc})
-            if not desc:
-                problems.append(f'매퍼 {f}: 첫 주석이 없음')
+    paths = []
+    for d, _, files in os.walk(MAPPERS):
+        rel_dir = os.path.relpath(d, MAPPERS).replace('\\', '/')
+        if not (rel_dir.endswith('biz/dao') or '/biz/dao/' in rel_dir + '/'):
+            continue  # 매퍼가 아닌 설정 XML(메시지·보안)
+        paths += [(rel_dir + '/' + f, os.path.join(d, f)) for f in files if f.endswith('.xml')]
+    for rel, path in sorted(paths):
+        desc = comment_first_line(read(path), xml=True)
+        items.append({'name': rel, 'desc': desc})
+        if not desc:
+            problems.append(f'매퍼 {rel}: 첫 주석이 없음')
     return items, problems
 
 
@@ -228,7 +233,7 @@ def render(classes, packages, mappers, fronts):
         for c in sorted((c for c in classes if c['pkg'] == pkg), key=lambda c: c['name']):
             w(f'| `{c["name"]}` | {c["kind"]} | {c["desc"] or "(설명 없음)"} | {c["status"]} |')
     w('')
-    w('## MyBatis 매퍼 (`src/main/resources/com/ltis/taswiki/sql`)')
+    w('## MyBatis 매퍼 (`src/main/resources/com/ltis/taswiki` 아래 `…/biz/dao/*.xml`, 인터페이스와 같은 경로)')
     w('')
     w('| 파일 | 설명 |')
     w('|---|---|')

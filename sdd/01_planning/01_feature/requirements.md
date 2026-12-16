@@ -132,6 +132,7 @@
 | R-089 | 남은 이름 표기도 운영 서비스에 맞춤: 브라우저 탭 제목 "Wiki - LTIS"(운영 화면과 같음), 로그인 상자 안내 제목 "지방세Wiki", 오류 화면 탭 제목 "{오류} - 지방세Wiki". 앱·저장소 이름(TAS Wiki)은 그대로 | UI | 사용자 | 2026-12-14 | `9f3b064` | `*/02_screen/86-titles-local-tax-wiki.md` |
 | R-090 | 헤더 아랫줄 로그아웃 왼쪽 "마크다운 활용"(운영 서비스의 "위키마크업활용" 자리)으로 여는 오른쪽 안내 창: 기본 문법(제목 h1~h6 포함)과 이 위키 전용 기능(알림·다이어그램·접기·각주·첨부). 모달이 아니라 연 채로 편집 | UI | 사용자 | 2026-12-14 | `4b3539e` | `*/02_screen/87-markdown-guide.md` |
 | R-091 | 서비스·데이터 계층을 회사 표준 구조(SVC·SVCImpl·BIZ·DEM·DQM + Mapper XML)로 바꿔, 그 구조에 익숙한 개발자가 바로 유지보수할 수 있게 함. 변경 비용을 줄이는 방식(B안): 이름·호출 흐름·SQL 찾는 법만 표준과 같게, VO·패키지·API 주소는 그대로 | 아키텍처 | 사용자 | 2026-12-15 | `7bb0a7a`·`3b7ee90`·`6c8b87a`·`9027743` | `*/03_architecture/88-layering-foundation.md`, `89-layering-data-mappers.md`, `90-layering-service-svc-biz.md`, `91-layering-cleanup.md` |
+| R-092 | 기능 패키지마다 계층 폴더를 둔다: `svc`(SVC) 아래 `impl`(SVCImpl), `biz`(BIZ) 아래 `dao`(DEM·DQM 매퍼) 아래 `vo`(VO). 파일을 항목에 맞게 옮김(`ltis-tas-wiki` 브랜치) | 아키텍처 | 사용자 | 2026-12-16 | (이 커밋) | `*/03_architecture/92-layering-packages.md` |
 | R-032 | 클래스 이름(`Gliderwiki*` → `Metanet*`, 53)·DB 이름 변경. DB 이름 `glider`와 옛 형식 값(`GLIDER`, `WE_GLIDER_BACKUP`)은 바꾸지 않기로 결정(2026-12-07 사용자: 기존 운영 DB 환경을 최소한으로 고침) | 품질 | 파생(R-012) | 2026-12-07 | `d789d8d`(53) | `*/03_architecture/53-metanet-naming.md` |
 
 ## 3. 보류·폐기·대체
@@ -159,6 +160,15 @@
   - 방식은 B안: ① DAO 클래스를 `@Mapper` 인터페이스(DEM·DQM)로, SQL은 문장 단위로 나누어 옮기기만 한다 ② 지금 서비스는 로직 그대로 `BIZ`로 이름을 바꾸고 그 위에 위임만 하는 `SVC`·`SVCImpl`(트랜잭션 경계)을 둔다 ③ VO(`We*` 도메인·API 전용 VO)·패키지 위치·자체 ORM은 그대로 두고 대응표로 설명한다 ④ 규칙 문서·대응표·기능 지도·이름 규칙 검사 테스트.
 - 작업: 88(규칙·기반·대시보드 시범) → 89(데이터 계층 전환) → 90(서비스 계층 전환) → 91(남은 정리·문서, 완료). 화면·API·스키마는 바뀌지 않는다.
 - 완료 조건: 모든 DAO가 DEM·DQM 인터페이스이고 모든 서비스가 SVC·SVCImpl·BIZ 흐름이다. 조회 API 응답이 바꾸기 전과 같고(`99_toolchain/layering/snapshot.sh`), 단위 테스트·브라우저·권한 회귀가 통과한다. 규칙은 `01_planning/03_architecture/application-layering.md`.
+
+**R-092 기능 패키지마다 계층 폴더(svc·impl·biz·dao·vo)(완료 2026-12-16, 92)** (사용자, 2026-12-16)
+- 요구: "각 패키지 아래 SVC, BIZ 폴더를 두고 SVC 밑에는 SVCImpl 폴더를 둬. BIZ 아래는 DAO를 두고 그 밑에는 VO를 둬. 그리고 각 파일을 항목에 맞게 옮겨줘". R-091 B안의 "패키지는 그대로"를 바꾸는 요구다.
+- 결정(2026-12-16, 사용자)
+  - 폴더(패키지) 이름은 자바 관례대로 소문자: `svc`, `svc/impl`, `biz`, `biz/dao`, `biz/dao/vo`. 클래스 이름은 그대로(`XxxSVC`·`XxxSVCImpl`·`XxxBIZ`·`XxxDEM`·`XxxDQM`).
+  - 여러 기능이 함께 쓰는 테이블 매퍼(DEM)·엔티티·열거형·공통 VO는 공통 패키지 하나(`web/common/biz/dao`, `web/common/biz/dao/vo`). 한 기능만 쓰는 VO는 그 기능의 `biz/dao/vo`.
+  - 매퍼 XML은 인터페이스 옆(resources의 같은 패키지 경로)으로 옮긴다.
+- 작업: 92. `ltis-tas-wiki` 브랜치에서만 한다(R-091과 같이 `community`에 병합하지 않음). 화면·API·SQL 본문·스키마는 바뀌지 않는다.
+- 완료 조건: 모든 SVC·SVCImpl·BIZ·DEM·DQM이 정한 폴더에 있고(`LayeringRuleTest`가 검사), 단위 테스트·기동이 통과하며 조회 응답이 옮기기 전과 같다.
 
 **R-055 목록 화면 페이지 나눔(완료 2026-11-27, 56)** (사용자, 2026-11-27)
 - 내 위키목록·전체공간보기처럼 데이터가 많이 나오는 목록을 페이지로 나눈다.
@@ -480,3 +490,5 @@
 | 2026-12-15 | R-091 | 진행(90): 서비스 계층 전환. 옛 업무 서비스 28개를 `XxxBIZ`(`@Component`)로 이름 바꾸고(옛 인터페이스 10개 지움), 컨트롤러·보안 클래스가 부르는 23개에 `XxxSVC`·`XxxSVCImpl`(트랜잭션 경계, 위임만)을 씌웠다. 컨트롤러는 SVC만 주입하고 `@Resource(name)` 주입은 모두 `@Autowired`로. 프로그램 방식 트랜잭션 3곳(가입·탈퇴·위키 관리자 삭제)을 선언 방식으로 바꿨다. 남은 `*Service`는 공통 서비스 6개(목록은 규칙 문서). 조회 응답 84건이 바꾸기 전과 같다 |
 | 2026-12-15 | R-091 | 완료(91): 남은 정리. 쓰지 않던 `AdminMainService`(빈 클래스)·`FileService`·`ApacheFileUtilService`(공통 서비스 목록에서도 뺌)와 VO 3개(`KeywordVo`·`WikiLogVo`·`WikiVo`), 89에서 남은 MyBatis 별칭 9개를 지우고(설정·매퍼 XML을 읽는 단위 테스트 `MybatisConfigTest`를 더함), 옛 문 이름을 가리키던 SQL·Javadoc 주석을 지금 매퍼 이름으로 바꿨다. 용어집에 표준 구조 용어(SVC·SVCImpl·BIZ·DEM·DQM·공통 서비스), runtime-architecture 트랜잭션 절을 지금 상태(경계 SVCImpl, 프로그램 방식 0곳)로. 조회 응답 84건이 90 뒤와 같다. 이로써 모든 DAO가 DEM·DQM, 모든 업무 서비스가 SVC·SVCImpl·BIZ다 |
 | 2026-12-16 | R-091 | 결정(사용자): `ltis-tas-wiki` 브랜치는 `community`에 병합하지 않고 따로 유지한다. README 머리와 CLAUDE.md "커밋·푸시"에 적음. 완료 커밋 `9027743` 기록 |
+| 2026-12-16 | R-092 | 등록·진행(사용자, 92): 기능 패키지마다 `svc`·`svc/impl`·`biz`·`biz/dao`·`biz/dao/vo` 폴더를 두고 파일을 옮긴다. 폴더 이름은 소문자, 공통 DEM·엔티티·VO는 `web/common/biz/dao`(·`/vo`), 매퍼 XML은 인터페이스 옆(사용자 결정) |
+| 2026-12-16 | R-092 | 완료(92): 자바 173·매퍼 XML 45·테스트 19(+2)를 `git mv`로 옮겼다. 기능 패키지 20곳에 SVC 24·SVCImpl 24·BIZ 29·DQM 17, 공통 `web/common/biz/dao`에 DEM 27, `web/common/biz/dao/vo`에 엔티티·열거형·공통 VO 46(옛 `web/domain`·`web/vo`). 옛 `service`·`dao` 하위 폴더는 부모 기능으로 합침. 새 패키지 77개에 설명, 빈 옛 패키지 10개 지움. `LayeringRuleTest`에 폴더 검사, 코드 목록 도구는 매퍼 XML을 새 위치에서. 조회 응답 84건이 옮기기 전과 같고 권한 행렬 292·브라우저 17단계·`wikimove` 통과 |

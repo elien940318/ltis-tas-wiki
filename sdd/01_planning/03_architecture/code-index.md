@@ -3,7 +3,7 @@
 > 이 파일은 `sdd/99_toolchain/codemap/build_codemap.py`가 만든다. 직접 고치지 않는다. 설명을 바꾸려면 코드 안 주석을 고친다(규칙은 그 스크립트와 README).
 > 기능별로 어느 파일을 보는지는 `code-map.md`(기능 지도)를 본다.
 
-- 자바 클래스 303개(패키지 58개), 매퍼 45개, 화면 파일 59개
+- 자바 클래스 303개(패키지 115개), 매퍼 45개, 화면 파일 59개
 - 상태: `옛 구조` 67개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 25개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
 
 ## 자바
@@ -28,31 +28,9 @@
 | `GroupController` | 컨트롤러 | 옛 관리자 그룹·회원 주소를 React 관리자 화면(/app/admin/groups, /app/admin/users)으로 이동시킨다. |  |
 | `SystemController` | 컨트롤러 | 옛 관리자 메뉴·접근 제어 주소를 React 관리자 화면(/app/admin/menus, /app/admin/access)으로 이동시킨다. |  |
 
-### admin.content
+### admin.biz
 
-관리자 첫 화면과 공간·위키·키워드·게시판 관리(서비스 + AdminContentDQM, 쓰기는 테이블 DEM).
-
-| 클래스 | 종류 | 설명 | 상태 |
-|---|---|---|---|
-| `AdminContentBIZ` | BIZ | 관리자 첫 화면·콘텐츠 관리 (42-admin-content-screens, R-019 9-4). |  |
-| `AdminContentDQM` | DQM | 관리자 콘텐츠 조회 매퍼(DQM): 현황 수, 공간·위키·키워드·게시글 목록과 상세. |  |
-| `AdminContentSVC` | SVC | 관리자 첫 화면·콘텐츠 관리 서비스(R-091 90). |  |
-| `AdminContentSVCImpl` | SVCImpl | 관리자 첫 화면·콘텐츠 관리 서비스 구현(R-091 90). |  |
-
-### admin.member
-
-관리자 회원·그룹 관리(서비스 + AdminMemberDQM, 쓰기는 테이블 DEM).
-
-| 클래스 | 종류 | 설명 | 상태 |
-|---|---|---|---|
-| `AdminMemberBIZ` | BIZ | 관리자 회원·그룹 관리 (45-admin-member-screens, R-019 9-4). |  |
-| `AdminMemberDQM` | DQM | 관리자 회원·그룹 조회 매퍼(DQM): 회원 목록·상세, 그룹·그룹 회원, 그룹 관리자 후보. |  |
-| `AdminMemberSVC` | SVC | 관리자 회원·그룹 관리 서비스(R-091 90). |  |
-| `AdminMemberSVCImpl` | SVCImpl | 관리자 회원·그룹 관리 서비스 구현(R-091 90). |  |
-
-### admin.service
-
-[옛 구조] 관리자 공간·위키·키워드 서비스(인터페이스 + Impl).
+관리자 공간·위키·키워드: 업무 로직(BIZ) (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
@@ -60,18 +38,103 @@
 | `AdminSpaceBIZ` | BIZ | 관리자 공간 수정·삭제 업무 로직. | 옛 구조 |
 | `AdminWikiBIZ` | BIZ | 위키 삭제(여러 개·한 개)와 상태 변경 업무 로직. | 옛 구조 |
 
-### admin.system
+### admin.content.biz
 
-관리자 헤더 메뉴·접근 제어(IP 차단) 관리(서비스 + AdminSystemDQM, 쓰기는 테이블 DEM).
+관리자 첫 화면·공간·위키·키워드·게시판 관리: 업무 로직(BIZ) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminContentBIZ` | BIZ | 관리자 첫 화면·콘텐츠 관리 (42-admin-content-screens, R-019 9-4). |  |
+
+### admin.content.biz.dao
+
+관리자 첫 화면·공간·위키·키워드·게시판 관리: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminContentDQM` | DQM | 관리자 콘텐츠 조회 매퍼(DQM): 현황 수, 공간·위키·키워드·게시글 목록과 상세. |  |
+
+### admin.content.svc
+
+관리자 첫 화면·공간·위키·키워드·게시판 관리: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminContentSVC` | SVC | 관리자 첫 화면·콘텐츠 관리 서비스(R-091 90). |  |
+
+### admin.content.svc.impl
+
+관리자 첫 화면·공간·위키·키워드·게시판 관리: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminContentSVCImpl` | SVCImpl | 관리자 첫 화면·콘텐츠 관리 서비스 구현(R-091 90). |  |
+
+### admin.member.biz
+
+관리자 회원·그룹 관리: 업무 로직(BIZ) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminMemberBIZ` | BIZ | 관리자 회원·그룹 관리 (45-admin-member-screens, R-019 9-4). |  |
+
+### admin.member.biz.dao
+
+관리자 회원·그룹 관리: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminMemberDQM` | DQM | 관리자 회원·그룹 조회 매퍼(DQM): 회원 목록·상세, 그룹·그룹 회원, 그룹 관리자 후보. |  |
+
+### admin.member.svc
+
+관리자 회원·그룹 관리: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminMemberSVC` | SVC | 관리자 회원·그룹 관리 서비스(R-091 90). |  |
+
+### admin.member.svc.impl
+
+관리자 회원·그룹 관리: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminMemberSVCImpl` | SVCImpl | 관리자 회원·그룹 관리 서비스 구현(R-091 90). |  |
+
+### admin.system.biz
+
+관리자 헤더 메뉴·접근 제어: 업무 로직(BIZ) (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `AccessControlBIZ` | BIZ | 접근 제어(IP 차단) 관리 (46-admin-system-screens, R-019 9-4). |  |
-| `AccessControlSVC` | SVC | 접근 제어(IP 차단) 관리 서비스(R-091 90). |  |
-| `AccessControlSVCImpl` | SVCImpl | 접근 제어(IP 차단) 관리 서비스 구현(R-091 90). |  |
-| `AdminSystemDQM` | DQM | 관리자 시스템 조회 매퍼(DQM): 헤더 메뉴, 접근 허용 IP. |  |
 | `MenuManageBIZ` | BIZ | 헤더 메뉴(맨 위 M과 그 하위 C) 조회·관리 (46-admin-system-screens, R-019 9-4. |  |
+
+### admin.system.biz.dao
+
+관리자 헤더 메뉴·접근 제어: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AdminSystemDQM` | DQM | 관리자 시스템 조회 매퍼(DQM): 헤더 메뉴, 접근 허용 IP. |  |
+
+### admin.system.svc
+
+관리자 헤더 메뉴·접근 제어: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AccessControlSVC` | SVC | 접근 제어(IP 차단) 관리 서비스(R-091 90). |  |
 | `MenuManageSVC` | SVC | 헤더 메뉴 조회·관리 서비스(R-091 90). |  |
+
+### admin.system.svc.impl
+
+관리자 헤더 메뉴·접근 제어: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AccessControlSVCImpl` | SVCImpl | 접근 제어(IP 차단) 관리 서비스 구현(R-091 90). |  |
 | `MenuManageSVCImpl` | SVCImpl | 헤더 메뉴 조회·관리 서비스 구현(R-091 90). |  |
 
 ### api
@@ -263,6 +326,93 @@ MyBatis 공통 부품(자체 ORM DAO의 부모 클래스, 날짜 타입 처리�
 |---|---|---|---|
 | `DownLoadAction` | 기타 | 옛 파일 내려받기 처리. | 지울 후보 |
 
+### web.common.biz.dao
+
+여러 기능이 함께 쓰는 테이블 매퍼(DEM, 테이블 하나의 등록·수정·삭제·키 조회).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `WeAccessDEM` | DEM | WE_ACCESS 테이블 매퍼(DEM): 접근 허용 IP 등록·사용 여부. |  |
+| `WeAddFriendDEM` | DEM | WE_ADD_FRIEND 테이블 매퍼(DEM): 인맥 추가·되살리기·끊기. |  |
+| `WeAlarmInfoDEM` | DEM | WE_ALARM_INFO 테이블 매퍼(DEM): 알림 행의 공간 옮기기. |  |
+| `WeBbsCommentDEM` | DEM | WE_BBS_COMMENT 테이블 매퍼(DEM): 게시글 댓글 등록·수정·삭제 표시. |  |
+| `WeBbsDEM` | DEM | WE_BBS 테이블 매퍼(DEM): 공간 게시글 등록·수정·삭제 표시·조회 수. |  |
+| `WeFavoriteDEM` | DEM | WE_FAVORITE 테이블 매퍼(DEM): 즐겨찾기 등록·해제·공간 옮기기. |  |
+| `WeFileDEM` | DEM | WE_FILE 테이블 매퍼(DEM): 저장 전 임시 파일 지우기. |  |
+| `WeGroupInfoDEM` | DEM | WE_GROUP_INFO 테이블 매퍼(DEM): 그룹 등록·수정·삭제 표시. |  |
+| `WeGroupUserDEM` | DEM | WE_GROUP_USER 테이블 매퍼(DEM): 그룹 회원 넣기·되살리기·빼기. |  |
+| `WeMenuDEM` | DEM | WE_MENU 테이블 매퍼(DEM): 헤더 메뉴 등록·수정·삭제. |  |
+| `WeProfileDEM` | DEM | WE_PROFILE 테이블 매퍼(DEM): 등급·점수·탈퇴·사이트·사진 수정. |  |
+| `WeSpaceDEM` | DEM | WE_SPACE 테이블 매퍼(DEM): 공간 등록·수정. |  |
+| `WeSpaceGroupDEM` | DEM | WE_SPACE_GROUP 테이블 매퍼(DEM): 공간 그룹 권한 행 바꾸기. |  |
+| `WeSpaceImageDEM` | DEM | WE_SPACE_IMAGE 테이블 매퍼(DEM): 공간 로고 등록·수정. |  |
+| `WeSpaceJoinDEM` | DEM | WE_SPACE_JOIN 테이블 매퍼(DEM): 가입 요청 처리·초대. |  |
+| `WeSpaceUserDEM` | DEM | WE_SPACE_USER 테이블 매퍼(DEM): 공간 회원 권한 행 바꾸기·조회 권한 주기. |  |
+| `WeTemplateDEM` | DEM | WE_TEMPLATE 테이블 매퍼(DEM): 마크다운 서식 등록·수정·삭제 표시. |  |
+| `WeUserDEM` | DEM | WE_USER 테이블 매퍼(DEM): 승인·비밀번호·탈퇴·이름 수정. |  |
+| `WeWikiAgreeDEM` | DEM | WE_WIKI_AGREE 테이블 매퍼(DEM): 위키 추천 기록. |  |
+| `WeWikiBakDEM` | DEM | WE_WIKI_BAK 테이블 매퍼(DEM): 위키 이전 판 보관. |  |
+| `WeWikiDEM` | DEM | WE_WIKI 테이블 매퍼(DEM): 위키 등록·수정·삭제 표시·조회 수·글타래 순서·위치. |  |
+| `WeWikiFileDEM` | DEM | WE_WIKI_FILE 테이블 매퍼(DEM): 위키 첨부 등록·사용 여부. |  |
+| `WeWikiLinkDEM` | DEM | WE_WIKI_LINK 테이블 매퍼(DEM): 위키 링크 행 사용 여부. |  |
+| `WeWikiLogDEM` | DEM | WE_WIKI_LOG 테이블 매퍼(DEM): 위키 작업 기록. |  |
+| `WeWikiNoteDEM` | DEM | WE_WIKI_NOTE 테이블 매퍼(DEM): 위키 각주 행 사용 여부. |  |
+| `WeWikiSummaryDEM` | DEM | WE_WIKI_SUMMARY 테이블 매퍼(DEM): 위키 요약 행 사용 여부. |  |
+| `WeWikiTagDEM` | DEM | WE_WIKI_TAG 테이블 매퍼(DEM): 태그 사용 여부 수정. |  |
+
+### web.common.biz.dao.vo
+
+여러 기능이 함께 쓰는 VO: 자체 ORM 엔티티(WE_* 테이블 한 행, 옛 구조)·업무 열거형·로그인 세션 값 등(옛 web/domain·web/vo) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `Attachment` | 엔티티 | 옛 첨부 엔티티(attachments). | 지울 후보 |
+| `AttachmentCategory` | 열거형 | 옛 첨부 분류. | 지울 후보 |
+| `AttachmentType` | 열거형 | 옛 첨부 보기·내려받기 구분. | 지울 후보 |
+| `AuthorityType` | 열거형 | 공간 공개 범위: ALLGROUP(로그인한 모두)·GROUP(지정 그룹)·USER(지정 회원). |  |
+| `BaseObjectBean` | 기타 | 엔티티·값 객체의 공통 부모(toString·equals와 옛 결과 칸). |  |
+| `FavorityType` | 열거형 | 즐겨찾기 종류: SPACE(공간)·WIKI(위키). |  |
+| `ImageInfo` | 기타 | 그림 크기 정보. | 지울 후보 |
+| `JoinStatus` | 열거형 | 공간 가입 신청·초대 상태: APPROVE·REQUEST·CANCEL·REJECT·REAPPLICATION. |  |
+| `JoinType` | 열거형 | 공간 가입 구분: INVITE(초대)·REQUEST(가입 신청). |  |
+| `JsonResponse` | 기타 | 옛 AJAX 응답 묶음. | 지울 후보 |
+| `MemberSessionVo` | 값 | 로그인 회원 세션 값(번호·아이디·닉네임·등급 등). |  |
+| `Temp` | 엔티티 | 옛 시험용 엔티티(TEMP). | 지울 후보 |
+| `TempUploadVo` | 값 | 업로드한 파일 정보(저장 이름·경로·크기). |  |
+| `TempVo` | 값 | 옛 임시 값. | 지울 후보 |
+| `UploadFileVo` | 값 | 옛 업로드 값. | 지울 후보 |
+| `WeAddFriend` | 엔티티 | 엔티티: WE_ADD_FRIEND(인맥). | 옛 구조 |
+| `WeBbs` | 엔티티 | 엔티티: WE_BBS(공간 게시판 글). | 옛 구조 |
+| `WeCategory` | 엔티티 | 엔티티: WE_CATEGORY(옛 분류). | 지울 후보 |
+| `WeFavorite` | 엔티티 | 엔티티: WE_FAVORITE(공간·위키 즐겨찾기). | 옛 구조 |
+| `WeFile` | 엔티티 | 엔티티: WE_FILE(위키 저장 전 임시 첨부). | 옛 구조 |
+| `WeGroupInfo` | 엔티티 | 엔티티: WE_GROUP_INFO(그룹. | 옛 구조 |
+| `WeGroupUser` | 엔티티 | 엔티티: WE_GROUP_USER(그룹 회원. | 옛 구조 |
+| `WeMenu` | 엔티티 | 엔티티: WE_MENU(헤더 메뉴). | 옛 구조 |
+| `WePoint` | 열거형 | 회원 포인트 종류와 점수(위키 등록 등). |  |
+| `WeProfile` | 엔티티 | 엔티티: WE_PROFILE(회원 프로필: 등급·포인트·사진). | 옛 구조 |
+| `WeSpace` | 엔티티 | 엔티티: WE_SPACE(공간: 이름·공개 범위·관리자). | 옛 구조 |
+| `WeSpaceAuthority` | 기타 | 옛 공간 권한 값. | 지울 후보 |
+| `WeSpaceGroup` | 엔티티 | 엔티티: WE_SPACE_GROUP(공간 그룹 권한 행). | 지울 후보 |
+| `WeSpaceImage` | 엔티티 | 엔티티: WE_SPACE_IMAGE(공간 로고). | 지울 후보 |
+| `WeSpaceJoin` | 엔티티 | 엔티티: WE_SPACE_JOIN(공간 가입 신청·초대). | 옛 구조 |
+| `WeSpaceUser` | 엔티티 | 엔티티: WE_SPACE_USER(공간 회원 권한 행). | 지울 후보 |
+| `WeTemplate` | 엔티티 | 엔티티: WE_TEMPLATE(위키 템플릿). | 옛 구조 |
+| `WeTmpFile` | 엔티티 | 엔티티: WE_TMP_FILE(옛 임시 파일). | 지울 후보 |
+| `WeUser` | 엔티티 | 엔티티: WE_USER(회원 계정). | 옛 구조 |
+| `WeUserInfo` | 엔티티 | 엔티티: WE_USER_INFO. | 지울 후보 |
+| `WeWiki` | 엔티티 | 엔티티: WE_WIKI(위키 문서). | 옛 구조 |
+| `WeWikiAgree` | 엔티티 | 엔티티: WE_WIKI_AGREE(위키 공감). | 옛 구조 |
+| `WeWikiBak` | 엔티티 | 엔티티: WE_WIKI_BAK(위키 리비전 기록). | 옛 구조 |
+| `WeWikiComment` | 엔티티 | 엔티티: WE_WIKI_COMMENT(위키 댓글). | 옛 구조 |
+| `WeWikiFile` | 엔티티 | 엔티티: WE_WIKI_FILE(위키에 붙은 첨부). | 옛 구조 |
+| `WeWikiLink` | 엔티티 | 엔티티: WE_WIKI_LINK(위키 안 링크). | 옛 구조 |
+| `WeWikiLog` | 기타 | 위키 활동 기록 한 줄(WeWikiLogDEM.insertWikiLog). | 옛 구조 |
+| `WeWikiNote` | 엔티티 | 엔티티: WE_WIKI_NOTE(위키 각주). | 옛 구조 |
+| `WeWikiSummary` | 엔티티 | 엔티티: WE_WIKI_SUMMARY(위키 목차). | 옛 구조 |
+| `WeWikiTag` | 엔티티 | 엔티티: WE_WIKI_TAG(위키 태그, 리비전마다). | 옛 구조 |
+| `WikiFavoriteVo` | 값 | 즐겨찾기 위키 한 줄(UserFavorDQM.xml). | 옛 구조 |
+
 ### web.common.dao
 
 [옛 구조] 자체 ORM 엔티티 공통 DAO.
@@ -280,80 +430,6 @@ MyBatis 공통 부품(자체 ORM DAO의 부모 클래스, 날짜 타입 처리�
 |---|---|---|---|
 | `EntityService` | 인터페이스 | 자체 ORM 엔티티 공통 서비스 인터페이스. | 옛 구조 |
 | `EntityServiceImpl` | 서비스 | EntityService 구현. | 옛 구조 |
-
-### web.domain
-
-자체 ORM 엔티티(WE_* 테이블 한 행, 옛 구조)·업무 열거형과 테이블 매퍼(We*DEM, R-091).
-
-| 클래스 | 종류 | 설명 | 상태 |
-|---|---|---|---|
-| `Attachment` | 엔티티 | 옛 첨부 엔티티(attachments). | 지울 후보 |
-| `AttachmentCategory` | 열거형 | 옛 첨부 분류. | 지울 후보 |
-| `AttachmentType` | 열거형 | 옛 첨부 보기·내려받기 구분. | 지울 후보 |
-| `AuthorityType` | 열거형 | 공간 공개 범위: ALLGROUP(로그인한 모두)·GROUP(지정 그룹)·USER(지정 회원). |  |
-| `FavorityType` | 열거형 | 즐겨찾기 종류: SPACE(공간)·WIKI(위키). |  |
-| `ImageInfo` | 기타 | 그림 크기 정보. | 지울 후보 |
-| `JoinStatus` | 열거형 | 공간 가입 신청·초대 상태: APPROVE·REQUEST·CANCEL·REJECT·REAPPLICATION. |  |
-| `JoinType` | 열거형 | 공간 가입 구분: INVITE(초대)·REQUEST(가입 신청). |  |
-| `Temp` | 엔티티 | 옛 시험용 엔티티(TEMP). | 지울 후보 |
-| `VisitCounter` | 기타 | 방문 수(오늘·전체) 집계. |  |
-| `WeAccessDEM` | DEM | WE_ACCESS 테이블 매퍼(DEM): 접근 허용 IP 등록·사용 여부. |  |
-| `WeAddFriend` | 엔티티 | 엔티티: WE_ADD_FRIEND(인맥). | 옛 구조 |
-| `WeAddFriendDEM` | DEM | WE_ADD_FRIEND 테이블 매퍼(DEM): 인맥 추가·되살리기·끊기. |  |
-| `WeAlarmInfoDEM` | DEM | WE_ALARM_INFO 테이블 매퍼(DEM): 알림 행의 공간 옮기기. |  |
-| `WeBbs` | 엔티티 | 엔티티: WE_BBS(공간 게시판 글). | 옛 구조 |
-| `WeBbsCommentDEM` | DEM | WE_BBS_COMMENT 테이블 매퍼(DEM): 게시글 댓글 등록·수정·삭제 표시. |  |
-| `WeBbsDEM` | DEM | WE_BBS 테이블 매퍼(DEM): 공간 게시글 등록·수정·삭제 표시·조회 수. |  |
-| `WeCategory` | 엔티티 | 엔티티: WE_CATEGORY(옛 분류). | 지울 후보 |
-| `WeFavorite` | 엔티티 | 엔티티: WE_FAVORITE(공간·위키 즐겨찾기). | 옛 구조 |
-| `WeFavoriteDEM` | DEM | WE_FAVORITE 테이블 매퍼(DEM): 즐겨찾기 등록·해제·공간 옮기기. |  |
-| `WeFile` | 엔티티 | 엔티티: WE_FILE(위키 저장 전 임시 첨부). | 옛 구조 |
-| `WeFileDEM` | DEM | WE_FILE 테이블 매퍼(DEM): 저장 전 임시 파일 지우기. |  |
-| `WeGroupInfo` | 엔티티 | 엔티티: WE_GROUP_INFO(그룹. | 옛 구조 |
-| `WeGroupInfoDEM` | DEM | WE_GROUP_INFO 테이블 매퍼(DEM): 그룹 등록·수정·삭제 표시. |  |
-| `WeGroupUser` | 엔티티 | 엔티티: WE_GROUP_USER(그룹 회원. | 옛 구조 |
-| `WeGroupUserDEM` | DEM | WE_GROUP_USER 테이블 매퍼(DEM): 그룹 회원 넣기·되살리기·빼기. |  |
-| `WeMenu` | 엔티티 | 엔티티: WE_MENU(헤더 메뉴). | 옛 구조 |
-| `WeMenuDEM` | DEM | WE_MENU 테이블 매퍼(DEM): 헤더 메뉴 등록·수정·삭제. |  |
-| `WePoint` | 열거형 | 회원 포인트 종류와 점수(위키 등록 등). |  |
-| `WeProfile` | 엔티티 | 엔티티: WE_PROFILE(회원 프로필: 등급·포인트·사진). | 옛 구조 |
-| `WeProfileDEM` | DEM | WE_PROFILE 테이블 매퍼(DEM): 등급·점수·탈퇴·사이트·사진 수정. |  |
-| `WeSpace` | 엔티티 | 엔티티: WE_SPACE(공간: 이름·공개 범위·관리자). | 옛 구조 |
-| `WeSpaceAuthority` | 기타 | 옛 공간 권한 값. | 지울 후보 |
-| `WeSpaceDEM` | DEM | WE_SPACE 테이블 매퍼(DEM): 공간 등록·수정. |  |
-| `WeSpaceGroup` | 엔티티 | 엔티티: WE_SPACE_GROUP(공간 그룹 권한 행). | 지울 후보 |
-| `WeSpaceGroupDEM` | DEM | WE_SPACE_GROUP 테이블 매퍼(DEM): 공간 그룹 권한 행 바꾸기. |  |
-| `WeSpaceImage` | 엔티티 | 엔티티: WE_SPACE_IMAGE(공간 로고). | 지울 후보 |
-| `WeSpaceImageDEM` | DEM | WE_SPACE_IMAGE 테이블 매퍼(DEM): 공간 로고 등록·수정. |  |
-| `WeSpaceJoin` | 엔티티 | 엔티티: WE_SPACE_JOIN(공간 가입 신청·초대). | 옛 구조 |
-| `WeSpaceJoinDEM` | DEM | WE_SPACE_JOIN 테이블 매퍼(DEM): 가입 요청 처리·초대. |  |
-| `WeSpaceUser` | 엔티티 | 엔티티: WE_SPACE_USER(공간 회원 권한 행). | 지울 후보 |
-| `WeSpaceUserDEM` | DEM | WE_SPACE_USER 테이블 매퍼(DEM): 공간 회원 권한 행 바꾸기·조회 권한 주기. |  |
-| `WeTemplate` | 엔티티 | 엔티티: WE_TEMPLATE(위키 템플릿). | 옛 구조 |
-| `WeTemplateDEM` | DEM | WE_TEMPLATE 테이블 매퍼(DEM): 마크다운 서식 등록·수정·삭제 표시. |  |
-| `WeTmpFile` | 엔티티 | 엔티티: WE_TMP_FILE(옛 임시 파일). | 지울 후보 |
-| `WeUser` | 엔티티 | 엔티티: WE_USER(회원 계정). | 옛 구조 |
-| `WeUserDEM` | DEM | WE_USER 테이블 매퍼(DEM): 승인·비밀번호·탈퇴·이름 수정. |  |
-| `WeUserInfo` | 엔티티 | 엔티티: WE_USER_INFO. | 지울 후보 |
-| `WeWiki` | 엔티티 | 엔티티: WE_WIKI(위키 문서). | 옛 구조 |
-| `WeWikiAgree` | 엔티티 | 엔티티: WE_WIKI_AGREE(위키 공감). | 옛 구조 |
-| `WeWikiAgreeDEM` | DEM | WE_WIKI_AGREE 테이블 매퍼(DEM): 위키 추천 기록. |  |
-| `WeWikiBak` | 엔티티 | 엔티티: WE_WIKI_BAK(위키 리비전 기록). | 옛 구조 |
-| `WeWikiBakDEM` | DEM | WE_WIKI_BAK 테이블 매퍼(DEM): 위키 이전 판 보관. |  |
-| `WeWikiComment` | 엔티티 | 엔티티: WE_WIKI_COMMENT(위키 댓글). | 옛 구조 |
-| `WeWikiDEM` | DEM | WE_WIKI 테이블 매퍼(DEM): 위키 등록·수정·삭제 표시·조회 수·글타래 순서·위치. |  |
-| `WeWikiFile` | 엔티티 | 엔티티: WE_WIKI_FILE(위키에 붙은 첨부). | 옛 구조 |
-| `WeWikiFileDEM` | DEM | WE_WIKI_FILE 테이블 매퍼(DEM): 위키 첨부 등록·사용 여부. |  |
-| `WeWikiLink` | 엔티티 | 엔티티: WE_WIKI_LINK(위키 안 링크). | 옛 구조 |
-| `WeWikiLinkDEM` | DEM | WE_WIKI_LINK 테이블 매퍼(DEM): 위키 링크 행 사용 여부. |  |
-| `WeWikiLog` | 기타 | 위키 활동 기록 한 줄(WeWikiLogDEM.insertWikiLog). | 옛 구조 |
-| `WeWikiLogDEM` | DEM | WE_WIKI_LOG 테이블 매퍼(DEM): 위키 작업 기록. |  |
-| `WeWikiNote` | 엔티티 | 엔티티: WE_WIKI_NOTE(위키 각주). | 옛 구조 |
-| `WeWikiNoteDEM` | DEM | WE_WIKI_NOTE 테이블 매퍼(DEM): 위키 각주 행 사용 여부. |  |
-| `WeWikiSummary` | 엔티티 | 엔티티: WE_WIKI_SUMMARY(위키 목차). | 옛 구조 |
-| `WeWikiSummaryDEM` | DEM | WE_WIKI_SUMMARY 테이블 매퍼(DEM): 위키 요약 행 사용 여부. |  |
-| `WeWikiTag` | 엔티티 | 엔티티: WE_WIKI_TAG(위키 태그, 리비전마다). | 옛 구조 |
-| `WeWikiTagDEM` | DEM | WE_WIKI_TAG 테이블 매퍼(DEM): 태그 사용 여부 수정. |  |
 
 ### web.error
 
@@ -377,11 +453,55 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `AccountBIZ` | BIZ | 로그인 전 계정 기능 (41-login-join-screens, R-019 9-3): 첫 화면 통계, 가입, 아이디 찾기. |  |
-| `AccountDQM` | DQM | 회원 가입 조회 매퍼(DQM): 아이디·별명 중복 확인. |  |
-| `AccountSVC` | SVC | 로그인 전 계정 기능(첫 화면 통계·가입·아이디 찾기) 서비스(R-091 90). |  |
-| `AccountSVCImpl` | SVCImpl | 로그인 전 계정 기능(첫 화면 통계·가입·아이디 찾기) 서비스 구현(R-091 90). |  |
 | `DevLoginAccounts` | 부품 | 로그인 화면에 보여 줄 개발용 시험 계정 목록 (R-076). |  |
+
+### web.login.account.biz
+
+가입·아이디 찾기·첫 화면 통계(로그인 전): 업무 로직(BIZ) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AccountBIZ` | BIZ | 로그인 전 계정 기능 (41-login-join-screens, R-019 9-3): 첫 화면 통계, 가입, 아이디 찾기. |  |
+
+### web.login.account.biz.dao
+
+가입·아이디 찾기·첫 화면 통계(로그인 전): 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AccountDQM` | DQM | 회원 가입 조회 매퍼(DQM): 아이디·별명 중복 확인. |  |
+
+### web.login.account.svc
+
+가입·아이디 찾기·첫 화면 통계(로그인 전): 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AccountSVC` | SVC | 로그인 전 계정 기능(첫 화면 통계·가입·아이디 찾기) 서비스(R-091 90). |  |
+
+### web.login.account.svc.impl
+
+가입·아이디 찾기·첫 화면 통계(로그인 전): 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `AccountSVCImpl` | SVCImpl | 로그인 전 계정 기능(첫 화면 통계·가입·아이디 찾기) 서비스 구현(R-091 90). |  |
+
+### web.login.biz
+
+로그인 회원 조회·가입 저장·비밀번호 변경: 업무 로직(BIZ) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `LoginBIZ` | BIZ | 로그인 회원 조회·가입 저장·비밀번호 변경·마지막 방문 시각 업무 로직. | 옛 구조 |
+
+### web.login.biz.dao
+
+로그인 회원 조회·가입 저장·비밀번호 변경: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `LoginDQM` | DQM | 로그인 조회 매퍼(DQM): 아이디로 세션 정보, 비밀번호 저장 값(R-018). |  |
 
 ### web.login.controller
 
@@ -391,24 +511,46 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 |---|---|---|---|
 | `LoginController` | 컨트롤러 | 옛 가입 주소(/join)를 React 가입 화면(/app/join)으로 이동시킨다. |  |
 
-### web.login.dao
-
-로그인·비밀번호 조회 매퍼(LoginDQM).
-
-| 클래스 | 종류 | 설명 | 상태 |
-|---|---|---|---|
-| `LoginDQM` | DQM | 로그인 조회 매퍼(DQM): 아이디로 세션 정보, 비밀번호 저장 값(R-018). |  |
-
 ### web.login.service
 
-로그인 회원 조회(옛 구조)와 비밀번호 저장·비교·아이디 규칙(PasswordService).
+비밀번호 저장·비교·아이디 규칙(PasswordService, 공통 서비스).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `LoginBIZ` | BIZ | 로그인 회원 조회·가입 저장·비밀번호 변경·마지막 방문 시각 업무 로직. | 옛 구조 |
-| `LoginSVC` | SVC | 로그인할 때 회원 조회(Spring Security의 MetanetUserDetailService·UserIdPasswordAuthenticationService가 부른다) 서비스(R-091 90). |  |
-| `LoginSVCImpl` | SVCImpl | 로그인할 때 회원 조회(Spring Security의 MetanetUserDetailService·UserIdPasswordAuthenticationService가 부른다) 서비스 구현(R-091 90). |  |
 | `PasswordService` | 서비스 | 비밀번호 저장·비교와 아이디 규칙 (R-018, R-034). |  |
+
+### web.login.svc
+
+로그인 회원 조회·가입 저장·비밀번호 변경: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `LoginSVC` | SVC | 로그인할 때 회원 조회(Spring Security의 MetanetUserDetailService·UserIdPasswordAuthenticationService가 부른다) 서비스(R-091 90). |  |
+
+### web.login.svc.impl
+
+로그인 회원 조회·가입 저장·비밀번호 변경: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `LoginSVCImpl` | SVCImpl | 로그인할 때 회원 조회(Spring Security의 MetanetUserDetailService·UserIdPasswordAuthenticationService가 부른다) 서비스 구현(R-091 90). |  |
+
+### web.main.biz
+
+첫 화면 통계와 방문 수: 업무 로직(BIZ) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MainBIZ` | BIZ | 첫 화면 통계와 방문 수 서비스. | 옛 구조 |
+| `VisitCounter` | 기타 | 방문 수(오늘·전체) 집계. |  |
+
+### web.main.biz.dao
+
+첫 화면 통계와 방문 수: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MainDQM` | DQM | 첫 화면 수 조회 매퍼(DQM): 위키 수·태그 수. |  |
 
 ### web.main.controller
 
@@ -418,43 +560,84 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 |---|---|---|---|
 | `MainController` | 컨트롤러 | 첫 화면·검색·대시보드 옛 주소. |  |
 
-### web.main.dao
+### web.main.dashboard.biz
 
-첫 화면 통계 조회 매퍼(MainDQM).
-
-| 클래스 | 종류 | 설명 | 상태 |
-|---|---|---|---|
-| `MainDQM` | DQM | 첫 화면 수 조회 매퍼(DQM): 위키 수·태그 수. |  |
-
-### web.main.dashboard
-
-대시보드(표준 계층 구조 시범, R-091 88: DashboardSVC·SVCImpl → DashboardBIZ → DashboardDQM → DashboardDQM.xml).
+대시보드: 업무 로직(BIZ) (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `DashboardBIZ` | BIZ | 대시보드 업무 로직: 구간 고르기·쪽 나눔·요약(R-091 88, 처음 39-dashboard-screen). |  |
-| `DashboardDQM` | DQM | 대시보드 조회 쿼리(DashboardDQM.xml, R-091 88). |  |
-| `DashboardSVC` | SVC | 대시보드 서비스(R-091 88). |  |
-| `DashboardSVCImpl` | SVCImpl | 대시보드 서비스 구현(R-091 88). |  |
 
-### web.main.service
+### web.main.dashboard.biz.dao
 
-[옛 구조] 첫 화면 통계와 방문 수 서비스.
+대시보드: 매퍼 인터페이스(DQM·DEM).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `MainBIZ` | BIZ | 첫 화면 통계와 방문 수 서비스. | 옛 구조 |
+| `DashboardDQM` | DQM | 대시보드 조회 쿼리(DashboardDQM.xml, R-091 88). |  |
 
-### web.space.board
+### web.main.dashboard.svc
 
-공간 게시판(서비스 + SpaceBoardDQM, 쓰기는 WeBbsDEM·WeBbsCommentDEM, 요청 값).
+대시보드: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `DashboardSVC` | SVC | 대시보드 서비스(R-091 88). |  |
+
+### web.main.dashboard.svc.impl
+
+대시보드: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `DashboardSVCImpl` | SVCImpl | 대시보드 서비스 구현(R-091 88). |  |
+
+### web.space.biz.dao
+
+공간 권한 행 조회: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SpaceDQM` | DQM | 공간 권한 조회 매퍼(DQM): 그룹·회원 권한 행 확인(SpacePermissionService, R-043). |  |
+
+### web.space.board.biz
+
+공간 게시판: 업무 로직(BIZ) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SpaceBoardBIZ` | BIZ | 공간 게시판 (38-space-board-screens, R-019 9-2). |  |
+
+### web.space.board.biz.dao
+
+공간 게시판: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SpaceBoardDQM` | DQM | 공간 게시판 조회 매퍼(DQM): 글 수·글 목록·글·댓글. |  |
+
+### web.space.board.biz.dao.vo
+
+공간 게시판: 이 기능만 쓰는 VO (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `PostForm` | 값 | 게시글 쓰기·수정 본문 {title, text} (38-space-board-screens). |  |
-| `SpaceBoardBIZ` | BIZ | 공간 게시판 (38-space-board-screens, R-019 9-2). |  |
-| `SpaceBoardDQM` | DQM | 공간 게시판 조회 매퍼(DQM): 글 수·글 목록·글·댓글. |  |
+
+### web.space.board.svc
+
+공간 게시판: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `SpaceBoardSVC` | SVC | 공간 게시판 서비스(R-091 90). |  |
+
+### web.space.board.svc.impl
+
+공간 게시판: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `SpaceBoardSVCImpl` | SVCImpl | 공간 게시판 서비스 구현(R-091 90). |  |
 
 ### web.space.controller
@@ -466,14 +649,6 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 | `BoardController` | 컨트롤러 | 옛 공간 게시판 화면 주소. |  |
 | `SpaceController` | 컨트롤러 | 옛 공간 화면 주소. |  |
 
-### web.space.dao
-
-공간 권한 행 조회 매퍼(SpaceDQM).
-
-| 클래스 | 종류 | 설명 | 상태 |
-|---|---|---|---|
-| `SpaceDQM` | DQM | 공간 권한 조회 매퍼(DQM): 그룹·회원 권한 행 확인(SpacePermissionService, R-043). |  |
-
 ### web.space.service
 
 공간 권한의 서버 판정(SpacePermissionService).
@@ -483,29 +658,85 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 | `AuthorityProcessor` | 인터페이스 | 옛 공간 권한 처리 인터페이스. | 지울 후보 |
 | `SpacePermissionService` | 서비스 | 공간 권한의 서버 판정 (R-043, sdd/02_plan/09_security/23-space-permission.md). |  |
 
-### web.space.settings
+### web.space.settings.biz
 
-공간 만들기·설정·로고·가입 관리(서비스 + SpaceSettingsDQM, 쓰기는 공간 테이블 DEM, 요청 값).
+공간 만들기·설정·로고·가입 관리: 업무 로직(BIZ) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SpaceSettingsBIZ` | BIZ | 공간 만들기·설정·로고·가입 관리 (36-space-manage-screens, R-019 9-2). |  |
+
+### web.space.settings.biz.dao
+
+공간 만들기·설정·로고·가입 관리: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SpaceSettingsDQM` | DQM | 공간 설정 조회 매퍼(DQM): 이름 중복, 권한 행, 그룹·회원 고르기, 로고, 가입 요청·초대. |  |
+
+### web.space.settings.biz.dao.vo
+
+공간 만들기·설정·로고·가입 관리: 이 기능만 쓰는 VO (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `SpaceForm` | 값 | 공간 만들기·수정 요청 본문 (36-space-manage-screens). |  |
-| `SpaceSettingsBIZ` | BIZ | 공간 만들기·설정·로고·가입 관리 (36-space-manage-screens, R-019 9-2). |  |
-| `SpaceSettingsDQM` | DQM | 공간 설정 조회 매퍼(DQM): 이름 중복, 권한 행, 그룹·회원 고르기, 로고, 가입 요청·초대. |  |
+
+### web.space.settings.svc
+
+공간 만들기·설정·로고·가입 관리: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `SpaceSettingsSVC` | SVC | 공간 만들기·설정·로고·가입 관리 서비스(R-091 90). |  |
+
+### web.space.settings.svc.impl
+
+공간 만들기·설정·로고·가입 관리: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `SpaceSettingsSVCImpl` | SVCImpl | 공간 만들기·설정·로고·가입 관리 서비스 구현(R-091 90). |  |
 
-### web.space.view
+### web.space.view.biz
 
-공간 목록·공간 메인·위키 트리(서비스 + SpaceViewDQM).
+공간 목록·공간 메인·위키 트리: 업무 로직(BIZ) (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `SpaceViewBIZ` | BIZ | 공간 보기 (35-space-view-screens, R-019 9-2). |  |
+
+### web.space.view.biz.dao
+
+공간 목록·공간 메인·위키 트리: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `SpaceViewDQM` | DQM | 공간 보기 조회 매퍼(DQM): 공간 목록·상세·구성원·가입 상태·위키 트리. |  |
-| `SpaceViewSVC` | SVC | 공간 보기 서비스(R-091 90). |  |
-| `SpaceViewSVCImpl` | SVCImpl | 공간 보기 서비스 구현(R-091 90). |  |
+
+### web.space.view.biz.dao.vo
+
+공간 목록·공간 메인·위키 트리: 이 기능만 쓰는 VO (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `WikiTree` | 기타 | 공간 위키를 상하위 관계로 묶고 맨 위 문서 단위로 페이지를 나눈다 (35-space-view-screens, 사용자 결정 2026-11-25). |  |
+
+### web.space.view.svc
+
+공간 목록·공간 메인·위키 트리: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SpaceViewSVC` | SVC | 공간 보기 서비스(R-091 90). |  |
+
+### web.space.view.svc.impl
+
+공간 목록·공간 메인·위키 트리: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SpaceViewSVCImpl` | SVCImpl | 공간 보기 서비스 구현(R-091 90). |  |
 
 ### web.system
 
@@ -558,6 +789,32 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | `UserAuthenticationSuccessHandler` | 기타 | 로그인 성공 처리: 저장해 둔 원래 주소(없으면 기본 주소)로 이동한다. |  |
 | `UserIdPasswordAuthenticationService` | 서비스 | AuthenticationService 구현: 아이디로 회원을 찾고 비밀번호를 PasswordService로 비교한다. | 옛 구조 |
 
+### web.user.biz
+
+회원 활동·즐겨찾기·탈퇴: 업무 로직(BIZ) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `UserActionBIZ` | BIZ | 공간 가입 신청·초대 상태 변경 업무 로직. | 옛 구조 |
+| `UserFavorBIZ` | BIZ | 내 즐겨찾기 목록 업무 로직. | 옛 구조 |
+| `UserProfileBIZ` | BIZ | 회원 탈퇴 업무 로직. | 옛 구조 |
+
+### web.user.biz.dao
+
+회원 활동·즐겨찾기·탈퇴: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `UserFavorDQM` | DQM | 즐겨찾기 조회 매퍼(DQM): 내 즐겨찾기 공간·위키. |  |
+
+### web.user.biz.dao.vo
+
+회원 활동·즐겨찾기·탈퇴: 이 기능만 쓰는 VO (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `ProfileVo` | 값 | 회원 프로필 값(탈퇴 처리). | 옛 구조 |
+
 ### web.user.controller
 
 옛 내 정보 화면 주소를 React 화면으로 이동시키는 컨트롤러.
@@ -566,77 +823,121 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 |---|---|---|---|
 | `MyInfoController` | 컨트롤러 | 옛 내 정보 화면 주소. |  |
 
-### web.user.dao
+### web.user.myinfo.biz
 
-즐겨찾기 조회 매퍼(UserFavorDQM).
-
-| 클래스 | 종류 | 설명 | 상태 |
-|---|---|---|---|
-| `UserFavorDQM` | DQM | 즐겨찾기 조회 매퍼(DQM): 내 즐겨찾기 공간·위키. |  |
-
-### web.user.myinfo
-
-내 정보: 프로필·사진·비밀번호·탈퇴·공간 가입·인맥(서비스 + MyInfoDQM, 쓰기는 테이블 DEM).
+내 정보: 업무 로직(BIZ) (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `MyGroupBIZ` | BIZ | 그룹 관리자가 자기 그룹의 회원을 넣고 뺀다 (82, R-083). |  |
-| `MyGroupSVC` | SVC | 그룹 관리자의 자기 그룹 회원 관리 서비스(R-091 90). |  |
-| `MyGroupSVCImpl` | SVCImpl | 그룹 관리자의 자기 그룹 회원 관리 서비스 구현(R-091 90). |  |
 | `MyInfoBIZ` | BIZ | 내 정보 (40-my-info-screens, R-019 9-3). |  |
+
+### web.user.myinfo.biz.dao
+
+내 정보: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `MyInfoDQM` | DQM | 내 정보 조회 매퍼(DQM): 프로필·별명 중복·가입 요청·인맥. |  |
+
+### web.user.myinfo.svc
+
+내 정보: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MyGroupSVC` | SVC | 그룹 관리자의 자기 그룹 회원 관리 서비스(R-091 90). |  |
 | `MyInfoSVC` | SVC | 내 정보 서비스(R-091 90). |  |
+
+### web.user.myinfo.svc.impl
+
+내 정보: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MyGroupSVCImpl` | SVCImpl | 그룹 관리자의 자기 그룹 회원 관리 서비스 구현(R-091 90). |  |
 | `MyInfoSVCImpl` | SVCImpl | 내 정보 서비스 구현(R-091 90). |  |
 
-### web.user.service
+### web.user.svc
 
-[옛 구조] 회원 활동·즐겨찾기·탈퇴 서비스(인터페이스 + Impl).
+회원 활동·즐겨찾기·탈퇴: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `UserActionBIZ` | BIZ | 공간 가입 신청·초대 상태 변경 업무 로직. | 옛 구조 |
 | `UserActionSVC` | SVC | 공간 가입 신청·초대 상태 변경 서비스(R-091 90). |  |
-| `UserActionSVCImpl` | SVCImpl | 공간 가입 신청·초대 상태 변경 서비스 구현(R-091 90). |  |
-| `UserFavorBIZ` | BIZ | 내 즐겨찾기 목록 업무 로직. | 옛 구조 |
 | `UserFavorSVC` | SVC | 내 즐겨찾기 목록 서비스(R-091 90). |  |
-| `UserFavorSVCImpl` | SVCImpl | 내 즐겨찾기 목록 서비스 구현(R-091 90). |  |
-| `UserProfileBIZ` | BIZ | 회원 탈퇴 업무 로직. | 옛 구조 |
 
-### web.vo
+### web.user.svc.impl
 
-로그인 회원 세션 값(MemberSessionVo)과 옛 조회 결과 값.
+회원 활동·즐겨찾기·탈퇴: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `BaseObjectBean` | 기타 | 엔티티·값 객체의 공통 부모(toString·equals와 옛 결과 칸). |  |
-| `JsonResponse` | 기타 | 옛 AJAX 응답 묶음. | 지울 후보 |
-| `MemberSessionVo` | 값 | 로그인 회원 세션 값(번호·아이디·닉네임·등급 등). |  |
-| `ProfileVo` | 값 | 회원 프로필 값(탈퇴 처리). | 옛 구조 |
-| `TempUploadVo` | 값 | 업로드한 파일 정보(저장 이름·경로·크기). |  |
-| `TempVo` | 값 | 옛 임시 값. | 지울 후보 |
-| `UploadFileVo` | 값 | 옛 업로드 값. | 지울 후보 |
-| `WikiFavoriteVo` | 값 | 즐겨찾기 위키 한 줄(UserFavorDQM.xml). | 옛 구조 |
+| `UserActionSVCImpl` | SVCImpl | 공간 가입 신청·초대 상태 변경 서비스 구현(R-091 90). |  |
+| `UserFavorSVCImpl` | SVCImpl | 내 즐겨찾기 목록 서비스 구현(R-091 90). |  |
 
-### web.wiki.common.service
+### web.wiki.common.biz
 
-[옛 구조] 즐겨찾기·인맥·임시 첨부·포인트 서비스와 접근 제어 IP 목록.
+즐겨찾기·인맥·임시 첨부·포인트 등 공통 업무: 업무 로직(BIZ) (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `CommonBIZ` | BIZ | 즐겨찾기 추가·삭제, 인맥 삭제, 임시 첨부, 포인트 등 여러 기능이 함께 쓰는 업무 로직. | 옛 구조 |
-| `CommonSVC` | SVC | 공간 즐겨찾기 추가·즐겨찾기 삭제·인맥 삭제 서비스(R-091 90). |  |
-| `CommonSVCImpl` | SVCImpl | 공간 즐겨찾기 추가·즐겨찾기 삭제·인맥 삭제 서비스 구현(R-091 90). |  |
+
+### web.wiki.common.service
+
+접근 제어 IP 목록(RestrictIpService, 공통 서비스).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `RestrictIpService` | 기타 | 접근 제어 IP 목록을 DB에서 읽어 두고 IPRestrictFilter가 확인하게 한다. |  |
 
-### web.wiki.delete
+### web.wiki.common.svc
 
-위키 삭제(처음 쓴 사람·등급 3·8·9, 하위 글 수)(새 구조, WikiDeleteDQM).
+즐겨찾기·인맥·임시 첨부·포인트 등 공통 업무: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `CommonSVC` | SVC | 공간 즐겨찾기 추가·즐겨찾기 삭제·인맥 삭제 서비스(R-091 90). |  |
+
+### web.wiki.common.svc.impl
+
+즐겨찾기·인맥·임시 첨부·포인트 등 공통 업무: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `CommonSVCImpl` | SVCImpl | 공간 즐겨찾기 추가·즐겨찾기 삭제·인맥 삭제 서비스 구현(R-091 90). |  |
+
+### web.wiki.delete.biz
+
+위키 삭제: 업무 로직(BIZ) (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `WikiDeleteBIZ` | BIZ | 위키 삭제 (43-author-wiki-delete, R-051 사용자 결정 2026-11-26). |  |
+
+### web.wiki.delete.biz.dao
+
+위키 삭제: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `WikiDeleteDQM` | DQM | 위키 삭제 조회 매퍼(DQM): 위키 정보·같은 글타래 행. |  |
+
+### web.wiki.delete.svc
+
+위키 삭제: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `WikiDeleteSVC` | SVC | 위키 삭제 서비스(R-091 90). |  |
+
+### web.wiki.delete.svc.impl
+
+위키 삭제: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `WikiDeleteSVCImpl` | SVCImpl | 위키 삭제 서비스 구현(R-091 90). |  |
 
 ### web.wiki.keyword.controller
@@ -654,9 +955,37 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `LegacyRedirects` | 기타 | 옛 목록 주소(JSP 헤더 검색창, 태그 구름 링크, 메뉴)를 React 화면 주소로 바꾼다 (34-wiki-list-screens). |  |
+
+### web.wiki.list.biz
+
+위키 목록·검색·키워드: 업무 로직(BIZ) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `WikiListBIZ` | BIZ | 내 위키·검색·키워드 목록 (34-wiki-list-screens, R-019 9-1). |  |
+
+### web.wiki.list.biz.dao
+
+위키 목록·검색·키워드: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `WikiListDQM` | DQM | 여러 공간을 가로지르는 위키 목록 조회 매퍼(DQM): 내 위키·검색·태그(R-043 viewableSpace). |  |
+
+### web.wiki.list.svc
+
+위키 목록·검색·키워드: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `WikiListSVC` | SVC | 내 위키·검색·키워드 목록 서비스(R-091 90). |  |
+
+### web.wiki.list.svc.impl
+
+위키 목록·검색·키워드: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `WikiListSVCImpl` | SVCImpl | 내 위키·검색·키워드 목록 서비스 구현(R-091 90). |  |
 
 ### web.wiki.markdown
@@ -665,35 +994,100 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `MarkdownFileBIZ` | BIZ | 마크다운 위키 첨부 (R-016 8단계, 32-markdown-wiki-extras). |  |
-| `MarkdownFileSVC` | SVC | 마크다운 위키 첨부 서비스(R-091 90). |  |
-| `MarkdownFileSVCImpl` | SVCImpl | 마크다운 위키 첨부 서비스 구현(R-091 90). |  |
 | `MarkdownHtmlPolicy` | 기타 | 마크다운 렌더링 결과에 쓰는 HTML 허용 목록 (R-016 8단계, R-025). |  |
 | `MarkdownRenderer` | 부품 | 위키 마크다운 렌더러 (R-016 8단계). |  |
-| `MarkdownTemplateBIZ` | BIZ | 마크다운 템플릿 (R-016 8단계, 32-markdown-wiki-extras). |  |
-| `MarkdownTemplateSVC` | SVC | 마크다운 템플릿 서비스(R-091 90). |  |
-| `MarkdownTemplateSVCImpl` | SVCImpl | 마크다운 템플릿 서비스 구현(R-091 90). |  |
 | `MarkdownTooLongException` | 예외 | 마크다운 원문이 MarkdownRenderer#MAX_LENGTH를 넘음 |  |
-| `MarkdownWikiBIZ` | BIZ | 마크다운 위키 문서 저장 (R-016 8단계, 30-markdown-engine). |  |
-| `MarkdownWikiDQM` | DQM | 마크다운 위키 조회 매퍼(DQM): 위키·잠금·글타래 위치·첨부·서식·개정판·댓글. |  |
-| `MarkdownWikiSVC` | SVC | 마크다운 위키 문서 서비스(R-091 90). |  |
-| `MarkdownWikiSVCImpl` | SVCImpl | 마크다운 위키 문서 서비스 구현(R-091 90). |  |
 | `RenderedMarkdown` | 기타 | 마크다운 렌더링 결과 (R-016 8단계). |  |
+
+### web.wiki.markdown.biz
+
+마크다운 위키 저장·첨부·템플릿·댓글: 업무 로직(BIZ) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MarkdownFileBIZ` | BIZ | 마크다운 위키 첨부 (R-016 8단계, 32-markdown-wiki-extras). |  |
+| `MarkdownTemplateBIZ` | BIZ | 마크다운 템플릿 (R-016 8단계, 32-markdown-wiki-extras). |  |
+| `MarkdownWikiBIZ` | BIZ | 마크다운 위키 문서 저장 (R-016 8단계, 30-markdown-engine). |  |
 | `WikiCommentBIZ` | BIZ | 위키 댓글 (31, React 보기 화면). |  |
-| `WikiCommentSVC` | SVC | 위키 댓글 서비스(R-091 90). |  |
-| `WikiCommentSVCImpl` | SVCImpl | 위키 댓글 서비스 구현(R-091 90). |  |
+
+### web.wiki.markdown.biz.dao
+
+마크다운 위키 저장·첨부·템플릿·댓글: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MarkdownWikiDQM` | DQM | 마크다운 위키 조회 매퍼(DQM): 위키·잠금·글타래 위치·첨부·서식·개정판·댓글. |  |
+
+### web.wiki.markdown.biz.dao.vo
+
+마크다운 위키 저장·첨부·템플릿·댓글: 이 기능만 쓰는 VO (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `WikiDraft` | 기타 | 저장할 마크다운 위키 값(검사를 마친 값). |  |
 
-### web.wiki.move
+### web.wiki.markdown.svc
 
-위키 이동(다른 문서 아래·공간 맨 위로, 하위 글 함께)(새 구조, WikiMoveDQM).
+마크다운 위키 저장·첨부·템플릿·댓글: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MarkdownFileSVC` | SVC | 마크다운 위키 첨부 서비스(R-091 90). |  |
+| `MarkdownTemplateSVC` | SVC | 마크다운 템플릿 서비스(R-091 90). |  |
+| `MarkdownWikiSVC` | SVC | 마크다운 위키 문서 서비스(R-091 90). |  |
+| `WikiCommentSVC` | SVC | 위키 댓글 서비스(R-091 90). |  |
+
+### web.wiki.markdown.svc.impl
+
+마크다운 위키 저장·첨부·템플릿·댓글: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `MarkdownFileSVCImpl` | SVCImpl | 마크다운 위키 첨부 서비스 구현(R-091 90). |  |
+| `MarkdownTemplateSVCImpl` | SVCImpl | 마크다운 템플릿 서비스 구현(R-091 90). |  |
+| `MarkdownWikiSVCImpl` | SVCImpl | 마크다운 위키 문서 서비스 구현(R-091 90). |  |
+| `WikiCommentSVCImpl` | SVCImpl | 위키 댓글 서비스 구현(R-091 90). |  |
+
+### web.wiki.move.biz
+
+위키 이동: 업무 로직(BIZ) (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `WikiMoveBIZ` | BIZ | 위키 이동 (65-wiki-move, R-066 사용자 결정 2026-12-08). |  |
+
+### web.wiki.move.biz.dao
+
+위키 이동: 매퍼 인터페이스(DQM·DEM).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `WikiMoveDQM` | DQM | 위키 이동 조회 매퍼(DQM): 위키 정보·글타래 잠금·순서·공간 그룹 관리자 확인·공간 목록. |  |
+
+### web.wiki.move.svc
+
+위키 이동: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `WikiMoveSVC` | SVC | 위키 이동 서비스(R-091 90). |  |
+
+### web.wiki.move.svc.impl
+
+위키 이동: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
 | `WikiMoveSVCImpl` | SVCImpl | 위키 이동 서비스 구현(R-091 90). |  |
+
+### web.wiki.parser.biz
+
+위키 공감·신고·즐겨찾기: 업무 로직(BIZ) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `WikiBIZ` | BIZ | 위키 즐겨찾기 추가 업무 로직. | 옛 구조 |
+| `WikiFunctionBIZ` | BIZ | 위키 공감·신고 업무 로직. | 옛 구조 |
 
 ### web.wiki.parser.controller
 
@@ -704,68 +1098,73 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | `TemplateController` | 컨트롤러 | 옛 템플릿 주소를 React 템플릿 화면(/app/templates)으로 이동시킨다. |  |
 | `WikiController` | 컨트롤러 | 옛 위키 주소. |  |
 
-### web.wiki.parser.service
+### web.wiki.parser.svc
 
-[옛 구조] 위키 공감·신고·즐겨찾기 서비스.
+위키 공감·신고·즐겨찾기: 서비스 인터페이스(SVC, 컨트롤러가 부르는 메서드) (R-092).
 
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
-| `WikiBIZ` | BIZ | 위키 즐겨찾기 추가 업무 로직. | 옛 구조 |
-| `WikiFunctionBIZ` | BIZ | 위키 공감·신고 업무 로직. | 옛 구조 |
 | `WikiFunctionSVC` | SVC | 위키 공감·신고 서비스(R-091 90). |  |
-| `WikiFunctionSVCImpl` | SVCImpl | 위키 공감·신고 서비스 구현(R-091 90). |  |
 | `WikiSVC` | SVC | 위키 즐겨찾기 추가 서비스(R-091 90). |  |
+
+### web.wiki.parser.svc.impl
+
+위키 공감·신고·즐겨찾기: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-092).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `WikiFunctionSVCImpl` | SVCImpl | 위키 공감·신고 서비스 구현(R-091 90). |  |
 | `WikiSVCImpl` | SVCImpl | 위키 즐겨찾기 추가 서비스 구현(R-091 90). |  |
 
-## MyBatis 매퍼 (`src/main/resources/com/ltis/taswiki/sql`)
+## MyBatis 매퍼 (`src/main/resources/com/ltis/taswiki` 아래 `…/biz/dao/*.xml`, 인터페이스와 같은 경로)
 
 | 파일 | 설명 |
 |---|---|
-| `AccountDQM.xml` | AccountDQM: 회원 가입 조회: 아이디·별명 중복 확인 (옛 Account.xml). |
-| `AdminContentDQM.xml` | AdminContentDQM: 관리자 콘텐츠 조회: 현황 수·공간·위키·키워드·게시글 목록 (옛 AdminContent.xml). |
-| `AdminMemberDQM.xml` | AdminMemberDQM: 관리자 회원·그룹 조회: 회원 목록·상세, 그룹·그룹 회원, 그룹 관리자 후보 (옛 AdminMember.xml). |
-| `AdminSystemDQM.xml` | AdminSystemDQM: 관리자 시스템 조회: 헤더 메뉴, 접근 허용 IP (옛 AdminSystem.xml). |
-| `CommonSQL.xml` | 여러 매퍼가 함께 쓰는 SQL 조각. |
-| `DashboardDQM.xml` | 대시보드 조회 쿼리(DashboardDQM 인터페이스, R-091 88, 처음 39-dashboard-screen). |
-| `LoginDQM.xml` | LoginDQM: 로그인 조회: 아이디로 세션 정보, 비밀번호 저장 값 (옛 MemberManage.xml). |
-| `MainDQM.xml` | MainDQM: 첫 화면 수 조회: 위키 수·태그 수 (옛 MainManage.xml). |
-| `MarkdownWikiDQM.xml` | MarkdownWikiDQM: 마크다운 위키 조회: 위키·잠금·글타래 위치·첨부·서식·개정판·댓글 (옛 MarkdownWiki.xml). |
-| `MyInfoDQM.xml` | MyInfoDQM: 내 정보 조회: 프로필·별명 중복·가입 요청·인맥 (옛 MyInfo.xml). |
-| `SpaceBoardDQM.xml` | SpaceBoardDQM: 공간 게시판 조회: 글 목록·글·댓글 (옛 SpaceBoard.xml). |
-| `SpaceDQM.xml` | SpaceDQM: 공간 권한 조회: 그룹·회원 권한 행 확인(사용 중인 그룹·그룹 회원만). |
-| `SpaceSettingsDQM.xml` | SpaceSettingsDQM: 공간 설정 조회: 이름 중복, 권한 행, 그룹·회원 고르기, 로고, 가입 요청·초대 (옛 SpaceSettings.xml). |
-| `SpaceViewDQM.xml` | SpaceViewDQM: 공간 보기 조회: 공간 목록·상세·구성원·가입 상태·위키 트리 (옛 SpaceView.xml). |
-| `UserFavorDQM.xml` | UserFavorDQM: 즐겨찾기 조회: 내 즐겨찾기 공간·위키 (옛 MemberManage.xml). |
-| `WeAccessDEM.xml` | WeAccessDEM: WE_ACCESS 테이블 등록·수정·삭제. |
-| `WeAddFriendDEM.xml` | WeAddFriendDEM: WE_ADD_FRIEND 테이블 등록·수정·삭제. |
-| `WeAlarmInfoDEM.xml` | WeAlarmInfoDEM: WE_ALARM_INFO 테이블 등록·수정·삭제. |
-| `WeBbsCommentDEM.xml` | WeBbsCommentDEM: WE_BBS_COMMENT 테이블 등록·수정·삭제. |
-| `WeBbsDEM.xml` | WeBbsDEM: WE_BBS 테이블 등록·수정·삭제. |
-| `WeFavoriteDEM.xml` | WeFavoriteDEM: WE_FAVORITE 테이블 등록·수정·삭제. |
-| `WeFileDEM.xml` | WeFileDEM: WE_FILE 테이블 등록·수정·삭제. |
-| `WeGroupInfoDEM.xml` | WeGroupInfoDEM: WE_GROUP_INFO 테이블 등록·수정·삭제. |
-| `WeGroupUserDEM.xml` | WeGroupUserDEM: WE_GROUP_USER 테이블 등록·수정·삭제. |
-| `WeMenuDEM.xml` | WeMenuDEM: WE_MENU 테이블 등록·수정·삭제. |
-| `WeProfileDEM.xml` | WeProfileDEM: WE_PROFILE 테이블 등록·수정·삭제. |
-| `WeSpaceDEM.xml` | WeSpaceDEM: WE_SPACE 테이블 등록·수정·삭제. |
-| `WeSpaceGroupDEM.xml` | WeSpaceGroupDEM: WE_SPACE_GROUP 테이블 등록·수정·삭제. |
-| `WeSpaceImageDEM.xml` | WeSpaceImageDEM: WE_SPACE_IMAGE 테이블 등록·수정·삭제. |
-| `WeSpaceJoinDEM.xml` | WeSpaceJoinDEM: WE_SPACE_JOIN 테이블 등록·수정·삭제. |
-| `WeSpaceUserDEM.xml` | WeSpaceUserDEM: WE_SPACE_USER 테이블 등록·수정·삭제. |
-| `WeTemplateDEM.xml` | WeTemplateDEM: WE_TEMPLATE 테이블 등록·수정·삭제. |
-| `WeUserDEM.xml` | WeUserDEM: WE_USER 테이블 등록·수정·삭제. |
-| `WeWikiAgreeDEM.xml` | WeWikiAgreeDEM: WE_WIKI_AGREE 테이블 등록·수정·삭제. |
-| `WeWikiBakDEM.xml` | WeWikiBakDEM: WE_WIKI_BAK 테이블 등록·수정·삭제. |
-| `WeWikiDEM.xml` | WeWikiDEM: WE_WIKI 테이블 등록·수정·삭제. |
-| `WeWikiFileDEM.xml` | WeWikiFileDEM: WE_WIKI_FILE 테이블 등록·수정·삭제. |
-| `WeWikiLinkDEM.xml` | WeWikiLinkDEM: WE_WIKI_LINK 테이블 등록·수정·삭제. |
-| `WeWikiLogDEM.xml` | WeWikiLogDEM: WE_WIKI_LOG 테이블 등록·수정·삭제. |
-| `WeWikiNoteDEM.xml` | WeWikiNoteDEM: WE_WIKI_NOTE 테이블 등록·수정·삭제. |
-| `WeWikiSummaryDEM.xml` | WeWikiSummaryDEM: WE_WIKI_SUMMARY 테이블 등록·수정·삭제. |
-| `WeWikiTagDEM.xml` | WeWikiTagDEM: WE_WIKI_TAG 테이블 등록·수정·삭제. |
-| `WikiDeleteDQM.xml` | WikiDeleteDQM: 위키 삭제 조회: 위키 정보·같은 글타래 행 (옛 WikiDelete.xml). |
-| `WikiListDQM.xml` | WikiListDQM: 여러 공간을 가로지르는 위키 목록 조회: 내 위키·검색·태그 (옛 WikiList.xml). |
-| `WikiMoveDQM.xml` | WikiMoveDQM: 위키 이동 조회: 위키 정보·글타래 잠금·순서·공간 그룹 관리자 확인·공간 목록 (옛 WikiMove.xml). |
+| `admin/content/biz/dao/AdminContentDQM.xml` | AdminContentDQM: 관리자 콘텐츠 조회: 현황 수·공간·위키·키워드·게시글 목록 (옛 AdminContent.xml). |
+| `admin/member/biz/dao/AdminMemberDQM.xml` | AdminMemberDQM: 관리자 회원·그룹 조회: 회원 목록·상세, 그룹·그룹 회원, 그룹 관리자 후보 (옛 AdminMember.xml). |
+| `admin/system/biz/dao/AdminSystemDQM.xml` | AdminSystemDQM: 관리자 시스템 조회: 헤더 메뉴, 접근 허용 IP (옛 AdminSystem.xml). |
+| `web/common/biz/dao/CommonSQL.xml` | 여러 매퍼가 함께 쓰는 SQL 조각. |
+| `web/common/biz/dao/WeAccessDEM.xml` | WeAccessDEM: WE_ACCESS 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeAddFriendDEM.xml` | WeAddFriendDEM: WE_ADD_FRIEND 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeAlarmInfoDEM.xml` | WeAlarmInfoDEM: WE_ALARM_INFO 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeBbsCommentDEM.xml` | WeBbsCommentDEM: WE_BBS_COMMENT 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeBbsDEM.xml` | WeBbsDEM: WE_BBS 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeFavoriteDEM.xml` | WeFavoriteDEM: WE_FAVORITE 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeFileDEM.xml` | WeFileDEM: WE_FILE 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeGroupInfoDEM.xml` | WeGroupInfoDEM: WE_GROUP_INFO 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeGroupUserDEM.xml` | WeGroupUserDEM: WE_GROUP_USER 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeMenuDEM.xml` | WeMenuDEM: WE_MENU 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeProfileDEM.xml` | WeProfileDEM: WE_PROFILE 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeSpaceDEM.xml` | WeSpaceDEM: WE_SPACE 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeSpaceGroupDEM.xml` | WeSpaceGroupDEM: WE_SPACE_GROUP 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeSpaceImageDEM.xml` | WeSpaceImageDEM: WE_SPACE_IMAGE 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeSpaceJoinDEM.xml` | WeSpaceJoinDEM: WE_SPACE_JOIN 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeSpaceUserDEM.xml` | WeSpaceUserDEM: WE_SPACE_USER 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeTemplateDEM.xml` | WeTemplateDEM: WE_TEMPLATE 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeUserDEM.xml` | WeUserDEM: WE_USER 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeWikiAgreeDEM.xml` | WeWikiAgreeDEM: WE_WIKI_AGREE 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeWikiBakDEM.xml` | WeWikiBakDEM: WE_WIKI_BAK 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeWikiDEM.xml` | WeWikiDEM: WE_WIKI 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeWikiFileDEM.xml` | WeWikiFileDEM: WE_WIKI_FILE 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeWikiLinkDEM.xml` | WeWikiLinkDEM: WE_WIKI_LINK 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeWikiLogDEM.xml` | WeWikiLogDEM: WE_WIKI_LOG 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeWikiNoteDEM.xml` | WeWikiNoteDEM: WE_WIKI_NOTE 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeWikiSummaryDEM.xml` | WeWikiSummaryDEM: WE_WIKI_SUMMARY 테이블 등록·수정·삭제. |
+| `web/common/biz/dao/WeWikiTagDEM.xml` | WeWikiTagDEM: WE_WIKI_TAG 테이블 등록·수정·삭제. |
+| `web/login/account/biz/dao/AccountDQM.xml` | AccountDQM: 회원 가입 조회: 아이디·별명 중복 확인 (옛 Account.xml). |
+| `web/login/biz/dao/LoginDQM.xml` | LoginDQM: 로그인 조회: 아이디로 세션 정보, 비밀번호 저장 값 (옛 MemberManage.xml). |
+| `web/main/biz/dao/MainDQM.xml` | MainDQM: 첫 화면 수 조회: 위키 수·태그 수 (옛 MainManage.xml). |
+| `web/main/dashboard/biz/dao/DashboardDQM.xml` | 대시보드 조회 쿼리(DashboardDQM 인터페이스, R-091 88, 처음 39-dashboard-screen). |
+| `web/space/biz/dao/SpaceDQM.xml` | SpaceDQM: 공간 권한 조회: 그룹·회원 권한 행 확인(사용 중인 그룹·그룹 회원만). |
+| `web/space/board/biz/dao/SpaceBoardDQM.xml` | SpaceBoardDQM: 공간 게시판 조회: 글 목록·글·댓글 (옛 SpaceBoard.xml). |
+| `web/space/settings/biz/dao/SpaceSettingsDQM.xml` | SpaceSettingsDQM: 공간 설정 조회: 이름 중복, 권한 행, 그룹·회원 고르기, 로고, 가입 요청·초대 (옛 SpaceSettings.xml). |
+| `web/space/view/biz/dao/SpaceViewDQM.xml` | SpaceViewDQM: 공간 보기 조회: 공간 목록·상세·구성원·가입 상태·위키 트리 (옛 SpaceView.xml). |
+| `web/user/biz/dao/UserFavorDQM.xml` | UserFavorDQM: 즐겨찾기 조회: 내 즐겨찾기 공간·위키 (옛 MemberManage.xml). |
+| `web/user/myinfo/biz/dao/MyInfoDQM.xml` | MyInfoDQM: 내 정보 조회: 프로필·별명 중복·가입 요청·인맥 (옛 MyInfo.xml). |
+| `web/wiki/delete/biz/dao/WikiDeleteDQM.xml` | WikiDeleteDQM: 위키 삭제 조회: 위키 정보·같은 글타래 행 (옛 WikiDelete.xml). |
+| `web/wiki/list/biz/dao/WikiListDQM.xml` | WikiListDQM: 여러 공간을 가로지르는 위키 목록 조회: 내 위키·검색·태그 (옛 WikiList.xml). |
+| `web/wiki/markdown/biz/dao/MarkdownWikiDQM.xml` | MarkdownWikiDQM: 마크다운 위키 조회: 위키·잠금·글타래 위치·첨부·서식·개정판·댓글 (옛 MarkdownWiki.xml). |
+| `web/wiki/move/biz/dao/WikiMoveDQM.xml` | WikiMoveDQM: 위키 이동 조회: 위키 정보·글타래 잠금·순서·공간 그룹 관리자 확인·공간 목록 (옛 WikiMove.xml). |
 
 ## 화면 (`frontend/src`, 테스트 제외)
 

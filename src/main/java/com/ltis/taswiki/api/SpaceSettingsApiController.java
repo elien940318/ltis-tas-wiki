@@ -1,7 +1,7 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.space.settings.SpaceSettingsSVC;
+import com.ltis.taswiki.web.space.settings.svc.SpaceSettingsSVC;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,9 +18,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
-import com.ltis.taswiki.web.space.settings.SpaceForm;
+import com.ltis.taswiki.web.space.settings.biz.dao.vo.SpaceForm;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 공간 관리 API (36-space-manage-screens, R-019 9-2). 옛 화면 /space/form, /space/{공간}/form, /space/joinManage/{공간}과

@@ -1,6 +1,6 @@
 # 용어집
 
-최종 갱신: 2026-12-15 (R-091 서비스·데이터 계층 표준 구조 용어 `02_plan/03_architecture/91-layering-cleanup.md`. 그 전 R-077 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
+최종 갱신: 2026-12-16 (R-092 계층 폴더 `02_plan/03_architecture/92-layering-packages.md`. R-091 서비스·데이터 계층 표준 구조 용어 `02_plan/03_architecture/91-layering-cleanup.md`. 그 전 R-077 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
 
 화면·코드·문서에 같이 나오는 말의 뜻이다. 테이블·컬럼은 `04_data/data-dictionary.md`, 권한은 `09_security/permission-matrix.md`를 본다.
 
@@ -45,9 +45,10 @@
 | BIZ | 업무 로직과 권한 검사를 두는 클래스(`XxxBIZ`, `@Component`). 다른 BIZ와 매퍼를 부른다 |
 | DEM | 테이블 하나의 등록·수정·삭제와 키 조회 매퍼 인터페이스. 테이블 이름을 쓴다(`WeWikiDEM`) |
 | DQM | 조회만 하는 매퍼 인터페이스. 업무 이름을 쓴다(`WikiListDQM`) |
-| 매퍼 | MyBatis `@Mapper` 인터페이스(DEM·DQM)와 같은 이름의 SQL 파일(`src/main/resources/com/ltis/taswiki/sql/<인터페이스 이름>.xml`). R-091 89 전에는 DAO 클래스와 업무별 XML이었다 |
+| 매퍼 | MyBatis `@Mapper` 인터페이스(DEM·DQM)와 같은 이름의 SQL 파일(resources의 인터페이스와 같은 경로, R-092 92. 89~91에는 `sql/<인터페이스 이름>.xml`). R-091 89 전에는 DAO 클래스와 업무별 XML이었다 |
+| 계층 폴더 | 기능 패키지 아래 `svc`(SVC)·`svc/impl`(SVCImpl)·`biz`(BIZ)·`biz/dao`(매퍼)·`biz/dao/vo`(VO). 여러 기능이 쓰는 매퍼·VO는 `web/common/biz/dao`(`/vo`)(R-092) |
 | 공통 서비스 | 표준 구조 밖에 남긴 `*Service` 클래스(`SpacePermissionService`·`PasswordService` 등). 목록은 `application-layering.md` "공통 서비스" |
-| `viewableSpace` | 여러 공간을 가로지르는 목록 쿼리에 넣는 "볼 수 있는 공간만" 조건 조각(`sql/CommonSQL.xml`의 `CommonSQL.viewableSpace`, R-091 89 전에는 `SpaceManage.xml`) |
+| `viewableSpace` | 여러 공간을 가로지르는 목록 쿼리에 넣는 "볼 수 있는 공간만" 조건 조각(`web/common/biz/dao/CommonSQL.xml`의 `CommonSQL.viewableSpace`, R-091 89 전에는 `SpaceManage.xml`) |
 | 데이터 폴더 | 업로드 파일·방문 수를 두는 폴더(`TASWIKI_DATA_DIR`, Docker 볼륨) |
 | 개발 DB / 시드 DB | 로컬 Docker MySQL의 지금 데이터 / Flyway V1과 개발 시드만 넣은 처음 상태 |
 | sdd | 이 저장소의 작업 기록 체계: 기획(`01_planning`) → 계획(`02_plan`) → 구현(`03_build`) → 검증(`04_verify`) → 운영(`05_operate`) |

@@ -27,7 +27,7 @@ import javax.imageio.ImageIO;
 
 import com.ltis.taswiki.framework.exception.FilePermitMsgException;
 import com.ltis.taswiki.framework.util.constant.FtpConstant;
-import com.ltis.taswiki.web.vo.TempUploadVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.TempUploadVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.FileCopyUtils;

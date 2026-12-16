@@ -13,9 +13,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 import com.ltis.taswiki.framework.exception.MetanetException;
-import com.ltis.taswiki.web.domain.AuthorityType;
-import com.ltis.taswiki.web.login.service.LoginSVC;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.AuthorityType;
+import com.ltis.taswiki.web.login.svc.LoginSVC;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 import org.springframework.dao.DataAccessException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;

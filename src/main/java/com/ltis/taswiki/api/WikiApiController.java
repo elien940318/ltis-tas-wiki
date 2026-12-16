@@ -1,9 +1,9 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.wiki.parser.service.WikiFunctionSVC;
-import com.ltis.taswiki.web.wiki.parser.service.WikiFunctionBIZ;
-import com.ltis.taswiki.web.wiki.delete.WikiDeleteSVC;
+import com.ltis.taswiki.web.wiki.parser.svc.WikiFunctionSVC;
+import com.ltis.taswiki.web.wiki.parser.biz.WikiFunctionBIZ;
+import com.ltis.taswiki.web.wiki.delete.svc.WikiDeleteSVC;
 import java.util.Map;
 
 import javax.annotation.Resource;
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 위키 기능 버튼 (R-022: DWR WikiFunctionService·AdminWikiService.entityDeleteWiki 대체. 공간 권한 목록 API는 36에서 공간 설정 API로 대체·삭제).

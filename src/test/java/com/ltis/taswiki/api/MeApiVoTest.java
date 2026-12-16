@@ -6,8 +6,8 @@ import java.util.Arrays;
 
 import org.junit.Test;
 
-import com.ltis.taswiki.web.vo.MemberSessionVo;
-import com.ltis.taswiki.web.vo.WikiFavoriteVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.WikiFavoriteVo;
 
 /**
  * R-019: React 화면용 새 API의 응답 VO (camelCase, 필요한 값만).

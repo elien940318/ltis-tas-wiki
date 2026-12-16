@@ -10,15 +10,15 @@ import org.springframework.stereotype.Service;
 import com.ltis.taswiki.framework.exception.ResourceNotFoundException;
 import com.ltis.taswiki.framework.exception.SpaceAccessDeniedException;
 import com.ltis.taswiki.web.common.service.EntityService;
-import com.ltis.taswiki.web.domain.AuthorityType;
-import com.ltis.taswiki.web.domain.WeBbs;
-import com.ltis.taswiki.web.domain.WeFile;
-import com.ltis.taswiki.web.domain.WeWikiFile;
-import com.ltis.taswiki.web.domain.WeSpace;
-import com.ltis.taswiki.web.domain.WeSpaceJoin;
-import com.ltis.taswiki.web.domain.WeWiki;
-import com.ltis.taswiki.web.space.dao.SpaceDQM;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.AuthorityType;
+import com.ltis.taswiki.web.common.biz.dao.vo.WeBbs;
+import com.ltis.taswiki.web.common.biz.dao.vo.WeFile;
+import com.ltis.taswiki.web.common.biz.dao.vo.WeWikiFile;
+import com.ltis.taswiki.web.common.biz.dao.vo.WeSpace;
+import com.ltis.taswiki.web.common.biz.dao.vo.WeSpaceJoin;
+import com.ltis.taswiki.web.common.biz.dao.vo.WeWiki;
+import com.ltis.taswiki.web.space.biz.dao.SpaceDQM;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 공간 권한의 서버 판정 (R-043, sdd/02_plan/09_security/23-space-permission.md).

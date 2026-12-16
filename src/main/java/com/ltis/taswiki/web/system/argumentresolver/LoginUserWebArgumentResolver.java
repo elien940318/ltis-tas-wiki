@@ -11,7 +11,7 @@ package com.ltis.taswiki.web.system.argumentresolver;
 
 
 import com.ltis.taswiki.web.system.security.AuthenticationUtils;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.MethodParameter;

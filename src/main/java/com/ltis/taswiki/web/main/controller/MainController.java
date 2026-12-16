@@ -10,7 +10,7 @@
 package com.ltis.taswiki.web.main.controller;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 import com.ltis.taswiki.web.wiki.list.LegacyRedirects;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;

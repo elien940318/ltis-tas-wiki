@@ -11,7 +11,7 @@ package com.ltis.taswiki.web.system.security;
 
 import java.util.Collection;
 
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 

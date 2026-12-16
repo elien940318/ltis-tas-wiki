@@ -1,8 +1,8 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.wiki.move.WikiMoveSVC;
-import com.ltis.taswiki.web.wiki.move.WikiMoveBIZ;
+import com.ltis.taswiki.web.wiki.move.svc.WikiMoveSVC;
+import com.ltis.taswiki.web.wiki.move.biz.WikiMoveBIZ;
 import java.util.Map;
 
 
@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 위키 이동 API (65-wiki-move, R-066). 회원은 로그인 세션, 원래 공간은 서버가 위키 번호로 찾는다(R-043).

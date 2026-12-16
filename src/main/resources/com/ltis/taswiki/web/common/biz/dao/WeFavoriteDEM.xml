@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeFavoriteDEM: WE_FAVORITE 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.common.biz.dao.WeFavoriteDEM">
+
+	<!-- 즐겨찾기 내역을 삭제한다  -->
+	<update id="delFavorite" parameterType="weFavorite">
+		UPDATE we_favorite  /* WeFavoriteDEM.delFavorite - 즐겨찾기 내역을 삭제한다 */
+		SET    we_use_yn = #{we_use_yn}
+     		  ,we_del_date = now()
+		WHERE  we_user_idx = #{we_user_idx}
+		<choose>
+		<when test="we_favorite_type.toString() == 'WIKI'">
+		AND    we_wiki_idx = #{we_wiki_idx }
+		AND    we_favorite_type='WIKI'
+		</when>
+		<otherwise>
+		AND    we_space_idx = #{we_space_idx }
+		AND    we_favorite_type='SPACE'
+		</otherwise>
+		</choose>
+	    AND    we_use_yn = 'Y'
+	</update>
+
+	<!-- 즐겨찾기를 다시 사용 상태로 업데이트한다 -->
+	<update id="updateFavorite" parameterType="weFavorite">
+		UPDATE we_favorite  /* WeFavoriteDEM.updateFavorite - 즐겨찾기를 다시 사용 상태로 업데이트한다. */
+		SET    we_use_yn = 'Y'
+		WHERE  we_user_idx=#{we_user_idx}
+		<choose>
+		<when test="we_favorite_type.toString() == 'SPACE'">
+		AND we_favorite_type='SPACE'
+		AND we_space_idx=#{we_space_idx}
+		</when>
+		<otherwise>
+		AND we_favorite_type='WIKI'
+		AND we_wiki_idx=#{we_wiki_idx}
+		</otherwise>
+		</choose>
+	</update>
+
+	<!-- 위키 즐겨찾기 행의 공간 번호(공간 즐겨찾기 행은 그대로) -->
+	<update id="moveFavorites">
+		UPDATE WE_FAVORITE SET WE_SPACE_IDX = #{spaceIdx}
+		 WHERE WE_FAVORITE_TYPE = 'WIKI'
+		   AND WE_WIKI_IDX IN
+		<foreach collection="wikiIdxs" item="idx" open="(" separator="," close=")">#{idx}</foreach>
+	</update>
+
+</mapper>

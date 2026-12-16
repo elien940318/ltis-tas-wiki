@@ -1,6 +1,6 @@
 package com.ltis.taswiki.api;
 
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 로그인 회원 요약 (GET /api/me, R-019). 비밀번호 관련 값은 "변경 필요 여부"만 넣는다.

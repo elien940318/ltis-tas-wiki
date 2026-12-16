@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- SpaceDQM: 공간 권한 조회: 그룹·회원 권한 행 확인(사용 중인 그룹·그룹 회원만). SpacePermissionService가 쓴다 (옛 SpaceManage.xml). R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.space.biz.dao.SpaceDQM">
+
+	<!-- 내가 조회그룹에 있는지 검사함. 사용 중인 그룹의 사용 중인 그룹 회원만(67, R-068: 그룹 삭제·회원 빼기는 사용 안 함으로 바꾼다) -->
+	<select id="checkGroupIntoMe" resultType="String">
+	SELECT a.we_group_idx
+         , b.we_user_idx
+	FROM we_space_group a
+	INNER JOIN we_group_user b
+	ON a.we_group_idx=b.we_group_idx
+	INNER JOIN we_group_info g
+	ON g.we_group_idx=a.we_group_idx
+	WHERE a.we_space_idx=#{spaceIdx}
+	and b.we_user_idx =#{userIdx}
+	and b.we_use_yn = 'Y'
+	and g.we_use_yn = 'Y'
+	<choose>
+	<when test="tranType == 'view'">
+		AND a.we_view_permit = 1
+		AND a.we_insert_permit = 0
+		AND a.we_edit_permit = 0
+	</when>
+	<otherwise>
+	AND a.we_view_permit = 0
+	AND a.we_insert_permit = 1
+	AND a.we_edit_permit = 1
+	</otherwise>
+	</choose>
+	</select>
+
+	<!-- 내가 유저그룹에 있는지 검사함 -->
+	<select id="checkUserIntoMe" resultType="int" >
+	SELECT COUNT(we_user_idx)
+	FROM we_space_user
+	WHERE we_space_idx=#{spaceIdx}
+	and we_user_idx =#{userIdx}
+	<choose>
+	<when test="tranType == 'view'">
+		AND we_view_permit = 1
+		AND we_insert_permit = 0
+		AND we_edit_permit = 0
+	</when>
+	<otherwise>
+	AND we_view_permit = 0
+	AND we_insert_permit = 1
+	AND we_edit_permit = 1
+	</otherwise>
+	</choose>
+	</select>
+
+</mapper>

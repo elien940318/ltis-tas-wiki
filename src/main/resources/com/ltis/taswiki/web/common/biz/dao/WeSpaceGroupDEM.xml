@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeSpaceGroupDEM: WE_SPACE_GROUP 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.common.biz.dao.WeSpaceGroupDEM">
+
+	<!-- kind: view | edit -->
+	<delete id="deleteGroupRows">
+		DELETE FROM WE_SPACE_GROUP WHERE WE_SPACE_IDX = #{spaceIdx}
+		<choose>
+		<when test="kind == 'view'"> AND WE_VIEW_PERMIT = '1'</when>
+		<otherwise> AND WE_EDIT_PERMIT = '1'</otherwise>
+		</choose>
+	</delete>
+
+	<insert id="insertGroupRow">
+		INSERT INTO WE_SPACE_GROUP (WE_SPACE_IDX, WE_GROUP_IDX, WE_EDIT_PERMIT, WE_INSERT_PERMIT, WE_VIEW_PERMIT, WE_INS_DATE)
+		<choose>
+		<when test="kind == 'view'">VALUES (#{spaceIdx}, #{targetIdx}, '0', '0', '1', NOW())</when>
+		<otherwise>VALUES (#{spaceIdx}, #{targetIdx}, '1', '1', '0', NOW())</otherwise>
+		</choose>
+	</insert>
+
+</mapper>

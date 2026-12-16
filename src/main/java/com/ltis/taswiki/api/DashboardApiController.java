@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.ltis.taswiki.web.main.dashboard.DashboardSVC;
+import com.ltis.taswiki.web.main.dashboard.svc.DashboardSVC;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 대시보드 API (39-dashboard-screen, R-019 9-3). 옛 JSP /dashboard와 그 펼치기(/moreitem/{type})를 대체한다.

@@ -1,10 +1,10 @@
 # 기능 지도 (어느 기능을 고치려면 어느 파일을 보는가)
 
-최종 갱신: 2026-12-15 (R-091 서비스 계층을 SVC·BIZ로 `02_plan/03_architecture/90-layering-service-svc-biz.md`: 서비스 칸. 데이터 계층을 매퍼로 `02_plan/03_architecture/89-layering-data-mappers.md`: DAO·매퍼 칸. 표준 계층 구조 시범 `88-layering-foundation.md`: 대시보드. R-090 마크다운 활용 안내 `02_plan/02_screen/87-markdown-guide.md`. R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`. R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-072 `02_plan/03_architecture/71-code-map.md`)
+최종 갱신: 2026-12-16 (R-092 매퍼 XML 위치 `02_plan/03_architecture/92-layering-packages.md`. R-091 서비스 계층을 SVC·BIZ로 `02_plan/03_architecture/90-layering-service-svc-biz.md`: 서비스 칸. 데이터 계층을 매퍼로 `02_plan/03_architecture/89-layering-data-mappers.md`: DAO·매퍼 칸. 표준 계층 구조 시범 `88-layering-foundation.md`: 대시보드. R-090 마크다운 활용 안내 `02_plan/02_screen/87-markdown-guide.md`. R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`. R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-072 `02_plan/03_architecture/71-code-map.md`)
 
 - 기능마다 화면부터 DB까지 거쳐 가는 파일을 적는다. 클래스 하나하나의 설명과 상태(`옛 구조`·`지울 후보`)는 자동 생성 목록 `code-index.md`를 본다.
 - 표기
-  - 화면은 `frontend/src` 아래 경로, API는 주소(`/api/...`)와 컨트롤러, 서비스는 클래스 이름, 매퍼는 `@Mapper` 인터페이스 이름이다(SQL은 같은 이름의 `src/main/resources/com/ltis/taswiki/sql/<이름>.xml`, 89). 테이블 이름 `WeXxxDEM`은 그 테이블의 등록·수정·삭제, 업무 이름 `XxxDQM`은 조회다. 자체 ORM(`EntityService`)으로 쓰는 테이블은 "자체 ORM"으로 적는다.
+  - 화면은 `frontend/src` 아래 경로, API는 주소(`/api/...`)와 컨트롤러, 서비스는 클래스 이름, 매퍼는 `@Mapper` 인터페이스 이름이다(SQL은 resources의 인터페이스와 같은 경로·같은 이름 XML, 92. 89~91에는 `sql/<이름>.xml`). 테이블 이름 `WeXxxDEM`은 그 테이블의 등록·수정·삭제, 업무 이름 `XxxDQM`은 조회다. 자체 ORM(`EntityService`)으로 쓰는 테이블은 "자체 ORM"으로 적는다.
   - 서비스 칸은 표준 계층(R-091, 규칙은 `application-layering.md`)으로 적는다: 컨트롤러가 부르는 `XxxSVC` → 업무 로직 `XxxBIZ`(트랜잭션을 여는 구현 `XxxSVCImpl`은 같은 패키지에 있다). `→` 뒤의 BIZ는 앞 BIZ가 부르는 것이다. 이름이 `…Service`인 것은 공통 서비스다(90).
   - 권한의 "조회·수정·관리"는 공간 권한(`SpacePermissionService`), 숫자는 회원 등급(1·3·8·9, `runtime-architecture.md` "회원 등급")이다.
 - 기능을 더하거나 경로를 바꾸면 이 표를 같이 고친다. 이 문서는 "지금 상태"다.
@@ -36,7 +36,7 @@
 
 | 기능 | 화면 | API | 서비스 | 매퍼(DEM·DQM) | 테이블 | 권한 |
 |---|---|---|---|---|---|---|
-| **공간 권한 판정(공통)** | (공간 화면 모두) | (공간에 딸린 API 모두) | `SpacePermissionService`(`requireView`·`requireEdit`·`requireManage`, `spaceOfWiki` 등) | `SpaceDQM`(`checkGroupIntoMe`·`checkUserIntoMe`), `SpaceViewDQM`(`granted`), 목록 조각 `CommonSQL.viewableSpace`(`sql/CommonSQL.xml`) | `WE_SPACE`, `WE_SPACE_GROUP`, `WE_SPACE_USER`, `WE_GROUP_INFO`, `WE_GROUP_USER` | 관리: 9·개설자 / 수정·조회: 공개 범위와 권한 행(사용 중 그룹·그룹 회원만, R-068) |
+| **공간 권한 판정(공통)** | (공간 화면 모두) | (공간에 딸린 API 모두) | `SpacePermissionService`(`requireView`·`requireEdit`·`requireManage`, `spaceOfWiki` 등) | `SpaceDQM`(`checkGroupIntoMe`·`checkUserIntoMe`), `SpaceViewDQM`(`granted`), 목록 조각 `CommonSQL.viewableSpace`(`web/common/biz/dao/CommonSQL.xml`) | `WE_SPACE`, `WE_SPACE_GROUP`, `WE_SPACE_USER`, `WE_GROUP_INFO`, `WE_GROUP_USER` | 관리: 9·개설자 / 수정·조회: 공개 범위와 권한 행(사용 중 그룹·그룹 회원만, R-068) |
 | 공간 목록·메인(위키 트리)·정보 | `pages/SpacesPage.tsx`, `SpaceMainPage.tsx`, `SpaceInfoPage.tsx`, `api/spaces.ts` | `/api/spaces`, `/api/spaces/{idx}`, `/wiki-tree`(`SpaceApiController`) | `SpaceViewSVC` → `SpaceViewBIZ`, `WikiTree` | `SpaceViewDQM` | `WE_SPACE`, `WE_SPACE_GROUP`, `WE_SPACE_USER`, `WE_SPACE_IMAGE`, `WE_WIKI` | 조회 |
 | 공간 만들기·설정·로고 | `pages/SpaceFormPage.tsx`, `api/spaceSettings.ts`, `components/UserPicker.tsx` | `POST /api/spaces`, `/api/spaces/{idx}/settings`·`logo`, `/api/space-members/*`(`SpaceSettingsApiController`) | `SpaceSettingsSVC` → `SpaceSettingsBIZ`, `UploadedImage` | `SpaceSettingsDQM`, `WeSpaceDEM`·`WeSpaceGroupDEM`·`WeSpaceUserDEM`·`WeSpaceImageDEM` | `WE_SPACE`, `WE_SPACE_GROUP`, `WE_SPACE_USER`, `WE_SPACE_IMAGE` | 만들기 3 이상, 설정 관리 |
 | 가입 신청·초대·승인 | `pages/SpaceMainPage.tsx`(신청), `SpaceMembersPage.tsx`(관리), `MyInfoPages.tsx`(내 가입) | `/api/spaces/{idx}/join-requests`(`SpaceApiController`), `/api/spaces/{idx}/joins`(`SpaceSettingsApiController`), `/api/space-joins/{idx}`(`UserApiController`) | `SpaceViewSVC` → `SpaceViewBIZ`, `SpaceSettingsSVC` → `SpaceSettingsBIZ`, `UserActionSVC` → `UserActionBIZ` | `SpaceSettingsDQM`, `SpaceViewDQM`, `WeSpaceJoinDEM`, 자체 ORM(신청·수락) | `WE_SPACE_JOIN`, `WE_SPACE_USER` | 신청·수락 본인, 승인·초대 관리 |

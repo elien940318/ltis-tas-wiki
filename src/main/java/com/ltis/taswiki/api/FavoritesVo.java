@@ -3,7 +3,7 @@ package com.ltis.taswiki.api;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.ltis.taswiki.web.vo.WikiFavoriteVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.WikiFavoriteVo;
 
 /**
  * 내 즐겨찾기 (GET /api/me/favorites, R-019). 화면에 필요한 값만 camelCase로 내보낸다.

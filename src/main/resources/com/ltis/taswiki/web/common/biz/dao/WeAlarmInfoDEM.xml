@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeAlarmInfoDEM: WE_ALARM_INFO 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.common.biz.dao.WeAlarmInfoDEM">
+
+	<!-- 알림 행의 공간 번호(알림 기능은 R-004로 없앴고 테이블만 남아 있다, 52) -->
+	<update id="moveAlarms">
+		UPDATE WE_ALARM_INFO SET WE_SPACE_IDX = #{spaceIdx}
+		 WHERE WE_WIKI_IDX IN
+		<foreach collection="wikiIdxs" item="idx" open="(" separator="," close=")">#{idx}</foreach>
+	</update>
+
+</mapper>

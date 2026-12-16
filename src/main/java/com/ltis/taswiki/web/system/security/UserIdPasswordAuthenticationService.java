@@ -9,7 +9,7 @@
  */
 package com.ltis.taswiki.web.system.security;
 
-import com.ltis.taswiki.web.login.service.LoginSVC;
+import com.ltis.taswiki.web.login.svc.LoginSVC;
 
 import org.apache.commons.lang.StringUtils;
 import com.ltis.taswiki.framework.exception.AuthenticationNotException;
@@ -17,7 +17,7 @@ import com.ltis.taswiki.framework.exception.PasswordMismatchException;
 import com.ltis.taswiki.framework.exception.UserNotFoundException;
 import com.ltis.taswiki.framework.util.StringUtil;
 import com.ltis.taswiki.web.login.service.PasswordService;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

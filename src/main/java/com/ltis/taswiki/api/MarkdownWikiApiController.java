@@ -1,12 +1,12 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.wiki.move.WikiMoveSVC;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiSVC;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiBIZ;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownFileBIZ;
-import com.ltis.taswiki.web.wiki.delete.WikiDeleteSVC;
-import com.ltis.taswiki.web.wiki.delete.WikiDeleteBIZ;
+import com.ltis.taswiki.web.wiki.move.svc.WikiMoveSVC;
+import com.ltis.taswiki.web.wiki.markdown.svc.MarkdownWikiSVC;
+import com.ltis.taswiki.web.wiki.markdown.biz.MarkdownWikiBIZ;
+import com.ltis.taswiki.web.wiki.markdown.biz.MarkdownFileBIZ;
+import com.ltis.taswiki.web.wiki.delete.svc.WikiDeleteSVC;
+import com.ltis.taswiki.web.wiki.delete.biz.WikiDeleteBIZ;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,14 +22,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.ltis.taswiki.web.domain.WeSpace;
-import com.ltis.taswiki.web.domain.WeWikiTag;
+import com.ltis.taswiki.web.common.biz.dao.vo.WeSpace;
+import com.ltis.taswiki.web.common.biz.dao.vo.WeWikiTag;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 import com.ltis.taswiki.web.wiki.markdown.MarkdownRenderer;
 import com.ltis.taswiki.web.wiki.markdown.RenderedMarkdown;
-import com.ltis.taswiki.web.wiki.markdown.WikiDraft;
+import com.ltis.taswiki.web.wiki.markdown.biz.dao.vo.WikiDraft;
 
 /**
  * 마크다운 위키 문서 API (R-016 8단계, 30-markdown-engine). React 위키 화면(31)이 쓴다.

@@ -1,7 +1,7 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.user.myinfo.MyInfoSVC;
+import com.ltis.taswiki.web.user.myinfo.svc.MyInfoSVC;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 내 정보 API (40-my-info-screens, R-019 9-3). 옛 화면 /user/profile·/user/password·/user/myspace·/user/connection과

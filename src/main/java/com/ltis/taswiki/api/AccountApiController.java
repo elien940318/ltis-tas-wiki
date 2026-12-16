@@ -1,7 +1,7 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.login.account.AccountSVC;
+import com.ltis.taswiki.web.login.account.svc.AccountSVC;
 import java.util.Collections;
 import java.util.Map;
 

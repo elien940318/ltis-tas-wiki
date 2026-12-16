@@ -1,7 +1,7 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.user.myinfo.MyGroupSVC;
+import com.ltis.taswiki.web.user.myinfo.svc.MyGroupSVC;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 내 그룹 API (82, R-083): 그룹 관리자가 자기 그룹의 회원을 보고 넣고 뺀다. 그룹 관리자 확인은 MyGroupBIZ가 한다(회원 번호는 세션).

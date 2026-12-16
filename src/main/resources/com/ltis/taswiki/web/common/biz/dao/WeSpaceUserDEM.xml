@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeSpaceUserDEM: WE_SPACE_USER 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.common.biz.dao.WeSpaceUserDEM">
+
+	<delete id="deleteUserRows">
+		DELETE FROM WE_SPACE_USER WHERE WE_SPACE_IDX = #{spaceIdx}
+		<choose>
+		<when test="kind == 'view'"> AND WE_VIEW_PERMIT = '1'</when>
+		<otherwise> AND WE_EDIT_PERMIT = '1'</otherwise>
+		</choose>
+	</delete>
+
+	<insert id="insertUserRow">
+		INSERT INTO WE_SPACE_USER (WE_SPACE_IDX, WE_VIEW_PERMIT, WE_INSERT_PERMIT, WE_EDIT_PERMIT, WE_USER_IDX, WE_INS_DATE)
+		<choose>
+		<when test="kind == 'view'">VALUES (#{spaceIdx}, '1', '0', '0', #{targetIdx}, NOW())</when>
+		<otherwise>VALUES (#{spaceIdx}, '0', '1', '1', #{targetIdx}, NOW())</otherwise>
+		</choose>
+	</insert>
+
+	<!-- 가입 승인·초대 수락: 회원 조회 행이 없을 때만 넣는다 -->
+	<insert id="grantViewIfAbsent">
+		INSERT INTO WE_SPACE_USER (WE_SPACE_IDX, WE_VIEW_PERMIT, WE_INSERT_PERMIT, WE_EDIT_PERMIT, WE_USER_IDX, WE_INS_DATE)
+		SELECT #{spaceIdx}, '1', '0', '0', #{userIdx}, NOW() FROM DUAL
+		 WHERE NOT EXISTS (SELECT 1 FROM WE_SPACE_USER WHERE WE_SPACE_IDX = #{spaceIdx} AND WE_USER_IDX = #{userIdx} AND WE_VIEW_PERMIT = '1')
+	</insert>
+
+</mapper>

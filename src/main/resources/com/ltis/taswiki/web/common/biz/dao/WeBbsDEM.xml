@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeBbsDEM: WE_BBS 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.common.biz.dao.WeBbsDEM">
+
+	<insert id="insertPost" parameterType="java.util.HashMap" useGeneratedKeys="true" keyProperty="postIdx" keyColumn="WE_BBS_IDX">
+		INSERT INTO WE_BBS (WE_SPACE_IDX, WE_BBS_TITLE, WE_BBS_TEXT, WE_USER_IP, WE_USE_YN, WE_INS_USER, WE_INS_DATE, WE_INS_NAME, WE_HIT_COUNT)
+		VALUES (#{spaceIdx}, #{title}, #{text}, #{ip}, 'Y', #{userIdx}, NOW(), #{userName}, 0)
+	</insert>
+
+	<update id="updatePost">
+		UPDATE WE_BBS
+		   SET WE_BBS_TITLE = #{title}, WE_BBS_TEXT = #{text}, WE_UPD_USER = #{userIdx}, WE_UPD_DATE = NOW()
+		 WHERE WE_BBS_IDX = #{postIdx} AND WE_SPACE_IDX = #{spaceIdx} AND WE_USE_YN = 'Y'
+	</update>
+
+	<update id="deletePost">
+		UPDATE WE_BBS
+		   SET WE_USE_YN = 'N', WE_UPD_USER = #{userIdx}, WE_UPD_DATE = NOW()
+		 WHERE WE_BBS_IDX = #{postIdx} AND WE_SPACE_IDX = #{spaceIdx} AND WE_USE_YN = 'Y'
+	</update>
+
+	<update id="addHit">
+		UPDATE WE_BBS SET WE_HIT_COUNT = IFNULL(WE_HIT_COUNT, 0) + 1
+		 WHERE WE_BBS_IDX = #{postIdx} AND WE_SPACE_IDX = #{spaceIdx} AND WE_USE_YN = 'Y'
+	</update>
+
+</mapper>

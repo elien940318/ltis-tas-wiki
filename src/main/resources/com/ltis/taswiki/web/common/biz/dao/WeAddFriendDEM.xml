@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeAddFriendDEM: WE_ADD_FRIEND 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.common.biz.dao.WeAddFriendDEM">
+
+	<!-- 내가 맺은 인맥을 끊는다. -->
+	<update id="delRelationDWR" parameterType="weAddFriend">
+		UPDATE we_add_friend  /* WeAddFriendDEM.delRelationDWR - 인맥을 삭제한다 */
+		SET    we_use_yn = 'N'
+     		  ,we_del_date = now()
+		WHERE  we_user_idx = #{we_user_idx}
+	    AND    we_target_user_idx =  #{we_target_user_idx}
+	</update>
+
+	<insert id="insertFriend">
+		INSERT INTO WE_ADD_FRIEND (WE_USER_IDX, WE_TARGET_USER_IDX, WE_ADD_DATE, WE_USE_YN) VALUES (#{userIdx}, #{targetIdx}, NOW(), 'Y')
+	</insert>
+
+	<!-- 지운 인맥(N)을 다시 추가하면 그 행을 다시 켠다(옛 추가는 지운 행이 있으면 "이미 등록"이라며 다시 추가할 수 없었다) -->
+	<update id="reactivateFriend">
+		UPDATE WE_ADD_FRIEND SET WE_USE_YN = 'Y', WE_ADD_DATE = NOW(), WE_DEL_DATE = NULL
+		 WHERE WE_USER_IDX = #{userIdx} AND WE_TARGET_USER_IDX = #{targetIdx}
+	</update>
+
+</mapper>

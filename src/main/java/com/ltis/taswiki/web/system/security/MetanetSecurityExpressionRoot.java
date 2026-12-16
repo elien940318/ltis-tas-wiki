@@ -10,7 +10,7 @@
 package com.ltis.taswiki.web.system.security;
 
 import com.ltis.taswiki.web.system.SessionService;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.FilterInvocation;
 import org.springframework.security.web.access.expression.WebSecurityExpressionRoot;

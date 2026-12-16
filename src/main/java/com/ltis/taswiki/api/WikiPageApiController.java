@@ -1,9 +1,9 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.wiki.parser.service.WikiSVC;
-import com.ltis.taswiki.web.wiki.markdown.WikiCommentSVC;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownWikiSVC;
+import com.ltis.taswiki.web.wiki.parser.svc.WikiSVC;
+import com.ltis.taswiki.web.wiki.markdown.svc.WikiCommentSVC;
+import com.ltis.taswiki.web.wiki.markdown.svc.MarkdownWikiSVC;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,11 +19,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.ltis.taswiki.web.domain.WeSpace;
-import com.ltis.taswiki.web.domain.WeWikiComment;
+import com.ltis.taswiki.web.common.biz.dao.vo.WeSpace;
+import com.ltis.taswiki.web.common.biz.dao.vo.WeWikiComment;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * React 위키 보기 화면의 동작 (31): 조회수, 즐겨찾기, 댓글.

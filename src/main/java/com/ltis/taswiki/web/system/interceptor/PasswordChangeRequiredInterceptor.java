@@ -9,7 +9,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 import com.ltis.taswiki.api.ApiResponses;
 import com.ltis.taswiki.web.system.security.AuthenticationUtils;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 관리자가 비밀번호를 초기화한 회원은 비밀번호를 바꾸기 전까지 다른 기능을 쓸 수 없다 (R-034, 2026-11-24 사용자 결정 "첫 로그인 때 바꾸도록").

@@ -19,7 +19,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.google.common.net.InetAddresses;
-import com.ltis.taswiki.admin.system.AdminSystemDQM;
+import com.ltis.taswiki.admin.system.biz.dao.AdminSystemDQM;
 
 /**
  * 접근 제어 IP 목록을 DB에서 읽어 두고 IPRestrictFilter가 확인하게 한다.

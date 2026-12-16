@@ -1,7 +1,7 @@
 package com.ltis.taswiki.api.admin;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.admin.member.AdminMemberSVC;
+import com.ltis.taswiki.admin.member.svc.AdminMemberSVC;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.api.ApiResponses;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 관리자 회원·그룹 관리 (R-022: DWR 대체. 45-admin-member-screens: React 화면용 camelCase 응답으로 다시 만듦).

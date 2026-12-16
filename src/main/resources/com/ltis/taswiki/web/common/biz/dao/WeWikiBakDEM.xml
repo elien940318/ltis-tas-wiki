@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeWikiBakDEM: WE_WIKI_BAK 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.common.biz.dao.WeWikiBakDEM">
+
+	<insert id="insertSelectedWikiBak" parameterType="com.ltis.taswiki.web.common.biz.dao.vo.WeWikiBak">
+		<!-- 리비전 교체하면 BAK 테이블에 기존 데이터 저장 -->
+		INSERT INTO WE_WIKI_BAK (	/* WeWikiBakDEM.insertSelectedWikiBak - 기존 위키를 Bak 테이블에 저장한다 */
+		       WE_BAK_IDX
+		     , WE_WIKI_IDX
+		     , WE_WIKI_TITLE
+		     , WE_WIKI_TEXT
+		     , WE_WIKI_MARKUP
+		     , WE_WIKI_REVISION
+		     , WE_WIKI_STATUS
+		     , WE_USER_IP
+		     , WE_WIKI_PROTECT
+		     , WE_EDIT_TEXT
+		     , WE_USE_YN
+		     , WE_INS_USER
+		     , WE_INS_DATE
+		     , WE_UPD_USER
+		     , WE_UPD_DATE
+		     , WE_MOV_DATE
+		     , WE_WIKI_FORMAT
+		)
+		SELECT (
+		        SELECT IFNULL(MAX(LAST_INSERT_ID(WE_BAK_IDX)) + 1, 1) as WE_BAK_IDX
+  		          FROM WE_WIKI_BAK
+		       ) WE_BAK_IDX
+		      , WE_WIKI_IDX
+		      , WE_WIKI_TITLE
+		      , WE_WIKI_TEXT
+		      , WE_WIKI_MARKUP
+		      , WE_WIKI_REVISION
+		      , WE_WIKI_STATUS
+		      , WE_USER_IP
+		      , WE_WIKI_PROTECT
+		      , WE_EDIT_TEXT
+		      , WE_USE_YN
+		      , WE_INS_USER
+		      , WE_INS_DATE
+		      , WE_UPD_USER
+		      , WE_UPD_DATE
+		      , NOW()
+		      , WE_WIKI_FORMAT
+		  FROM WE_WIKI
+		 WHERE WE_WIKI_IDX = #{we_wiki_idx}
+	</insert>
+
+</mapper>

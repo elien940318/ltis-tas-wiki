@@ -11,7 +11,7 @@ package com.ltis.taswiki.web.system;
 
 import com.ltis.taswiki.web.system.security.AuthenticationUtils;
 import com.ltis.taswiki.web.system.security.MetanetAuthorityType;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * [옛 구조] 보안 표현식에서 로그인 회원의 역할을 확인하는 도우미.

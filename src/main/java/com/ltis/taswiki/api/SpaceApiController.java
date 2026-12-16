@@ -1,9 +1,9 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.wiki.common.service.CommonSVC;
-import com.ltis.taswiki.web.space.view.SpaceViewSVC;
-import com.ltis.taswiki.web.space.view.SpaceViewBIZ;
+import com.ltis.taswiki.web.wiki.common.svc.CommonSVC;
+import com.ltis.taswiki.web.space.view.svc.SpaceViewSVC;
+import com.ltis.taswiki.web.space.view.biz.SpaceViewBIZ;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -16,12 +16,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.ltis.taswiki.web.domain.FavorityType;
-import com.ltis.taswiki.web.domain.WeSpace;
+import com.ltis.taswiki.web.common.biz.dao.vo.FavorityType;
+import com.ltis.taswiki.web.common.biz.dao.vo.WeSpace;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
-import com.ltis.taswiki.web.space.view.WikiTree;
+import com.ltis.taswiki.web.space.view.biz.dao.vo.WikiTree;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 공간 보기 API (35-space-view-screens, R-019 9-2). 옛 화면 /space, /space/main/{공간}, /space/{공간}을 대체한다.

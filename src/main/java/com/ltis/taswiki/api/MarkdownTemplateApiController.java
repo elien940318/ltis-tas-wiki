@@ -1,8 +1,8 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownTemplateSVC;
-import com.ltis.taswiki.web.wiki.markdown.MarkdownTemplateBIZ;
+import com.ltis.taswiki.web.wiki.markdown.svc.MarkdownTemplateSVC;
+import com.ltis.taswiki.web.wiki.markdown.biz.MarkdownTemplateBIZ;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 마크다운 템플릿 API (32-markdown-wiki-extras). 템플릿은 공간에 딸리지 않아 로그인만 보면 읽을 수 있다(옛 템플릿과 같음).

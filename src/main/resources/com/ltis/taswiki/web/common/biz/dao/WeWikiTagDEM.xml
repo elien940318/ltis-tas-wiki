@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeWikiTagDEM: WE_WIKI_TAG 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.common.biz.dao.WeWikiTagDEM">
+
+	<update id="updateKeywordWiki" parameterType="weGroupUser">
+		/*  위키 태그 삭제 */
+		UPDATE 
+				WE_WIKI_TAG
+		SET 
+				WE_INS_DATE = NOW()
+				, WE_USE_YN = #{we_use_yn}
+		WHERE 
+				WE_WIKI_IDX = #{we_wiki_idx}
+		    	AND WE_WIKI_REVISION = #{we_wiki_revision}
+	</update>
+
+	<update id="delWeWikiTag">
+	<![CDATA[
+		UPDATE we_wiki_tag /* WeWikiTagDEM.delWeWikiTag - 기존 태그들을 삭제한다. */
+		SET    we_use_yn =  #{weUseYn}
+	    WHERE  we_wiki_idx = #{weWikiIdx}
+	    AND    we_wiki_revision = #{weWikiRevision}
+	]]>
+	</update>
+
+</mapper>

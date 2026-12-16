@@ -1,7 +1,7 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.space.board.SpaceBoardSVC;
+import com.ltis.taswiki.web.space.board.svc.SpaceBoardSVC;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,11 +18,11 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.ltis.taswiki.web.domain.WeSpace;
-import com.ltis.taswiki.web.space.board.PostForm;
+import com.ltis.taswiki.web.common.biz.dao.vo.WeSpace;
+import com.ltis.taswiki.web.space.board.biz.dao.vo.PostForm;
 import com.ltis.taswiki.web.space.service.SpacePermissionService;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 공간 게시판 API (38-space-board-screens, R-019 9-2). 옛 화면 /space/{공간}/board…와 그 폼·AJAX 주소를 대체한다.

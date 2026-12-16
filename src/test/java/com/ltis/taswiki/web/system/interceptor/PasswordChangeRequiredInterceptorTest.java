@@ -13,7 +13,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.ltis.taswiki.web.system.security.MetanetUserDetails;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * R-034: 관리자가 비밀번호를 초기화한 회원은 바꾸기 전까지 /user/password·오류 화면 외에는 쓸 수 없다.

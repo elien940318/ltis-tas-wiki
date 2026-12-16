@@ -9,7 +9,7 @@ import org.junit.Test;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 
 /**
- * R-018 비밀번호 저장·비교, R-034 아이디 규칙·임시 비밀번호·아이디 가리기.
+ * R-018 비밀번호 저장·비교, R-034 아이디 규칙·임시 비밀번호. 아이디 가리기는 LoginBIZTest(R-092에서 옮김).
  */
 public class PasswordServiceTest {
 
@@ -56,12 +56,5 @@ public class PasswordServiceTest {
 			seen.add(temp);
 		}
 		assertEquals(20, seen.size());
-	}
-
-	@Test
-	public void 아이디_찾기는_이메일이_아닌_아이디도_가린다() {
-		assertEquals("meta_kc****", LoginBIZ.maskUserId("meta_kcg_01"));
-		assertEquals("u***@taswiki.local", LoginBIZ.maskUserId("user@taswiki.local"));
-		assertEquals("a***", LoginBIZ.maskUserId("abcd"));
 	}
 }

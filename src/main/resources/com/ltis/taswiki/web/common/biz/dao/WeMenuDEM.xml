@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeMenuDEM: WE_MENU 테이블 등록·수정·삭제. R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.common.biz.dao.WeMenuDEM">
+
+	<insert id="insertMenu" parameterType="java.util.HashMap" useGeneratedKeys="true" keyProperty="menuIdx" keyColumn="WE_MENU_IDX">
+		INSERT INTO WE_MENU /* WeMenuDEM.insertMenu - 헤더 메뉴 만들기 */
+		       (WE_MENU_NAME, WE_MENU_ORDER_IDX, WE_MENU_PARENT_IDX, WE_MENU_DEPTH, WE_MENU_URL, WE_USE_YN, WE_MENU_TYPE, WE_ACCESS_LEVEL)
+		VALUES (#{name}, #{orderIdx}, #{parentIdx}, #{depth}, #{url}, #{useYn}, #{type}, #{accessLevel})
+	</insert>
+
+	<update id="updateMenu" parameterType="java.util.HashMap">
+		UPDATE WE_MENU /* WeMenuDEM.updateMenu - 헤더 메뉴 수정 */
+		   SET WE_MENU_NAME = #{name}
+		     , WE_MENU_URL = #{url}
+		     , WE_MENU_ORDER_IDX = #{orderIdx}
+		     , WE_ACCESS_LEVEL = #{accessLevel}
+		     , WE_USE_YN = #{useYn}
+		 WHERE WE_MENU_IDX = #{menuIdx}
+	</update>
+
+	<delete id="deleteMenu" parameterType="int">
+		DELETE FROM WE_MENU /* WeMenuDEM.deleteMenu - 헤더 메뉴 삭제 */
+		 WHERE WE_MENU_IDX = #{menuIdx}
+	</delete>
+
+</mapper>

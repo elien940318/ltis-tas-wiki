@@ -1,8 +1,8 @@
 package com.ltis.taswiki.api.admin;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.admin.system.MenuManageSVC;
-import com.ltis.taswiki.admin.system.AccessControlSVC;
+import com.ltis.taswiki.admin.system.svc.MenuManageSVC;
+import com.ltis.taswiki.admin.system.svc.AccessControlSVC;
 import java.util.Collections;
 import java.util.Map;
 
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.api.ApiResponses;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 관리자 헤더 메뉴·접근 제어 (46-admin-system-screens, R-019 9-4. 옛 메뉴 API(15, 도메인 객체 WeMenu)를 대신한다).

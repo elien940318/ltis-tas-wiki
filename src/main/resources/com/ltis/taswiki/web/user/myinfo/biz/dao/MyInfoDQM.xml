@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- MyInfoDQM: 내 정보 조회: 프로필·별명 중복·가입 요청·인맥 (옛 MyInfo.xml). R-091 89 -->
+<mapper namespace="com.ltis.taswiki.web.user.myinfo.biz.dao.MyInfoDQM">
+
+	<select id="profile" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT u.WE_USER_IDX  AS userIdx
+		     , u.WE_USER_ID   AS userId
+		     , u.WE_USER_NAME AS name
+		     , u.WE_USER_NICK AS nick
+		     , p.WE_USER_SITE AS site
+		     , p.WE_THUMB_PATH AS thumbPath
+		     , p.WE_THUMB_NAME AS thumbName
+		  FROM WE_USER u
+		  LEFT JOIN WE_PROFILE p ON p.WE_USER_IDX = u.WE_USER_IDX
+		 WHERE u.WE_USER_IDX = #{userIdx}
+	</select>
+
+	<!-- 다른 회원이 쓰는 닉네임인지 -->
+	<select id="nickTaken" resultType="int">
+		SELECT COUNT(*) FROM WE_USER WHERE WE_USER_NICK = #{nick} AND WE_USER_IDX != #{userIdx}
+	</select>
+
+	<!-- 내 가입 신청(종류 REQUEST)·받은 초대(종류 INVITE), 최근 것부터 -->
+	<select id="joins" resultType="java.util.LinkedHashMap">
+		SELECT j.WE_SPACE_JOIN_IDX AS joinIdx
+		     , j.WE_SPACE_IDX      AS spaceIdx
+		     , s.WE_SPACE_NAME     AS spaceName
+		     , j.WE_JOIN_STATUS    AS status
+		     <if test="type == 'INVITE'">, u.WE_USER_NICK AS inviterNick</if>
+		     , DATE_FORMAT(j.WE_INS_DATE, '%Y-%m-%d %H:%i:%s') AS createdAt
+		  FROM WE_SPACE_JOIN j
+		  JOIN WE_SPACE s ON s.WE_SPACE_IDX = j.WE_SPACE_IDX AND s.WE_USE_YN = 'Y'
+		  <if test="type == 'INVITE'">LEFT JOIN WE_USER u ON u.WE_USER_IDX = j.WE_INS_USER</if>
+		 WHERE j.WE_USER_IDX = #{userIdx}
+		   AND j.WE_JOIN_TYPE = #{type}
+		 ORDER BY j.WE_INS_DATE DESC, j.WE_SPACE_JOIN_IDX DESC
+	</select>
+
+	<!-- 인맥 추가(40): 대상 회원이 있고 탈퇴하지 않았는지, 이미 있는 관계 행(사용 여부) -->
+	<select id="activeUser" parameterType="int" resultType="int">
+		SELECT COUNT(*) FROM WE_USER WHERE WE_USER_IDX = #{userIdx} AND WE_USER_NICK != ''
+	</select>
+
+	<select id="friendRow" resultType="String">
+		SELECT WE_USE_YN FROM WE_ADD_FRIEND WHERE WE_USER_IDX = #{userIdx} AND WE_TARGET_USER_IDX = #{targetIdx} LIMIT 1
+	</select>
+
+	<!-- 내가 추가한 인맥 -->
+	<select id="myFriends" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT f.WE_TARGET_USER_IDX AS userIdx
+		     , u.WE_USER_NICK       AS nick
+		     , DATE_FORMAT(f.WE_ADD_DATE, '%Y-%m-%d %H:%i:%s') AS addedAt
+		  FROM WE_ADD_FRIEND f
+		  JOIN WE_USER u ON u.WE_USER_IDX = f.WE_TARGET_USER_IDX
+		 WHERE f.WE_USER_IDX = #{userIdx}
+		   AND f.WE_USE_YN = 'Y'
+		 ORDER BY f.WE_ADD_DATE DESC
+	</select>
+
+	<!-- 나를 추가한 인맥. mutual: 나도 그 회원을 추가했는지 -->
+	<select id="friendsToMe" parameterType="int" resultType="java.util.LinkedHashMap">
+		SELECT f.WE_USER_IDX  AS userIdx
+		     , u.WE_USER_NICK AS nick
+		     , DATE_FORMAT(f.WE_ADD_DATE, '%Y-%m-%d %H:%i:%s') AS addedAt
+		     , EXISTS (SELECT 1 FROM WE_ADD_FRIEND m WHERE m.WE_USER_IDX = #{userIdx} AND m.WE_TARGET_USER_IDX = f.WE_USER_IDX
+		                AND m.WE_USE_YN = 'Y') AS mutual
+		  FROM WE_ADD_FRIEND f
+		  JOIN WE_USER u ON u.WE_USER_IDX = f.WE_USER_IDX
+		 WHERE f.WE_TARGET_USER_IDX = #{userIdx}
+		   AND f.WE_USE_YN = 'Y'
+		 ORDER BY f.WE_ADD_DATE DESC
+	</select>
+
+</mapper>

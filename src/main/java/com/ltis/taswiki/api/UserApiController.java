@@ -1,11 +1,11 @@
 package com.ltis.taswiki.api;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.web.wiki.common.service.CommonSVC;
-import com.ltis.taswiki.web.wiki.common.service.CommonBIZ;
-import com.ltis.taswiki.web.user.service.UserActionSVC;
-import com.ltis.taswiki.web.user.service.UserActionBIZ;
-import com.ltis.taswiki.web.user.myinfo.MyInfoSVC;
+import com.ltis.taswiki.web.wiki.common.svc.CommonSVC;
+import com.ltis.taswiki.web.wiki.common.biz.CommonBIZ;
+import com.ltis.taswiki.web.user.svc.UserActionSVC;
+import com.ltis.taswiki.web.user.biz.UserActionBIZ;
+import com.ltis.taswiki.web.user.myinfo.svc.MyInfoSVC;
 import java.util.Map;
 
 
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 회원·인맥·즐겨찾기·공간 가입 (R-022: DWR CommonService·UserActionService·WikiFunctionService 일부 대체).

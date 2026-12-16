@@ -1,7 +1,7 @@
 package com.ltis.taswiki.api.admin;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import com.ltis.taswiki.admin.content.AdminContentSVC;
+import com.ltis.taswiki.admin.content.svc.AdminContentSVC;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.ltis.taswiki.api.ApiException;
 import com.ltis.taswiki.api.ApiResponses;
 import com.ltis.taswiki.web.system.argumentresolver.LoginUser;
-import com.ltis.taswiki.web.vo.MemberSessionVo;
+import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 
 /**
  * 관리자 첫 화면·공간·위키·키워드·게시판 관리 (R-022: DWR 대체. 42-admin-content-screens: React 화면용 camelCase 응답으로 다시 만듦. 메뉴 API는 46에서 AdminSystemApiController로).
