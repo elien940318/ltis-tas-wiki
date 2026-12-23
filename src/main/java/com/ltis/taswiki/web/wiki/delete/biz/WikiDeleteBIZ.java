@@ -3,7 +3,6 @@ package com.ltis.taswiki.web.wiki.delete.biz;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -30,7 +29,7 @@ public class WikiDeleteBIZ {
 	@Autowired
 	private WikiDeleteDQM wikiDeleteDQM;
 
-	@Resource(name = "spacePermissionService")
+	@Autowired
 	private SpacePermissionService spacePermissionService;
 
 	@Autowired

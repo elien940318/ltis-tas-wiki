@@ -4,7 +4,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -30,7 +29,7 @@ public class WikiCommentBIZ {
 	@Autowired
 	private MarkdownWikiDQM markdownWikiDQM;
 
-	@Resource(name = "entityService")
+	@Autowired
 	private EntityService entityService;
 
 	public List<Map<String, Object>> list(int wikiIdx) {

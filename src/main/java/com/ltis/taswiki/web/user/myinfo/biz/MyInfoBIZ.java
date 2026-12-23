@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import javax.annotation.Resource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -60,7 +59,7 @@ public class MyInfoBIZ {
 	@Autowired
 	private LoginBIZ loginBIZ;
 
-	@Resource(name = "passwordService")
+	@Autowired
 	private PasswordService passwordService;
 
 	@Autowired

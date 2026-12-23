@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **93**
+- 다음 작업 번호: **94**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -99,3 +99,4 @@
 | 90 | 03_architecture | 서비스·데이터 계층 표준 구조: 서비스 계층(SVC·SVCImpl·BIZ) | R-091 | 완료 | 91 | [계획](03_architecture/90-layering-service-svc-biz.md) · [구현](../03_build/03_architecture/90-layering-service-svc-biz.md) · [검증](../04_verify/03_architecture/90-layering-service-svc-biz.md) |
 | 91 | 03_architecture | 서비스·데이터 계층 표준 구조: 남은 정리와 완료 | R-091 | 완료 | — | [계획](03_architecture/91-layering-cleanup.md) · [구현](../03_build/03_architecture/91-layering-cleanup.md) · [검증](../04_verify/03_architecture/91-layering-cleanup.md) |
 | 92 | 03_architecture | 기능 패키지마다 계층 폴더(svc·impl·biz·dao·vo) | R-092 | 완료 | — | [계획](03_architecture/92-layering-packages.md) · [구현](../03_build/03_architecture/92-layering-packages.md) · [검증](../04_verify/03_architecture/92-layering-packages.md) |
+| 93 | 03_architecture | 남은 빈 이름 주입을 `@Autowired`로 | R-093 | 완료 | — | [계획](03_architecture/93-autowired-cleanup.md) · [구현](../03_build/03_architecture/93-autowired-cleanup.md) · [검증](../04_verify/03_architecture/93-autowired-cleanup.md) |

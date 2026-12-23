@@ -11,7 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.stereotype.Controller;
@@ -38,7 +37,7 @@ public class WikiFileApiController {
 	@Autowired
 	private MarkdownFileSVC markdownFileSVC;
 
-	@Resource(name = "spacePermissionService")
+	@Autowired
 	private SpacePermissionService spacePermissionService;
 
 	/** 임시 첨부 올리기. 위키를 저장할 때 uploads에 저장 이름을 넣으면 그 위키에 붙는다 */

@@ -4,7 +4,6 @@ import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,13 +38,13 @@ public class AccountBIZ {
 	@Autowired
 	private LoginBIZ loginBIZ;
 
-	@Resource(name = "passwordService")
+	@Autowired
 	private PasswordService passwordService;
 
 	@Autowired
 	private MainBIZ mainBIZ;
 
-	@Resource(name = "devLoginAccounts")
+	@Autowired
 	private DevLoginAccounts devLoginAccounts;
 
 	/** 옛 첫 화면의 통계(사용자 결정 2026-11-26: 그대로 둔다). 방문은 옛 VisitCounter가 세션마다 한 번 센다 */

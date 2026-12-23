@@ -9,7 +9,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Controller;
@@ -32,7 +31,7 @@ import com.ltis.taswiki.web.common.biz.dao.vo.MemberSessionVo;
 @Controller
 public class WikiPageApiController {
 
-	@Resource(name = "spacePermissionService")
+	@Autowired
 	private SpacePermissionService spacePermissionService;
 
 	@Autowired

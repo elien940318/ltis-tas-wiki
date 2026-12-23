@@ -7,7 +7,6 @@ import com.ltis.taswiki.web.space.view.biz.SpaceViewBIZ;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,7 +32,7 @@ public class SpaceApiController {
 	@Autowired
 	private SpaceViewSVC spaceViewSVC;
 
-	@Resource(name = "spacePermissionService")
+	@Autowired
 	private SpacePermissionService spacePermissionService;
 
 	@Autowired

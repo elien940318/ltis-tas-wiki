@@ -12,7 +12,7 @@ package com.ltis.taswiki.web.main.biz;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import javax.servlet.http.HttpServletRequest;
 
 import com.ltis.taswiki.util.RequestManager;
@@ -37,13 +37,13 @@ public class MainBIZ {
 
 	Logger logger = LoggerFactory.getLogger(this.getClass());
 	
-	@Resource(name = "entityService")
+	@Autowired
 	private EntityService entityService;
 
-	@Resource(name = "mainDQM")
+	@Autowired
 	private MainDQM mainDQM;
 
-	@Resource(name = "requestManager")
+	@Autowired
 	private RequestManager requestManager;
 
 	public List getAllTagList() throws Throwable {

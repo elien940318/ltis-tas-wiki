@@ -12,7 +12,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Controller;
@@ -39,7 +38,7 @@ import com.ltis.taswiki.web.wiki.markdown.biz.dao.vo.WikiDraft;
 @Controller
 public class MarkdownWikiApiController {
 
-	@Resource(name = "markdownRenderer")
+	@Autowired
 	private MarkdownRenderer markdownRenderer;
 
 	@Autowired
@@ -48,7 +47,7 @@ public class MarkdownWikiApiController {
 	@Autowired
 	private WikiDeleteSVC wikiDeleteSVC;
 
-	@Resource(name = "spacePermissionService")
+	@Autowired
 	private SpacePermissionService spacePermissionService;
 
 	@Autowired

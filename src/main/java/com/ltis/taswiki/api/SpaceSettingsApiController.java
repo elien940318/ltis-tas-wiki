@@ -6,7 +6,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -35,7 +34,7 @@ public class SpaceSettingsApiController {
 	@Autowired
 	private SpaceSettingsSVC spaceSettingsSVC;
 
-	@Resource(name = "spacePermissionService")
+	@Autowired
 	private SpacePermissionService spacePermissionService;
 
 	@RequestMapping(value = "/api/spaces", method = RequestMethod.POST)

@@ -1,6 +1,6 @@
 # 서비스·데이터 계층 구조 (현재 기준)
 
-최종 갱신: 2026-12-16 (R-092 패키지 배치 `02_plan/03_architecture/92-layering-packages.md`. R-091 완료 `02_plan/03_architecture/91-layering-cleanup.md`: 남은 정리. `90-layering-service-svc-biz.md`: 업무 서비스를 SVC·SVCImpl·BIZ로. `89-layering-data-mappers.md`: 데이터 계층을 모두 DEM·DQM으로. 처음 `88-layering-foundation.md`: 규칙·기반·대시보드 시범)
+최종 갱신: 2026-12-24 (R-093 남은 빈 이름 주입 정리 `02_plan/03_architecture/93-autowired-cleanup.md`. R-092 패키지 배치 `02_plan/03_architecture/92-layering-packages.md`. R-091 완료 `02_plan/03_architecture/91-layering-cleanup.md`: 남은 정리. `90-layering-service-svc-biz.md`: 업무 서비스를 SVC·SVCImpl·BIZ로. `89-layering-data-mappers.md`: 데이터 계층을 모두 DEM·DQM으로. 처음 `88-layering-foundation.md`: 규칙·기반·대시보드 시범)
 
 회사 표준 서비스 개발 구조(SVC·BIZ·DEM·DQM)에 익숙한 개발자가 이 서비스를 바로 유지보수하도록, Application Service Layer와 Data Access Layer를 그 구조로 맞춘다. 변경 비용을 줄이려고 **이름·호출 흐름·SQL 찾는 법만** 표준과 같게 하고, VO·패키지·API 주소는 지금 것을 쓴다(R-091 B안, 2026-12-15 사용자 결정). 다른 점은 아래 "표준과 다른 점"에 모두 적는다.
 
@@ -169,7 +169,7 @@ BIZ가 부르는 공통 기능이거나 프레임워크가 부르는 클래스�
 | `WikiFunctionService`·`Impl` | `WikiFunctionBIZ` | `WikiFunctionSVC` |
 | `WikiService`·`Impl`(빈 `wikiRegistService`) | `WikiBIZ` | `WikiSVC` |
 
-- 빈 이름으로 주입하던 `@Resource(name = "...")`는 모두 `@Autowired`(타입)로 바꿨다. 보안 XML의 `MetanetUserDetailService`는 `loginSVC` 속성에 빈 `loginSVCImpl`을 넣는다.
+- 빈 이름으로 주입하던 `@Resource(name = "...")`는 모두 `@Autowired`(타입)로 바꿨다(90에서 업무 계층, 93에서 공통 서비스·자체 ORM·렌더러 등을 주입하던 남은 24곳). 보안 XML의 `MetanetUserDetailService`는 `loginSVC` 속성에 빈 `loginSVCImpl`을 넣는다.
 - 트랜잭션 범위가 조금 넓어졌다: 옛 서비스에 트랜잭션 표시가 없던 메서드(`AccountService.join`, `WikiDeleteService.delete`, `UserActionService.updateSpaceJoinStatus`, `WikiFunctionService`·`WikiService`의 쓰기 등)는 안쪽 서비스 호출마다 따로 커밋했지만, 이제 SVCImpl에서 요청 하나가 한 트랜잭션이다. 응답은 같다.
 
 ## 옛 구조 (옮기기 전)

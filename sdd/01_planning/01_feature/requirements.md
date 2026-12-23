@@ -133,6 +133,7 @@
 | R-090 | 헤더 아랫줄 로그아웃 왼쪽 "마크다운 활용"(운영 서비스의 "위키마크업활용" 자리)으로 여는 오른쪽 안내 창: 기본 문법(제목 h1~h6 포함)과 이 위키 전용 기능(알림·다이어그램·접기·각주·첨부). 모달이 아니라 연 채로 편집 | UI | 사용자 | 2026-12-14 | `4b3539e` | `*/02_screen/87-markdown-guide.md` |
 | R-091 | 서비스·데이터 계층을 회사 표준 구조(SVC·SVCImpl·BIZ·DEM·DQM + Mapper XML)로 바꿔, 그 구조에 익숙한 개발자가 바로 유지보수할 수 있게 함. 변경 비용을 줄이는 방식(B안): 이름·호출 흐름·SQL 찾는 법만 표준과 같게, VO·패키지·API 주소는 그대로 | 아키텍처 | 사용자 | 2026-12-15 | `7bb0a7a`·`3b7ee90`·`6c8b87a`·`9027743` | `*/03_architecture/88-layering-foundation.md`, `89-layering-data-mappers.md`, `90-layering-service-svc-biz.md`, `91-layering-cleanup.md` |
 | R-092 | 기능 패키지마다 계층 폴더를 둔다: `svc`(SVC) 아래 `impl`(SVCImpl), `biz`(BIZ) 아래 `dao`(DEM·DQM 매퍼) 아래 `vo`(VO). 파일을 항목에 맞게 옮김(`ltis-tas-wiki` 브랜치) | 아키텍처 | 사용자 | 2026-12-16 | `f37cc7c` | `*/03_architecture/92-layering-packages.md` |
+| R-093 | 남은 빈 이름 주입 `@Resource(name = …)` 24곳을 `@Autowired`(타입)로 바꿔 규칙 문서와 코드를 맞춤(`ltis-tas-wiki` 브랜치) | 아키텍처 | 사용자 | 2026-12-24 | (이 커밋) | `*/03_architecture/93-autowired-cleanup.md` |
 | R-032 | 클래스 이름(`Gliderwiki*` → `Metanet*`, 53)·DB 이름 변경. DB 이름 `glider`와 옛 형식 값(`GLIDER`, `WE_GLIDER_BACKUP`)은 바꾸지 않기로 결정(2026-12-07 사용자: 기존 운영 DB 환경을 최소한으로 고침) | 품질 | 파생(R-012) | 2026-12-07 | `d789d8d`(53) | `*/03_architecture/53-metanet-naming.md` |
 
 ## 3. 보류·폐기·대체
@@ -160,6 +161,11 @@
   - 방식은 B안: ① DAO 클래스를 `@Mapper` 인터페이스(DEM·DQM)로, SQL은 문장 단위로 나누어 옮기기만 한다 ② 지금 서비스는 로직 그대로 `BIZ`로 이름을 바꾸고 그 위에 위임만 하는 `SVC`·`SVCImpl`(트랜잭션 경계)을 둔다 ③ VO(`We*` 도메인·API 전용 VO)·패키지 위치·자체 ORM은 그대로 두고 대응표로 설명한다 ④ 규칙 문서·대응표·기능 지도·이름 규칙 검사 테스트.
 - 작업: 88(규칙·기반·대시보드 시범) → 89(데이터 계층 전환) → 90(서비스 계층 전환) → 91(남은 정리·문서, 완료). 화면·API·스키마는 바뀌지 않는다.
 - 완료 조건: 모든 DAO가 DEM·DQM 인터페이스이고 모든 서비스가 SVC·SVCImpl·BIZ 흐름이다. 조회 API 응답이 바꾸기 전과 같고(`99_toolchain/layering/snapshot.sh`), 단위 테스트·브라우저·권한 회귀가 통과한다. 규칙은 `01_planning/03_architecture/application-layering.md`.
+
+**R-093 남은 빈 이름 주입을 `@Autowired`로(완료 2026-12-24, 93)** (사용자, 2026-12-24)
+- 요구: 두 브랜치 구조를 비교하다 `@Resource(name = …)`가 24곳 남은 것을 찾았다(규칙 문서·CLAUDE.md는 "모두 `@Autowired`로 바꿨다"). 코드를 바꾸는 추천 방법을 사용자가 골랐다.
+- 범위: 공통 서비스(`SpacePermissionService`·`PasswordService`·`RestrictIpService`)·자체 ORM(`EntityService`)·`MarkdownRenderer`·`RequestManager`·`DevLoginAccounts`·매퍼(`MainDQM`·`SpaceDQM`) 주입. 타입마다 빈이 하나뿐이라 타입 주입으로 같은 빈이 들어간다. 동작·API·스키마는 바뀌지 않는다.
+- 완료 조건: `src/main`·`src/test`에 `@Resource(name` 0곳, 단위 테스트·기동 통과, 조회 응답이 바꾸기 전과 같다.
 
 **R-092 기능 패키지마다 계층 폴더(svc·impl·biz·dao·vo)(완료 2026-12-16, 92)** (사용자, 2026-12-16)
 - 요구: "각 패키지 아래 SVC, BIZ 폴더를 두고 SVC 밑에는 SVCImpl 폴더를 둬. BIZ 아래는 DAO를 두고 그 밑에는 VO를 둬. 그리고 각 파일을 항목에 맞게 옮겨줘". R-091 B안의 "패키지는 그대로"를 바꾸는 요구다.
@@ -493,3 +499,5 @@
 | 2026-12-16 | R-092 | 등록·진행(사용자, 92): 기능 패키지마다 `svc`·`svc/impl`·`biz`·`biz/dao`·`biz/dao/vo` 폴더를 두고 파일을 옮긴다. 폴더 이름은 소문자, 공통 DEM·엔티티·VO는 `web/common/biz/dao`(·`/vo`), 매퍼 XML은 인터페이스 옆(사용자 결정) |
 | 2026-12-16 | R-092 | 완료(92): 자바 173·매퍼 XML 45·테스트 19(+2)를 `git mv`로 옮겼다. 기능 패키지 20곳에 SVC 24·SVCImpl 24·BIZ 29·DQM 17, 공통 `web/common/biz/dao`에 DEM 27, `web/common/biz/dao/vo`에 엔티티·열거형·공통 VO 46(옛 `web/domain`·`web/vo`). 옛 `service`·`dao` 하위 폴더는 부모 기능으로 합침. 새 패키지 77개에 설명, 빈 옛 패키지 10개 지움. `LayeringRuleTest`에 폴더 검사, 코드 목록 도구는 매퍼 XML을 새 위치에서. 조회 응답 84건이 옮기기 전과 같고 권한 행렬 292·브라우저 17단계·`wikimove` 통과 |
 | 2026-12-24 | R-092 | 대장의 완료 커밋 칸을 실제 해시 `f37cc7c`로 적음(문서만) | - |
+| 2026-12-24 | R-093 | 등록·진행(사용자, 93): 브랜치 비교에서 찾은 `@Resource(name)` 24곳을 `@Autowired`로 바꾼다(추천 방법을 사용자가 고름) | `93-autowired-cleanup` |
+| 2026-12-24 | R-093 | 완료(93): 파일 18개의 `@Resource(name)` 24곳을 `@Autowired`로, `javax.annotation.Resource` import를 지움(`@Autowired` import가 없던 2개에는 넣음). 타입마다 빈이 하나라 같은 빈이 들어간다. B4 자바 190·화면 167 실패 0, 기동 UP·빈 오류 0, 조회 응답 84건 같음 | `93-autowired-cleanup` |

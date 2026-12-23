@@ -3,7 +3,6 @@ package com.ltis.taswiki.web.wiki.markdown.biz;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -50,10 +49,10 @@ public class MarkdownWikiBIZ {
 	public static final String FORMAT_MARKDOWN = "MARKDOWN";
 	public static final String FORMAT_GLIDER = "GLIDER";
 
-	@Resource(name = "markdownRenderer")
+	@Autowired
 	private MarkdownRenderer markdownRenderer;
 
-	@Resource(name = "entityService")
+	@Autowired
 	private EntityService entityService;
 
 	@Autowired

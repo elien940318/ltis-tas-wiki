@@ -5,7 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -48,7 +47,7 @@ public class SpaceViewBIZ {
 	@Autowired
 	private SpaceViewDQM spaceViewDQM;
 
-	@Resource(name = "entityService")
+	@Autowired
 	private EntityService entityService;
 
 	public List<SpaceListItemVo> spaces(int viewerIdx, String scope) {

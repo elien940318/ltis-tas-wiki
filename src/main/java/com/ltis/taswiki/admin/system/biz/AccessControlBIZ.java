@@ -3,7 +3,6 @@ package com.ltis.taswiki.admin.system.biz;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,7 +32,7 @@ public class AccessControlBIZ {
 	@Autowired
 	private WeAccessDEM weAccessDEM;
 
-	@Resource(name = "restrictIpService")
+	@Autowired
 	private RestrictIpService restrictIpService;
 
 	/** 목록과, 관리자가 지금 접속한 주소(서버가 판정에 쓰는 값) */

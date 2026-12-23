@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.annotation.Resource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,7 +63,7 @@ public class AdminMemberBIZ {
 	@Autowired
 	private WeGroupUserDEM weGroupUserDEM;
 
-	@Resource(name = "passwordService")
+	@Autowired
 	private PasswordService passwordService;
 
 	@Autowired

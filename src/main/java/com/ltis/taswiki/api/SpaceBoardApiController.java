@@ -7,7 +7,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Controller;
@@ -35,7 +34,7 @@ public class SpaceBoardApiController {
 	@Autowired
 	private SpaceBoardSVC spaceBoardSVC;
 
-	@Resource(name = "spacePermissionService")
+	@Autowired
 	private SpacePermissionService spacePermissionService;
 
 	@RequestMapping(value = "/api/spaces/{spaceIdx}/posts", method = RequestMethod.GET)

@@ -3,7 +3,7 @@ package com.ltis.taswiki.web.space.service;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.stereotype.Service;
 
@@ -36,10 +36,10 @@ public class SpacePermissionService {
 	static final int ADMIN_GRADE = 9;
 
 	@SuppressWarnings("rawtypes")
-	@Resource(name = "entityService")
+	@Autowired
 	EntityService entityService;
 
-	@Resource(name = "spaceDQM")
+	@Autowired
 	SpaceDQM spaceDQM;
 
 	public boolean canManage(MemberSessionVo user, WeSpace space) {

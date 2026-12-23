@@ -6,7 +6,6 @@ import com.ltis.taswiki.web.wiki.parser.biz.WikiFunctionBIZ;
 import com.ltis.taswiki.web.wiki.delete.svc.WikiDeleteSVC;
 import java.util.Map;
 
-import javax.annotation.Resource;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,7 +31,7 @@ public class WikiApiController {
 	private WikiDeleteSVC wikiDeleteSVC;
 
 	// R-043: 공간 권한의 서버 판정
-	@Resource(name = "spacePermissionService")
+	@Autowired
 	private SpacePermissionService spacePermissionService;
 
 	/** 공감하기. data: 공감 수(성공), -1 이미 공감, -2 오류, -3 본인 글 */
