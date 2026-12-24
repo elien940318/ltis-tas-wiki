@@ -135,7 +135,8 @@
 | R-092 | 기능 패키지마다 계층 폴더를 둔다: `svc`(SVC) 아래 `impl`(SVCImpl), `biz`(BIZ) 아래 `dao`(DEM·DQM 매퍼) 아래 `vo`(VO). 파일을 항목에 맞게 옮김(`ltis-tas-wiki` 브랜치) | 아키텍처 | 사용자 | 2026-12-16 | `f37cc7c` | `*/03_architecture/92-layering-packages.md` |
 | R-093 | 남은 빈 이름 주입 `@Resource(name = …)` 24곳을 `@Autowired`(타입)로 바꿔 규칙 문서와 코드를 맞춤(`ltis-tas-wiki` 브랜치) | 아키텍처 | 사용자 | 2026-12-24 | `d3ff223` | `*/03_architecture/93-autowired-cleanup.md` |
 | R-094 | 사내 DB에 있는 테이블 3개를 이 위키 DB에도 만듦: 메뉴 트리 `WE_SEMU_MENU`, 메뉴-위키 연결 `WE_SEMU_MENU_WIKI`, 엑셀 공유 `SHARED_SHEETS`(Flyway V15). 테이블만 | 데이터 | 사용자 | 2026-12-24 | `182f0ae` | `*/04_data/94-semu-menu-shared-sheets.md` |
-| R-095 | 사내 DB의 `WE_WIKI`에 더한 컬럼 9개(`svc_dmnd_id`·`CRLTN_YMD`·`DMND_CL_NM`·`STS_NM`·`DEV_PIC_NM`·`ANL_TICKET`·`DEV_TICKET`·`TEST_PIC_NM`·`STORY_POINT`)를 이 위키 DB에도 더함(Flyway V16). 컬럼만 | 데이터 | 사용자 | 2026-12-24 | (이 커밋) | `*/04_data/95-wiki-request-columns.md` |
+| R-095 | 사내 DB의 `WE_WIKI`에 더한 컬럼 9개(`svc_dmnd_id`·`CRLTN_YMD`·`DMND_CL_NM`·`STS_NM`·`DEV_PIC_NM`·`ANL_TICKET`·`DEV_TICKET`·`TEST_PIC_NM`·`STORY_POINT`)를 이 위키 DB에도 더함(Flyway V16). 컬럼만 | 데이터 | 사용자 | 2026-12-24 | `16ec851` | `*/04_data/95-wiki-request-columns.md` |
+| R-096 | 메인(대시보드) 화면 왼쪽 "최근 생성된 공간" 아래 "메뉴별 위키" 트리(`WE_SEMU_MENU`, Mantine Tree): 노드·상자 접기/펼치기, 더블클릭하면 연결 위키로, 메뉴를 골라 위키 번호 저장(로그인 회원 누구나) | UI | 사용자 | 2026-12-24 | (이 커밋) | `*/02_screen/96-semu-menu-tree.md` |
 | R-032 | 클래스 이름(`Gliderwiki*` → `Metanet*`, 53)·DB 이름 변경. DB 이름 `glider`와 옛 형식 값(`GLIDER`, `WE_GLIDER_BACKUP`)은 바꾸지 않기로 결정(2026-12-07 사용자: 기존 운영 DB 환경을 최소한으로 고침) | 품질 | 파생(R-012) | 2026-12-07 | `d789d8d`(53) | `*/03_architecture/53-metanet-naming.md` |
 
 ## 3. 보류·폐기·대체
@@ -163,6 +164,12 @@
   - 방식은 B안: ① DAO 클래스를 `@Mapper` 인터페이스(DEM·DQM)로, SQL은 문장 단위로 나누어 옮기기만 한다 ② 지금 서비스는 로직 그대로 `BIZ`로 이름을 바꾸고 그 위에 위임만 하는 `SVC`·`SVCImpl`(트랜잭션 경계)을 둔다 ③ VO(`We*` 도메인·API 전용 VO)·패키지 위치·자체 ORM은 그대로 두고 대응표로 설명한다 ④ 규칙 문서·대응표·기능 지도·이름 규칙 검사 테스트.
 - 작업: 88(규칙·기반·대시보드 시범) → 89(데이터 계층 전환) → 90(서비스 계층 전환) → 91(남은 정리·문서, 완료). 화면·API·스키마는 바뀌지 않는다.
 - 완료 조건: 모든 DAO가 DEM·DQM 인터페이스이고 모든 서비스가 SVC·SVCImpl·BIZ 흐름이다. 조회 API 응답이 바꾸기 전과 같고(`99_toolchain/layering/snapshot.sh`), 단위 테스트·브라우저·권한 회귀가 통과한다. 규칙은 `01_planning/03_architecture/application-layering.md`.
+
+**R-096 메인 화면 "메뉴별 위키" 트리(완료 2026-12-24, 96)** (사용자, 2026-12-24)
+- 요구: "이미지처럼 메인위키 화면 좌측아래에 jstree를 사용하여 이렇게 트리구조를 뿌려주고 싶어. 그리고 해당 컴포넌트를 접었다 펼 수 있고 더블클릭하면 저장된 위키번호로 화면이 이동할 수 있어야 해", "이전에 생성했던 we_semu_menu 와 we_semu_menu_wiki 테이블을 활용할거야". 그림은 사내 위키의 같은 화면이다.
+- 결정(2026-12-24, 사용자): ① 트리는 jstree(jQuery 플러그인) 대신 지금 화면 라이브러리의 Mantine `Tree`(48에서 jQuery를 지웠다) ② 메뉴-위키 연결 저장(선택메뉴명·메뉴ID·위키번호·저장)도 만들고 로그인 회원 누구나 저장 ③ 위치는 왼쪽 칸 "최근 생성된 공간" 아래 ④ 로컬 개발 시드에만 예시 메뉴를 넣는다.
+- 권한(R-043): 트리의 연결 위키 번호는 보는 사람이 조회할 수 있는 위키만 보인다(`CommonSQL.viewableSpace`). 연결을 저장하려면 그 위키를 조회할 수 있어야 한다. 이동한 위키 화면은 원래대로 권한을 검사한다.
+- 완료 조건: 트리 표시·접기/펼치기·상자 접기·더블클릭 이동·연결 저장이 브라우저 시험으로 통과하고, 단위 테스트·권한 확인이 통과한다.
 
 **R-095 `WE_WIKI`에 사내 DB의 추가 컬럼 9개(완료 2026-12-24, 95)** (사용자, 2026-12-24)
 - 요구: "파랗게 드래그한 부분이 추가한 컬럼이야. we_wiki 테이블에 저 항목 컬럼을 추가해줘". 그림은 사내 DB의 `desc we_wiki` 결과(26~34번 행)다.
@@ -519,3 +526,5 @@
 | 2026-12-24 | R-094 | 완료(94): V15로 세 테이블을 만듦(구조·문자셋은 원래 DDL 그대로, `WE_SEMU_MENU` 기본 키는 처음부터). 그림의 메뉴 데이터·사내 서버 주소는 넣지 않음. 기존 개발 DB 재기동 `now at version v15`, 빈 DB `Successfully applied 16 migrations … v15`. R-093 커밋 칸에 `d3ff223` 기록 | `94-semu-menu-shared-sheets` |
 | 2026-12-24 | R-095 | 등록·진행(사용자, 95): 사내 DB `desc we_wiki` 그림의 추가 컬럼 9개를 V16으로 더한다. 컬럼만 | `95-wiki-request-columns` |
 | 2026-12-24 | R-095 | 완료(95): V16으로 9개 컬럼을 맨 뒤에 더함(엔티티·매퍼·`WE_WIKI_BAK`은 그대로). 기존 DB `now at version v16`, 빈 DB 17개 적용 뒤 기동. 조회 응답 84건 중 83건 같고 태그 목록 1건은 대소문자만 다른 태그(`XSS`·`xss`)의 대표 표기가 바뀜(테이블을 다시 쓰며 읽는 순서가 바뀐 것, 원래 있던 동작). 브라우저 `markdown`·`wikidelete`·`wikimove` `FAIL` 0. R-094 커밋 칸에 `182f0ae` 기록 | `95-wiki-request-columns` |
+| 2026-12-24 | R-096 | 등록·진행(사용자, 96): 메인 화면 "메뉴별 위키" 트리. jstree 대신 Mantine Tree, 연결 저장은 로그인 회원 누구나, 위치는 "최근 생성된 공간" 아래, 개발 시드에 예시 메뉴(사용자 결정) | `96-semu-menu-tree` |
+| 2026-12-24 | R-096 | 완료(96): `GET /api/semu-menus`·`PUT /api/semu-menus/{menuId}/wiki`(새 기능 패키지 `web/main/semumenu`: SVC·SVCImpl·BIZ·DQM·DEM 2개), 대시보드 상자 `SemuMenuTree`(Mantine Tree, 연결선, 2단계까지 펼침·모두 펼치기/접기, 더블클릭 이동, 상자 접기 기억, 선택메뉴명·메뉴ID·위키번호·저장). 개발 시드에 예시 메뉴 11개(`DEV…`, 숨김 1). B4 자바 195·화면 171 실패 0(기준선 갱신), 브라우저 `semutree` 7단계 `FAIL` 0. R-095 커밋 칸에 `16ec851` 기록 | `96-semu-menu-tree` |

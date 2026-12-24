@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  메뉴별 위키 조회 쿼리(SemuMenuDQM 인터페이스, 96-semu-menu-tree, R-096).
+  연결 위키는 사용 중이고 볼 수 있는 공간의 위키만 남긴다(CommonSQL.viewableSpace, R-043). viewerIdx는 로그인 세션의 회원 번호.
+-->
+<mapper namespace="com.ltis.taswiki.web.main.semumenu.biz.dao.SemuMenuDQM">
+
+	<!-- 메뉴 전체. 연결이 여럿이면(테이블에 키가 없다) 가장 큰 위키 번호 -->
+	<select id="listMenus" resultType="com.ltis.taswiki.api.SemuMenuNodeVo">
+		SELECT m.MENU_ID        AS menuId
+		     , m.UP_MENU_ID     AS parentId
+		     , m.MENU_NM        AS name
+		     , m.MENU_NO        AS menuNo
+		     , m.MENU_LV_CD     AS level
+		     , m.MENU_INDCT_SEQ AS seq
+		     , (SELECT MAX(mw.WE_WIKI_IDX)
+		          FROM WE_SEMU_MENU_WIKI mw
+		          JOIN WE_WIKI w ON w.WE_WIKI_IDX = mw.WE_WIKI_IDX
+		          JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
+		         WHERE mw.MENU_ID = m.MENU_ID
+		           AND w.WE_USE_YN = 'Y'
+		           AND s.WE_USE_YN = 'Y'
+		           AND <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>) AS wikiIdx
+		  FROM WE_SEMU_MENU m
+		 WHERE COALESCE(m.USE_YN, 'Y') != 'N'
+		   AND COALESCE(m.MENU_INDCT_YN, 'Y') != 'N'
+		 ORDER BY m.MENU_INDCT_SEQ, m.MENU_ID
+	</select>
+
+	<select id="countUsableWiki" resultType="int">
+		SELECT COUNT(*) FROM WE_WIKI WHERE WE_WIKI_IDX = #{wikiIdx} AND WE_USE_YN = 'Y'
+	</select>
+</mapper>

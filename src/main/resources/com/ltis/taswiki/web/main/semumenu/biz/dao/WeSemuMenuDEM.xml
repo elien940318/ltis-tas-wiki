@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeSemuMenuDEM: WE_SEMU_MENU 테이블 키 조회(96-semu-menu-tree, R-096) -->
+<mapper namespace="com.ltis.taswiki.web.main.semumenu.biz.dao.WeSemuMenuDEM">
+
+	<select id="countMenu" resultType="int">
+		SELECT COUNT(*) FROM WE_SEMU_MENU WHERE MENU_ID = #{menuId}
+	</select>
+</mapper>

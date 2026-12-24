@@ -29,3 +29,18 @@ FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM we_profile WHERE WE_USER_IDX = 2);
 INSERT INTO we_group_user (WE_GROUP_IDX, WE_USER_IDX, WE_USE_YN, WE_INS_DATE, WE_INS_USER)
 SELECT 1, 2, 'Y', NOW(), 1
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM we_group_user WHERE WE_GROUP_IDX = 1 AND WE_USER_IDX = 2);
+
+-- 메뉴별 위키 트리(R-096, 96)의 예시 메뉴. 이름은 가짜다(사내 메뉴 이름·번호를 넣지 않는다). 위키 연결은 넣지 않는다(화면에서 저장).
+-- 이미 있는 메뉴 ID는 건드리지 않는다(INSERT IGNORE, 기본 키 MENU_ID).
+INSERT IGNORE INTO we_semu_menu (MENU_ID, MENU_NM, MENU_NO, UP_MENU_ID, MENU_LV_CD, MENU_INDCT_SEQ, MENU_INDCT_YN, USE_YN) VALUES
+  ('DEV0000001', '예시업무', NULL, NULL, '1', 1, 'Y', 'Y'),
+  ('DEV0000010', '시스템A', NULL, 'DEV0000001', '2', 1, 'Y', 'Y'),
+  ('DEV0000100', '부서1', NULL, 'DEV0000010', '3', 1, 'Y', 'Y'),
+  ('DEV0001000', '물건관리', NULL, 'DEV0000100', '4', 1, 'Y', 'Y'),
+  ('DEV0001001', '토지물건관리', '1001', 'DEV0001000', '5', 1, 'Y', 'Y'),
+  ('DEV0001002', '건물물건관리', '1002', 'DEV0001000', '5', 2, 'Y', 'Y'),
+  ('DEV0001003', '시설물건관리', '1003', 'DEV0001000', '5', 3, 'Y', 'Y'),
+  ('DEV0002000', '조회', NULL, 'DEV0000100', '4', 2, 'Y', 'Y'),
+  ('DEV0002001', '물건별조회', '2001', 'DEV0002000', '5', 1, 'Y', 'Y'),
+  ('DEV0000020', '시스템B', NULL, 'DEV0000001', '2', 2, 'Y', 'Y'),
+  ('DEV0000099', '숨긴 메뉴', NULL, 'DEV0000001', '2', 3, 'N', 'Y');

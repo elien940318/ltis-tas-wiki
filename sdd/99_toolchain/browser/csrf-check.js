@@ -1,5 +1,5 @@
 // R-026 CSRF 브라우저 확인 (headless Chromium, Playwright). run.sh로 실행한다. 사용법은 같은 폴더의 README.md
-// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64 | wikimove | groupaccess | tablepaste | codehighlight | darkmode   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
+// phase: join | main | rest | account | react | markdown | lists | spaces | spacemanage | board | dashboard | myinfo | admin | wikidelete | members | system | legacy | paging | editorview | loginlayout | persona64 | wikimove | groupaccess | tablepaste | codehighlight | darkmode | semutree   (rest·account는 환경 변수 NEWUSER, rest는 WIKI도 필요)
 // 화면을 실제로 눌러서 GET 외 요청을 모두 기록한다. 403이거나 토큰(헤더 X-XSRF-TOKEN 또는 필드 _csrf)이 없는 요청 수를 마지막에 출력한다.
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -2168,6 +2168,100 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       if (r.attr !== 'light' || r.guest !== 'rgb(255, 255, 255)' || r.input !== 'rgb(255, 255, 255)') throw new Error('로그인 화면이 밝지 않음');
     });
     await ctxDark.close();
+  }
+
+  if (phase === 'semutree') {
+    // 96 (2026-12-24 R-096): 대시보드 "메뉴별 위키" 트리. 개발 시드의 예시 메뉴(DEV…)를 쓴다(DB 백업 뒤 실행: 위키·공간·연결을 만든다)
+    track(page, 'user');
+    const json = async (pg, p, method, body) => pg.evaluate(async ([p, method, body]) => {
+      const token = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+      const r = await fetch(p, { method, headers: { 'X-XSRF-TOKEN': token, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+      const text = await r.text();
+      let j = null;
+      try { j = JSON.parse(text); } catch (e) { /* 본문이 JSON이 아님 */ }
+      return { status: r.status, json: j, text: text.slice(0, 120) };
+    }, [p, method, body]);
+    const must = (r, what) => { if (r.status !== 200) throw new Error(`${what} ${r.status} ${r.text}`); return r.json.data; };
+    const adminCtx = await browser.newContext();
+    const admin = await adminCtx.newPage();
+    admin.setDefaultTimeout(15000);
+    track(admin, 'admin');
+    const box = () => page.getByRole('region', { name: '메뉴별 위키' });
+    const leaf = (label) => box().getByText(label, { exact: true });
+    let W, Z;
+    await step('준비(API): 회원이 공간 1에 위키 W, 관리자가 회원이 볼 수 없는 비공개 공간에 위키 Z', async () => {
+      await login(page, 'user@taswiki.local');
+      W = must(await json(page, '/api/spaces/1/wikis', 'POST', { title: 'r096 메뉴 연결 위키', markdown: 'r096', tags: [] }), 'W').wikiIdx;
+      await login(admin, 'admin@taswiki.local');
+      const space = must(await json(admin, '/api/spaces', 'POST', { name: 'r096 비공개 ' + Date.now() % 100000, description: '', exposed: false, viewPrivacy: 'USER', editPrivacy: 'USER', viewUsers: [], editUsers: [] }), '공간').spaceIdx;
+      Z = must(await json(admin, `/api/spaces/${space}/wikis`, 'POST', { title: 'r096 비공개 위키', markdown: 'z', tags: [] }), 'Z').wikiIdx;
+      console.log(`     W ${W}, 비공개 공간 ${space}, Z ${Z}`);
+    });
+    await step('화면: 최근 생성된 공간 아래 상자, 2단계까지 펼침, 숨긴 메뉴 없음, 노드를 펼쳐 화면 메뉴까지', async () => {
+      await page.goto(B + '/app/dashboard');
+      await leaf('시스템A').waitFor();
+      const labels = await page.getByRole('region').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+      if (labels.indexOf('메뉴별 위키') !== labels.indexOf('최근 생성된 공간') + 1) throw new Error('자리가 다름: ' + labels.join(','));
+      if (!(await leaf('시스템B').isVisible())) throw new Error('2단계 메뉴가 안 보임');
+      if (await leaf('숨긴 메뉴').count()) throw new Error('표시 안 함 메뉴가 보임');
+      if (await leaf('물건관리').isVisible()) throw new Error('3단계 아래가 처음부터 펼쳐짐');
+      await leaf('부서1').click();
+      await leaf('물건관리').click();
+      await leaf('[1002]건물물건관리').waitFor();
+    });
+    await step('선택 → 위키번호 저장(PUT, CSRF 헤더) → 트리에 (위키 W)', async () => {
+      await leaf('[1002]건물물건관리').click();
+      const menuId = await box().getByLabel('메뉴ID').inputValue();
+      if (menuId !== 'DEV0001002' || (await box().getByLabel('선택메뉴명').inputValue()) !== '[1002]건물물건관리') throw new Error('선택 칸 ' + menuId);
+      await box().getByLabel('위키번호').fill(String(W));
+      const [res] = await Promise.all([waitRes(page, '/api/semu-menus/DEV0001002/wiki'), box().getByRole('button', { name: '저장', exact: true }).click()]);
+      if (res.status() !== 200) throw new Error('저장 ' + res.status());
+      await box().getByText(`(위키 ${W})`).waitFor();
+    });
+    await step('더블클릭 → 연결 위키 화면으로 이동', async () => {
+      // 저장 뒤에는 글자가 '[1002]건물물건관리(위키 W)'가 되어 앞부분으로 찾는다
+      await box().getByText(/^\[1002\]건물물건관리/).first().dblclick();
+      await page.waitForURL(`**/app/wikis/${W}`);
+      await page.getByRole('heading', { name: 'r096 메뉴 연결 위키' }).waitFor();
+    });
+    await step('상자 접기 → 다시 열어도 접힘(브라우저에 기억) → 펼치기', async () => {
+      await page.goto(B + '/app/dashboard');
+      await leaf('시스템A').waitFor();
+      await box().getByRole('button', { name: '접기', exact: true }).click();
+      await leaf('시스템A').waitFor({ state: 'hidden' });
+      await page.reload();
+      await box().getByRole('button', { name: '펼치기', exact: true }).waitFor();
+      if (await leaf('시스템A').isVisible()) throw new Error('다시 열었는데 펼쳐짐');
+      await box().getByRole('button', { name: '펼치기', exact: true }).click();
+      await leaf('시스템A').waitFor();
+    });
+    await step('권한(R-043): 볼 수 없는 위키 Z 저장 403, 관리자는 200, 회원 목록에는 Z가 안 보임(null)', async () => {
+      const denied = await json(page, '/api/semu-menus/DEV0001003/wiki', 'PUT', { wikiIdx: Z });
+      const byAdmin = await json(admin, '/api/semu-menus/DEV0001003/wiki', 'PUT', { wikiIdx: Z });
+      const userView = must(await json(page, '/api/semu-menus', 'GET'), '회원 목록').find((m) => m.menuId === 'DEV0001003');
+      const adminView = must(await json(admin, '/api/semu-menus', 'GET'), '관리자 목록').find((m) => m.menuId === 'DEV0001003');
+      console.log(`     회원 저장 ${denied.status}, 관리자 저장 ${byAdmin.status}, 회원 목록 ${userView && userView.wikiIdx}, 관리자 목록 ${adminView && adminView.wikiIdx}`);
+      if (denied.status !== 403 || byAdmin.status !== 200 || !userView || userView.wikiIdx !== null || !adminView || adminView.wikiIdx !== Z) throw new Error('권한 판정이 기대와 다름');
+    });
+    await step('잘못된 요청: 없는 메뉴 404, 없는 위키 404, 메뉴 ID 글자 400, 연결 지우기(null) 200, 비로그인 401', async () => {
+      const noMenu = await json(page, '/api/semu-menus/NOPE0000/wiki', 'PUT', { wikiIdx: W });
+      const noWiki = await json(page, '/api/semu-menus/DEV0001001/wiki', 'PUT', { wikiIdx: 99999999 });
+      const badId = await json(page, '/api/semu-menus/' + encodeURIComponent('A B') + '/wiki', 'PUT', { wikiIdx: W });
+      const clear = await json(page, '/api/semu-menus/DEV0001002/wiki', 'PUT', { wikiIdx: null });
+      const after = must(await json(page, '/api/semu-menus', 'GET'), '목록').find((m) => m.menuId === 'DEV0001002');
+      const guestCtx = await browser.newContext();
+      const guest = await guestCtx.newPage();
+      const anon = await guest.request.get(B + '/api/semu-menus', { maxRedirects: 0 });
+      await guestCtx.close();
+      console.log(`     없는 메뉴 ${noMenu.status}, 없는 위키 ${noWiki.status}, 글자 ${badId.status}, 지우기 ${clear.status}(뒤 ${after && after.wikiIdx}), 비로그인 ${anon.status()}`);
+      if (noMenu.status !== 404 || noWiki.status !== 404 || badId.status !== 400 || clear.status !== 200 || !after || after.wikiIdx !== null || anon.status() !== 401) throw new Error('기대와 다름');
+    });
+    await adminCtx.close();
+  }
+
+  if (phase === 'semutree') {
+    // 잘못된 요청 시험의 403·404·400은 일부러 낸 것이라 오류에서 뺀다(브라우저가 실패한 자원으로 기록한다)
+    for (let i = errors.length - 1; i >= 0; i--) if (/status of (403|404|400) /.test(errors[i]) && errors[i].includes('/app/dashboard')) errors.splice(i, 1);
   }
 
   if (phase === 'markdown') {

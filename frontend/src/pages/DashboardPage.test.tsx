@@ -43,11 +43,20 @@ const wiki = (i: number, extra: object = {}) => ({
   ...extra,
 });
 
+// 메뉴별 위키 트리(96-semu-menu-tree, R-096): 맨 위 → 부서 → 화면 메뉴 2개(하나만 위키 연결)
+const semuMenus = [
+  { menuId: 'R', parentId: null, name: '예시 업무', menuNo: null, level: '1', seq: 1, wikiIdx: null },
+  { menuId: 'C1', parentId: 'R', name: '물건관리', menuNo: null, level: '2', seq: 1, wikiIdx: null },
+  { menuId: 'L1', parentId: 'C1', name: '토지물건관리', menuNo: '1001', level: '3', seq: 1, wikiIdx: 30 },
+  { menuId: 'L2', parentId: 'C1', name: '건물물건관리', menuNo: '1002', level: '3', seq: 2, wikiIdx: null },
+];
+
 describe('대시보드', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     document.cookie = 'XSRF-TOKEN=abc';
+    window.localStorage.clear();
     fetchMock = vi.fn((url: string, init: RequestInit = {}) => {
       const method = init.method ?? 'GET';
       if (url === '/api/me') return respond({ data: { userIdx: 2, userId: 'u', nick: '사용자', grade: 1, admin: false, passwordChangeRequired: false } });
@@ -81,6 +90,10 @@ describe('대시보드', () => {
         });
       }
       if (url === '/api/tags') return respond({ data: [{ tag: '설계', wikiCount: 2 }] });
+      if (url === '/api/semu-menus') return respond({ data: semuMenus });
+      if (url.startsWith('/api/semu-menus/') && method === 'PUT') {
+        return respond({ data: JSON.parse(init.body as string) as { wikiIdx: number | null } });
+      }
       if (url === '/api/wikis/1/favorite' && method === 'POST') return respond({ data: { added: true } });
       if (url === '/api/friends' && method === 'POST') return respond({ data: { message: '인맥으로 추가했습니다.' } });
       return respond({ error: { code: 'NOT_FOUND', message: '없음' } }, 404);
@@ -140,5 +153,59 @@ describe('대시보드', () => {
     const call = fetchMock.mock.calls.find(([u]) => u === '/api/friends');
     expect(JSON.parse(call![1].body as string)).toEqual({ targetUserIdx: 5 });
     expect(within(recent).queryByRole('button', { name: '사용자 메뉴' })).toBeNull();
+  });
+  it('메뉴별 위키: 최근 생성된 공간 아래, 2단계까지 펼친 트리, 더블클릭하면 연결 위키로', async () => {
+    const user = userEvent.setup();
+    renderAt('/dashboard');
+    const box = await screen.findByRole('region', { name: '메뉴별 위키' });
+    const regions = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'));
+    expect(regions.indexOf('메뉴별 위키')).toBe(regions.indexOf('최근 생성된 공간') + 1);
+    const leaf = await within(box).findByText('[1001]토지물건관리');
+    expect(within(box).getByText('(위키 30)')).toBeTruthy();
+    expect(within(box).getByText('[1002]건물물건관리')).toBeTruthy();
+    await user.dblClick(leaf);
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/wikis/30'));
+  });
+
+  it('메뉴별 위키: 연결이 없는 메뉴를 더블클릭하면 안내만', async () => {
+    const user = userEvent.setup();
+    renderAt('/dashboard');
+    const box = await screen.findByRole('region', { name: '메뉴별 위키' });
+    await user.dblClick(await within(box).findByText('[1002]건물물건관리'));
+    expect(await screen.findByText('연결된 위키가 없습니다')).toBeTruthy();
+    expect(screen.getByTestId('where').textContent).toBe('/dashboard');
+  });
+
+  it('메뉴별 위키: 메뉴를 고르고 위키 번호를 저장(PUT, CSRF 헤더)', async () => {
+    const user = userEvent.setup();
+    renderAt('/dashboard');
+    const box = await screen.findByRole('region', { name: '메뉴별 위키' });
+    await user.click(await within(box).findByText('[1002]건물물건관리'));
+    expect((within(box).getByLabelText('선택메뉴명') as HTMLInputElement).value).toBe('[1002]건물물건관리');
+    expect((within(box).getByLabelText('메뉴ID') as HTMLInputElement).value).toBe('L2');
+    const input = within(box).getByLabelText('위키번호');
+    await user.type(input, '12a');
+    expect(within(box).getByText('숫자만')).toBeTruthy();
+    expect(within(box).getByRole('button', { name: '저장' }).hasAttribute('disabled')).toBe(true);
+    await user.clear(input);
+    await user.type(input, '31');
+    await user.click(within(box).getByRole('button', { name: '저장' }));
+    expect(await screen.findByText('저장했습니다')).toBeTruthy();
+    const call = fetchMock.mock.calls.find(([u, i]) => u === '/api/semu-menus/L2/wiki' && (i as RequestInit | undefined)?.method === 'PUT');
+    expect(JSON.parse(call![1].body as string)).toEqual({ wikiIdx: 31 });
+    expect(new Headers(call![1].headers).get('X-XSRF-TOKEN')).toBe('abc');
+  });
+
+  it('메뉴별 위키: 상자를 접고 펼치며 브라우저에 기억', async () => {
+    const user = userEvent.setup();
+    renderAt('/dashboard');
+    const box = await screen.findByRole('region', { name: '메뉴별 위키' });
+    await within(box).findByText('[1001]토지물건관리');
+    await user.click(within(box).getByRole('button', { name: '접기' }));
+    expect(within(box).getByRole('button', { name: '펼치기' }).getAttribute('aria-expanded')).toBe('false');
+    expect(window.localStorage.getItem('taswiki.semuTree.open')).toBe('false');
+    expect(within(box).queryByRole('button', { name: '모두 펼치기' })).toBeNull();
+    await user.click(within(box).getByRole('button', { name: '펼치기' }));
+    expect(window.localStorage.getItem('taswiki.semuTree.open')).toBe('true');
   });
 });

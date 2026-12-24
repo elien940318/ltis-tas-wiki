@@ -37,6 +37,9 @@
 		<mapper resource="com/ltis/taswiki/admin/member/biz/dao/AdminMemberDQM.xml" />
 		<mapper resource="com/ltis/taswiki/admin/system/biz/dao/AdminSystemDQM.xml" />
 		<mapper resource="com/ltis/taswiki/web/main/dashboard/biz/dao/DashboardDQM.xml" />
+		<mapper resource="com/ltis/taswiki/web/main/semumenu/biz/dao/SemuMenuDQM.xml" />
+		<mapper resource="com/ltis/taswiki/web/main/semumenu/biz/dao/WeSemuMenuDEM.xml" />
+		<mapper resource="com/ltis/taswiki/web/main/semumenu/biz/dao/WeSemuMenuWikiDEM.xml" />
 		<mapper resource="com/ltis/taswiki/web/login/biz/dao/LoginDQM.xml" />
 		<mapper resource="com/ltis/taswiki/web/main/biz/dao/MainDQM.xml" />
 		<mapper resource="com/ltis/taswiki/web/wiki/markdown/biz/dao/MarkdownWikiDQM.xml" />

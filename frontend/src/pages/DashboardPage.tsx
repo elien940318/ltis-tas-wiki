@@ -19,6 +19,7 @@ import { useTags } from '../api/lists';
 import { DEFAULT_PROFILE_IMAGE } from '../api/me';
 import { type Privacy, privacyLabel } from '../api/spaces';
 import { QueryError } from '../components/QueryError';
+import { SemuMenuTree } from '../components/SemuMenuTree';
 import { UserNameMenu } from '../components/UserNameMenu';
 import { FavoriteStar } from './SpacesPage';
 
@@ -192,6 +193,7 @@ export function DashboardPage() {
                 )}
               />
             </Box>
+            <SemuMenuTree />
             <Paper withBorder p="md" component="section" aria-label="전체 위키">
               <Title order={3} size="h4" mb="sm">
                 전체 위키

@@ -1,6 +1,6 @@
 # 기능 지도 (어느 기능을 고치려면 어느 파일을 보는가)
 
-최종 갱신: 2026-12-16 (R-092 매퍼 XML 위치 `02_plan/03_architecture/92-layering-packages.md`. R-091 서비스 계층을 SVC·BIZ로 `02_plan/03_architecture/90-layering-service-svc-biz.md`: 서비스 칸. 데이터 계층을 매퍼로 `02_plan/03_architecture/89-layering-data-mappers.md`: DAO·매퍼 칸. 표준 계층 구조 시범 `88-layering-foundation.md`: 대시보드. R-090 마크다운 활용 안내 `02_plan/02_screen/87-markdown-guide.md`. R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`. R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-072 `02_plan/03_architecture/71-code-map.md`)
+최종 갱신: 2026-12-24 (R-096 메뉴별 위키 트리 `02_plan/02_screen/96-semu-menu-tree.md`. R-092 매퍼 XML 위치 `02_plan/03_architecture/92-layering-packages.md`. R-091 서비스 계층을 SVC·BIZ로 `02_plan/03_architecture/90-layering-service-svc-biz.md`: 서비스 칸. 데이터 계층을 매퍼로 `02_plan/03_architecture/89-layering-data-mappers.md`: DAO·매퍼 칸. 표준 계층 구조 시범 `88-layering-foundation.md`: 대시보드. R-090 마크다운 활용 안내 `02_plan/02_screen/87-markdown-guide.md`. R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`. R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-072 `02_plan/03_architecture/71-code-map.md`)
 
 - 기능마다 화면부터 DB까지 거쳐 가는 파일을 적는다. 클래스 하나하나의 설명과 상태(`옛 구조`·`지울 후보`)는 자동 생성 목록 `code-index.md`를 본다.
 - 표기
@@ -28,6 +28,7 @@
 | 기능 | 화면 | API | 서비스 | 매퍼(DEM·DQM) | 테이블 | 권한 |
 |---|---|---|---|---|---|---|
 | 대시보드 | `pages/DashboardPage.tsx`, `api/dashboard.ts` | `/api/dashboard`·`/{section}`(`DashboardApiController`) | `DashboardSVC` → `DashboardBIZ` | `DashboardDQM` | `WE_WIKI`, `WE_SPACE`, `WE_BBS`, `WE_FAVORITE`, `WE_PROFILE`, `WE_WIKI_AGREE` | 로그인(볼 수 있는 공간만, `viewableSpace`) |
+| 메뉴별 위키 트리(대시보드 상자) | `components/SemuMenuTree.tsx`, `api/semuMenus.ts` | `GET /api/semu-menus`·`PUT /api/semu-menus/{menuId}/wiki`(`SemuMenuApiController`) | `SemuMenuSVC` → `SemuMenuBIZ` | `SemuMenuDQM`, `WeSemuMenuDEM`, `WeSemuMenuWikiDEM` | `WE_SEMU_MENU`, `WE_SEMU_MENU_WIKI`, `WE_WIKI`, `WE_SPACE` | 로그인(누구나 연결 저장, 연결 위키는 볼 수 있는 것만 보이고 저장도 조회 권한 필요) |
 | 즐겨찾기 목록 | `pages/FavoritesPage.tsx`, `api/me.ts` | `/api/me/favorites`(`MeApiController`) | `UserFavorSVC` → `UserFavorBIZ` | `UserFavorDQM` | `WE_FAVORITE` | 본인(볼 수 있는 공간만) |
 | 즐겨찾기 추가·삭제 | `pages/WikiViewPage.tsx`, `pages/SpaceMainPage.tsx`, 목록의 별 | `/api/wikis/{idx}/favorite`(`WikiPageApiController`), `/api/spaces/{idx}/favorite`(`SpaceApiController`), `DELETE /api/favorites/{type}/{idx}`(`UserApiController`) | `WikiSVC` → `WikiBIZ`, `CommonSVC` → `CommonBIZ` | `WeFavoriteDEM` | `WE_FAVORITE` | 조회 |
 | 내 위키·검색·키워드 | `pages/MyWikisPage.tsx`, `SearchPage.tsx`, `TagsPage.tsx`, `components/WikiGroups.tsx`, `api/lists.ts` | `/api/me/wikis`, `/api/search/wikis`, `/api/tags`, `/api/tags/wikis`(`WikiListApiController`) | `WikiListSVC` → `WikiListBIZ` | `WikiListDQM` | `WE_WIKI`, `WE_WIKI_TAG`, `WE_SPACE` | 로그인(볼 수 있는 공간만) |

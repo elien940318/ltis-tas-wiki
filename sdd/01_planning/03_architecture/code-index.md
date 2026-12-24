@@ -3,7 +3,7 @@
 > 이 파일은 `sdd/99_toolchain/codemap/build_codemap.py`가 만든다. 직접 고치지 않는다. 설명을 바꾸려면 코드 안 주석을 고친다(규칙은 그 스크립트와 README).
 > 기능별로 어느 파일을 보는지는 `code-map.md`(기능 지도)를 본다.
 
-- 자바 클래스 303개(패키지 115개), 매퍼 45개, 화면 파일 59개
+- 자바 클래스 311개(패키지 119개), 매퍼 48개, 화면 파일 61개
 - 상태: `옛 구조` 67개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 25개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
 
 ## 자바
@@ -156,6 +156,8 @@ React 화면이 부르는 REST API(/api/**) 컨트롤러와 응답 전용 값·�
 | `MyGroupApiController` | 컨트롤러 | 내 그룹 API (82, R-083): 그룹 관리자가 자기 그룹의 회원을 보고 넣고 뺀다. |  |
 | `MyInfoApiController` | 컨트롤러 | 내 정보 API (40-my-info-screens, R-019 9-3). |  |
 | `PageSizes` | 기타 | 서버에서 나누는 목록의 한 번에 볼 개수 (56-list-paging, R-055). |  |
+| `SemuMenuApiController` | 컨트롤러 | 메뉴별 위키 트리 API (96-semu-menu-tree, R-096). |  |
+| `SemuMenuNodeVo` | 값 | 메뉴별 위키 트리의 메뉴 하나 (GET /api/semu-menus, 96-semu-menu-tree, R-096). |  |
 | `SpaceApiController` | 컨트롤러 | 공간 보기 API (35-space-view-screens, R-019 9-2). |  |
 | `SpaceBoardApiController` | 컨트롤러 | 공간 게시판 API (38-space-board-screens, R-019 9-2). |  |
 | `SpaceListItemVo` | 값 | 공간 목록 한 줄 (35-space-view-screens). |  |
@@ -591,6 +593,40 @@ React 화면(/app/**)의 index.html을 내려 주는 컨트롤러.
 | 클래스 | 종류 | 설명 | 상태 |
 |---|---|---|---|
 | `DashboardSVCImpl` | SVCImpl | 대시보드 서비스 구현(R-091 88). |  |
+
+### web.main.semumenu.biz
+
+메뉴별 위키: 업무 로직(BIZ) (R-096).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SemuMenuBIZ` | BIZ | 메뉴별 위키 업무 로직: 메뉴 목록, 메뉴-위키 연결 저장(96-semu-menu-tree, R-096). |  |
+
+### web.main.semumenu.biz.dao
+
+메뉴별 위키: 매퍼 인터페이스(DQM·DEM), XML은 resources 같은 경로 (R-096).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SemuMenuDQM` | DQM | 메뉴별 위키 조회 쿼리(SemuMenuDQM.xml, resources 같은 경로, 96-semu-menu-tree, R-096). |  |
+| `WeSemuMenuDEM` | DEM | WE_SEMU_MENU 테이블 매퍼(DEM): 메뉴 키 조회(96-semu-menu-tree, R-096). |  |
+| `WeSemuMenuWikiDEM` | DEM | WE_SEMU_MENU_WIKI 테이블 매퍼(DEM): 메뉴-위키 연결 삭제·추가(96-semu-menu-tree, R-096). |  |
+
+### web.main.semumenu.svc
+
+메뉴별 위키: 서비스 인터페이스(SVC) (R-096).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SemuMenuSVC` | SVC | 메뉴별 위키 서비스(96-semu-menu-tree, R-096). |  |
+
+### web.main.semumenu.svc.impl
+
+메뉴별 위키: 서비스 구현(SVCImpl, 트랜잭션 경계, BIZ에 위임만) (R-096).
+
+| 클래스 | 종류 | 설명 | 상태 |
+|---|---|---|---|
+| `SemuMenuSVCImpl` | SVCImpl | 메뉴별 위키 서비스 구현(96-semu-menu-tree, R-096). |  |
 
 ### web.space.biz.dao
 
@@ -1155,6 +1191,9 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | `web/login/biz/dao/LoginDQM.xml` | LoginDQM: 로그인 조회: 아이디로 세션 정보, 비밀번호 저장 값 (옛 MemberManage.xml). |
 | `web/main/biz/dao/MainDQM.xml` | MainDQM: 첫 화면 수 조회: 위키 수·태그 수 (옛 MainManage.xml). |
 | `web/main/dashboard/biz/dao/DashboardDQM.xml` | 대시보드 조회 쿼리(DashboardDQM 인터페이스, R-091 88, 처음 39-dashboard-screen). |
+| `web/main/semumenu/biz/dao/SemuMenuDQM.xml` | 메뉴별 위키 조회 쿼리(SemuMenuDQM 인터페이스, 96-semu-menu-tree, R-096). |
+| `web/main/semumenu/biz/dao/WeSemuMenuDEM.xml` | WeSemuMenuDEM: WE_SEMU_MENU 테이블 키 조회(96-semu-menu-tree, R-096) |
+| `web/main/semumenu/biz/dao/WeSemuMenuWikiDEM.xml` | WeSemuMenuWikiDEM: WE_SEMU_MENU_WIKI 테이블 삭제·추가(96-semu-menu-tree, R-096). |
 | `web/space/biz/dao/SpaceDQM.xml` | SpaceDQM: 공간 권한 조회: 그룹·회원 권한 행 확인(사용 중인 그룹·그룹 회원만). |
 | `web/space/board/biz/dao/SpaceBoardDQM.xml` | SpaceBoardDQM: 공간 게시판 조회: 글 목록·글·댓글 (옛 SpaceBoard.xml). |
 | `web/space/settings/biz/dao/SpaceSettingsDQM.xml` | SpaceSettingsDQM: 공간 설정 조회: 이름 중복, 권한 행, 그룹·회원 고르기, 로고, 가입 요청·초대 (옛 SpaceSettings.xml). |
@@ -1183,6 +1222,7 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | `api/me.ts` | 로그인 회원 자신의 데이터 (GET /api/me, /api/me/favorites, DELETE /api/favorites/...) |
 | `api/menus.ts` | 헤더 메뉴 (46-admin-system-screens, 사용자 결정: React 헤더가 메뉴 데이터를 읽는다) |
 | `api/myinfo.ts` | 내 정보 API (40-my-info-screens). |
+| `api/semuMenus.ts` | 메뉴별 위키 트리 API (96-semu-menu-tree, R-096). |
 | `api/spaceSettings.ts` | 공간 관리 API (36-space-manage-screens): 만들기·설정·로고, 고를 수 있는 그룹·회원, 가입 관리·초대. |
 | `api/spaces.ts` | 공간 보기 API (35-space-view-screens): 목록, 정보, 위키 트리, 즐겨찾기, 가입 신청. |
 | `api/wiki.ts` | 위키 문서 (R-016 8단계, 31). |
@@ -1190,6 +1230,7 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | `components/ListPager.tsx` | 목록 페이지 나눔 공통 부품 (56-list-paging, 57-page-size-global, R-055). |
 | `components/MarkdownGuide.tsx` | 마크다운 활용 안내 창 (87, R-090). |
 | `components/QueryError.tsx` | 조회 실패 안내. |
+| `components/SemuMenuTree.tsx` | 대시보드 "메뉴별 위키" 상자 (96-semu-menu-tree, R-096). |
 | `components/UserNameMenu.tsx` | 회원 이름(39 대시보드. |
 | `components/UserPicker.tsx` | 회원 고르기 (36: 공간 권한·초대). |
 | `components/WikiGroups.tsx` | 공간별로 묶은 위키 목록 (내 위키·검색·키워드 화면 공통, 34). |

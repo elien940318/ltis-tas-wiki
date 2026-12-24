@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- WeSemuMenuWikiDEM: WE_SEMU_MENU_WIKI 테이블 삭제·추가(96-semu-menu-tree, R-096). 키가 없어 메뉴 단위로 지우고 넣는다 -->
+<mapper namespace="com.ltis.taswiki.web.main.semumenu.biz.dao.WeSemuMenuWikiDEM">
+
+	<delete id="deleteMenuWiki">
+		DELETE FROM WE_SEMU_MENU_WIKI WHERE MENU_ID = #{menuId}
+	</delete>
+
+	<insert id="insertMenuWiki">
+		INSERT INTO WE_SEMU_MENU_WIKI (MENU_ID, WE_WIKI_IDX) VALUES (#{menuId}, #{wikiIdx})
+	</insert>
+</mapper>
