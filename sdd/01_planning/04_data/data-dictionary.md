@@ -1,6 +1,6 @@
 # 데이터 사전 (테이블·컬럼의 뜻과 주의점)
 
-최종 갱신: 2026-12-09 (R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
+최종 갱신: 2026-12-24 (R-094 SEMU 메뉴·엑셀 공유 테이블 `02_plan/04_data/94-semu-menu-shared-sheets.md`, R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
 
 - DB는 MySQL 5.7, 이름 `glider`(원본 그대로 두기로 함, R-032), 문자셋 utf8이다. 스키마는 Flyway가 관리한다(`schema-management.md`, `src/main/resources/db/migration`). 외래 키는 없다.
 - 이 문서는 "이름만 봐서는 모르는 것"을 적는다. 컬럼 전체는 V1(`V1__baseline.sql`)과 뒤 마이그레이션, 또는 DB의 컬럼 주석(`information_schema.columns`)을 본다.
@@ -72,6 +72,9 @@
 | `WE_MENU` | 헤더 메뉴 | `WE_MENU_TYPE`: `M`(맨 위)·`C`(하위). 옛 `S`·`T`는 쓰지 않는다. `WE_ACCESS_LEVEL`: 0~9, 내 등급 이하만 보인다 |
 | `WE_ACCESS` | 접근 제어(IP 차단) | `WE_TARGET_IP`(V10에서 길이 늘림), 적용 기간, 사용 여부. 앱이 목록을 읽어 두고 필터가 막는다 |
 | `WE_ALARM_INFO`·`WE_USER_ALARM`·`WE_META_INFO` | 옛 알림 기능 | 기능은 없앴고(R-004) 테이블만 남겼다(V12 사용자 결정) |
+| `WE_SEMU_MENU` | SEMU 메뉴 트리(V15) | 사내 DB와 같은 구조. `UP_MENU_ID`가 상위 메뉴, `MENU_LV_CD`가 단계, `MENU_INDCT_SEQ`·`MENU_INDCT_YN`이 표시 순서·여부. 앱은 아직 쓰지 않는다 |
+| `WE_SEMU_MENU_WIKI` | SEMU 메뉴와 위키 문서의 연결(V15) | `MENU_ID` ↔ `WE_WIKI.WE_WIKI_IDX`. 키가 없어 같은 짝이 여러 번 들어갈 수 있다. 앱은 아직 쓰지 않는다 |
+| `SHARED_SHEETS` | 엑셀 공유(V15) | 컬럼 이름이 소문자고 `WE_` 접두어가 없다(사내 DB 그대로). `sheet_data`는 셀 데이터 JSON, `is_locked`·`locked_by`·`locked_at`은 편집 잠금, `updated_by`는 회원 번호가 아니라 문자열이다. 앱은 아직 쓰지 않는다(R-087 방식 미정) |
 | `flyway_schema_history` | Flyway 적용 이력 | 손대지 않는다 |
 
 - V12에서 쓰지 않는 테이블 13개를 지웠다(메일·라이선스·패치·배너·로그 등). 엔티티 일부(`WeCategory`·`WeTmpFile`·`WeUserInfo`·`Temp`·`Attachment`)는 이미 없는 테이블을 가리키며 `지울 후보`로 표시했다(`known-issues.md`).

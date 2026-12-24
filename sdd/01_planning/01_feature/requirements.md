@@ -133,7 +133,8 @@
 | R-090 | 헤더 아랫줄 로그아웃 왼쪽 "마크다운 활용"(운영 서비스의 "위키마크업활용" 자리)으로 여는 오른쪽 안내 창: 기본 문법(제목 h1~h6 포함)과 이 위키 전용 기능(알림·다이어그램·접기·각주·첨부). 모달이 아니라 연 채로 편집 | UI | 사용자 | 2026-12-14 | `4b3539e` | `*/02_screen/87-markdown-guide.md` |
 | R-091 | 서비스·데이터 계층을 회사 표준 구조(SVC·SVCImpl·BIZ·DEM·DQM + Mapper XML)로 바꿔, 그 구조에 익숙한 개발자가 바로 유지보수할 수 있게 함. 변경 비용을 줄이는 방식(B안): 이름·호출 흐름·SQL 찾는 법만 표준과 같게, VO·패키지·API 주소는 그대로 | 아키텍처 | 사용자 | 2026-12-15 | `7bb0a7a`·`3b7ee90`·`6c8b87a`·`9027743` | `*/03_architecture/88-layering-foundation.md`, `89-layering-data-mappers.md`, `90-layering-service-svc-biz.md`, `91-layering-cleanup.md` |
 | R-092 | 기능 패키지마다 계층 폴더를 둔다: `svc`(SVC) 아래 `impl`(SVCImpl), `biz`(BIZ) 아래 `dao`(DEM·DQM 매퍼) 아래 `vo`(VO). 파일을 항목에 맞게 옮김(`ltis-tas-wiki` 브랜치) | 아키텍처 | 사용자 | 2026-12-16 | `f37cc7c` | `*/03_architecture/92-layering-packages.md` |
-| R-093 | 남은 빈 이름 주입 `@Resource(name = …)` 24곳을 `@Autowired`(타입)로 바꿔 규칙 문서와 코드를 맞춤(`ltis-tas-wiki` 브랜치) | 아키텍처 | 사용자 | 2026-12-24 | (이 커밋) | `*/03_architecture/93-autowired-cleanup.md` |
+| R-093 | 남은 빈 이름 주입 `@Resource(name = …)` 24곳을 `@Autowired`(타입)로 바꿔 규칙 문서와 코드를 맞춤(`ltis-tas-wiki` 브랜치) | 아키텍처 | 사용자 | 2026-12-24 | `d3ff223` | `*/03_architecture/93-autowired-cleanup.md` |
+| R-094 | 사내 DB에 있는 테이블 3개를 이 위키 DB에도 만듦: 메뉴 트리 `WE_SEMU_MENU`, 메뉴-위키 연결 `WE_SEMU_MENU_WIKI`, 엑셀 공유 `SHARED_SHEETS`(Flyway V15). 테이블만 | 데이터 | 사용자 | 2026-12-24 | (이 커밋) | `*/04_data/94-semu-menu-shared-sheets.md` |
 | R-032 | 클래스 이름(`Gliderwiki*` → `Metanet*`, 53)·DB 이름 변경. DB 이름 `glider`와 옛 형식 값(`GLIDER`, `WE_GLIDER_BACKUP`)은 바꾸지 않기로 결정(2026-12-07 사용자: 기존 운영 DB 환경을 최소한으로 고침) | 품질 | 파생(R-012) | 2026-12-07 | `d789d8d`(53) | `*/03_architecture/53-metanet-naming.md` |
 
 ## 3. 보류·폐기·대체
@@ -161,6 +162,12 @@
   - 방식은 B안: ① DAO 클래스를 `@Mapper` 인터페이스(DEM·DQM)로, SQL은 문장 단위로 나누어 옮기기만 한다 ② 지금 서비스는 로직 그대로 `BIZ`로 이름을 바꾸고 그 위에 위임만 하는 `SVC`·`SVCImpl`(트랜잭션 경계)을 둔다 ③ VO(`We*` 도메인·API 전용 VO)·패키지 위치·자체 ORM은 그대로 두고 대응표로 설명한다 ④ 규칙 문서·대응표·기능 지도·이름 규칙 검사 테스트.
 - 작업: 88(규칙·기반·대시보드 시범) → 89(데이터 계층 전환) → 90(서비스 계층 전환) → 91(남은 정리·문서, 완료). 화면·API·스키마는 바뀌지 않는다.
 - 완료 조건: 모든 DAO가 DEM·DQM 인터페이스이고 모든 서비스가 SVC·SVCImpl·BIZ 흐름이다. 조회 API 응답이 바꾸기 전과 같고(`99_toolchain/layering/snapshot.sh`), 단위 테스트·브라우저·권한 회귀가 통과한다. 규칙은 `01_planning/03_architecture/application-layering.md`.
+
+**R-094 SEMU 메뉴·메뉴-위키 연결·엑셀 공유 테이블(완료 2026-12-24, 94)** (사용자, 2026-12-24)
+- 요구: "두 이미지를 참고해서 we_semu_menu, we_semu_menu_wiki, shared_sheets 테이블을 생성해줘". 그림은 사내 DB에서 쓰던 DDL·조회 SQL이다.
+- 방식: Flyway 새 파일 `V15`로 만든다(스키마 관리 규칙). 컬럼·형·문자셋은 그림 그대로, 그림에서 나중에 더한 기본 키(`WE_SEMU_MENU.MENU_ID`)는 처음부터 넣는다. 그림의 사내 서버 주소·메뉴 데이터 값은 공개 저장소에 넣지 않는다.
+- 범위 밖: 이 테이블을 읽고 쓰는 앱 코드(매퍼·API·화면). `SHARED_SHEETS`는 R-087(엑셀 정보 저장, 접수)과 관련이 있지만 R-087의 방식은 아직 정하지 않았다.
+- 완료 조건: 기존 DB 재기동과 빈 DB 기동에서 V15가 적용되고(D2) 세 테이블의 구조가 그림과 같다.
 
 **R-093 남은 빈 이름 주입을 `@Autowired`로(완료 2026-12-24, 93)** (사용자, 2026-12-24)
 - 요구: 두 브랜치 구조를 비교하다 `@Resource(name = …)`가 24곳 남은 것을 찾았다(규칙 문서·CLAUDE.md는 "모두 `@Autowired`로 바꿨다"). 코드를 바꾸는 추천 방법을 사용자가 골랐다.
@@ -501,3 +508,5 @@
 | 2026-12-24 | R-092 | 대장의 완료 커밋 칸을 실제 해시 `f37cc7c`로 적음(문서만) | - |
 | 2026-12-24 | R-093 | 등록·진행(사용자, 93): 브랜치 비교에서 찾은 `@Resource(name)` 24곳을 `@Autowired`로 바꾼다(추천 방법을 사용자가 고름) | `93-autowired-cleanup` |
 | 2026-12-24 | R-093 | 완료(93): 파일 18개의 `@Resource(name)` 24곳을 `@Autowired`로, `javax.annotation.Resource` import를 지움(`@Autowired` import가 없던 2개에는 넣음). 타입마다 빈이 하나라 같은 빈이 들어간다. B4 자바 190·화면 167 실패 0, 기동 UP·빈 오류 0, 조회 응답 84건 같음 | `93-autowired-cleanup` |
+| 2026-12-24 | R-094 | 등록·진행(사용자, 94): 사내 DB DDL 그림 2장을 보고 `WE_SEMU_MENU`·`WE_SEMU_MENU_WIKI`·`SHARED_SHEETS`를 V15로 만든다. 테이블만 | `94-semu-menu-shared-sheets` |
+| 2026-12-24 | R-094 | 완료(94): V15로 세 테이블을 만듦(구조·문자셋은 원래 DDL 그대로, `WE_SEMU_MENU` 기본 키는 처음부터). 그림의 메뉴 데이터·사내 서버 주소는 넣지 않음. 기존 개발 DB 재기동 `now at version v15`, 빈 DB `Successfully applied 16 migrations … v15`. R-093 커밋 칸에 `d3ff223` 기록 | `94-semu-menu-shared-sheets` |
