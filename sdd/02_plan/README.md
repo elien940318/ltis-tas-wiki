@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **99**
+- 다음 작업 번호: **100**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -105,3 +105,4 @@
 | 96 | 02_screen | 메인 화면 "메뉴별 위키" 트리 | R-096 | 완료 | 97 | [계획](02_screen/96-semu-menu-tree.md) · [구현](../03_build/02_screen/96-semu-menu-tree.md) · [검증](../04_verify/02_screen/96-semu-menu-tree.md) |
 | 97 | 02_screen | 메뉴별 위키 트리: 긴 이름 툴팁과 메뉴 1천 개 성능 | R-097 | 완료 | — | [계획](02_screen/97-semu-menu-tree-tooltip-perf.md) · [구현](../03_build/02_screen/97-semu-menu-tree-tooltip-perf.md) · [검증](../04_verify/02_screen/97-semu-menu-tree-tooltip-perf.md) |
 | 98 | 03_architecture | 문서·사용 방법 최신화 (R-093~R-097 반영) | R-098 | 완료 | — | [계획](03_architecture/98-docs-refresh-semu.md) · [구현](../03_build/03_architecture/98-docs-refresh-semu.md) · [검증](../04_verify/03_architecture/98-docs-refresh-semu.md) |
+| 99 | 03_architecture | package-info.java에 패키지 역할 설명 | R-099 | 완료 | — | [계획](03_architecture/99-package-info-roles.md) · [구현](../03_build/03_architecture/99-package-info-roles.md) · [검증](../04_verify/03_architecture/99-package-info-roles.md) |
