@@ -1,6 +1,6 @@
 # 데이터 사전 (테이블·컬럼의 뜻과 주의점)
 
-최종 갱신: 2026-12-24 (R-094 SEMU 메뉴·엑셀 공유 테이블 `02_plan/04_data/94-semu-menu-shared-sheets.md`, R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
+최종 갱신: 2026-12-24 (R-095 `WE_WIKI` 추가 컬럼 `02_plan/04_data/95-wiki-request-columns.md`, R-094 SEMU 메뉴·엑셀 공유 테이블 `02_plan/04_data/94-semu-menu-shared-sheets.md`, R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
 
 - DB는 MySQL 5.7, 이름 `glider`(원본 그대로 두기로 함, R-032), 문자셋 utf8이다. 스키마는 Flyway가 관리한다(`schema-management.md`, `src/main/resources/db/migration`). 외래 키는 없다.
 - 이 문서는 "이름만 봐서는 모르는 것"을 적는다. 컬럼 전체는 V1(`V1__baseline.sql`)과 뒤 마이그레이션, 또는 DB의 컬럼 주석(`information_schema.columns`)을 본다.
@@ -61,6 +61,7 @@
 - `WE_WIKI_PROTECT`(보호 상태): `0` 기본, `9` 관리자 삭제. `2`(잠금)는 R-077에서 기능과 함께 지웠다(V14가 사용 중인 위키의 `2`를 `0`으로, 관리자 상태 목록에서도 뺌). 그 밖의 값(1·3·4·6·7·8)은 원본 정의만 있다.
 - **삭제**는 `WE_USE_YN='N'` + 보호 `9` + `WE_DEL_USER`·`WE_DEL_DATE`(V7)이다. V8에서 `WE_DEL_YN`은 지웠다.
 - `WE_WIKI_REVISION`은 지금 리비전 번호다. 수정 API는 화면이 가진 리비전과 다르면 409로 막는다.
+- **사내 DB에서 온 추가 컬럼(V16)**: `svc_dmnd_id`·`CRLTN_YMD`(8자리 날짜)·`DMND_CL_NM`·`STS_NM`·`DEV_PIC_NM`·`ANL_TICKET`·`DEV_TICKET`·`TEST_PIC_NM`(모두 `CHAR`, NULL)과 `STORY_POINT`(NOT NULL, 기본 0). 이름은 사내 DB 그대로라 `WE_` 접두어가 없고 `svc_dmnd_id`만 소문자다. 앱은 읽지도 쓰지도 않는다(엔티티 `WeWiki`에 넣지 않음, 새 위키는 기본값). 리비전 백업 `WE_WIKI_BAK`에는 없다.
 - `WE_WIKI_QUOTA`는 신고 수, `WE_WIKI_AGREE`는 공감 수, `WE_WIKI_VIEW_CNT`는 조회수다.
 - `WE_WIKI_STATUS`(`T` 임시·`S` 저장), `WE_WIKI_URL`·`PREV`·`NEXT`, `WE_EDIT_YN`은 원본 컬럼이다. 새 코드는 쓰지 않는다.
 

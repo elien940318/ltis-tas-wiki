@@ -134,7 +134,8 @@
 | R-091 | 서비스·데이터 계층을 회사 표준 구조(SVC·SVCImpl·BIZ·DEM·DQM + Mapper XML)로 바꿔, 그 구조에 익숙한 개발자가 바로 유지보수할 수 있게 함. 변경 비용을 줄이는 방식(B안): 이름·호출 흐름·SQL 찾는 법만 표준과 같게, VO·패키지·API 주소는 그대로 | 아키텍처 | 사용자 | 2026-12-15 | `7bb0a7a`·`3b7ee90`·`6c8b87a`·`9027743` | `*/03_architecture/88-layering-foundation.md`, `89-layering-data-mappers.md`, `90-layering-service-svc-biz.md`, `91-layering-cleanup.md` |
 | R-092 | 기능 패키지마다 계층 폴더를 둔다: `svc`(SVC) 아래 `impl`(SVCImpl), `biz`(BIZ) 아래 `dao`(DEM·DQM 매퍼) 아래 `vo`(VO). 파일을 항목에 맞게 옮김(`ltis-tas-wiki` 브랜치) | 아키텍처 | 사용자 | 2026-12-16 | `f37cc7c` | `*/03_architecture/92-layering-packages.md` |
 | R-093 | 남은 빈 이름 주입 `@Resource(name = …)` 24곳을 `@Autowired`(타입)로 바꿔 규칙 문서와 코드를 맞춤(`ltis-tas-wiki` 브랜치) | 아키텍처 | 사용자 | 2026-12-24 | `d3ff223` | `*/03_architecture/93-autowired-cleanup.md` |
-| R-094 | 사내 DB에 있는 테이블 3개를 이 위키 DB에도 만듦: 메뉴 트리 `WE_SEMU_MENU`, 메뉴-위키 연결 `WE_SEMU_MENU_WIKI`, 엑셀 공유 `SHARED_SHEETS`(Flyway V15). 테이블만 | 데이터 | 사용자 | 2026-12-24 | (이 커밋) | `*/04_data/94-semu-menu-shared-sheets.md` |
+| R-094 | 사내 DB에 있는 테이블 3개를 이 위키 DB에도 만듦: 메뉴 트리 `WE_SEMU_MENU`, 메뉴-위키 연결 `WE_SEMU_MENU_WIKI`, 엑셀 공유 `SHARED_SHEETS`(Flyway V15). 테이블만 | 데이터 | 사용자 | 2026-12-24 | `182f0ae` | `*/04_data/94-semu-menu-shared-sheets.md` |
+| R-095 | 사내 DB의 `WE_WIKI`에 더한 컬럼 9개(`svc_dmnd_id`·`CRLTN_YMD`·`DMND_CL_NM`·`STS_NM`·`DEV_PIC_NM`·`ANL_TICKET`·`DEV_TICKET`·`TEST_PIC_NM`·`STORY_POINT`)를 이 위키 DB에도 더함(Flyway V16). 컬럼만 | 데이터 | 사용자 | 2026-12-24 | (이 커밋) | `*/04_data/95-wiki-request-columns.md` |
 | R-032 | 클래스 이름(`Gliderwiki*` → `Metanet*`, 53)·DB 이름 변경. DB 이름 `glider`와 옛 형식 값(`GLIDER`, `WE_GLIDER_BACKUP`)은 바꾸지 않기로 결정(2026-12-07 사용자: 기존 운영 DB 환경을 최소한으로 고침) | 품질 | 파생(R-012) | 2026-12-07 | `d789d8d`(53) | `*/03_architecture/53-metanet-naming.md` |
 
 ## 3. 보류·폐기·대체
@@ -162,6 +163,12 @@
   - 방식은 B안: ① DAO 클래스를 `@Mapper` 인터페이스(DEM·DQM)로, SQL은 문장 단위로 나누어 옮기기만 한다 ② 지금 서비스는 로직 그대로 `BIZ`로 이름을 바꾸고 그 위에 위임만 하는 `SVC`·`SVCImpl`(트랜잭션 경계)을 둔다 ③ VO(`We*` 도메인·API 전용 VO)·패키지 위치·자체 ORM은 그대로 두고 대응표로 설명한다 ④ 규칙 문서·대응표·기능 지도·이름 규칙 검사 테스트.
 - 작업: 88(규칙·기반·대시보드 시범) → 89(데이터 계층 전환) → 90(서비스 계층 전환) → 91(남은 정리·문서, 완료). 화면·API·스키마는 바뀌지 않는다.
 - 완료 조건: 모든 DAO가 DEM·DQM 인터페이스이고 모든 서비스가 SVC·SVCImpl·BIZ 흐름이다. 조회 API 응답이 바꾸기 전과 같고(`99_toolchain/layering/snapshot.sh`), 단위 테스트·브라우저·권한 회귀가 통과한다. 규칙은 `01_planning/03_architecture/application-layering.md`.
+
+**R-095 `WE_WIKI`에 사내 DB의 추가 컬럼 9개(완료 2026-12-24, 95)** (사용자, 2026-12-24)
+- 요구: "파랗게 드래그한 부분이 추가한 컬럼이야. we_wiki 테이블에 저 항목 컬럼을 추가해줘". 그림은 사내 DB의 `desc we_wiki` 결과(26~34번 행)다.
+- 방식: Flyway 새 파일 `V16`. 이름·형·NULL·기본값은 그림 그대로(`STORY_POINT`만 NOT NULL 기본값 0). 맨 뒤에 붙인다.
+- 자체 ORM 엔티티(`WeWiki`)와 매퍼에는 넣지 않는다(엔티티는 모든 컬럼을 INSERT·UPDATE해 옛 경로가 덮어쓴다, CLAUDE.md "마크다운 위키"). 읽고 쓰는 앱 기능은 범위 밖이다. `WE_WIKI_BAK`은 바꾸지 않는다.
+- 완료 조건: 기존 DB 재기동과 빈 DB 기동에서 V16이 적용되고(D2) 위키 작성·수정·조회가 그대로 된다.
 
 **R-094 SEMU 메뉴·메뉴-위키 연결·엑셀 공유 테이블(완료 2026-12-24, 94)** (사용자, 2026-12-24)
 - 요구: "두 이미지를 참고해서 we_semu_menu, we_semu_menu_wiki, shared_sheets 테이블을 생성해줘". 그림은 사내 DB에서 쓰던 DDL·조회 SQL이다.
@@ -510,3 +517,5 @@
 | 2026-12-24 | R-093 | 완료(93): 파일 18개의 `@Resource(name)` 24곳을 `@Autowired`로, `javax.annotation.Resource` import를 지움(`@Autowired` import가 없던 2개에는 넣음). 타입마다 빈이 하나라 같은 빈이 들어간다. B4 자바 190·화면 167 실패 0, 기동 UP·빈 오류 0, 조회 응답 84건 같음 | `93-autowired-cleanup` |
 | 2026-12-24 | R-094 | 등록·진행(사용자, 94): 사내 DB DDL 그림 2장을 보고 `WE_SEMU_MENU`·`WE_SEMU_MENU_WIKI`·`SHARED_SHEETS`를 V15로 만든다. 테이블만 | `94-semu-menu-shared-sheets` |
 | 2026-12-24 | R-094 | 완료(94): V15로 세 테이블을 만듦(구조·문자셋은 원래 DDL 그대로, `WE_SEMU_MENU` 기본 키는 처음부터). 그림의 메뉴 데이터·사내 서버 주소는 넣지 않음. 기존 개발 DB 재기동 `now at version v15`, 빈 DB `Successfully applied 16 migrations … v15`. R-093 커밋 칸에 `d3ff223` 기록 | `94-semu-menu-shared-sheets` |
+| 2026-12-24 | R-095 | 등록·진행(사용자, 95): 사내 DB `desc we_wiki` 그림의 추가 컬럼 9개를 V16으로 더한다. 컬럼만 | `95-wiki-request-columns` |
+| 2026-12-24 | R-095 | 완료(95): V16으로 9개 컬럼을 맨 뒤에 더함(엔티티·매퍼·`WE_WIKI_BAK`은 그대로). 기존 DB `now at version v16`, 빈 DB 17개 적용 뒤 기동. 조회 응답 84건 중 83건 같고 태그 목록 1건은 대소문자만 다른 태그(`XSS`·`xss`)의 대표 표기가 바뀜(테이블을 다시 쓰며 읽는 순서가 바뀐 것, 원래 있던 동작). 브라우저 `markdown`·`wikidelete`·`wikimove` `FAIL` 0. R-094 커밋 칸에 `182f0ae` 기록 | `95-wiki-request-columns` |

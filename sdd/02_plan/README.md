@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **95**
+- 다음 작업 번호: **96**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -101,3 +101,4 @@
 | 92 | 03_architecture | 기능 패키지마다 계층 폴더(svc·impl·biz·dao·vo) | R-092 | 완료 | — | [계획](03_architecture/92-layering-packages.md) · [구현](../03_build/03_architecture/92-layering-packages.md) · [검증](../04_verify/03_architecture/92-layering-packages.md) |
 | 93 | 03_architecture | 남은 빈 이름 주입을 `@Autowired`로 | R-093 | 완료 | — | [계획](03_architecture/93-autowired-cleanup.md) · [구현](../03_build/03_architecture/93-autowired-cleanup.md) · [검증](../04_verify/03_architecture/93-autowired-cleanup.md) |
 | 94 | 04_data | SEMU 메뉴·메뉴-위키 연결·엑셀 공유 테이블 | R-094 | 완료 | — | [계획](04_data/94-semu-menu-shared-sheets.md) · [구현](../03_build/04_data/94-semu-menu-shared-sheets.md) · [검증](../04_verify/04_data/94-semu-menu-shared-sheets.md) |
+| 95 | 04_data | `WE_WIKI`에 사내 DB의 추가 컬럼 9개 | R-095 | 완료 | — | [계획](04_data/95-wiki-request-columns.md) · [구현](../03_build/04_data/95-wiki-request-columns.md) · [검증](../04_verify/04_data/95-wiki-request-columns.md) |
