@@ -2,7 +2,7 @@
 
 규칙은 sdd/README.md "문서 체계"에 있다.
   - 작업 기록은 02_plan·03_build·04_verify의 <섹션>/NN-<topic>.md
-  - NN은 sdd 전체에서 하나로 세는 일련번호(섹션별로 세지 않음)
+  - NN은 sdd 전체에서 하나로 세는 일련번호(섹션별로 세지 않음). 99 다음은 세 자리(100, R-100)
   - 같은 작업은 세 폴더에서 같은 섹션, 같은 이름
   - 헤더 표: 요구사항(세 폴더), 상태(02_plan), 이후 변경(02_plan·03_build에 같은 내용)
   - 기준 문서(헤더 '문서 성격 | 기준 문서')는 02_plan에만 있다
@@ -23,9 +23,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 SDD = os.path.join(ROOT, "sdd")
 FOLDERS = ("02_plan", "03_build", "04_verify")
 INDEX = os.path.join(SDD, "02_plan", "README.md")
-NAME = re.compile(r"^(\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+NAME = re.compile(r"^(\d{2,3})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 REQ = re.compile(r"R-\d{3}(?:~R-\d{3})?")
-TASK_REF = re.compile(r"\b(\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*")
+TASK_REF = re.compile(r"\b(\d{2,3})-[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
 def read(path):
@@ -50,7 +50,7 @@ def header(text):
 
 def title(text):
     first = text.split("\n", 1)[0]
-    m = re.match(r"^#\s*\d{2}\.\s*(.*?)(?:\s+—\s+(?:실행 계획|구현 기록|검증 기록))?\s*$", first)
+    m = re.match(r"^#\s*\d{2,3}\.\s*(.*?)(?:\s+—\s+(?:실행 계획|구현 기록|검증 기록))?\s*$", first)
     return m.group(1) if m else first.lstrip("# ")
 
 
@@ -73,12 +73,18 @@ def collect():
     return tasks
 
 
+def task_key(item):
+    """번호를 숫자로 정렬한다(문자열이면 '100'이 '99'보다 앞에 온다)"""
+    (num, name), _ = item
+    return (int(num), name)
+
+
 def is_living(docs):
     return "기준 문서" in docs.get("02_plan", {}).get("header", {}).get("문서 성격", "")
 
 
 def later_refs(value):
-    return sorted(set(TASK_REF.findall(value or "")))
+    return sorted(set(TASK_REF.findall(value or "")), key=int)
 
 
 def check(tasks):
@@ -86,12 +92,12 @@ def check(tasks):
     names_by_num = {}
     for (num, name) in tasks:
         names_by_num.setdefault(num, []).append(name)
-    for num, names in sorted(names_by_num.items()):
+    for num, names in sorted(names_by_num.items(), key=lambda kv: int(kv[0])):
         if len(names) > 1:
             errors.append("번호 %s: 작업 여러 개가 씀 (%s)" % (num, ", ".join(names)))
 
     nums = set(names_by_num)
-    for (num, name), docs in sorted(tasks.items()):
+    for (num, name), docs in sorted(tasks.items(), key=task_key):
         sections = set(d["section"] for d in docs.values())
         if len(sections) > 1:
             errors.append("%s: 폴더마다 섹션이 다름 %s" % (name, sorted("%s/%s" % (f, d["section"]) for f, d in docs.items())))
@@ -121,7 +127,7 @@ def check(tasks):
         for r in refs:
             if r not in nums:
                 errors.append("%s: 이후 변경의 %s 작업이 없음" % (name, r))
-            elif r <= num:
+            elif int(r) <= int(num):
                 errors.append("%s: 이후 변경의 %s가 앞 번호임" % (name, r))
     return errors
 
@@ -135,7 +141,7 @@ def link(label, docs, folder):
 
 
 def render(tasks):
-    nums = sorted(set(num for num, _ in tasks))
+    nums = sorted(set(num for num, _ in tasks), key=int)
     nxt = "%02d" % (int(nums[-1]) + 1) if nums else "01"
     out = [
         "# 작업 목록",
@@ -149,7 +155,7 @@ def render(tasks):
         "| 번호 | 섹션 | 작업 | 요구사항 | 상태 | 이후 변경 | 기록 |",
         "|---|---|---|---|---|---|---|",
     ]
-    for (num, name), docs in sorted(tasks.items()):
+    for (num, name), docs in sorted(tasks.items(), key=task_key):
         main = docs.get("02_plan") or next(iter(docs.values()))
         h = main["header"]
         if is_living(docs):

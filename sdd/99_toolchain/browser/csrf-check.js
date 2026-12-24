@@ -1195,7 +1195,8 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     track(page, 'admin');
     const nav = () => page.getByRole('navigation', { name: '주 메뉴' });
     // 50 (R-052): 메뉴는 옛 이름·순서(V11). 대시보드는 로고, 관리자 링크는 헤더 둘째 줄
-    await step('로그인 → 헤더: 옛 메뉴(공간생성하기 링크, 공간정보 펼침 → 전체공간보기 화면 안 이동), 둘째 줄 관리자 링크', async () => {
+    // 100 (R-100): 공간생성하기·내가개설한공간은 숨김(V17). 공간 목록의 "공간 만들기" 단추·"개설한 공간" 탭으로 한다
+    await step('로그인 → 헤더: 옛 메뉴(공간생성하기 없음, 공간정보 펼침에 내가개설한공간 없음 → 전체공간보기 화면 안 이동 → 공간 만들기 단추·개설한 공간 탭), 둘째 줄 관리자 링크', async () => {
       await login(page, 'admin@taswiki.local');
       await nav().getByRole('button', { name: '공간정보' }).waitFor(); // 메뉴(/api/menus)를 불러온 뒤에 읽는다
       const top = await nav().getByRole('link').allInnerTexts();
@@ -1206,8 +1207,12 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       const items = await page.getByRole('menu').getByRole('menuitem').allInnerTexts();
       await page.getByRole('menuitem', { name: '전체공간보기' }).click();
       await page.waitForURL('**/app/spaces');
-      console.log('     맨 위 링크 ' + JSON.stringify(top) + ', 펼침 ' + JSON.stringify(buttons) + ', 둘째 줄 관리자 ' + adminLink + ', 공간정보 하위 ' + JSON.stringify(items) + ', 이동 ' + page.url().replace(B, ''));
-      if (JSON.stringify(buttons) !== JSON.stringify(['공간정보', '위키관리', '내 정보']) || !top.includes('공간생성하기') || adminLink !== 1) throw new Error('옛 메뉴 구조가 아님');
+      const createButton = await page.getByRole('main').getByRole('link', { name: '공간 만들기' }).count();
+      const ownedTab = await page.getByRole('tab', { name: '개설한 공간' }).count();
+      console.log('     맨 위 링크 ' + JSON.stringify(top) + ', 펼침 ' + JSON.stringify(buttons) + ', 둘째 줄 관리자 ' + adminLink + ', 공간정보 하위 ' + JSON.stringify(items) + ', 이동 ' + page.url().replace(B, '') + ', 공간 만들기 단추 ' + createButton + ', 개설한 공간 탭 ' + ownedTab);
+      if (JSON.stringify(buttons) !== JSON.stringify(['공간정보', '위키관리', '내 정보']) || adminLink !== 1) throw new Error('옛 메뉴 구조가 아님');
+      if (top.includes('공간생성하기') || items.includes('내가개설한공간')) throw new Error('숨긴 메뉴가 보임(V17)');
+      if (createButton !== 1 || ownedTab !== 1) throw new Error('공간 목록에 공간 만들기 단추·개설한 공간 탭이 없음');
     });
     await step('메뉴 관리: /admin/menu → 위키 하위 메뉴 만들기 (fetch POST) → 헤더에 보임 → 이동', async () => {
       await page.goto(B + '/admin/menu');
