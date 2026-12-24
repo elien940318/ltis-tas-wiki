@@ -1,6 +1,6 @@
 # 운영 절차서 (안)
 
-최종 갱신: 2026-12-09 (R-073, `02_plan/03_architecture/72-maintenance-docs.md`)
+최종 갱신: 2026-12-24 (R-098 8장 메뉴별 위키 메뉴 옮기기 `02_plan/03_architecture/98-docs-refresh-semu.md`. 처음 R-073, `02_plan/03_architecture/72-maintenance-docs.md`)
 
 > **운영 환경(DEV/PROD)이 아직 없다.** 이 문서는 첫 구축과 운영을 위해 미리 정리한 절차다. 실제 운영을 시작하면 확인한 내용으로 고쳐 `05_operate/01_runbooks`로 옮긴다(CLAUDE.md: 배포 전에는 `05_operate`를 채우지 않음).
 >
@@ -92,7 +92,19 @@ docker compose up -d
   - 초기 관리자 환경 변수(`TASWIKI_ADMIN_*`)는 회원이 한 명도 없는 DB에서만 동작한다(복구 수단이 아니다).
 - **가입 승인**: 관리자 화면 → 회원 → 승인 대기 → 승인(기본 그룹에 들어간다). 자세한 순서는 `02_screen/admin-guide.md`
 
-## 8. 정기 점검 (제안)
+## 8. 메뉴별 위키 메뉴 데이터 옮기기 (R-096)
+대시보드 "메뉴별 위키"의 메뉴(`WE_SEMU_MENU`)는 관리 화면이 없어 DB로 넣는다. 사내 DB의 메뉴를 이 위키 DB로 옮기는 예다(테이블은 Flyway V15가 이미 만든다).
+```bash
+# 1. 사내 DB에서 메뉴 행만 내보낸다(테이블 정의 없이, 같은 키는 덮어쓰는 REPLACE 문으로)
+mysqldump -h <사내 DB 주소> -u <계정> -p --no-create-info --skip-triggers --replace --default-character-set=utf8mb4 <사내 DB 이름> WE_SEMU_MENU > semu-menu.sql
+# 2. 위키 DB를 백업한 뒤(3장) 넣는다
+mysql -h <DB_HOST> -u <DB_USERNAME> -p --default-character-set=utf8mb4 glider < semu-menu.sql
+```
+- 앱을 다시 띄우지 않아도 된다(화면 새로고침).
+- **연결(`WE_SEMU_MENU_WIKI`)은 같은 DB일 때만 옮긴다.** 위키 번호가 DB마다 달라 다른 DB의 연결을 넣으면 엉뚱한 문서를 가리킨다. 위키 DB가 사내 DB 자체이거나 위키를 함께 옮긴 경우가 아니면 메뉴만 넣고, 연결은 대시보드에서 저장한다(`02_screen/admin-guide.md` 9장).
+- 메뉴를 지울 때는 그 메뉴의 연결 행도 지운다. 숨기기만 하려면 `USE_YN = 'N'`.
+
+## 9. 정기 점검 (제안)
 | 주기 | 할 일 |
 |---|---|
 | 매일 | 백업이 만들어졌는지, `docker compose ps`가 `healthy`인지 |

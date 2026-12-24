@@ -1,6 +1,6 @@
 # 용어집
 
-최종 갱신: 2026-12-16 (R-092 계층 폴더 `02_plan/03_architecture/92-layering-packages.md`. R-091 서비스·데이터 계층 표준 구조 용어 `02_plan/03_architecture/91-layering-cleanup.md`. 그 전 R-077 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
+최종 갱신: 2026-12-24 (R-098 SEMU 메뉴·메뉴별 위키 `02_plan/03_architecture/98-docs-refresh-semu.md`. R-092 계층 폴더 `02_plan/03_architecture/92-layering-packages.md`. R-091 서비스·데이터 계층 표준 구조 용어 `02_plan/03_architecture/91-layering-cleanup.md`. 그 전 R-077 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
 
 화면·코드·문서에 같이 나오는 말의 뜻이다. 테이블·컬럼은 `04_data/data-dictionary.md`, 권한은 `09_security/permission-matrix.md`를 본다.
 
@@ -49,6 +49,8 @@
 | 계층 폴더 | 기능 패키지 아래 `svc`(SVC)·`svc/impl`(SVCImpl)·`biz`(BIZ)·`biz/dao`(매퍼)·`biz/dao/vo`(VO). 여러 기능이 쓰는 매퍼·VO는 `web/common/biz/dao`(`/vo`)(R-092) |
 | 공통 서비스 | 표준 구조 밖에 남긴 `*Service` 클래스(`SpacePermissionService`·`PasswordService` 등). 목록은 `application-layering.md` "공통 서비스" |
 | `viewableSpace` | 여러 공간을 가로지르는 목록 쿼리에 넣는 "볼 수 있는 공간만" 조건 조각(`web/common/biz/dao/CommonSQL.xml`의 `CommonSQL.viewableSpace`, R-091 89 전에는 `SpaceManage.xml`) |
+| SEMU 메뉴 | 사내 DB에서 가져온 업무 메뉴 트리(`WE_SEMU_MENU`, V15 R-094). 대시보드 "메뉴별 위키"가 이 메뉴마다 위키 하나를 연결해 보여 준다 |
+| 메뉴별 위키 | 대시보드 왼쪽의 SEMU 메뉴 트리 상자(R-096). 메뉴-위키 연결은 `WE_SEMU_MENU_WIKI`. 헤더 메뉴(`WE_MENU`, 관리자 → 헤더 메뉴)와는 다르다 |
 | 데이터 폴더 | 업로드 파일·방문 수를 두는 폴더(`TASWIKI_DATA_DIR`, Docker 볼륨) |
 | 개발 DB / 시드 DB | 로컬 Docker MySQL의 지금 데이터 / Flyway V1과 개발 시드만 넣은 처음 상태 |
 | sdd | 이 저장소의 작업 기록 체계: 기획(`01_planning`) → 계획(`02_plan`) → 구현(`03_build`) → 검증(`04_verify`) → 운영(`05_operate`) |

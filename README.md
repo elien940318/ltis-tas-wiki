@@ -6,7 +6,7 @@
 
 | 기간 | 커밋 | 바뀐 파일 | 요구사항 | 자동 테스트 |
 |---|---|---|---|---|
-| 2026-11-22 ~ 2026-12-24 | 170여 개 | 1,700여 개 | 94건 (완료 87) | 30건(실패 6) → **366건(실패 0)** |
+| 2026-11-22 ~ 2026-12-24 | 170여 개 | 1,800여 개 | 96건 (완료 89) | 30건(실패 6) → **368건(실패 0)** |
 
 > 이 브랜치(`ltis-tas-wiki`)는 서비스·데이터 계층을 회사 표준 구조(SVC·SVCImpl·BIZ·DEM·DQM)로 바꾼 판입니다(R-091). `community` 브랜치에 병합하지 않고 따로 유지합니다.
 
@@ -29,7 +29,7 @@
 | 외부 의존 | Redis, socket.io 알림 서버, 메일 서버, 원격 패치 | 모두 제거, **MySQL 하나만** 필요 |
 | 설정·시크릿 | 설정 파일에 키·메일 계정 | `application.yml` + 환경 변수, 운영 시크릿은 저장소 밖 |
 | 배포 | 외장 Tomcat 7에 직접 배포 | **Docker 운영 이미지** (JRE 11, 비루트 실행, 헬스 체크) |
-| 테스트 | 30건 실행 중 6건 실패, 실패해도 그냥 넘어감 | 자바 195건 + 화면 171건, **실패하면 빌드 중단** |
+| 테스트 | 30건 실행 중 6건 실패, 실패해도 그냥 넘어감 | 자바 195건 + 화면 173건, **실패하면 빌드 중단** |
 | 개발 기록 | 없음 | 요구사항 대장, 작업마다 계획·구현·검증 기록, 코드 지도 |
 
 수치 근거: 원본은 마지막 커밋 `d1fd5fa`(2015-09-09)과 [리팩토링 기준선](sdd/02_plan/03_architecture/00-refactoring-baseline.md), 지금은 이 저장소의 `HEAD`입니다.
@@ -80,7 +80,8 @@ flowchart LR
 - 웹 인스톨러 제거, 스키마는 Flyway로, 초기 관리자는 환경 변수로 생성 (R-023·R-039)
 - Redis·실시간 알림·메일·원격 패치 기능과 외부 서버 의존 제거 (R-001·R-004·R-033·R-042)
 - 쓰지 않는 테이블 13개 삭제 (R-029의 일부)
-- 서비스·데이터 계층을 회사 표준 구조(SVC·SVCImpl → BIZ → DEM·DQM 매퍼 → XML)로: 옛 DAO 38개를 매퍼 인터페이스로, 업무 서비스 28개를 BIZ로, 컨트롤러가 부르는 23개에 SVC·SVCImpl. 조회 응답은 바꾸기 전과 같음 (R-091). 기능 패키지마다 `svc`(SVC)·`svc/impl`(SVCImpl)·`biz`(BIZ)·`biz/dao`(매퍼, XML은 옆에)·`biz/dao/vo`(VO) 폴더로 정리 (R-092)
+- 서비스·데이터 계층을 회사 표준 구조(SVC·SVCImpl → BIZ → DEM·DQM 매퍼 → XML)로: 옛 DAO 38개를 매퍼 인터페이스로, 업무 서비스 28개를 BIZ로, 컨트롤러가 부르는 23개에 SVC·SVCImpl. 조회 응답은 바꾸기 전과 같음 (R-091). 기능 패키지마다 `svc`(SVC)·`svc/impl`(SVCImpl)·`biz`(BIZ)·`biz/dao`(매퍼, XML은 옆에)·`biz/dao/vo`(VO) 폴더로 정리 (R-092). 빈 이름 주입(`@Resource(name = …)`)을 모두 타입 주입(`@Autowired`)으로 (R-093)
+- 사내 DB와 맞추려고 SEMU 메뉴·메뉴-위키 연결·엑셀 공유 테이블과 `WE_WIKI` 추가 컬럼 9개를 Flyway(V15·V16)로 더함 (R-094·R-095)
 
 ### 2. 보안
 | 문제 (원본) | 조치 |
@@ -103,11 +104,12 @@ flowchart LR
 - 다크 모드, 다이어그램·이미지 크게 보기, 목록 페이지 나눔과 보기 개수 선택 (R-071·R-057·R-065·R-055)
 - 위키 이동(하위 문서 함께), 하위 문서 접기, 템플릿 수정, 본인 문서 삭제 (R-066·R-081·R-082·R-051)
 - 그룹 관리자가 자기 그룹 회원을 직접 관리 (R-083)
+- 대시보드 "메뉴별 위키" 트리: 업무 메뉴(`WE_SEMU_MENU`)마다 위키 문서를 연결해 두고 더블클릭으로 이동, 긴 이름은 마우스를 올려 확인, 메뉴 1천 개에서도 첫 화면 2초 안팎 (R-096·R-097)
 
 ### 5. 운영
 - Docker 운영 이미지: JRE 11 + 실행형 WAR, 비루트 사용자, 헬스 체크, 업로드는 볼륨 (R-020)
 - 스모크 확인 스크립트로 시크릿 누락 시 기동 거부, 빈 DB 마이그레이션, 로그인·업로드·재기동 후 데이터 유지를 자동 점검 ([`sdd/99_toolchain/prod/`](sdd/99_toolchain/prod/))
-- 운영 문서: [운영 절차](sdd/01_planning/06_iac/operations.md), [설정](sdd/01_planning/06_iac/configuration.md), [권한 표](sdd/01_planning/09_security/permission-matrix.md), [데이터 사전](sdd/01_planning/04_data/data-dictionary.md), [알려진 제약](sdd/01_planning/08_nonfunctional/known-issues.md)
+- 운영 문서: [관리자 안내](sdd/01_planning/02_screen/admin-guide.md), [운영 절차](sdd/01_planning/06_iac/operations.md), [설정](sdd/01_planning/06_iac/configuration.md), [권한 표](sdd/01_planning/09_security/permission-matrix.md), [데이터 사전](sdd/01_planning/04_data/data-dictionary.md), [알려진 제약](sdd/01_planning/08_nonfunctional/known-issues.md)
 
 ---
 
@@ -122,7 +124,7 @@ flowchart LR
 | 구성 | 역할 | 위치 |
 |---|---|---|
 | 요구사항 대장 | 모든 요청을 R-NNN으로 등록. 끝난 요구사항도 지우지 않아 처리 이력이 됨 | [`requirements.md`](sdd/01_planning/01_feature/requirements.md) |
-| 작업 기록 | 작업마다 같은 번호로 계획·구현·검증 문서 (90여 건) | [작업 목록](sdd/02_plan/README.md) |
+| 작업 기록 | 작업마다 같은 번호로 계획·구현·검증 문서 (97건) | [작업 목록](sdd/02_plan/README.md) |
 | 작업 지침 | AI 에이전트가 따르는 규칙. 겪은 문제에서 나온 "꼭 지킬 것" (보안·트랜잭션·출력 이스케이프 등) | [`CLAUDE.md`](CLAUDE.md), [`.claude/skills/sdd/`](.claude/skills/sdd/SKILL.md) |
 | 서브에이전트 | 영향 범위 조사, 규칙 리뷰, 검증 실행을 맡는 읽기 전용 에이전트 3종. 계획·구현·커밋은 메인 세션이 함 | [`.claude/agents/`](.claude/agents/) |
 | MCP | Context7(라이브러리 최신 문서), Playwright(로컬 브라우저로 화면 확인) | [`.mcp.json`](.mcp.json) |
@@ -143,9 +145,10 @@ docker compose logs -f app             # "Started TasWikiApplication"이 나오�
 - 접속: http://localhost:8080 (관리자 화면 `/app/admin`)
 - 개발 계정 (로컬 DB 전용): `admin@taswiki.local`(관리자), `user@taswiki.local`(일반), 비밀번호 `taswiki1234`
 - 코드 변경 반영: `docker compose restart app` / 중지: `docker compose --profile app down` / DB 초기화: `down -v`
-- 단위 테스트: `docker compose --profile app run --rm --no-deps -T app mvn -B -f /src/pom.xml -Dbuild.dir=/tmp/target test`
+- 단위 테스트: `docker compose --profile app run --rm --no-deps -T app mvn -B -f /src/pom.xml -Dbuild.dir=/tmp/target test` (PC에 `frontend/node_modules`가 있으면 `-v /src/frontend/node_modules`를 붙여야 빨리 끝난다)
 - 화면 개발: `frontend/`에서 `npm ci` → `npm run dev` (http://localhost:5173/app/, 앱 컨테이너가 떠 있어야 함)
 - 포트를 바꾸려면 저장소 최상위 `.env`에 `MYSQL_PORT`·`APP_PORT`·`DEBUG_PORT`
+- 메뉴별 위키: 대시보드 왼쪽 "최근 생성된 공간" 아래 상자. 메뉴를 누르면 선택, 더블클릭하면 연결된 위키로 이동, 고른 메뉴에 위키 번호를 넣고 **저장**하면 연결된다. 로컬 DB에는 예시 메뉴(`DEV…`)가 들어 있다. 사용법과 메뉴 데이터 넣기는 [관리자 안내 9장](sdd/01_planning/02_screen/admin-guide.md)
 - VS Code 작업·디버거 설정 포함. 상세: [로컬 개발 환경](sdd/01_planning/06_iac/local-dev-environment.md)
 
 ### 운영 이미지

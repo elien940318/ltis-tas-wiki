@@ -1,6 +1,6 @@
 # 권한 표 (누가 무엇을 할 수 있는가)
 
-최종 갱신: 2026-12-15 (R-091 서비스 이름 `02_plan/03_architecture/90-layering-service-svc-biz.md`. R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
+최종 갱신: 2026-12-24 (R-098 메뉴별 위키(R-096) `02_plan/03_architecture/98-docs-refresh-semu.md`. R-091 서비스 이름 `02_plan/03_architecture/90-layering-service-svc-biz.md`. R-077 위키 잠금 삭제 `02_plan/01_feature/76-remove-wiki-lock.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
 
 - 권한은 **회원 등급**과 **공간 권한**을 따로 판정한다. 서버가 판정하고, 화면은 API 응답의 `canEdit`·`canMove` 같은 칸으로 버튼을 고를 뿐이다.
 - 근거 코드: 공간 권한 `SpacePermissionService`, 경로 권한 `src/main/resources/spring/security/applicationContext-web-security.xml`, 기능별 판정은 각 서비스(`WikiDeleteBIZ.canDelete`, `WikiMoveBIZ.canMove` 등)
@@ -66,6 +66,13 @@
 | 내 정보·비밀번호·탈퇴·인맥 | 본인(회원 번호는 세션에서 가져온다) |
 | 내 그룹: 그룹 회원 보기·넣기·빼기(`/api/me/groups/**`, 82 R-083) | 그 그룹의 그룹 관리자(`WE_GROUP_OWNER`) 본인이고 등급 3 이상. 그룹 관리자 본인은 뺄 수 없다. 넣거나 빼면 그 그룹으로 받는 공간 권한이 바로 바뀐다 |
 
+### 대시보드 메뉴별 위키 (`/api/semu-menus/**`, 96 R-096)
+| 기능 | 필요한 권한 |
+|---|---|
+| 메뉴 트리 보기 | 로그인. 메뉴는 모두 보이고, 연결 위키 번호는 그 위키를 볼 수 있을 때만 나온다(`viewableSpace`) |
+| 메뉴에 위키 연결·바꾸기·지우기 | 로그인 회원 누구나 + 연결할 위키의 조회 권한(`requireViewWiki`, 못 보면 403). 바꾼 사람은 남지 않는다 |
+| 메뉴 만들기·고치기 | 화면 없음. DB에 직접 넣는다(`02_screen/admin-guide.md` 9장) |
+
 ### 관리자 화면 (`/app/admin/**`, `/api/admin/**`)
 | 기능 | 필요한 권한 |
 |---|---|
@@ -76,3 +83,4 @@
 - 등급 8은 따로 하는 일이 없다(원본에서 이름만 나눈 등급으로 보인다).
 - 남의 위키에 대한 권한이 기능마다 다르다: 삭제는 3·8·9(공간 수정 권한 안에서 어디서나), 이동은 9와 관리하는 그룹 공간의 3·8.
 - 지운 위키를 되살리는 기능은 없다(행과 리비전은 남는다).
+- 메뉴별 위키의 연결은 로그인 회원 누구나 바꿀 수 있고 이력이 없다(사용자 결정, 2026-12-24 R-096). 막아야 하면 등급 조건을 정해 대장에 등록한다.

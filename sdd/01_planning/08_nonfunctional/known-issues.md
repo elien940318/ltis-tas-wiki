@@ -1,6 +1,6 @@
 # 알려진 제약·문제
 
-최종 갱신: 2026-12-09 (R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
+최종 갱신: 2026-12-24 (R-098 메뉴별 위키·사내 DB 테이블, 코드 정리 거리 건수 `02_plan/03_architecture/98-docs-refresh-semu.md`. R-076 `02_plan/02_screen/75-dev-login-accounts.md`, 처음 R-073 `02_plan/03_architecture/72-maintenance-docs.md`)
 
 - 각 작업 검증 기록의 "남은 위험"에 흩어진 것 가운데 **지금도 남아 있는 것**을 모았다. 고치면 이 목록에서 지우고 대장의 변경 이력에 남긴다.
 - 고치기로 하면 요구사항 대장(`01_feature/requirements.md`)에 등록한다. 괄호 안은 처음 적은 작업이다.
@@ -19,6 +19,9 @@
 | 미리보기 따라가기 | 표·긴 목록·이미지가 많은 구간은 조금 어긋날 수 있다. 미리보기를 스크롤하면 편집기가 따라가는 기능은 없다 | 63 |
 | 로그인 화면 안내 | 두 줄을 넘는 안내는 잘린다(문구를 늘리면 자리 높이도) | 60 |
 | 다이어그램 크게 보기 | "맞춤"은 창 너비 기준이라 세로로 긴 그림은 창 안에서 스크롤한다 | 59 |
+| 메뉴별 위키: 메뉴 관리 화면 없음 | 메뉴(`WE_SEMU_MENU`)는 DB에 직접 넣는다(`02_screen/admin-guide.md` 9장) | 96 |
+| 메뉴별 위키: 연결 이력 없음 | 로그인 회원 누구나 연결을 바꿀 수 있고 누가 바꿨는지 남지 않는다(사용자 결정) | 96 |
+| 메뉴별 위키: 처음 펼침 | 펼치는 깊이는 트리 전체에 하나다. 메뉴가 많아 덜 펼치면 메뉴가 적은 쪽도 함께 덜 펼쳐진다. "모두 펼치기"로 1천 개를 그리면 1초 가까이 걸린다. 툴팁은 브라우저 기본이라 잠시 기다려야 보인다 | 97 |
 
 ## 2. 운영·데이터
 | 항목 | 내용 | 비고 |
@@ -37,14 +40,17 @@
 | 로그 이름 변경 | 로거 이름이 `Metanet*`로 바뀌었다(옛 `Gliderwiki*`로 거르던 로그 설정이 있으면 고친다) | 53 |
 | 개발 DB 시험 계정 | 시험 데이터 `MODE=recent`(R-074)가 tester1을 등급 3으로 올리고 시험 그룹을 만든다. `MODE=accounts`(R-075)는 권한이 다른 계정 10개(`t01`~`t10`)와 그룹 2개를 만든다. 개발 DB 전용이며 사내 DB에 돌리지 않는다. 개발 환경 로그인 화면에 이 계정들과 비밀번호가 보인다(R-076, 운영 `prod`에서는 꺼짐) | 73, 74, 75 |
 | 목록 크기 | 내 위키·공간 목록은 서버가 전부 준다. 한 사람의 글이 수천 건이 되면 서버 나눔으로 옮긴다 | 56 |
+| 메뉴별 위키 응답 크기 | 메뉴 목록도 서버가 전부 준다(메뉴 1천 개에 약 224KB). 응답 압축(`server.compression`)이 꺼져 있다. 켜려면 압축 공격(BREACH) 검토가 필요하다 | 97 |
+| `WE_SEMU_MENU_WIKI` 키·인덱스 없음 | 사내 DB 구조 그대로라 같은 짝이 여러 번 들어갈 수 있다. 앱은 메뉴마다 지우고 하나 넣고, 여럿이면 가장 큰 위키 번호를 쓴다. 목록 쿼리는 연결을 한 번에 모아 인덱스 없이도 빠르다 | 94, 97 |
+| 앱이 쓰지 않는 사내 DB 테이블·컬럼 | `SHARED_SHEETS`(엑셀 공유)와 `WE_WIKI` 추가 컬럼 9개(`svc_dmnd_id` 등)는 만들기만 했다. 위키를 저장해도 이 컬럼은 바뀌지 않고, 리비전(`WE_WIKI_BAK`)에도 없다 | 94, 95 |
 
 ## 3. 코드 정리 거리 (동작에는 영향 없음)
 | 항목 | 내용 | 비고 |
 |---|---|---|
-| 지울 후보 클래스 35개 | 쓰는 곳이 없다(`03_architecture/code-index.md`의 상태 칸). 지울 때 리플렉션·문자열 참조를 따로 확인한다 | 71 |
+| 지울 후보 클래스 25개 | 쓰는 곳이 없다(`03_architecture/code-index.md`의 상태 칸). 지울 때 리플렉션·문자열 참조를 따로 확인한다 | 71 |
 | 없는 테이블을 가리키는 엔티티 | `WeCategory`(`WE_CATEGORY`)·`WeTmpFile`(`WE_TMP_FILE`)·`WeUserInfo`(`WE_USER_INFO`)·`Temp`(`TEMP`)·`Attachment`(`attachments`). 지울 후보에 포함 | 71 |
-| 쓰지 않는 메서드·쿼리 | `SpaceDao.getSpaceInfo`·`SpaceManage.getSpaceInfo`, `SpaceDao.getGroupParticipant`·`SpaceManage.getGroupParticipant`·`getUserParticipant` 등. 코드 목록은 클래스 단위라 나오지 않는다 | 67, 71 |
-| 옛 구조 101개 | 인터페이스+Impl 서비스·DAO, 자체 ORM과 엔티티, 옛 VO·도우미. 기능을 고칠 때 새 구조(서비스 + DAO + 매퍼)로 옮긴다 | 71 |
+| 쓰지 않는 메서드·쿼리 | 코드 목록은 클래스 단위라 쓰지 않는 메서드나 매퍼 문장은 나오지 않는다(67·71에 적은 옛 DAO의 것은 R-091 89에서 매퍼로 옮길 때 정리됐다) | 67, 71, 89 |
+| 옛 구조 67개 | 자체 ORM과 엔티티, 옛 VO·도우미, 옛 방식이 남은 BIZ(옛 DAO·서비스는 R-091에서 모두 매퍼·BIZ로 바뀌었다). 기능을 고칠 때 표준 구조(`03_architecture/application-layering.md`)에 맞춘다 | 71, 91 |
 | 옛 라이브러리 | commons-lang 2.3·commons-collections 3.2·guava 10 등(`06_iac/dependencies.md`) | |
 | 알림 테이블 | `WE_ALARM_INFO`·`WE_USER_ALARM`·`WE_META_INFO`, `WE_PROFILE.WE_NOTI_CHECKED`, `WE_USER.WE_USER_AUTH`가 남아 있다(사용자 결정) | 52 |
 
