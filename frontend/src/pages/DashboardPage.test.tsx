@@ -6,6 +6,8 @@ import { Notifications, notifications } from '@mantine/notifications';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router';
 import { AppRoutes, createQueryClient } from '../App';
+import { buildMenuTree, initialExpandDepth } from '../components/SemuMenuTree';
+import type { SemuMenu } from '../api/semuMenus';
 
 // 대시보드 (39-dashboard-screen)
 
@@ -50,6 +52,27 @@ const semuMenus = [
   { menuId: 'L1', parentId: 'C1', name: '토지물건관리', menuNo: '1001', level: '3', seq: 1, wikiIdx: 30 },
   { menuId: 'L2', parentId: 'C1', name: '건물물건관리', menuNo: '1002', level: '3', seq: 2, wikiIdx: null },
 ];
+
+// 메뉴가 많으면 처음 펼치는 깊이를 줄인다(97, R-097): 맨 위 10 → 각 10 → 각 10(1,110개)
+describe('메뉴 트리 처음 펼침 깊이', () => {
+  const many: SemuMenu[] = [];
+  for (let a = 0; a < 10; a++) {
+    many.push({ menuId: `A${a}`, parentId: null, name: null, menuNo: null, level: '1', seq: null, wikiIdx: null });
+    for (let b = 0; b < 10; b++) {
+      many.push({ menuId: `A${a}${b}`, parentId: `A${a}`, name: null, menuNo: null, level: '2', seq: null, wikiIdx: null });
+      for (let c = 0; c < 10; c++) {
+        many.push({ menuId: `A${a}${b}${c}`, parentId: `A${a}${b}`, name: null, menuNo: null, level: '3', seq: null, wikiIdx: null });
+      }
+    }
+  }
+
+  it('적으면 최대 깊이까지, 많으면 한도 안에서 멈춘다', () => {
+    expect(initialExpandDepth(buildMenuTree(semuMenus), 2, 200)).toBe(2);
+    expect(initialExpandDepth(buildMenuTree(many), 2, 200)).toBe(1);
+    expect(initialExpandDepth(buildMenuTree(many), 2, 5)).toBe(0);
+    expect(initialExpandDepth(buildMenuTree(many), 2, 2000)).toBe(2);
+  });
+});
 
 describe('대시보드', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
@@ -165,6 +188,14 @@ describe('대시보드', () => {
     expect(within(box).getByText('[1002]건물물건관리')).toBeTruthy();
     await user.dblClick(leaf);
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/wikis/30'));
+  });
+
+  it('메뉴별 위키: 마우스를 올리면 전체 이름(97, R-097)', async () => {
+    renderAt('/dashboard');
+    const box = await screen.findByRole('region', { name: '메뉴별 위키' });
+    const linked = await within(box).findByText('[1001]토지물건관리');
+    expect(linked.closest('[title]')?.getAttribute('title')).toBe('[1001]토지물건관리 (위키 30)\n더블클릭하면 위키로 이동');
+    expect(within(box).getByText('[1002]건물물건관리').closest('[title]')?.getAttribute('title')).toBe('[1002]건물물건관리');
   });
 
   it('메뉴별 위키: 연결이 없는 메뉴를 더블클릭하면 안내만', async () => {

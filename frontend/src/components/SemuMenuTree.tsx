@@ -1,7 +1,7 @@
 // 대시보드 "메뉴별 위키" 상자 (96-semu-menu-tree, R-096). WE_SEMU_MENU 메뉴를 트리로 보여 주고(Mantine Tree, jstree 대신),
 // 한 번 누르면 선택(하위가 있으면 펼침·접힘), 더블클릭하면 연결 위키로 이동한다. 위쪽 칸에서 고른 메뉴의 위키 번호를 저장한다.
 // 상자 자체도 접고 펼치며, 그 상태는 이 브라우저(localStorage)에 기억한다.
-import { useEffect, useMemo, useState } from 'react';
+import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
   Button,
@@ -25,11 +25,19 @@ import { QueryError } from './QueryError';
 export const SEMU_TREE_OPEN_KEY = 'taswiki.semuTree.open';
 /** 처음 펼쳐 두는 깊이(맨 위가 1) */
 const INITIAL_DEPTH = 2;
+/** 처음 그릴 노드 수 한도(97, R-097): 메뉴가 많으면 펼치는 깊이를 줄여 첫 화면을 빨리 그린다. 1,131개를 모두 그리면 2초쯤 걸렸다 */
+export const INITIAL_VISIBLE_LIMIT = 200;
 
 /** 트리에 보이는 메뉴 이름: 메뉴 번호가 있으면 [번호]이름 */
 export function menuLabel(menu: SemuMenu): string {
   const name = menu.name ?? menu.menuId;
   return menu.menuNo ? `[${menu.menuNo}]${name}` : name;
+}
+
+/** 마우스를 올리면 보이는 글(97, R-097): 한 줄에서 잘린 긴 이름도 전체를 보여 준다. 노드가 많아도 가볍게 브라우저 기본 title을 쓴다 */
+export function menuTitle(menu: SemuMenu): string {
+  const label = menuLabel(menu);
+  return menu.wikiIdx ? `${label} (위키 ${menu.wikiIdx})\n더블클릭하면 위키로 이동` : label;
 }
 
 /** 평평한 목록 → 트리. 부모가 없거나 목록에 없는 메뉴는 맨 위. 목록의 순서(서버 정렬)를 그대로 쓴다 */
@@ -45,6 +53,34 @@ export function buildMenuTree(menus: SemuMenu[]): TreeNodeData[] {
     (parent ? parent.children! : roots).push(node);
   }
   return roots;
+}
+
+// 노드 모양(97, R-097): 노드가 1천 개를 넘을 수 있어 Mantine Group·Text 대신 일반 요소와 Mantine CSS 변수로 그린다
+const NODE_STYLE: CSSProperties = { display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none' };
+const NODE_TEXT_STYLE: CSSProperties = {
+  fontSize: 'var(--mantine-font-size-sm)',
+  lineHeight: 'var(--mantine-line-height-sm)',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  minWidth: 0,
+};
+const NODE_TEXT_SELECTED_STYLE: CSSProperties = { ...NODE_TEXT_STYLE, fontWeight: 700 };
+const WIKI_NO_STYLE: CSSProperties = { fontSize: 'var(--mantine-font-size-xs)', color: 'var(--mantine-color-blue-text)', marginLeft: 4 };
+
+/** 처음 펼칠 깊이: maxDepth까지 한 단계씩 펼치되 보이는 노드가 limit을 넘기 전에 멈춘다 */
+export function initialExpandDepth(nodes: TreeNodeData[], maxDepth: number, limit: number): number {
+  let depth = 0;
+  let level = nodes;
+  let visible = nodes.length;
+  while (depth < maxDepth) {
+    const next = level.flatMap((n) => n.children ?? []);
+    if (next.length === 0 || visible + next.length > limit) break;
+    visible += next.length;
+    level = next;
+    depth += 1;
+  }
+  return depth;
 }
 
 /** 깊이 depth까지의 노드 값(처음 펼침) */
@@ -70,11 +106,11 @@ export function SemuMenuTree() {
   const data = useMemo(() => buildMenuTree(menus.data ?? []), [menus.data]);
   const selected = selectedId ? byId.get(selectedId) : undefined;
 
-  // 처음 받았을 때만 2단계까지 펼친다(저장 뒤 다시 읽어도 사용자가 펼친 상태를 지킨다)
+  // 처음 받았을 때만 2단계까지 펼친다(메뉴가 많으면 덜 펼침. 저장 뒤 다시 읽어도 사용자가 펼친 상태를 지킨다)
   const [initialized, setInitialized] = useState(false);
   useEffect(() => {
     if (!initialized && menus.isSuccess) {
-      tree.setExpandedState(getTreeExpandedState(data, valuesToDepth(data, INITIAL_DEPTH)));
+      tree.setExpandedState(getTreeExpandedState(data, valuesToDepth(data, initialExpandDepth(data, INITIAL_DEPTH, INITIAL_VISIBLE_LIMIT))));
       setInitialized(true);
     }
   }, [initialized, menus.isSuccess, data, tree]);
@@ -185,28 +221,22 @@ export function SemuMenuTree() {
                 renderNode={({ node, expanded, hasChildren, selected: isSelected, elementProps }) => {
                   const menu = byId.get(node.value)!;
                   return (
-                    <Group
-                      gap={6}
-                      wrap="nowrap"
+                    <div
                       {...elementProps}
                       onClick={(e) => {
                         elementProps.onClick(e);
                         choose(menu);
                       }}
                       onDoubleClick={() => go(menu)}
-                      title={menu.wikiIdx ? '더블클릭하면 위키로 이동' : undefined}
-                      style={{ ...elementProps.style, cursor: 'pointer', userSelect: 'none' }}
+                      title={menuTitle(menu)}
+                      style={{ ...elementProps.style, ...NODE_STYLE }}
                     >
                       <span aria-hidden="true">{hasChildren ? (expanded ? '📂' : '📁') : '📄'}</span>
-                      <Text size="sm" fw={isSelected ? 700 : undefined} lineClamp={1}>
+                      <span style={isSelected ? NODE_TEXT_SELECTED_STYLE : NODE_TEXT_STYLE}>
                         {menuLabel(menu)}
-                        {menu.wikiIdx ? (
-                          <Text span size="xs" c="blue" ml={4}>
-                            (위키 {menu.wikiIdx})
-                          </Text>
-                        ) : null}
-                      </Text>
-                    </Group>
+                        {menu.wikiIdx ? <span style={WIKI_NO_STYLE}>(위키 {menu.wikiIdx})</span> : null}
+                      </span>
+                    </div>
                   );
                 }}
               />

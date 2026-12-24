@@ -6,6 +6,7 @@
 | 선행 작업 | `94`(V15), `39`, `92` |
 | 계획 | `02_plan/02_screen/96-semu-menu-tree.md` |
 | 검증 | `04_verify/02_screen/96-semu-menu-tree.md` |
+| 이후 변경 | 97-semu-menu-tree-tooltip-perf(목록 쿼리를 파생 테이블로, 노드 툴팁, 메뉴가 많으면 처음 펼침 깊이를 줄임) |
 | 날짜 | 2026-12-24 |
 
 ## 결과 요약

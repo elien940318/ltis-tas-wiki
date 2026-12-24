@@ -9,6 +9,7 @@
 | 작성일 | 2026-12-24 |
 | 구현 기록 | `03_build/02_screen/96-semu-menu-tree.md` |
 | 검증 기록 | `04_verify/02_screen/96-semu-menu-tree.md` |
+| 이후 변경 | 97-semu-menu-tree-tooltip-perf(목록 쿼리를 파생 테이블로, 노드 툴팁, 메뉴가 많으면 처음 펼침 깊이를 줄임) |
 
 ## 목표
 사내 위키의 메인 화면처럼, 대시보드 왼쪽 칸 "최근 생성된 공간" 아래에 "메뉴별 위키" 상자를 둔다.

@@ -6,7 +6,11 @@
 -->
 <mapper namespace="com.ltis.taswiki.web.main.semumenu.biz.dao.SemuMenuDQM">
 
-	<!-- 메뉴 전체. 연결이 여럿이면(테이블에 키가 없다) 가장 큰 위키 번호 -->
+	<!--
+		메뉴 전체. 연결이 여럿이면(테이블에 키가 없다) 가장 큰 위키 번호.
+		연결은 파생 테이블에서 한 번에 모아 붙인다(97, R-097). 메뉴마다 도는 상관 서브쿼리는 연결 테이블에 인덱스가 없어
+		메뉴 1,131개·연결 1,009건에서 0.84초 걸렸다(이 방식 0.04초, 결과 같음)
+	-->
 	<select id="listMenus" resultType="com.ltis.taswiki.api.SemuMenuNodeVo">
 		SELECT m.MENU_ID        AS menuId
 		     , m.UP_MENU_ID     AS parentId
@@ -14,15 +18,17 @@
 		     , m.MENU_NO        AS menuNo
 		     , m.MENU_LV_CD     AS level
 		     , m.MENU_INDCT_SEQ AS seq
-		     , (SELECT MAX(mw.WE_WIKI_IDX)
-		          FROM WE_SEMU_MENU_WIKI mw
-		          JOIN WE_WIKI w ON w.WE_WIKI_IDX = mw.WE_WIKI_IDX
-		          JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
-		         WHERE mw.MENU_ID = m.MENU_ID
-		           AND w.WE_USE_YN = 'Y'
-		           AND s.WE_USE_YN = 'Y'
-		           AND <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>) AS wikiIdx
+		     , l.wikiIdx        AS wikiIdx
 		  FROM WE_SEMU_MENU m
+		  LEFT JOIN (SELECT mw.MENU_ID AS menuId
+		                  , MAX(mw.WE_WIKI_IDX) AS wikiIdx
+		               FROM WE_SEMU_MENU_WIKI mw
+		               JOIN WE_WIKI w ON w.WE_WIKI_IDX = mw.WE_WIKI_IDX
+		               JOIN WE_SPACE s ON s.WE_SPACE_IDX = w.WE_SPACE_IDX
+		              WHERE w.WE_USE_YN = 'Y'
+		                AND s.WE_USE_YN = 'Y'
+		                AND <include refid="CommonSQL.viewableSpace"><property name="spaceCol" value="w.WE_SPACE_IDX"/></include>
+		              GROUP BY mw.MENU_ID) l ON l.menuId = m.MENU_ID
 		 WHERE COALESCE(m.USE_YN, 'Y') != 'N'
 		   AND COALESCE(m.MENU_INDCT_YN, 'Y') != 'N'
 		 ORDER BY m.MENU_INDCT_SEQ, m.MENU_ID

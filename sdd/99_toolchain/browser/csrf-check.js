@@ -2218,6 +2218,10 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       if (res.status() !== 200) throw new Error('저장 ' + res.status());
       await box().getByText(`(위키 ${W})`).waitFor();
     });
+    await step('마우스를 올리면 전체 이름(title, 97 R-097)', async () => {
+      const title = await box().getByText(/^\[1002\]건물물건관리/).first().locator('xpath=ancestor-or-self::*[@title][1]').getAttribute('title');
+      if (title !== `[1002]건물물건관리 (위키 ${W})\n더블클릭하면 위키로 이동`) throw new Error('title ' + JSON.stringify(title));
+    });
     await step('더블클릭 → 연결 위키 화면으로 이동', async () => {
       // 저장 뒤에는 글자가 '[1002]건물물건관리(위키 W)'가 되어 앞부분으로 찾는다
       await box().getByText(/^\[1002\]건물물건관리/).first().dblclick();
