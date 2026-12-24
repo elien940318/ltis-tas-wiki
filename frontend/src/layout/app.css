@@ -1,0 +1,133 @@
+/*
+ * 화면 공통 모양 (101, R-101 D안: 2단 탭형 헤더 + 선 위주의 플랫).
+ * 색은 아래 변수로 두고 어둡게 보기([data-mantine-color-scheme='dark'])에서 값만 바꾼다. 그 밖의 색·크기는 Mantine 테마(theme.ts).
+ */
+:root {
+  --tw-sub: #f6f8fa; /* 헤더·카드 머리 띠·표 머리 */
+  --tw-bd: #d8dee4; /* 선 */
+  --tw-bd2: #d0d7de; /* 입력·버튼 테두리 */
+  --tw-row: #eaeef2; /* 표·목록 줄 사이 선 */
+  --tw-mute: var(--mantine-color-dimmed);
+  --tw-brand: var(--mantine-color-brand-6);
+}
+[data-mantine-color-scheme='dark'] {
+  --tw-sub: #151b23;
+  --tw-bd: #3d444d;
+  --tw-bd2: #3d444d;
+  --tw-row: #262c36;
+  --tw-brand: var(--mantine-color-brand-4);
+}
+
+/* ---------- 헤더 ---------- */
+.tw-hd { position: relative; z-index: 100; background: var(--tw-sub); border-bottom: 1px solid var(--tw-bd); }
+.tw-hd-in { max-width: 1192px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 8px; }
+.tw-hd-top { height: 56px; }
+.tw-logo { display: flex; align-items: center; margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.4px; line-height: 1; white-space: nowrap; }
+.tw-logo a { display: flex; align-items: center; gap: 9px; color: var(--mantine-color-text); text-decoration: none; }
+.tw-logo-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-size: 15px;
+  background: linear-gradient(135deg, #2b9ad6, #0f6a9c); }
+.tw-hd-spacer { flex: 1; }
+.tw-search { position: relative; display: flex; align-items: center; width: 440px; max-width: 46vw; }
+.tw-search .tw-search-icon { position: absolute; left: 10px; color: var(--tw-mute); pointer-events: none; }
+.tw-search input { width: 100%; height: 32px; padding: 0 64px 0 32px; border: 1px solid var(--tw-bd2); border-radius: 6px; outline: none;
+  background: var(--mantine-color-body); color: var(--mantine-color-text); font: inherit; font-size: 13.5px; }
+.tw-search input:focus { border-color: var(--tw-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tw-brand) 22%, transparent); }
+.tw-search kbd { position: absolute; right: 36px; padding: 1px 6px; border: 1px solid var(--tw-bd2); border-radius: 4px; color: var(--tw-mute); font-family: inherit; font-size: 11px; line-height: 1.4; }
+.tw-search button { position: absolute; right: 4px; display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 4px;
+  background: none; color: var(--tw-mute); cursor: pointer; }
+.tw-search button:hover { background: var(--tw-row); color: var(--mantine-color-text); }
+.tw-hd-tool { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--tw-bd2); border-radius: 6px;
+  background: var(--mantine-color-body); color: var(--mantine-color-text); cursor: pointer; }
+.tw-hd-tool:hover { background: var(--tw-row); }
+.tw-hd-tool[aria-expanded='true'] { border-color: var(--tw-brand); color: var(--tw-brand); }
+.tw-hd-tool:focus-visible, .tw-user:focus-visible { outline: 2px solid var(--tw-brand); outline-offset: 2px; }
+.tw-user { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 6px 0 2px; margin-left: 4px; border: 0; border-radius: 16px;
+  background: none; color: var(--mantine-color-text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.tw-user:hover, .tw-user[data-expanded] { background: var(--tw-row); }
+
+/* 아랫줄: 메뉴 데이터 탭 */
+.tw-hd-tabs { height: 44px; align-items: stretch; }
+.tw-tabs { display: flex; align-items: stretch; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.tw-tabs > li { display: flex; }
+.tw-tab { display: flex; align-items: center; gap: 4px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: none;
+  color: var(--mantine-color-dimmed); font: inherit; font-size: 13.5px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.tw-tab:hover, .tw-tab[data-expanded] { color: var(--mantine-color-text); border-bottom-color: var(--tw-bd2); }
+.tw-tab.active { color: var(--mantine-color-text); font-weight: 700; border-bottom-color: var(--tw-brand); }
+.tw-tab:focus-visible { outline: 2px solid var(--tw-brand); outline-offset: -2px; }
+.tw-tab .tw-chev { opacity: 0.6; }
+
+/* ---------- 본문 공통 부품 ---------- */
+/* 화면 머리(PageHeader) */
+.tw-ph { display: flex; align-items: flex-end; gap: 12px; padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--tw-bd); }
+.tw-ph-crumb { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 13px; color: var(--tw-mute); }
+.tw-ph-crumb a { color: inherit; text-decoration: none; }
+.tw-ph-crumb a:hover { color: var(--tw-brand); text-decoration: underline; }
+.tw-ph-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+/* 카드 머리 띠(Panel) */
+.tw-panel { overflow: hidden; }
+.tw-panel-head { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; background: var(--tw-sub); border-bottom: 1px solid var(--tw-bd); }
+.tw-panel-head h3 { margin: 0; font-size: 14.5px; font-weight: 700; }
+.tw-panel-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.tw-panel-body { padding: 14px 16px; }
+.tw-panel-body.flush { padding: 0; }
+.tw-panel table thead th { background: var(--tw-sub); }
+
+/* 왼쪽 세로 메뉴 레이아웃(내 정보·관리자) */
+.tw-side { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; align-items: start; }
+.tw-side-nav { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 1px; }
+.tw-side-nav .tw-side-group { padding: 12px 10px 4px; font-size: 11.5px; font-weight: 700; color: var(--tw-mute); }
+.tw-side-nav .tw-side-group.first { padding-top: 0; }
+.tw-side-nav a { position: relative; display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 6px;
+  color: var(--mantine-color-text); font-size: 13.5px; text-decoration: none; }
+.tw-side-nav a:hover { background: var(--tw-row); }
+.tw-side-nav a.active { background: var(--tw-row); font-weight: 700; }
+.tw-side-nav a.active::before { content: ''; position: absolute; left: -8px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--tw-brand); }
+.tw-side-nav a svg { color: var(--tw-mute); flex: none; }
+@media (max-width: 860px) {
+  .tw-side { grid-template-columns: 1fr; gap: 16px; }
+  .tw-side-nav { position: static; flex-direction: row; flex-wrap: wrap; }
+  .tw-side-nav .tw-side-group { display: none; }
+}
+
+/* 폼 구획(FormSection): 왼쪽 제목·설명, 오른쪽 입력 */
+.tw-fsec { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; padding: 20px 0; border-bottom: 1px solid var(--tw-bd); }
+.tw-fsec:first-child { padding-top: 16px; }
+.tw-fsec:last-child { border-bottom: 0; }
+.tw-fsec h3 { margin: 0 0 4px; font-size: 14.5px; }
+.tw-fsec p { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--tw-mute); }
+@media (max-width: 860px) { .tw-fsec { grid-template-columns: 1fr; gap: 10px; } }
+
+/* 아래에 붙는 저장 막대 · 위에 붙는 동작 막대 */
+.tw-savebar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 12px 0; background: var(--mantine-color-body);
+  border-top: 1px solid var(--tw-bd); }
+.tw-actionbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; margin: -16px 0 4px; padding: 10px 0;
+  background: var(--mantine-color-body); border-bottom: 1px solid var(--tw-bd); }
+
+/* 공간 머리 탭 */
+.tw-space-logo { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; border: 1px solid var(--tw-bd); flex: none; }
+.tw-ultabs { display: flex; align-items: stretch; gap: 2px; border-bottom: 1px solid var(--tw-bd); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tw-ultabs a { display: flex; align-items: center; gap: 6px; padding: 8px 14px; margin-bottom: -1px; border-bottom: 2px solid transparent;
+  color: var(--mantine-color-dimmed); font-size: 13.5px; text-decoration: none; white-space: nowrap; }
+.tw-ultabs a:hover { color: var(--mantine-color-text); border-bottom-color: var(--tw-bd2); }
+.tw-ultabs a.active { color: var(--mantine-color-text); font-weight: 700; border-bottom-color: var(--tw-brand); }
+.tw-ultabs .tw-ultabs-gap { flex: 1; }
+
+/* 상태 색 점 */
+.tw-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; }
+.tw-dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--tw-dot, var(--mantine-color-gray-5)); flex: none; }
+
+/* 목록 줄(대시보드 등) */
+.tw-rows > * { border-bottom: 1px solid var(--tw-row); }
+.tw-rows > *:last-child { border-bottom: 0; }
+
+/* 위키 보기: 아이콘 메타 줄, 따라오는 목차 */
+.tw-meta > span { display: inline-flex; align-items: center; gap: 4px; }
+.tw-toc { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+.tw-toc a { border-left: 2px solid transparent; padding-left: 8px; }
+.tw-toc a:hover { border-left-color: var(--tw-brand); text-decoration: none; }
+@media (max-width: 860px) { .tw-ph { flex-wrap: wrap; } .tw-toc { position: static; max-height: none; } }
+
+/* 편집기 도구 막대: 아이콘 단추, 묶음 사이 세로선 */
+.tw-toolbar { padding: 3px 4px; border: 1px solid var(--tw-bd); border-radius: 6px; background: var(--tw-sub); }
+.tw-tool-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--tw-bd); }

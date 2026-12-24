@@ -6,6 +6,7 @@
 | 계획 | `02_plan/02_screen/87-markdown-guide.md` |
 | 검증 기록 | `04_verify/02_screen/87-markdown-guide.md` |
 | 작성일 | 2026-12-14 |
+| 이후 변경 | `101-ui-refresh-d`("마크다운 활용"을 헤더 윗줄 아이콘 단추로, 로그아웃은 사용자 메뉴 안, R-101) |
 
 ## 결과 요약
 | 파일 | 내용 |

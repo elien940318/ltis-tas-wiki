@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Button,
@@ -14,7 +14,6 @@ import {
   Text,
   Textarea,
   TextInput,
-  Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useNavigate, useParams } from 'react-router';
@@ -33,14 +32,18 @@ import {
   useUpdateSpace,
   useUploadLogo,
 } from '../api/spaceSettings';
-import { DEFAULT_SPACE_LOGO, type Privacy } from '../api/spaces';
+import { DEFAULT_SPACE_LOGO, type Privacy, useSpace } from '../api/spaces';
+import { FormSection, SaveBar } from '../components/FormSection';
+import { PageHeader } from '../components/PageHeader';
 import { QueryError } from '../components/QueryError';
 import { UserPicker } from '../components/UserPicker';
 import { NotFoundPage } from './NotFoundPage';
+import { SpaceHeader } from './SpaceMainPage';
 
 // 공간 만들기(/spaces/new)·설정(/spaces/:spaceIdx/settings) (36, 전에는 JSP /space/form, /space/{공간}/form).
 // 권한 3종: 전체 사용자 / 그룹(+ 그룹 밖에서 허락한 회원: 가입 승인·초대로 들어온 회원, 36 사용자 결정) / 구성원.
 // 로고는 설정 화면에서 올린다(만들기는 저장 뒤 설정 화면으로 간다).
+// 101(R-101 D안): 한 상자 안에 구획(왼쪽 제목·설명, 오른쪽 입력)을 두고 아래에 붙는 저장 막대. 설정은 공간 머리·탭 아래에 둔다.
 
 interface Draft {
   name: string;
@@ -117,18 +120,38 @@ export function SpaceCreatePage() {
 export function SpaceSettingsPage() {
   const spaceIdx = Number(useParams().spaceIdx);
   const settings = useSpaceSettings(spaceIdx);
+  const space = useSpace(spaceIdx);
   if (!Number.isInteger(spaceIdx) || spaceIdx <= 0) return <NotFoundPage />;
   if (settings.isPending) return <Loader aria-label="불러오는 중" />;
   if (settings.isError) return <QueryError error={settings.error} onRetry={() => void settings.refetch()} />;
   return (
     <Stack gap="lg">
-      <SpaceForm mode="edit" spaceIdx={spaceIdx} initial={fromSettings(settings.data)} adminNick={settings.data.adminNick} />
-      <LogoField spaceIdx={spaceIdx} logoUrl={settings.data.logoUrl} />
+      {space.isSuccess && <SpaceHeader space={space.data} />}
+      <SpaceForm
+        mode="edit"
+        spaceIdx={spaceIdx}
+        initial={fromSettings(settings.data)}
+        adminNick={settings.data.adminNick}
+        logo={<LogoField spaceIdx={spaceIdx} logoUrl={settings.data.logoUrl} />}
+      />
     </Stack>
   );
 }
 
-function SpaceForm({ mode, spaceIdx, initial, adminNick }: { mode: 'create' | 'edit'; spaceIdx?: number; initial: Draft; adminNick?: string | null }) {
+function SpaceForm({
+  mode,
+  spaceIdx,
+  initial,
+  adminNick,
+  logo,
+}: {
+  mode: 'create' | 'edit';
+  spaceIdx?: number;
+  initial: Draft;
+  adminNick?: string | null;
+  /** 설정 화면의 로고 구획 */
+  logo?: ReactNode;
+}) {
   const navigate = useNavigate();
   const [draft, setDraft] = useState<Draft>(initial);
   const groups = useGroupOptions();
@@ -161,9 +184,13 @@ function SpaceForm({ mode, spaceIdx, initial, adminNick }: { mode: 'create' | 'e
   };
 
   return (
-    <Stack gap="lg">
-      <Title order={2}>{mode === 'create' ? '공간 만들기' : '공간 설정'}</Title>
-      <Paper withBorder p="md" component="section" aria-label="기본 정보">
+    <Stack gap={0}>
+      <PageHeader
+        title={mode === 'create' ? '공간 만들기' : '공간 설정'}
+        description={mode === 'create' ? '로고는 만든 뒤 설정 화면에서 올립니다.' : undefined}
+      />
+      <Paper withBorder px="lg" py={4} mt="md">
+      <FormSection title="기본 정보" description="이름과 설명은 공간 목록과 공간 머리에 보입니다.">
         <Stack gap="sm">
           <TextInput label="공간 이름" required maxLength={100} value={draft.name} onChange={(e) => set({ name: e.currentTarget.value })} />
           <Textarea label="설명" autosize minRows={2} maxLength={800} value={draft.description} onChange={(e) => set({ description: e.currentTarget.value })} />
@@ -178,9 +205,10 @@ function SpaceForm({ mode, spaceIdx, initial, adminNick }: { mode: 'create' | 'e
             </Text>
           )}
         </Stack>
-      </Paper>
+      </FormSection>
       <PrivacyField
         title="위키를 볼 수 있는 사람"
+        description="공간과 위키·게시판을 볼 수 있는 범위입니다."
         kind="조회"
         privacy={draft.viewPrivacy}
         groupIds={draft.viewGroups}
@@ -191,6 +219,7 @@ function SpaceForm({ mode, spaceIdx, initial, adminNick }: { mode: 'create' | 'e
       />
       <PrivacyField
         title="위키를 만들고 고칠 수 있는 사람"
+        description="새 위키를 쓰고 고칠 수 있는 범위입니다."
         kind="수정"
         privacy={draft.editPrivacy}
         groupIds={draft.editGroups}
@@ -199,20 +228,23 @@ function SpaceForm({ mode, spaceIdx, initial, adminNick }: { mode: 'create' | 'e
         groupsLoading={groups.isPending}
         onChange={(p) => set({ editPrivacy: p.privacy ?? draft.editPrivacy, editGroups: p.groupIds ?? draft.editGroups, editUsers: p.users ?? draft.editUsers })}
       />
-      <Group justify="flex-end">
+      {logo}
+      </Paper>
+      <SaveBar>
         <Button variant="default" onClick={() => navigate(mode === 'create' ? '/spaces' : `/spaces/${spaceIdx}`)}>
           취소
         </Button>
         <Button onClick={save} loading={saving}>
           {mode === 'create' ? '만들기' : '저장'}
         </Button>
-      </Group>
+      </SaveBar>
     </Stack>
   );
 }
 
 function PrivacyField({
   title,
+  description,
   kind,
   privacy,
   groupIds,
@@ -222,6 +254,7 @@ function PrivacyField({
   onChange,
 }: {
   title: string;
+  description?: string;
   kind: string;
   privacy: Privacy;
   groupIds: string[];
@@ -231,10 +264,10 @@ function PrivacyField({
   onChange: (patch: { privacy?: Privacy; groupIds?: string[]; users?: UserOption[] }) => void;
 }) {
   return (
-    <Paper withBorder p="md" component="section" aria-label={title}>
+    <FormSection title={title} description={description}>
       <Stack gap="sm">
-        <Radio.Group label={title} value={privacy} onChange={(v) => onChange({ privacy: v as Privacy })}>
-          <Group mt={6}>
+        <Radio.Group aria-label={title} value={privacy} onChange={(v) => onChange({ privacy: v as Privacy })}>
+          <Group>
             <Radio value="ALLGROUP" label="전체 사용자" />
             <Radio value="GROUP" label="그룹 지정" />
             <Radio value="USER" label="구성원 지정" />
@@ -264,7 +297,7 @@ function PrivacyField({
           </Text>
         )}
       </Stack>
-    </Paper>
+    </FormSection>
   );
 }
 
@@ -276,14 +309,10 @@ function LogoField({ spaceIdx, logoUrl }: { spaceIdx: number; logoUrl: string | 
   useEffect(() => setSrc(logoUrl ?? DEFAULT_SPACE_LOGO), [logoUrl]);
 
   return (
-    <Paper withBorder p="md" component="section" aria-label="로고">
+    <FormSection title="로고" description="png·jpg·gif, 2MB까지. 정사각형이 잘 보입니다.">
       <Group align="center" gap="lg">
-        <Image src={src} onError={() => setSrc(DEFAULT_SPACE_LOGO)} alt="공간 로고" w={96} h={96} radius="sm" fit="cover" />
+        <Image src={src} onError={() => setSrc(DEFAULT_SPACE_LOGO)} alt="공간 로고" w={72} h={72} radius="md" fit="cover" />
         <Stack gap={6}>
-          <Text fw={600}>로고</Text>
-          <Text size="xs" c="dimmed">
-            png·jpg·gif, 2MB까지
-          </Text>
           <Group gap="xs">
             <FileButton
               resetRef={reset}
@@ -321,6 +350,6 @@ function LogoField({ spaceIdx, logoUrl }: { spaceIdx: number; logoUrl: string | 
           </Group>
         </Stack>
       </Group>
-    </Paper>
+    </FormSection>
   );
 }

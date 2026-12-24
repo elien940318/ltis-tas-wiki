@@ -1,6 +1,12 @@
+// 위키 보기 (R-016 8단계, 31. 전에는 JSP /wiki/{번호}).
+// 47: 옛 형식(GLIDER) 문서는 "변환이 필요한 문서" 안내와 원문(글자)을 보여 준다. 수정하면 마크다운 문서가 된다(사용자 결정).
+// 본문은 서버가 새니타이즈한 html만 MarkdownView로 넣는다. 그 밖의 값(제목·태그·댓글)은 React가 글자로 출력한다.
+// 32: 하위 글 쓰기, 리비전 기록(React), 인쇄·PDF(브라우저 인쇄), HTML 저장(화면에 그린 본문), 전체 화면, 첨부 목록.
+// 101(R-101 D안): 주 동작(공감·즐겨찾기·수정)만 버튼으로 두고 나머지는 ⋯ 메뉴("문서 동작 더 보기")에 같은 이름으로 넣는다.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import {
+  ActionIcon,
   Alert,
   Anchor,
   Badge,
@@ -10,12 +16,32 @@ import {
   Grid,
   Group,
   Loader,
+  Menu,
   Modal,
   Paper,
   Stack,
   Text,
   Title,
 } from '@mantine/core';
+import {
+  IconArrowsMaximize,
+  IconArrowsMove,
+  IconCalendar,
+  IconChevronRight,
+  IconDots,
+  IconEye,
+  IconFileCode,
+  IconFilePlus,
+  IconFlag,
+  IconHeart,
+  IconHistory,
+  IconPencil,
+  IconPrinter,
+  IconStar,
+  IconTrash,
+  IconUser,
+  IconUserPlus,
+} from '../icons';
 import { notifications } from '@mantine/notifications';
 import { ApiError, navigation } from '../api/client';
 import { useMe } from '../api/me';
@@ -40,11 +66,6 @@ import { QueryError } from '../components/QueryError';
 import { useQueryClient } from '@tanstack/react-query';
 import { MarkdownView, scrollToHeading } from '../markdown/MarkdownView';
 import { downloadWikiHtml } from '../markdown/exportHtml';
-
-// 위키 보기 (R-016 8단계, 31. 전에는 JSP /wiki/{번호}).
-// 47: 옛 형식(GLIDER) 문서는 "변환이 필요한 문서" 안내와 원문(글자)을 보여 준다. 수정하면 마크다운 문서가 된다(사용자 결정).
-// 본문은 서버가 새니타이즈한 html만 MarkdownView로 넣는다. 그 밖의 값(제목·태그·댓글)은 React가 글자로 출력한다.
-// 32: 하위 글 쓰기, 리비전 기록(React), 인쇄·PDF(브라우저 인쇄), HTML 저장(화면에 그린 본문), 전체 화면, 첨부 목록.
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : '다시 시도하세요.';
@@ -127,88 +148,121 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
 
   return (
     <Stack gap="md">
-      <Stack gap={4}>
-        <Group gap="xs">
-          <Anchor component={Link} to={`/spaces/${wiki.spaceIdx}`} size="sm">
-            {wiki.spaceName ?? `공간 ${wiki.spaceIdx}`}
-          </Anchor>
-        </Group>
-        <Title order={1}>{wiki.title}</Title>
-        <Text size="sm" c="dimmed">
-          {wiki.authorNick ?? '알 수 없음'} · 수정 {wiki.updatedAt ?? '-'} · 리비전 {wiki.revision} · 조회 {wiki.viewCount} · 공감{' '}
-          {wiki.agreeCount}
-        </Text>
-        {wiki.tags.length > 0 && (
-          <Group gap={6} aria-label="태그">
-            {wiki.tags.map((tag) => (
-              <Badge key={tag} component="a" href={`/space/tag/${encodeURIComponent(tag)}`} variant="light" style={{ cursor: 'pointer' }}>
-                {tag}
-              </Badge>
-            ))}
+      <div className="tw-ph" style={{ alignItems: 'flex-start' }}>
+        <Stack gap={6} style={{ minWidth: 0, flex: 1 }}>
+          <div className="tw-ph-crumb">
+            <Link to={`/spaces/${wiki.spaceIdx}`}>{wiki.spaceName ?? `공간 ${wiki.spaceIdx}`}</Link>
+            <IconChevronRight size={13} stroke={1.8} aria-hidden />
+            <span>위키</span>
+          </div>
+          <Title order={1} fz={26} style={{ letterSpacing: '-0.5px', lineHeight: 1.3 }}>
+            {wiki.title}
+          </Title>
+          <Group gap={14} className="tw-meta" fz="sm" c="dimmed">
+            <span>
+              <IconUser size={14} stroke={1.7} aria-hidden /> {wiki.authorNick ?? '알 수 없음'}
+            </span>
+            <span>
+              <IconCalendar size={14} stroke={1.7} aria-hidden /> 수정 {wiki.updatedAt ?? '-'}
+            </span>
+            <span>
+              <IconHistory size={14} stroke={1.7} aria-hidden /> 리비전 {wiki.revision}
+            </span>
+            <span>
+              <IconEye size={14} stroke={1.7} aria-hidden /> 조회 {wiki.viewCount}
+            </span>
+            <span>
+              <IconHeart size={14} stroke={1.7} aria-hidden /> 공감 {wiki.agreeCount}
+            </span>
           </Group>
-        )}
-      </Stack>
-
-      <Group gap="xs" className="no-print" aria-label="문서 동작">
-        {wiki.canEdit && (
-          <Button component={Link} to={`/wikis/${wiki.wikiIdx}/edit`} size="xs">
-            수정
+          {wiki.tags.length > 0 && (
+            <Group gap={6} aria-label="태그">
+              {wiki.tags.map((tag) => (
+                <Badge key={tag} component="a" href={`/space/tag/${encodeURIComponent(tag)}`} variant="light" style={{ cursor: 'pointer' }}>
+                  {tag}
+                </Badge>
+              ))}
+            </Group>
+          )}
+        </Stack>
+        <Group gap={6} className="no-print" aria-label="문서 동작" wrap="nowrap">
+          <Button size="xs" variant="default" leftSection={<IconHeart size={15} stroke={1.7} />} onClick={() => void agree()}>
+            공감
           </Button>
-        )}
-        <Button size="xs" variant="default" onClick={() => void agree()}>
-          공감
-        </Button>
-        <Button
-          size="xs"
-          variant="default"
-          onClick={() =>
-            void act(async () => ((await favoriteWiki(wiki.wikiIdx)).added ? '즐겨찾기에 넣었습니다.' : '이미 즐겨찾기에 있습니다.'))
-          }
-        >
-          즐겨찾기
-        </Button>
-        {wiki.authorIdx !== null && me.data && wiki.authorIdx !== me.data.userIdx && (
-          <Button size="xs" variant="default" onClick={() => void act(async () => (await addFriend(wiki.authorIdx!)).message)}>
-            관심인맥 추가
+          <Button
+            size="xs"
+            variant="default"
+            leftSection={<IconStar size={15} stroke={1.7} />}
+            onClick={() =>
+              void act(async () => ((await favoriteWiki(wiki.wikiIdx)).added ? '즐겨찾기에 넣었습니다.' : '이미 즐겨찾기에 있습니다.'))
+            }
+          >
+            즐겨찾기
           </Button>
-        )}
-        <Button size="xs" variant="default" onClick={() => setConfirm('report')}>
-          신고
-        </Button>
-        {wiki.canEdit && (
-          <Button component={Link} to={`/spaces/${wiki.spaceIdx}/wikis/new?parent=${wiki.wikiIdx}`} size="xs" variant="default">
-            하위 글 쓰기
-          </Button>
-        )}
-        <Button size="xs" variant="default" component={Link} to={`/wikis/${wiki.wikiIdx}/revisions`}>
-          리비전 기록
-        </Button>
-        <Button size="xs" variant="default" title="브라우저 인쇄에서 'PDF로 저장'을 고르면 PDF가 됩니다" onClick={() => window.print()}>
-          인쇄·PDF
-        </Button>
-        {!glider && (
-          <>
-            <Button size="xs" variant="default" loading={exporting} onClick={() => void exportHtml()}>
-              HTML 저장
+          {wiki.canEdit && (
+            <Button component={Link} to={`/wikis/${wiki.wikiIdx}/edit`} size="xs" leftSection={<IconPencil size={15} stroke={1.7} />}>
+              수정
             </Button>
-            <Button size="xs" variant="default" onClick={() => void articleRef.current?.requestFullscreen?.()}>
-              전체 화면
-            </Button>
-          </>
-        )}
-        {/* 65(R-066): 처음 쓴 사람·등급 9 + 공간 수정 권한. 옮길 공간 권한은 서버가 검사 */}
-        {wiki.canMove && (
-          <Button size="xs" variant="default" onClick={() => setMoving(true)}>
-            이동
-          </Button>
-        )}
-        {/* 43(R-051): 처음 쓴 사람도 지울 수 있다(공간 수정 권한 필요) */}
-        {wiki.canDelete && (
-          <Button size="xs" color="red" variant="light" onClick={() => setConfirm('delete')}>
-            삭제
-          </Button>
-        )}
-      </Group>
+          )}
+          <Menu position="bottom-end" width={200}>
+            <Menu.Target>
+              <ActionIcon variant="default" size={30} aria-label="문서 동작 더 보기">
+                <IconDots size={16} stroke={1.8} />
+              </ActionIcon>
+            </Menu.Target>
+            <Menu.Dropdown>
+              {wiki.canEdit && (
+                <Menu.Item component={Link} to={`/spaces/${wiki.spaceIdx}/wikis/new?parent=${wiki.wikiIdx}`} leftSection={<IconFilePlus size={15} stroke={1.7} />}>
+                  하위 글 쓰기
+                </Menu.Item>
+              )}
+              <Menu.Item component={Link} to={`/wikis/${wiki.wikiIdx}/revisions`} leftSection={<IconHistory size={15} stroke={1.7} />}>
+                리비전 기록
+              </Menu.Item>
+              <Menu.Divider />
+              <Menu.Item
+                title="브라우저 인쇄에서 'PDF로 저장'을 고르면 PDF가 됩니다"
+                leftSection={<IconPrinter size={15} stroke={1.7} />}
+                onClick={() => window.print()}
+              >
+                인쇄·PDF
+              </Menu.Item>
+              {!glider && (
+                <>
+                  <Menu.Item leftSection={<IconFileCode size={15} stroke={1.7} />} disabled={exporting} onClick={() => void exportHtml()}>
+                    HTML 저장
+                  </Menu.Item>
+                  <Menu.Item leftSection={<IconArrowsMaximize size={15} stroke={1.7} />} onClick={() => void articleRef.current?.requestFullscreen?.()}>
+                    전체 화면
+                  </Menu.Item>
+                </>
+              )}
+              <Menu.Divider />
+              {wiki.authorIdx !== null && me.data && wiki.authorIdx !== me.data.userIdx && (
+                <Menu.Item leftSection={<IconUserPlus size={15} stroke={1.7} />} onClick={() => void act(async () => (await addFriend(wiki.authorIdx!)).message)}>
+                  관심인맥 추가
+                </Menu.Item>
+              )}
+              <Menu.Item leftSection={<IconFlag size={15} stroke={1.7} />} onClick={() => setConfirm('report')}>
+                신고
+              </Menu.Item>
+              {(wiki.canMove || wiki.canDelete) && <Menu.Divider />}
+              {/* 65(R-066): 처음 쓴 사람·등급 9 + 공간 수정 권한. 옮길 공간 권한은 서버가 검사 */}
+              {wiki.canMove && (
+                <Menu.Item leftSection={<IconArrowsMove size={15} stroke={1.7} />} onClick={() => setMoving(true)}>
+                  이동
+                </Menu.Item>
+              )}
+              {/* 43(R-051): 처음 쓴 사람도 지울 수 있다(공간 수정 권한 필요) */}
+              {wiki.canDelete && (
+                <Menu.Item color="red" leftSection={<IconTrash size={15} stroke={1.7} />} onClick={() => setConfirm('delete')}>
+                  삭제
+                </Menu.Item>
+              )}
+            </Menu.Dropdown>
+          </Menu>
+        </Group>
+      </div>
 
       <Grid gap="lg">
         <Grid.Col span={{ base: 12, md: headings.length > 1 ? 9 : 12 }}>
@@ -218,8 +272,8 @@ function WikiArticle({ wiki, onChanged }: { wiki: Wiki; onChanged: () => void })
         </Grid.Col>
         {headings.length > 1 && (
           <Grid.Col span={{ base: 12, md: 3 }} className="no-print" order={{ base: -1, md: 1 }}>
-            <Paper withBorder p="sm" component="nav" aria-label="목차">
-              <Text fw={700} size="sm" mb={4}>
+            <Paper withBorder p="sm" component="nav" aria-label="목차" className="tw-toc">
+              <Text fw={700} size="xs" c="dimmed" tt="uppercase" mb={6}>
                 목차
               </Text>
               <Stack gap={2}>

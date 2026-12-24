@@ -1,5 +1,24 @@
-import { useMemo, useRef } from 'react';
-import { Button, Group, Menu } from '@mantine/core';
+import { type ReactNode, useMemo, useRef } from 'react';
+import { ActionIcon, Group, Menu, Tooltip } from '@mantine/core';
+import {
+  IconBinaryTree,
+  IconBold,
+  IconCode,
+  IconFoldDown,
+  IconHeading,
+  IconInfoSquareRounded,
+  IconItalic,
+  IconLink,
+  IconList,
+  IconListCheck,
+  IconListNumbers,
+  IconPaperclip,
+  IconQuote,
+  IconSeparatorHorizontal,
+  IconSourceCode,
+  IconStrikethrough,
+  IconTable,
+} from '../icons';
 import { notifications } from '@mantine/notifications';
 import CodeMirror, { EditorView, type ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
@@ -183,23 +202,28 @@ export function MarkdownEditor({ value, onChange, height = '60vh', onFiles, onCu
     [],
   );
 
-  const tool = (label: string, title: string, command: (state: EditorState) => Edit) => (
-    <Button key={title} size="compact-sm" variant="default" title={title} aria-label={title} onClick={() => run(command)}>
-      {label}
-    </Button>
+  // 101(R-101 D안): 도구는 아이콘 단추. 이름(aria-label)은 그대로이고 마우스를 올리면 이름이 뜬다
+  const icon = (Icon: typeof IconBold) => <Icon size={16} stroke={1.8} />;
+  const tool = (glyph: ReactNode, title: string, command: (state: EditorState) => Edit) => (
+    <Tooltip key={title} label={title}>
+      <ActionIcon size={28} variant="subtle" color="gray" aria-label={title} onClick={() => run(command)}>
+        {glyph}
+      </ActionIcon>
+    </Tooltip>
   );
+  const sep = (key: string) => <span key={key} className="tw-tool-sep" aria-hidden />;
 
   return (
     <div>
-      <Group gap={4} mb={6} role="toolbar" aria-label="서식">
-        {tool('B', '굵게', (s) => wrap(s, '**', '**', '굵은 글자'))}
-        {tool('I', '기울임', (s) => wrap(s, '*', '*', '기울인 글자'))}
-        {tool('S', '취소선', (s) => wrap(s, '~~', '~~', '취소한 글자'))}
+      <Group gap={2} mb={6} role="toolbar" aria-label="서식" className="tw-toolbar">
+        {tool(icon(IconBold), '굵게', (s) => wrap(s, '**', '**', '굵은 글자'))}
+        {tool(icon(IconItalic), '기울임', (s) => wrap(s, '*', '*', '기울인 글자'))}
+        {tool(icon(IconStrikethrough), '취소선', (s) => wrap(s, '~~', '~~', '취소한 글자'))}
         <Menu position="bottom-start">
           <Menu.Target>
-            <Button size="compact-sm" variant="default" title="제목" aria-label="제목">
-              H
-            </Button>
+            <ActionIcon size={28} variant="subtle" color="gray" title="제목" aria-label="제목">
+              {icon(IconHeading)}
+            </ActionIcon>
           </Menu.Target>
           <Menu.Dropdown>
             {[1, 2, 3].map((level) => (
@@ -209,19 +233,22 @@ export function MarkdownEditor({ value, onChange, height = '60vh', onFiles, onCu
             ))}
           </Menu.Dropdown>
         </Menu>
-        {tool('링크', '링크', link)}
-        {tool('`코드`', '인라인 코드', (s) => wrap(s, '`', '`', '코드'))}
-        {tool('코드 블록', '코드 블록', codeBlock)}
-        {tool('인용', '인용', (s) => prefixLines(s, '> '))}
-        {tool('• 목록', '목록', (s) => prefixLines(s, '- '))}
-        {tool('1. 목록', '번호 목록', (s) => prefixLines(s, (i) => `${i + 1}. `))}
-        {tool('☐ 할 일', '작업 목록', (s) => prefixLines(s, '- [ ] '))}
-        {tool('표', '표', (s) => insertBlock(s, TABLE_TEMPLATE, '제목'))}
+        {sep('s1')}
+        {tool(icon(IconLink), '링크', link)}
+        {tool(icon(IconCode), '인라인 코드', (s) => wrap(s, '`', '`', '코드'))}
+        {tool(icon(IconSourceCode), '코드 블록', codeBlock)}
+        {tool(icon(IconQuote), '인용', (s) => prefixLines(s, '> '))}
+        {sep('s2')}
+        {tool(icon(IconList), '목록', (s) => prefixLines(s, '- '))}
+        {tool(icon(IconListNumbers), '번호 목록', (s) => prefixLines(s, (i) => `${i + 1}. `))}
+        {tool(icon(IconListCheck), '작업 목록', (s) => prefixLines(s, '- [ ] '))}
+        {tool(icon(IconTable), '표', (s) => insertBlock(s, TABLE_TEMPLATE, '제목'))}
+        {sep('s3')}
         <Menu position="bottom-start">
           <Menu.Target>
-            <Button size="compact-sm" variant="default" title="알림 블록" aria-label="알림 블록">
-              알림
-            </Button>
+            <ActionIcon size={28} variant="subtle" color="gray" title="알림 블록" aria-label="알림 블록">
+              {icon(IconInfoSquareRounded)}
+            </ActionIcon>
           </Menu.Target>
           <Menu.Dropdown>
             {ALERT_TYPES.map((a) => (
@@ -231,20 +258,17 @@ export function MarkdownEditor({ value, onChange, height = '60vh', onFiles, onCu
             ))}
           </Menu.Dropdown>
         </Menu>
-        {tool('다이어그램', 'Mermaid 다이어그램', (s) => insertBlock(s, MERMAID_TEMPLATE))}
-        {tool('접기', '접기 블록', detailsBlock)}
-        {tool('―', '가로줄', (s) => insertBlock(s, '---'))}
+        {tool(icon(IconBinaryTree), 'Mermaid 다이어그램', (s) => insertBlock(s, MERMAID_TEMPLATE))}
+        {tool(icon(IconFoldDown), '접기 블록', detailsBlock)}
+        {tool(icon(IconSeparatorHorizontal), '가로줄', (s) => insertBlock(s, '---'))}
         {onFiles && (
           <>
-            <Button
-              size="compact-sm"
-              variant="default"
-              title="첨부·이미지 (끌어 놓기·붙여 넣기도 됩니다)"
-              aria-label="첨부"
-              onClick={() => fileInput.current?.click()}
-            >
-              첨부
-            </Button>
+            {sep('s4')}
+            <Tooltip label="첨부·이미지 (끌어 놓기·붙여 넣기도 됩니다)">
+              <ActionIcon size={28} variant="subtle" color="gray" aria-label="첨부" onClick={() => fileInput.current?.click()}>
+                {icon(IconPaperclip)}
+              </ActionIcon>
+            </Tooltip>
             <input
               ref={fileInput}
               type="file"

@@ -4,6 +4,7 @@ import { useTagWikis, useTags } from '../api/lists';
 import { ListPager, useClientPaging } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
 import { WikiGroups } from '../components/WikiGroups';
+import { PageHeader } from '../components/PageHeader';
 
 // 키워드 목록 (34, 전에는 JSP /space/tag). 지금 리비전에 붙은 태그를 문서 수 순으로, 고른 태그(?tag=)의 위키를 아래에.
 // 볼 수 있는 공간의 문서만 센다(R-043·R-045).
@@ -14,7 +15,7 @@ export function TagsPage() {
 
   return (
     <Stack gap="lg">
-      <Title order={2}>키워드 목록</Title>
+      <PageHeader title="키워드 목록" />
       <Paper withBorder p="md" component="section" aria-label="키워드">
         {tags.isPending ? (
           <Loader aria-label="불러오는 중" />

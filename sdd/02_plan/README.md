@@ -2,7 +2,7 @@
 
 > 이 파일은 `sdd/99_toolchain/tasks/build_index.py`가 만든다. 직접 고치지 않는다. 규칙은 `sdd/README.md` "문서 체계".
 
-- 다음 작업 번호: **101**
+- 다음 작업 번호: **102**
 - 번호는 섹션과 상관없는 sdd 전체 일련번호다. 섹션 폴더 안의 번호 공백은 다른 섹션이 쓴 번호다.
 - 작업 기록은 작업이 끝난 시점의 기록이다. "이후 변경"에 번호가 있으면 그 작업이 결과를 바꿨다. 지금 상태는 `01_planning`을 본다.
 
@@ -58,7 +58,7 @@
 | 47 | 02_screen | 옛 위키 화면·옛 태그 파서 제거와 옛 형식 문서의 React 처리 (9단계 9-5, 1/3) | R-019, R-016, R-017 | 완료 | 52 | [계획](02_screen/47-legacy-wiki-removal.md) · [구현](../03_build/02_screen/47-legacy-wiki-removal.md) · [검증](../04_verify/02_screen/47-legacy-wiki-removal.md) |
 | 48 | 02_screen | JSP·SiteMesh·jQuery·태그 라이브러리 제거와 오류 화면 교체 (9단계 9-5, 2/3) | R-019, R-044, R-025, R-036 | 완료 | 86 | [계획](02_screen/48-jsp-sitemesh-removal.md) · [구현](../03_build/02_screen/48-jsp-sitemesh-removal.md) · [검증](../04_verify/02_screen/48-jsp-sitemesh-removal.md) |
 | 49 | 03_architecture | 실행형 WAR 유지와 webapp 의존 정리 (9단계 9-5, 3/3) | R-015, R-019 | 완료 | — | [계획](03_architecture/49-war-webapp-cleanup.md) · [구현](../03_build/03_architecture/49-war-webapp-cleanup.md) · [검증](../04_verify/03_architecture/49-war-webapp-cleanup.md) |
-| 50 | 02_screen | 헤더·메뉴·로그인 화면을 옛 JSP 화면 구조로 | R-052 | 완료 | 60, 70, 85, 86, 87 | [계획](02_screen/50-legacy-look-header.md) · [구현](../03_build/02_screen/50-legacy-look-header.md) · [검증](../04_verify/02_screen/50-legacy-look-header.md) |
+| 50 | 02_screen | 헤더·메뉴·로그인 화면을 옛 JSP 화면 구조로 | R-052 | 완료 | 60, 70, 85, 86, 87, 101 | [계획](02_screen/50-legacy-look-header.md) · [구현](../03_build/02_screen/50-legacy-look-header.md) · [검증](../04_verify/02_screen/50-legacy-look-header.md) |
 | 51 | 06_iac | 운영용 Docker 이미지와 시크릿 분리 (10단계) | R-020, R-028 | 완료 | — | [계획](06_iac/51-production-image.md) · [구현](../03_build/06_iac/51-production-image.md) · [검증](../04_verify/06_iac/51-production-image.md) |
 | 52 | 04_data | 쓰지 않는 테이블 삭제 (11단계 일부) | R-029 | 완료 | — | [계획](04_data/52-drop-unused-tables.md) · [구현](../03_build/04_data/52-drop-unused-tables.md) · [검증](../04_verify/04_data/52-drop-unused-tables.md) |
 | 53 | 03_architecture | 원본 이름(GLiDER)을 metanet으로 바꾸기 | R-032 | 완료 | — | [계획](03_architecture/53-metanet-naming.md) · [구현](../03_build/03_architecture/53-metanet-naming.md) · [검증](../04_verify/03_architecture/53-metanet-naming.md) |
@@ -68,7 +68,7 @@
 | 57 | 02_screen | 한 번에 볼 개수: 처음 20건, 마지막으로 고른 값 하나를 모든 목록에 | R-055 | 완료 | — | [계획](02_screen/57-page-size-global.md) · [구현](../03_build/02_screen/57-page-size-global.md) · [검증](../04_verify/02_screen/57-page-size-global.md) |
 | 58 | 02_screen | 위키 편집기 보기 방식과 미리보기 높이 | R-056 | 완료 | 63 | [계획](02_screen/58-editor-view-modes.md) · [구현](../03_build/02_screen/58-editor-view-modes.md) · [검증](../04_verify/02_screen/58-editor-view-modes.md) |
 | 59 | 02_screen | 다이어그램 크게 보기 | R-057 | 완료 | — | [계획](02_screen/59-diagram-zoom.md) · [구현](../03_build/02_screen/59-diagram-zoom.md) · [검증](../04_verify/02_screen/59-diagram-zoom.md) |
-| 60 | 02_screen | 로그인 화면 안내 자리 고정 | R-058 | 완료 | — | [계획](02_screen/60-login-message-slot.md) · [구현](../03_build/02_screen/60-login-message-slot.md) · [검증](../04_verify/02_screen/60-login-message-slot.md) |
+| 60 | 02_screen | 로그인 화면 안내 자리 고정 | R-058 | 완료 | 101 | [계획](02_screen/60-login-message-slot.md) · [구현](../03_build/02_screen/60-login-message-slot.md) · [검증](../04_verify/02_screen/60-login-message-slot.md) |
 | 63 | 02_screen | 분할 보기에서 미리보기가 편집 위치를 따라감 | R-061 | 완료 | — | [계획](02_screen/63-editor-preview-follow.md) · [구현](../03_build/02_screen/63-editor-preview-follow.md) · [검증](../04_verify/02_screen/63-editor-preview-follow.md) |
 | 64 | 02_screen | 페르소나 검토의 화면 개선(임시 저장·접기 버튼·태그 자동완성·이미지 크게 보기) | R-062, R-063, R-064, R-065 | 완료 | — | [계획](02_screen/64-persona-screen-fixes.md) · [구현](../03_build/02_screen/64-persona-screen-fixes.md) · [검증](../04_verify/02_screen/64-persona-screen-fixes.md) |
 | 65 | 01_feature | 위키 이동(부모 변경·공간 이동, 하위 글과 딸린 데이터 함께) | R-066 | 완료 | 66 | [계획](01_feature/65-wiki-move.md) · [구현](../03_build/01_feature/65-wiki-move.md) · [검증](../04_verify/01_feature/65-wiki-move.md) |
@@ -83,7 +83,7 @@
 | 74 | 10_test | 권한이 다른 시험 계정 10개(시험 데이터 `MODE=accounts`) | R-075 | 완료 | 78 | [계획](10_test/74-test-accounts.md) · [구현](../03_build/10_test/74-test-accounts.md) · [검증](../04_verify/10_test/74-test-accounts.md) |
 | 75 | 02_screen | 로그인 화면의 개발용 시험 계정 목록 | R-076 | 완료 | — | [계획](02_screen/75-dev-login-accounts.md) · [구현](../03_build/02_screen/75-dev-login-accounts.md) · [검증](../04_verify/02_screen/75-dev-login-accounts.md) |
 | 76 | 01_feature | 위키 잠금 기능 삭제 | R-077 | 완료 | — | [계획](01_feature/76-remove-wiki-lock.md) · [구현](../03_build/01_feature/76-remove-wiki-lock.md) · [검증](../04_verify/01_feature/76-remove-wiki-lock.md) |
-| 77 | 02_screen | 다크 모드 토글 스위치 | R-078 | 완료 | — | [계획](02_screen/77-color-scheme-switch.md) · [구현](../03_build/02_screen/77-color-scheme-switch.md) · [검증](../04_verify/02_screen/77-color-scheme-switch.md) |
+| 77 | 02_screen | 다크 모드 토글 스위치 | R-078 | 완료 | 101 | [계획](02_screen/77-color-scheme-switch.md) · [구현](../03_build/02_screen/77-color-scheme-switch.md) · [검증](../04_verify/02_screen/77-color-scheme-switch.md) |
 | 78 | 10_test | 시험 데이터 정리(공간 10개·공간마다 약 20건)와 개발자 위키 개선 보고서 | R-079 | 완료 | 79 | [계획](10_test/78-organized-test-data.md) · [구현](../03_build/10_test/78-organized-test-data.md) · [검증](../04_verify/10_test/78-organized-test-data.md) |
 | 79 | 10_test | 개발자 위키에 리팩토링 과정 남기기(단계 보고서 아래 요구사항별 보고서) | R-080 | 완료 | 83 | [계획](10_test/79-refactoring-history-wiki.md) · [구현](../03_build/10_test/79-refactoring-history-wiki.md) · [검증](../04_verify/10_test/79-refactoring-history-wiki.md) |
 | 80 | 02_screen | 공간 위키 목록의 하위 문서 접기 | R-081 | 완료 | — | [계획](02_screen/80-wiki-tree-collapse.md) · [구현](../03_build/02_screen/80-wiki-tree-collapse.md) · [검증](../04_verify/02_screen/80-wiki-tree-collapse.md) |
@@ -93,7 +93,7 @@
 | 84 | 03_architecture | 공개 저장소용 README(원본 대비 개선 비교) | R-085 | 완료 | — | [계획](03_architecture/84-readme-refresh.md) · [구현](../03_build/03_architecture/84-readme-refresh.md) · [검증](../04_verify/03_architecture/84-readme-refresh.md) |
 | 85 | 02_screen | 왼쪽 위 로고 글자를 "지방세Wiki"로 | R-088 | 완료 | — | [계획](02_screen/85-logo-local-tax-wiki.md) · [구현](../03_build/02_screen/85-logo-local-tax-wiki.md) · [검증](../04_verify/02_screen/85-logo-local-tax-wiki.md) |
 | 86 | 02_screen | 탭·로그인 상자·오류 화면 제목도 운영 서비스에 맞춤 | R-089 | 완료 | — | [계획](02_screen/86-titles-local-tax-wiki.md) · [구현](../03_build/02_screen/86-titles-local-tax-wiki.md) · [검증](../04_verify/02_screen/86-titles-local-tax-wiki.md) |
-| 87 | 02_screen | 헤더 "마크다운 활용"과 오른쪽 안내 창 | R-090 | 완료 | — | [계획](02_screen/87-markdown-guide.md) · [구현](../03_build/02_screen/87-markdown-guide.md) · [검증](../04_verify/02_screen/87-markdown-guide.md) |
+| 87 | 02_screen | 헤더 "마크다운 활용"과 오른쪽 안내 창 | R-090 | 완료 | 101 | [계획](02_screen/87-markdown-guide.md) · [구현](../03_build/02_screen/87-markdown-guide.md) · [검증](../04_verify/02_screen/87-markdown-guide.md) |
 | 88 | 03_architecture | 서비스·데이터 계층 표준 구조: 규칙·기반·대시보드 시범 | R-091 | 완료 | 89, 90 | [계획](03_architecture/88-layering-foundation.md) · [구현](../03_build/03_architecture/88-layering-foundation.md) · [검증](../04_verify/03_architecture/88-layering-foundation.md) |
 | 89 | 03_architecture | 서비스·데이터 계층 표준 구조: 데이터 계층(DAO → DEM·DQM) | R-091 | 완료 | 90, 91 | [계획](03_architecture/89-layering-data-mappers.md) · [구현](../03_build/03_architecture/89-layering-data-mappers.md) · [검증](../04_verify/03_architecture/89-layering-data-mappers.md) |
 | 90 | 03_architecture | 서비스·데이터 계층 표준 구조: 서비스 계층(SVC·SVCImpl·BIZ) | R-091 | 완료 | 91 | [계획](03_architecture/90-layering-service-svc-biz.md) · [구현](../03_build/03_architecture/90-layering-service-svc-biz.md) · [검증](../04_verify/03_architecture/90-layering-service-svc-biz.md) |
@@ -107,3 +107,4 @@
 | 98 | 03_architecture | 문서·사용 방법 최신화 (R-093~R-097 반영) | R-098 | 완료 | — | [계획](03_architecture/98-docs-refresh-semu.md) · [구현](../03_build/03_architecture/98-docs-refresh-semu.md) · [검증](../04_verify/03_architecture/98-docs-refresh-semu.md) |
 | 99 | 03_architecture | package-info.java에 패키지 역할 설명 | R-099 | 완료 | — | [계획](03_architecture/99-package-info-roles.md) · [구현](../03_build/03_architecture/99-package-info-roles.md) · [검증](../04_verify/03_architecture/99-package-info-roles.md) |
 | 100 | 02_screen | 헤더 메뉴에서 공간생성하기·내가개설한공간 숨김 | R-100 | 완료 | — | [계획](02_screen/100-hide-space-menus.md) · [구현](../03_build/02_screen/100-hide-space-menus.md) · [검증](../04_verify/02_screen/100-hide-space-menus.md) |
+| 101 | 02_screen | 화면 전체 UI 개선(D안: 2단 탭형 헤더 + 플랫) | R-101 | 완료 | — | [계획](02_screen/101-ui-refresh-d.md) · [구현](../03_build/02_screen/101-ui-refresh-d.md) · [검증](../04_verify/02_screen/101-ui-refresh-d.md) |

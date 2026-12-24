@@ -6,6 +6,7 @@
 | 계획 | `02_plan/02_screen/60-login-message-slot.md` |
 | 검증 기록 | `04_verify/02_screen/60-login-message-slot.md` |
 | 작성일 | 2026-11-27 |
+| 이후 변경 | `101-ui-refresh-d`(로그인 화면을 두 칸으로. 안내 자리 두 줄 고정은 그대로, `legacy.css` → `guest.css`, R-101) |
 
 ## 결과 요약
 - 로그인 화면의 안내 자리는 늘 같은 자리(LOGIN 그림 아래, 두 줄 높이)에 있다. 안내가 나와도 체크박스·입력칸·버튼이 움직이지 않는다.

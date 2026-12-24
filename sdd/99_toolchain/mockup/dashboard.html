@@ -1,0 +1,72 @@
+{HEADER}
+<div class="menu" style="top:56px; right:max(20px, calc((100vw - 1160px)/2 + 20px)); width:260px">
+  <div style="display:flex;gap:10px;align-items:center;padding:8px 10px 10px"><span class="av" style="width:36px;height:36px">A</span><div><b>ADMIN</b><div style="color:var(--mute);font-size:12px">admin@taswiki.local · 관리자</div></div></div>
+  <div class="sep"></div>
+  <a class="it" href="#">{i:user}내 정보</a>
+  <a class="it" href="#">{i:file}내 위키</a>
+  <a class="it hv" href="#">{i:shield}관리자 화면</a>
+  <div class="sep"></div>
+  <a class="it" href="#">{i:logout}로그아웃</a>
+</div>
+<main class="main">
+  <div class="ph"><div><h1>대시보드</h1><p>ADMIN 님, 오늘도 좋은 하루예요.</p></div></div>
+  <div class="grid">
+    <div class="col">
+      <section class="card"><div class="ch"><h2>최근 위키 목록</h2><a class="more" href="#">더 보기 {i:right s}</a></div><div class="rows">
+        <div class="row"><span class="t">r034 본문 문서</span><span class="m">튼튼이 · 12-14</span><span class="badge g">전체 공개</span><span class="star">{i:star s}</span></div>
+        <div class="row"><span class="t">r034 회의록 100%</span><span class="m">튼튼이 · 12-14</span><span class="badge g">전체 공개</span><span class="star on">{i:star s}</span></div>
+        <div class="row"><span class="t">r034 본문 문서</span><span class="m">튼튼이 · 12-14</span><span class="badge g">전체 공개</span><span class="star">{i:star s}</span></div>
+        <div class="row"><span class="t">r034 회의록 100%</span><span class="m">튼튼이 · 12-14</span><span class="badge g">전체 공개</span><span class="star">{i:star s}</span></div>
+        <div class="row"><span class="t">r034 본문 문서</span><span class="m">튼튼이 · 12-14</span><span class="badge g">전체 공개</span><span class="star">{i:star s}</span></div>
+      </div></section>
+      <section class="card"><div class="ch"><h2>최근 생성된 공간</h2><a class="more" href="#">더 보기 {i:right s}</a></div><div class="rows">
+        <div class="row"><span class="av" style="border-radius:7px;width:26px;height:26px">r</span><span class="t">r039 비공개</span><span class="m">ADMIN · 12-14</span><span class="badge b">구성원 공개</span><span class="star">{i:star s}</span></div>
+        <div class="row"><span class="av" style="border-radius:7px;width:26px;height:26px">시</span><span class="t">[시험] 권한 5 전체 보기·개발팀 수정</span><span class="m">ADMIN · 12-10</span><span class="badge g">전체 공개</span><span class="star">{i:star s}</span></div>
+        <div class="row"><span class="av" style="border-radius:7px;width:26px;height:26px">시</span><span class="t">[시험] 권한 4 지정 구성원</span><span class="m">ADMIN · 12-10</span><span class="badge b">구성원 공개</span><span class="star">{i:star s}</span></div>
+        <div class="row"><span class="av" style="border-radius:7px;width:26px;height:26px">시</span><span class="t">[시험] 권한 3 운영팀</span><span class="m">ADMIN · 12-10</span><span class="badge">그룹 공개</span><span class="star">{i:star s}</span></div>
+      </div></section>
+      <section class="card"><div class="ch"><h2>메뉴별 위키</h2><span class="more" style="margin-left:auto">{i:fold s} 모두 펼치기</span><span class="more" style="margin-left:0">모두 접기</span></div>
+        <div style="padding:0 18px 14px">
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <div class="search" style="width:auto;flex:1;background:var(--card);border-color:var(--line)">{i:search}<span>메뉴 이름으로 찾기</span></div>
+            <div class="search" style="width:120px;background:var(--card);border-color:var(--line)"><span>위키 번호</span></div>
+            <button class="btn" disabled style="opacity:.5">저장</button>
+          </div>
+          <div style="line-height:2.05;color:var(--ink2)">
+            <div>{i:chev s} {i:folder s} <b style="color:var(--ink)">개발자 위키</b></div>
+            <div style="padding-left:20px">{i:chev s} {i:folder s} 단계 보고서</div>
+            <div style="padding-left:44px">{i:file s} [1-2]Maven 도입·패키지 이름 변경·단위 테스트 정리 <span class="badge">#1378</span></div>
+            <div style="padding-left:44px">{i:file s} [3]Boot 이전 사전 정리(보안·메일·인스톨러·DWR) <span class="badge">#1379</span></div>
+            <div style="padding-left:44px;background:var(--brand-soft);border-radius:6px;color:var(--brand-ink)">{i:file s} [4]Java 11·Spring 5.3·Security 5.7, CSRF <span class="badge b">#1380</span></div>
+            <div>{i:chev s} {i:folder s} <b style="color:var(--ink)">예시업무</b></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="card"><div class="ch"><h2>최근 공지사항</h2><a class="more" href="#">더 보기 {i:right s}</a></div><div class="rows">
+        <div class="row"><span class="t">r039 공지</span><span class="m">기본공간 · 12-14</span></div>
+        <div class="row"><span class="t">r039 비밀 글</span><span class="m">r039 비공개 · 12-14</span></div>
+        <div class="row"><span class="t">자료 올렸습니다</span><span class="m">[시험] 권한 5 · 12-10</span></div>
+      </div></section>
+      <section class="card"><div class="ch"><h2>최근 업데이트</h2><a class="more" href="#">더 보기 {i:right s}</a></div><div class="rows">
+        <div class="row" style="align-items:flex-start"><span class="av">튼</span><div style="flex:1;min-width:0"><div class="t">r034 본문 문서</div><div class="m">튼튼이 · 2026-12-14 · 이 본문에 회의록이 있다</div></div></div>
+        <div class="row" style="align-items:flex-start"><span class="av">튼</span><div style="flex:1;min-width:0"><div class="t">r034 회의록 100%</div><div class="m">튼튼이 · 2026-12-14 · 본문에는 검색어가 없다</div></div></div>
+        <div class="row" style="align-items:flex-start"><span class="av">튼</span><div style="flex:1;min-width:0"><div class="t">r034 본문 문서</div><div class="m">튼튼이 · 2026-12-14 · 이 본문에 회의록이 있다</div></div></div>
+      </div></section>
+      <section class="card"><div class="ch"><h2>랭킹</h2></div>
+        <div style="padding:0 18px 4px"><div class="tabs" style="font-size:13px"><a href="#">베스트 공감</a><a href="#">즐겨찾기</a><a class="on" href="#">활동포인트</a></div></div>
+        <div class="rows" style="padding-top:6px">
+          <div class="row"><b style="width:18px;color:#e2a400">1</b><span class="t">ADMIN</span><span class="m">6,576점</span></div>
+          <div class="row"><b style="width:18px;color:#9aa3ae">2</b><span class="t">튼튼이</span><span class="m">2,790점</span></div>
+          <div class="row"><b style="width:18px;color:#c07a3a">3</b><span class="t">tester1</span><span class="m">2,125점</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<span class="note" data-n="1" style="top:6px;left:296px"></span>
+<span class="note" data-n="2" style="top:6px;left:1036px"></span>
+<span class="note" data-n="3" style="top:46px;left:1008px"></span>
+<span class="note" data-n="4" style="top:172px;left:798px"></span>
+<span class="note" data-n="5" style="top:660px;left:1138px"></span>

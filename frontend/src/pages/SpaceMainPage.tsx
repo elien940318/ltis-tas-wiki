@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { ActionIcon, Alert, Anchor, Badge, Button, Group, Image, Loader, Paper, Stack, Text, Title } from '@mantine/core';
+import { type ReactNode, useState } from 'react';
+import { ActionIcon, Alert, Anchor, Badge, Button, Group, Loader, Stack, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { Link, useParams } from 'react-router';
+import { IconFileText, IconInfoCircle, IconMessages, IconPlus, IconSettings, IconUsers } from '../icons';
+import { Link, NavLink, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import {
   DEFAULT_SPACE_LOGO,
@@ -12,6 +13,7 @@ import {
   useWikiTree,
 } from '../api/spaces';
 import { ListPager, usePageSize } from '../components/ListPager';
+import { Panel } from '../components/Panel';
 import { QueryError } from '../components/QueryError';
 import { NotFoundPage } from './NotFoundPage';
 import { FavoriteStar } from './SpacesPage';
@@ -20,6 +22,7 @@ import { FavoriteStar } from './SpacesPage';
 // 옛 메인의 최근 업데이트·최근 업로드 상자는 옮기지 않았다. 공간 설정·가입 관리는 React(36), 게시판(37)은 옮길 때까지 JSP 화면을 연다.
 // 볼 권한이 없으면(403) 가입 신청 버튼을 보여 준다.
 // 하위 문서는 처음에 접어 두고 단추로 한 단계씩 펼친다(80, R-081). 펼친 상태는 저장하지 않는다.
+// 101(R-101 D안): 공간 머리(로고·이름·설명·주 동작) 아래 탭(위키·게시판·공간 정보 / 가입 관리·공간 설정)을 공간 화면들이 함께 쓴다.
 
 export function SpaceMainPage() {
   const spaceIdx = Number(useParams().spaceIdx);
@@ -37,61 +40,82 @@ export function SpaceMainPage() {
 function SpaceMain({ space }: { space: SpaceDetail }) {
   return (
     <Stack gap="lg">
-      <SpaceHeader space={space} />
-      <SpaceActions space={space} />
+      <SpaceHeader
+        space={space}
+        actions={
+          <>
+            <JoinStatusArea spaceIdx={space.spaceIdx} status={space.joinStatus} canRequest={space.canRequestJoin} />
+            {space.canEdit && (
+              <Button component={Link} to={`/spaces/${space.spaceIdx}/wikis/new`} size="sm" leftSection={<IconPlus size={15} stroke={1.8} />}>
+                새 위키
+              </Button>
+            )}
+          </>
+        }
+      />
       <WikiTree spaceIdx={space.spaceIdx} />
     </Stack>
   );
 }
 
-/** 로고·이름·설명. 설명은 글자로만(줄바꿈 유지) */
-export function SpaceHeader({ space }: { space: SpaceDetail }) {
-  const [logo, setLogo] = useState(space.logoUrl ?? DEFAULT_SPACE_LOGO);
-  return (
-    <Group align="flex-start" wrap="nowrap" gap="lg">
-      <Image src={logo} onError={() => setLogo(DEFAULT_SPACE_LOGO)} alt={`${space.name} 로고`} w={96} h={96} radius="sm" fit="cover" />
-      <Stack gap={4} style={{ minWidth: 0 }}>
-        <Group gap="xs">
-          <Title order={2}>{space.name}</Title>
-          <FavoriteStar spaceIdx={space.spaceIdx} name={space.name} favorited={space.favorited} />
-        </Group>
-        {space.description && (
-          <Text c="dimmed" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }} data-testid="space-description">
-            {space.description}
-          </Text>
-        )}
-      </Stack>
-    </Group>
-  );
-}
+const TAB_ICON = { size: 15, stroke: 1.7 } as const;
 
-function SpaceActions({ space }: { space: SpaceDetail }) {
+/** 공간 머리: 로고·이름·즐겨찾기·설명(글자로만, 줄바꿈 유지)·오른쪽 주 동작, 아래 공간 탭. 관리 탭은 관리 권한이 있을 때만 */
+export function SpaceHeader({ space, actions }: { space: SpaceDetail; actions?: ReactNode }) {
+  const [logo, setLogo] = useState(space.logoUrl ?? DEFAULT_SPACE_LOGO);
   const id = space.spaceIdx;
+  const tab = ({ isActive }: { isActive: boolean }) => (isActive ? 'active' : undefined);
   return (
-    <Group gap="xs">
-      {space.canEdit && (
-        <Button component={Link} to={`/spaces/${id}/wikis/new`} size="sm">
-          새 위키
-        </Button>
-      )}
-      <Button component={Link} to={`/spaces/${id}/info`} size="sm" variant="default">
-        공간 정보
-      </Button>
-      <Button component={Link} to={`/spaces/${id}/board`} size="sm" variant="default">
-        게시판
-      </Button>
-      {space.canManage && (
-        <>
-          <Button component={Link} to={`/spaces/${id}/settings`} size="sm" variant="default">
-            공간 설정
-          </Button>
-          <Button component={Link} to={`/spaces/${id}/members`} size="sm" variant="default">
-            가입 관리
-          </Button>
-        </>
-      )}
-      <JoinStatusArea spaceIdx={id} status={space.joinStatus} canRequest={space.canRequestJoin} />
-    </Group>
+    <Stack gap={12}>
+      <Group align="flex-start" wrap="nowrap" gap="md">
+        <img className="tw-space-logo" src={logo} onError={() => setLogo(DEFAULT_SPACE_LOGO)} alt={`${space.name} 로고`} />
+        <Stack gap={2} style={{ minWidth: 0, flex: 1 }}>
+          <Group gap={6} wrap="nowrap">
+            <Title order={2} fz={21} style={{ letterSpacing: '-0.4px' }}>
+              {space.name}
+            </Title>
+            <FavoriteStar spaceIdx={id} name={space.name} favorited={space.favorited} />
+          </Group>
+          {space.description && (
+            <Text size="sm" c="dimmed" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }} data-testid="space-description">
+              {space.description}
+            </Text>
+          )}
+        </Stack>
+        {actions && (
+          <Group gap="xs" wrap="nowrap">
+            {actions}
+          </Group>
+        )}
+      </Group>
+      <nav className="tw-ultabs" aria-label="공간 메뉴">
+        <NavLink to={`/spaces/${id}`} end className={tab}>
+          <IconFileText {...TAB_ICON} aria-hidden />
+          위키
+        </NavLink>
+        <NavLink to={`/spaces/${id}/board`} className={tab}>
+          <IconMessages {...TAB_ICON} aria-hidden />
+          게시판
+        </NavLink>
+        <NavLink to={`/spaces/${id}/info`} className={tab}>
+          <IconInfoCircle {...TAB_ICON} aria-hidden />
+          공간 정보
+        </NavLink>
+        {space.canManage && (
+          <>
+            <span className="tw-ultabs-gap" />
+            <NavLink to={`/spaces/${id}/members`} className={tab}>
+              <IconUsers {...TAB_ICON} aria-hidden />
+              가입 관리
+            </NavLink>
+            <NavLink to={`/spaces/${id}/settings`} className={tab}>
+              <IconSettings {...TAB_ICON} aria-hidden />
+              공간 설정
+            </NavLink>
+          </>
+        )}
+      </nav>
+    </Stack>
   );
 }
 
@@ -161,15 +185,16 @@ function WikiTree({ spaceIdx }: { spaceIdx: number }) {
   const tree = useWikiTree(spaceIdx, page, size, true);
 
   return (
-    <Paper withBorder p="md" component="section" aria-label="위키 목록">
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>위키 목록</Title>
-        {tree.data && (
-          <Text size="sm" c="dimmed">
+    <Panel
+      title="위키 목록"
+      right={
+        tree.data && (
+          <Text size="xs" c="dimmed">
             맨 위 문서 {tree.data.totalRoots}건 · 최근에 바뀐 순
           </Text>
-        )}
-      </Group>
+        )
+      }
+    >
       {tree.isPending ? (
         <Loader aria-label="불러오는 중" />
       ) : tree.isError ? (
@@ -197,7 +222,7 @@ function WikiTree({ spaceIdx }: { spaceIdx: number }) {
           />
         </Stack>
       )}
-    </Paper>
+    </Panel>
   );
 }
 

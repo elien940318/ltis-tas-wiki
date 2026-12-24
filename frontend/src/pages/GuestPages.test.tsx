@@ -73,8 +73,9 @@ describe('로그인 전 화면', () => {
     expect(screen.getByText('15')).toBeTruthy();
     // 85 (R-088): 로그인 전 헤더 로고도 운영 서비스와 같은 이름
     expect(screen.getByRole('link', { name: '지방세Wiki' }).getAttribute('href')).toBe('/');
-    // 86 (R-089): 로그인 상자의 안내 제목도
-    expect(screen.getByRole('heading', { level: 2, name: '지방세Wiki' })).toBeTruthy();
+    // 86 (R-089): 서비스 이름. 101(R-101)부터 왼쪽 브랜드 판의 로고(h1)가 이름을 보인다
+    expect(screen.getByRole('heading', { level: 1, name: '지방세Wiki' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: '로그인' })).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: '로그인' }));
     expect(screen.getByRole('alert').textContent).toContain('아이디를 입력하세요.');

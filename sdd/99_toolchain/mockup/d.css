@@ -1,0 +1,33 @@
+/* D: 2단 탭형 헤더 + 플랫(선 위주, 촘촘하게). 색은 변수로 두어 다크 모드도 같은 규칙 */
+:root { --sub: #f6f8fa; --bd: #d8dee4; --bd2: #d0d7de; --row: #eaeef2; --okb: #b7e3c6; --brb: #b9d9ee; }
+.dark { --sub: #161b22; --bd: #30363d; --bd2: #3a414a; --row: #262c34; --okb: #2a5a3b; --brb: #24506e; --card: #0d1117; --bg: #0d1117; --hover: #1b2129; }
+body.vd { background: var(--card); font-size: 13.5px; }
+.hd2 { background: var(--sub); border-bottom: 1px solid var(--bd); }
+.hd2 .in { max-width: 1160px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 6px; }
+.hd2 .top { height: 56px; }
+.hd2 .logo { margin: 0; }
+.hd2 .logo .mk { border-radius: 50%; }
+.hd2 .search { width: 420px; background: var(--card); border-color: var(--bd2); height: 32px; border-radius: 6px; }
+.hd2 .ib { width: 32px; height: 32px; border: 1px solid var(--bd2); border-radius: 6px; margin-left: 4px; }
+.hd2 .user { margin-left: 6px; padding: 0; gap: 2px; }
+.tabs2 { height: 44px; align-items: flex-end !important; }
+.tabs2 a { display: flex; align-items: center; gap: 7px; padding: 0 12px 10px; color: var(--ink2); border-bottom: 2px solid transparent; }
+.tabs2 a:hover { color: var(--ink); border-color: var(--bd2); }
+.tabs2 a.on { color: var(--ink); font-weight: 700; border-color: var(--brand); }
+.tabs2 a .i { opacity: .65; }
+body.vd .card { border-radius: 6px; box-shadow: none; border-color: var(--bd); }
+body.vd .ch { background: var(--sub); border-bottom: 1px solid var(--bd); padding: 10px 16px; border-radius: 6px 6px 0 0; min-height: 44px; }
+body.vd .rows { padding: 0; }
+body.vd .row { border-radius: 0; border-bottom: 1px solid var(--row); padding: 9px 16px; }
+body.vd .row:last-child { border-bottom: 0; }
+body.vd .btn { border-radius: 6px; height: 32px; border-color: var(--bd2); background: var(--sub); }
+body.vd .btn.p { background: var(--brand); border-color: var(--brand-h); color: #fff; }
+body.vd .btn.g { background: none; border-color: transparent; }
+body.vd .btn.dg { color: var(--danger); }
+body.vd .btn.dg:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+body.vd .btn.sm { height: 26px; padding: 0 9px; font-size: 12.5px; }
+body.vd .grid, body.vd .col { gap: 16px; }
+body.vd .ph h1 { font-size: 20px; }
+body.vd .badge { border-radius: 6px; border: 1px solid var(--bd); background: var(--card); }
+body.vd .badge.g { border-color: var(--okb); } body.vd .badge.b { border-color: var(--brb); }
+.dark .menu { background: #161b22; }

@@ -185,6 +185,7 @@ describe('위키 화면', () => {
   });
 
   it('보기: 제목·태그·댓글은 글자로, 본문은 서버 html로, 목차와 조회수 기록', async () => {
+    const user = userEvent.setup();
     renderAt('/wikis/7');
     expect(await screen.findByRole('heading', { level: 1, name: '<b>설계</b> 문서' })).toBeTruthy();
     expect(screen.getByText('본문 문단')).toBeTruthy();
@@ -192,7 +193,10 @@ describe('위키 화면', () => {
     expect(screen.getByRole('link', { name: '설계' }).getAttribute('href')).toBe('/space/tag/%EC%84%A4%EA%B3%84');
     expect(await screen.findByText('<i>첫 댓글</i>')).toBeTruthy();
     expect(screen.getByRole('link', { name: '수정' }).getAttribute('href')).toBe('/wikis/7/edit');
-    expect(within(screen.getByLabelText('문서 동작')).queryByRole('button', { name: '삭제' })).toBeNull();
+    // 101(R-101): 주 동작 말고는 ⋯ 메뉴 안에 있다
+    await user.click(within(screen.getByLabelText('문서 동작')).getByRole('button', { name: '문서 동작 더 보기' }));
+    expect(await screen.findByRole('menuitem', { name: '신고' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: '삭제' })).toBeNull();
     expect(document.querySelector('script')).toBeNull();
     await waitFor(() => expect(calls.some((c) => c.url === '/api/wikis/7/views' && c.method === 'POST')).toBe(true));
   });
@@ -202,12 +206,15 @@ describe('위키 화면', () => {
     const assign = vi.spyOn(navigation, 'assign').mockImplementation(() => undefined);
     renderAt('/wikis/7');
     await screen.findByRole('heading', { name: '<b>설계</b> 문서' });
-    expect(screen.queryByRole('button', { name: '삭제' })).toBeNull(); // canDelete false
+    await user.click(screen.getByRole('button', { name: '문서 동작 더 보기' }));
+    await screen.findByRole('menuitem', { name: '신고' });
+    expect(screen.queryByRole('menuitem', { name: '삭제' })).toBeNull(); // canDelete false
     expect(screen.queryByRole('button', { name: '잠금' })).toBeNull(); // 잠금 기능은 R-077에서 지웠다
     cleanup();
     current = wiki({ canDelete: true, childCount: 2 });
     renderAt('/wikis/7');
-    await user.click(await screen.findByRole('button', { name: '삭제' }));
+    await user.click(await screen.findByRole('button', { name: '문서 동작 더 보기' }));
+    await user.click(await screen.findByRole('menuitem', { name: '삭제' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('하위 글이 2개 있습니다')).toBeTruthy();
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
@@ -220,11 +227,14 @@ describe('위키 화면', () => {
     const user = userEvent.setup();
     renderAt('/wikis/7');
     await screen.findByRole('heading', { name: '<b>설계</b> 문서' });
-    expect(screen.queryByRole('button', { name: '이동' })).toBeNull(); // canMove false
+    await user.click(screen.getByRole('button', { name: '문서 동작 더 보기' }));
+    await screen.findByRole('menuitem', { name: '신고' });
+    expect(screen.queryByRole('menuitem', { name: '이동' })).toBeNull(); // canMove false
     cleanup();
     current = wiki({ canMove: true, childCount: 2 });
     renderAt('/wikis/7');
-    await user.click(await screen.findByRole('button', { name: '이동' }));
+    await user.click(await screen.findByRole('button', { name: '문서 동작 더 보기' }));
+    await user.click(await screen.findByRole('menuitem', { name: '이동' }));
     const dialog = await screen.findByRole('dialog', { name: '위키 이동' });
     expect(within(dialog).getByText('하위 글 2개도 함께 옮겨집니다')).toBeTruthy();
     // 처음은 지금 공간, 부모는 맨 위. 그대로 옮기면 서버가 400으로 거부하고 창에 보인다
@@ -246,13 +256,16 @@ describe('위키 화면', () => {
   });
 
   it('보기: 옛 형식 문서는 변환 안내와 원문(글자)을 보여 준다(47)', async () => {
+    const user = userEvent.setup();
     current = wiki({ format: 'GLIDER', html: undefined, markdown: undefined, source: '[b]굵게[/b] <script>alert(1)</script>' });
     renderAt('/wikis/7');
     expect(await screen.findByText('변환이 필요한 문서입니다')).toBeTruthy();
     const source = screen.getByLabelText('옛 형식 원문');
     expect(source.textContent).toBe('[b]굵게[/b] <script>alert(1)</script>');
     expect(document.querySelector('script')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'HTML 저장' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: '문서 동작 더 보기' }));
+    await screen.findByRole('menuitem', { name: '인쇄·PDF' });
+    expect(screen.queryByRole('menuitem', { name: 'HTML 저장' })).toBeNull();
     expect(screen.getByRole('link', { name: '수정' })).toBeTruthy();
     await waitFor(() => expect(calls.some((c) => c.url === '/api/wikis/7/views')).toBe(true));
   });
@@ -497,10 +510,12 @@ describe('위키 화면', () => {
 
   it('보기: 하위 글·리비전 링크와 첨부 목록', async () => {
     files = [{ fileIdx: 9, name: '자료.zip', saveName: '20261125000000001.zip', type: 'zip', size: 2048, image: false, url: '/api/files/20261125000000001.zip' }];
+    const user = userEvent.setup();
     renderAt('/wikis/7');
     const actions = await screen.findByLabelText('문서 동작');
-    expect(within(actions).getByRole('link', { name: '하위 글 쓰기' }).getAttribute('href')).toBe('/spaces/1/wikis/new?parent=7');
-    expect(within(actions).getByRole('link', { name: '리비전 기록' }).getAttribute('href')).toBe('/wikis/7/revisions');
+    await user.click(within(actions).getByRole('button', { name: '문서 동작 더 보기' }));
+    expect((await screen.findByRole('menuitem', { name: '하위 글 쓰기' })).getAttribute('href')).toBe('/spaces/1/wikis/new?parent=7');
+    expect(screen.getByRole('menuitem', { name: '리비전 기록' }).getAttribute('href')).toBe('/wikis/7/revisions');
     const attach = await screen.findByLabelText('첨부');
     expect(within(attach).getByRole('link', { name: '자료.zip' }).getAttribute('download')).toBe('자료.zip');
   });

@@ -25,6 +25,7 @@ import { TagsPage } from './pages/TagsPage';
 import { TemplateViewPage, TemplatesPage } from './pages/TemplatesPage';
 import { WikiViewPage } from './pages/WikiViewPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { theme } from './theme';
 
 export function createQueryClient() {
   return new QueryClient({
@@ -140,6 +141,7 @@ export function App({ queryClient }: { queryClient: QueryClient }) {
   const { pathname } = useLocation();
   return (
     <MantineProvider
+      theme={theme}
       colorSchemeManager={colorSchemeManager}
       defaultColorScheme="auto"
       forceColorScheme={isGuestPath(pathname) ? 'light' : undefined}

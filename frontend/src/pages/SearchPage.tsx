@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Button, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Button, Group, Loader, Stack, Text, TextInput } from '@mantine/core';
 import { useSearchParams } from 'react-router';
 import { useSearch } from '../api/lists';
 import { ListPager, useClientPaging } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
 import { WikiGroups } from '../components/WikiGroups';
+import { PageHeader } from '../components/PageHeader';
 
 // 위키 검색 (34, 전에는 JSP /search). 제목 또는 본문, 볼 수 있는 공간만, 최대 200건.
 // 검색어는 주소의 q에 둔다(헤더 검색창·옛 주소 /search?qry= 이동이 여기로 온다).
@@ -13,7 +14,7 @@ export function SearchPage() {
   const q = (params.get('q') ?? '').trim();
   return (
     <Stack gap="lg">
-      <Title order={2}>위키 검색</Title>
+      <PageHeader title="위키 검색" />
       {/* key: 주소의 검색어가 바뀌면(헤더 검색창) 입력 칸도 새 값으로 */}
       <SearchForm key={q} initial={q} onSearch={(value) => setParams(value ? { q: value } : {})} />
       {q ? <Results q={q} /> : <Text c="dimmed">검색어를 입력하세요.</Text>}

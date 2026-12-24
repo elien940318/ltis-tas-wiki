@@ -47,16 +47,15 @@ describe('다크 모드', () => {
     // 77 (R-078): 글자 버튼 대신 토글 스위치. 이름은 늘 "어둡게 보기", 켜짐(aria-checked) = 어둡게
     const toggle = await screen.findByRole('switch', { name: '어둡게 보기' });
     expect(toggle.getAttribute('aria-checked')).toBe('false');
-    expect(toggle.getAttribute('title')).toBe('어둡게 보기로 바꾸기');
-    expect(toggle.closest('nav')).toBeNull(); // 메뉴 목록 밖, 따로 둔 자리
-    expect(toggle.closest('.tw-scheme-slot')).toBeTruthy();
+    // 101(R-101): 헤더 윗줄 도구 자리(메뉴 목록 밖). 바뀔 방향은 툴팁으로 알려 준다
+    expect(toggle.closest('nav')).toBeNull();
+    expect(toggle.closest('.tw-hd-top')).toBeTruthy();
     expect(screen.queryByRole('button', { name: '어둡게 보기' })).toBeNull();
     expect(scheme()).toBe('light');
     await user.click(toggle);
     await waitFor(() => expect(scheme()).toBe('dark'));
     expect(window.localStorage.getItem('taswiki-color-scheme')).toBe('dark');
     expect(screen.getByRole('switch', { name: '어둡게 보기' }).getAttribute('aria-checked')).toBe('true');
-    expect(screen.getByRole('switch', { name: '어둡게 보기' }).getAttribute('title')).toBe('밝게 보기로 바꾸기');
 
     cleanup();
     renderAt('/nope'); // 다시 열어도 유지

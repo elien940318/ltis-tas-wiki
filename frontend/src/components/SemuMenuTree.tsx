@@ -8,10 +8,8 @@ import {
   Collapse,
   Group,
   Loader,
-  Paper,
   Text,
   TextInput,
-  Title,
   Tree,
   getTreeExpandedState,
   useTree,
@@ -20,6 +18,7 @@ import {
 import { notifications } from '@mantine/notifications';
 import { ApiError } from '../api/client';
 import { type SemuMenu, useSaveSemuMenuWiki, useSemuMenus } from '../api/semuMenus';
+import { Panel } from './Panel';
 import { QueryError } from './QueryError';
 
 export const SEMU_TREE_OPEN_KEY = 'taswiki.semuTree.open';
@@ -157,12 +156,11 @@ export function SemuMenuTree() {
   }
 
   return (
-    <Paper withBorder p="md" component="section" aria-label="메뉴별 위키">
-      <Group justify="space-between" mb={open ? 'sm' : 0} wrap="nowrap">
-        <Title order={3} size="h4">
-          메뉴별 위키
-        </Title>
-        <Group gap="xs" wrap="nowrap">
+    <Panel
+      title="메뉴별 위키"
+      flush={!open}
+      right={
+        <>
           {open && data.length > 0 && (
             <>
               <Button size="compact-xs" variant="subtle" onClick={() => tree.expandAllNodes()}>
@@ -176,8 +174,9 @@ export function SemuMenuTree() {
           <Button size="compact-xs" variant="light" aria-expanded={open} aria-controls="semu-menu-tree-body" onClick={toggleOpen}>
             {open ? '접기' : '펼치기'}
           </Button>
-        </Group>
-      </Group>
+        </>
+      }
+    >
       <Collapse expanded={open} id="semu-menu-tree-body">
         {menus.isPending ? (
           <Group justify="center">
@@ -244,6 +243,6 @@ export function SemuMenuTree() {
           </>
         )}
       </Collapse>
-    </Paper>
+    </Panel>
   );
 }

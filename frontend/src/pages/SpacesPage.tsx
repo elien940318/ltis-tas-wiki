@@ -1,4 +1,4 @@
-import { ActionIcon, Anchor, Badge, Button, Group, Loader, Paper, Stack, Table, Tabs, Text, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Anchor, Badge, Button, Group, Loader, Paper, Stack, Table, Tabs, Text, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { Link, useSearchParams } from 'react-router';
 import { ApiError } from '../api/client';
@@ -7,6 +7,8 @@ import { CREATE_GRADE } from '../api/spaceSettings';
 import { privacyLabel, type SpaceListItem, type SpaceScope, useSpaces, useToggleSpaceFavorite } from '../api/spaces';
 import { ListPager, useClientPaging } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
+import { PageHeader } from '../components/PageHeader';
+import { IconPlus } from '../icons';
 
 // 공간 목록 (35, 전에는 JSP /space·/space/entryList·/space/openList). 서버가 볼 수 있는 공간만 돌려준다(R-043).
 // 공간 만들기(/spaces/new, 36)는 등급 3 이상에게만 보인다(서버도 같은 등급을 검사).
@@ -28,14 +30,17 @@ export function SpacesPage() {
 
   return (
     <Stack gap="lg">
-      <Group justify="space-between">
-        <Title order={2}>공간 목록</Title>
-        {me.data && me.data.grade >= CREATE_GRADE && (
-          <Button component={Link} to="/spaces/new" size="sm">
-            공간 만들기
-          </Button>
-        )}
-      </Group>
+      <PageHeader
+        title="공간 목록"
+        actions={
+          me.data &&
+          me.data.grade >= CREATE_GRADE && (
+            <Button component={Link} to="/spaces/new" size="sm" leftSection={<IconPlus size={15} stroke={1.8} />}>
+              공간 만들기
+            </Button>
+          )
+        }
+      />
       <Tabs value={scope} onChange={(v) => setParams(v === 'all' || !v ? {} : { scope: v })}>
         <Tabs.List>
           {tabs.map((t) => (

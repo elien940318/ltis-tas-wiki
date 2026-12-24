@@ -41,15 +41,16 @@ describe('마크다운 활용 안내', () => {
     vi.unstubAllGlobals();
   });
 
-  it('로그아웃 바로 왼쪽의 단추로 열고 닫으며, 제목 h1~h6·기본 문법·이 위키 전용 문법을 보여 준다', async () => {
+  it('헤더 윗줄의 사용자 메뉴 왼쪽 도구 단추로 열고 닫으며, 제목 h1~h6·기본 문법·이 위키 전용 문법을 보여 준다', async () => {
     const user = userEvent.setup();
     renderAt('/nope');
-    const nav = await screen.findByRole('navigation', { name: '사용자 메뉴' });
-    await within(nav).findByTestId('me-nick');
-    const buttons = within(nav).getAllByRole('button').map((b) => b.textContent);
-    expect(buttons.slice(-2)).toEqual(['마크다운 활용', '로그아웃']);
+    // 101(R-101): 검색창 → 마크다운 활용 → (어둡게 보기 스위치) → 사용자 메뉴 순서
+    const nav = within(await screen.findByRole('banner'));
+    await nav.findByTestId('me-nick');
+    const buttons = nav.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
+    expect(buttons.slice(-3)).toEqual(['검색', '마크다운 활용', '회원 님 메뉴']);
 
-    const toggle = within(nav).getByRole('button', { name: '마크다운 활용' });
+    const toggle = nav.getByRole('button', { name: '마크다운 활용' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(guide()).toBeNull();
 
@@ -83,9 +84,9 @@ describe('마크다운 활용 안내', () => {
   it('연 채로 뒤의 입력란에 쓸 수 있고, 창 안의 Esc와 닫기 단추로 닫힌다', async () => {
     const user = userEvent.setup();
     renderAt('/nope');
-    const nav = await screen.findByRole('navigation', { name: '사용자 메뉴' });
-    await within(nav).findByTestId('me-nick');
-    const toggle = within(nav).getByRole('button', { name: '마크다운 활용' });
+    const nav = within(await screen.findByRole('banner'));
+    await nav.findByTestId('me-nick');
+    const toggle = nav.getByRole('button', { name: '마크다운 활용' });
 
     await user.click(toggle);
     const search = screen.getByLabelText('검색어 입력');

@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { type FavoriteType, useDeleteFavorite, useFavorites } from '../api/me';
 import { ListPager, useClientPaging } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
+import { MyInfoLayout } from './MyInfoPages';
 
 // 내 즐겨찾기 (R-019 7단계 첫 화면, 전에는 JSP /user/favorite).
 // 공간은 React 공간 메인(/app/spaces, 35), 위키는 옛 주소(/wiki/{번호}, 형식에 따라 이동)로 연결한다. 목록은 지금 볼 수 있는 공간의 것만 온다(서버, R-043).
@@ -67,9 +68,9 @@ export function FavoritesPage() {
     target: { type: 'WIKI', idx: w.wikiIdx, label: w.title },
   }));
 
+  // 101(R-101): 내 정보 왼쪽 메뉴 안에 보인다
   return (
-    <Stack gap="lg">
-      <Title order={2}>즐겨찾기 목록</Title>
+    <MyInfoLayout title="즐겨찾기 목록">
       <FavoriteSection title="공간 목록" empty="즐겨찾기한 공간 목록이 없습니다." rows={spaces} onDelete={setPending} />
       <FavoriteSection title="위키 목록" empty="즐겨찾기한 위키 목록이 없습니다." rows={wikis} onDelete={setPending} />
 
@@ -86,7 +87,7 @@ export function FavoritesPage() {
           </Group>
         </Stack>
       </Modal>
-    </Stack>
+    </MyInfoLayout>
   );
 }
 

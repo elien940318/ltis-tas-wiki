@@ -1,0 +1,53 @@
+/*
+ * 로그인 전 화면(로그인·가입) 모양 (101, R-101 D안). 왼쪽은 브랜드 판(로고·소개·통계), 오른쪽은 폼.
+ * 옛 JSP 첫 화면 모양(legacy.css·옛 그림, 50 R-052)을 바꿨다. 로그인 화면은 늘 밝게 보인다(App.tsx).
+ */
+.tw-guest { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--mantine-color-body); }
+
+/* 왼쪽 브랜드 판 */
+.tw-guest-brand { position: sticky; top: 0; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; padding: 56px 64px; color: #fff; background: linear-gradient(160deg, #157eb7, #0b4f78); }
+.tw-guest-brand .tw-logo a { color: #fff; }
+.tw-guest-brand .tw-logo-mark { background: #fff; color: #157eb7; }
+.tw-guest-pitch { margin-top: auto; }
+.tw-guest-pitch h2 { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.35; letter-spacing: -0.8px; }
+.tw-guest-pitch p { margin: 10px 0 0; opacity: 0.85; font-size: 14px; }
+.tw-guest-stats { display: flex; gap: 32px; margin: 36px 0 0; padding: 0; list-style: none; }
+.tw-guest-stats b { display: block; font-size: 22px; font-weight: 700; }
+.tw-guest-stats h3 { margin: 2px 0 0; font-size: 12px; font-weight: 400; opacity: 0.8; }
+
+/* 오른쪽 폼 자리 */
+.tw-guest-main { display: grid; place-items: center; padding: 48px 32px; }
+.tw-guest-card { width: 100%; max-width: 420px; }
+.tw-guest-card > h2 { margin: 0 0 4px; font-size: 24px; letter-spacing: -0.5px; }
+.tw-guest-card > p { margin: 0 0 22px; color: var(--mantine-color-dimmed); font-size: 14px; }
+
+/* 로그인 폼. .tw-box-top·.tw-login-msg·.tw-login-btn은 브라우저 단계 loginlayout이 잰다(60, R-058) */
+.tw-box-top { display: flex; flex-direction: column; gap: 12px; }
+/* 60: 안내 자리(두 줄 높이 고정). 비어 있어도 자리를 차지해 로그인 버튼이 밀리지 않는다 */
+.tw-login-msg { height: 36px; margin: -4px 0 0; overflow: hidden; color: var(--mantine-color-red-7); font-size: 12.5px; line-height: 18px; }
+.tw-login-chk { display: flex; gap: 18px; }
+.tw-login-btn { width: 100%; height: 40px; border: 0; border-radius: 6px; color: #fff; background: var(--mantine-primary-color-filled); font: inherit;
+  font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.tw-login-btn:hover { background: var(--mantine-primary-color-filled-hover); }
+.tw-login-util { display: flex; justify-content: space-between; font-size: 13px; }
+.tw-login-util button { padding: 0; border: 0; background: none; color: var(--mantine-color-dimmed); font: inherit; cursor: pointer; }
+.tw-login-util button:hover, .tw-login-util a:hover { text-decoration: underline; }
+.tw-login-util a { color: var(--mantine-primary-color-filled); text-decoration: none; }
+
+/* R-076: 개발용 시험 계정 목록(개발 환경에서만). 접지 않고 늘 보인다 */
+.tw-dev-accounts { margin: 24px 0 0; padding: 8px 10px; border: 1px dashed #e2a400; border-radius: 6px; background: #fffbea; font-size: 12px; }
+.tw-dev-accounts h3 { margin: 0 0 6px; font-size: 12px; color: #8a6a00; }
+.tw-dev-accounts table { width: 100%; border-collapse: collapse; }
+.tw-dev-accounts th, .tw-dev-accounts td { padding: 2px 4px; border-bottom: 1px solid #f0e0c0; text-align: left; vertical-align: top; color: #444; }
+.tw-dev-accounts td:nth-child(2) { font-family: monospace; white-space: nowrap; }
+.tw-dev-accounts button { padding: 0; border: 0; background: none; color: #1c6ea4; cursor: pointer; font: inherit; text-align: left; white-space: nowrap; }
+.tw-dev-accounts button:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .tw-guest { grid-template-columns: 1fr; }
+  .tw-guest-brand { position: static; height: auto; padding: 28px 24px; }
+  .tw-guest-pitch { margin-top: 24px; }
+  .tw-guest-pitch h2 { font-size: 22px; }
+  .tw-guest-stats { margin-top: 20px; }
+  .tw-guest-main { padding: 32px 20px; }
+}

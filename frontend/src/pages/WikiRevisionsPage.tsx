@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Alert, Anchor, Badge, Button, Group, Loader, Modal, Paper, Radio, Stack, Table, Text, Title } from '@mantine/core';
+import { Alert, Badge, Button, Group, Loader, Modal, Paper, Radio, Stack, Table, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '../api/client';
@@ -8,6 +8,7 @@ import { type Revision, restoreRevision, useRevision, useRevisions, useWiki } fr
 import { QueryError } from '../components/QueryError';
 import { MarkdownView } from '../markdown/MarkdownView';
 import { diffStats, lineDiff } from '../markdown/lineDiff';
+import { PageHeader } from '../components/PageHeader';
 
 // 리비전 기록 (R-016 8단계, 32. 전에는 JSP /wiki/engine/{번호}). 47: 옛 형식 문서도 이 화면(옛 형식 리비전은 보기·되돌리기 없음).
 // 두 리비전의 원문을 줄 단위로 비교하고, 마크다운 리비전은 보기·되돌리기(새 리비전으로)를 할 수 있다.
@@ -84,12 +85,14 @@ function RevisionHistory({
 
   return (
     <Stack gap="md">
-      <Stack gap={4}>
-        <Anchor component={Link} to={`/wikis/${wikiIdx}`} size="sm">
-          ← {title}
-        </Anchor>
-        <Title order={2}>리비전 기록</Title>
-      </Stack>
+      <PageHeader
+        title="리비전 기록"
+        crumbs={[
+          <Link key="w" to={`/wikis/${wikiIdx}`}>
+            {title}
+          </Link>,
+        ]}
+      />
       <Table.ScrollContainer minWidth={640}>
         <Table striped aria-label="리비전 목록">
           <Table.Thead>

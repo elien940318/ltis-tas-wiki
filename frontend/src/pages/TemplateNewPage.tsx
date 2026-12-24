@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Anchor, Button, Group, Loader, Paper, SimpleGrid, Stack, Tabs, TextInput, Title } from '@mantine/core';
+import { Alert, Anchor, Button, Group, Loader, Paper, SimpleGrid, Stack, Tabs, TextInput } from '@mantine/core';
 import { useDebouncedValue, useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
@@ -10,6 +10,7 @@ import { QueryError } from '../components/QueryError';
 import { MarkdownEditor } from '../markdown/MarkdownEditor';
 import { MarkdownView } from '../markdown/MarkdownView';
 import { NotFoundPage } from './NotFoundPage';
+import { PageHeader } from '../components/PageHeader';
 
 // 새 템플릿(34, 전에는 JSP /template, 옛 태그 편집기)과 템플릿 수정(81, R-082). 이름 + 마크다운 원문 편집기 + 서버 렌더링 미리보기.
 // 편집기(CodeMirror)가 커서 이 화면을 열 때 불러온다(App.tsx). 첨부는 넣지 않는다(템플릿은 위키에 딸리지 않음).
@@ -35,7 +36,7 @@ function TemplateEdit({ idx }: { idx: number }) {
   if (!template.data.canEdit) {
     return (
       <Stack gap="sm">
-        <Title order={2}>템플릿 수정</Title>
+        <PageHeader title="템플릿 수정" />
         <Alert color="yellow" title="이 템플릿을 고칠 권한이 없습니다">
           템플릿은 만든 사람과 관리자만 고칠 수 있습니다.
         </Alert>
@@ -116,7 +117,7 @@ function TemplateForm({ heading, initialName = '', initialMarkdown = '', cancelT
 
   return (
     <Stack gap="sm">
-      <Title order={2}>{heading}</Title>
+      <PageHeader title={heading} crumbs={[<Link key="t" to="/templates">템플릿</Link>]} />
       <TextInput
         label="템플릿 이름"
         required

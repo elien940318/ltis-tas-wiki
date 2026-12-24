@@ -1,6 +1,7 @@
 // 관리자 첫 화면·콘텐츠 관리 (42-admin-content-screens). 서버가 /app/admin과 /api/admin을 관리자(등급 9)에게만 연다
+// 101(R-101 D안): 관리자 메뉴는 묶음(개요·콘텐츠·회원·시스템)별 왼쪽 세로 메뉴, 화면 머리는 지금 메뉴 이름, 상자는 머리 띠 방식
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, Outlet, matchPath, useLocation } from 'react-router';
 import {
   Alert,
   Anchor,
@@ -18,7 +19,6 @@ import {
   Text,
   TextInput,
   Textarea,
-  Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { ApiError } from '../api/client';
@@ -47,7 +47,21 @@ import {
   type WikiFilter,
 } from '../api/admin';
 import type { UserOption } from '../api/spaceSettings';
+import { PageHeader } from '../components/PageHeader';
+import { Panel } from '../components/Panel';
 import { QueryError } from '../components/QueryError';
+import { SideNavLayout, type SideNavGroup } from '../components/SideNavLayout';
+import {
+  IconFileText,
+  IconHome,
+  IconLayoutGrid,
+  IconMenu2,
+  IconMessages,
+  IconShieldLock,
+  IconTags,
+  IconUser,
+  IconUsersGroup,
+} from '../icons';
 import { UserPicker } from '../components/UserPicker';
 
 function errorMessage(error: unknown) {
@@ -58,21 +72,51 @@ export const fail = (title: string) => (error: unknown) => notifications.show({ 
 export const done = (message: string) => notifications.show({ color: 'teal', message });
 export const day = (s: string | null) => (s ? s.slice(0, 10) : '');
 
-const adminMenu = [
-  { to: '/admin', label: '첫 화면', end: true },
-  { to: '/admin/spaces', label: '공간' },
-  { to: '/admin/wikis', label: '위키' },
-  { to: '/admin/keywords', label: '키워드' },
-  { to: '/admin/posts', label: '게시판' },
-  { to: '/admin/users', label: '회원' },
-  { to: '/admin/groups', label: '그룹' },
-  { to: '/admin/menus', label: '메뉴' },
-  { to: '/admin/access', label: '접근 제어' },
+const NAV_ICON = { size: 16, stroke: 1.7 } as const;
+
+const adminMenu: SideNavGroup[] = [
+  { label: '개요', items: [{ to: '/admin', label: '첫 화면', end: true, icon: <IconHome {...NAV_ICON} /> }] },
+  {
+    label: '콘텐츠',
+    items: [
+      { to: '/admin/spaces', label: '공간', icon: <IconLayoutGrid {...NAV_ICON} /> },
+      { to: '/admin/wikis', label: '위키', icon: <IconFileText {...NAV_ICON} /> },
+      { to: '/admin/keywords', label: '키워드', icon: <IconTags {...NAV_ICON} /> },
+      { to: '/admin/posts', label: '게시판', icon: <IconMessages {...NAV_ICON} /> },
+    ],
+  },
+  {
+    label: '회원',
+    items: [
+      { to: '/admin/users', label: '회원', icon: <IconUser {...NAV_ICON} /> },
+      { to: '/admin/groups', label: '그룹', icon: <IconUsersGroup {...NAV_ICON} /> },
+    ],
+  },
+  {
+    label: '시스템',
+    items: [
+      { to: '/admin/menus', label: '메뉴', icon: <IconMenu2 {...NAV_ICON} /> },
+      { to: '/admin/access', label: '접근 제어', icon: <IconShieldLock {...NAV_ICON} /> },
+    ],
+  },
 ];
 
-/** 관리자 화면 머리와 하위 메뉴 */
+/** 지금 주소에 맞는 메뉴 이름(하위 주소도 그 메뉴). 첫 화면은 "관리자" */
+function currentLabel(pathname: string) {
+  for (const g of adminMenu) {
+    for (const m of g.items) {
+      if (m.end ? matchPath({ path: '/admin', end: true }, pathname) : matchPath({ path: m.to, end: false }, pathname)) {
+        return m.end ? '관리자' : m.label;
+      }
+    }
+  }
+  return '관리자';
+}
+
+/** 관리자 화면의 왼쪽 메뉴와 머리 */
 export function AdminLayout() {
   const me = useMe();
+  const { pathname } = useLocation();
   if (me.isPending) return <Loader aria-label="불러오는 중" />;
   if (!me.data?.admin) {
     return (
@@ -81,33 +125,23 @@ export function AdminLayout() {
       </Alert>
     );
   }
+  const label = currentLabel(pathname);
   return (
-    <Stack>
-      <Group gap="md" component="nav" aria-label="관리자 메뉴">
-        <Title order={2} size="h4">
-          관리자
-        </Title>
-        {adminMenu.map((m) => (
-          <Anchor key={m.to} component={NavLink} to={m.to} end={m.end} size="sm">
-            {m.label}
-          </Anchor>
-        ))}
-      </Group>
-      <Outlet />
-    </Stack>
+    <SideNavLayout label="관리자 메뉴" groups={adminMenu}>
+      <Stack>
+        <PageHeader title={label} crumbs={label === '관리자' ? undefined : [<Link key="a" to="/admin">관리자</Link>]} />
+        <Outlet />
+      </Stack>
+    </SideNavLayout>
   );
 }
 
+/** 관리자 화면의 상자: 머리 띠(제목)와 본문 */
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Paper withBorder p="md" component="section" aria-label={title}>
-      <Stack gap="sm">
-        <Title order={3} size="h5">
-          {title}
-        </Title>
-        {children}
-      </Stack>
-    </Paper>
+    <Panel title={title}>
+      <Stack gap="sm">{children}</Stack>
+    </Panel>
   );
 }
 

@@ -1,6 +1,8 @@
 // 로그인 전 화면 (41-login-join-screens): 로그인(통계·아이디 찾기)과 가입. 공통 레이아웃(/api/me)을 쓰지 않는다
 // 50 (R-052, 사용자 결정): 옛 JSP 첫 화면 배치(파란 헤더, 회색 상자의 안내·LOGIN 영역, 베스트·최신 Wiki 자리, 아이콘 통계).
 // 원본 홍보 문구·저작권 줄은 넣지 않는다(R-049)
+// 101 (R-101 D안): 두 칸(왼쪽 브랜드 판: 로고·소개·통계, 오른쪽 폼)으로 바꿨다. 옛 그림·legacy.css는 지웠다.
+// 안내 자리 고정(60)과 개발용 시험 계정 표(R-076, 접지 않음)는 그대로다
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import {
@@ -10,12 +12,10 @@ import {
   Checkbox,
   Group,
   Modal,
-  Paper,
   PasswordInput,
   Stack,
   Text,
   TextInput,
-  Title,
 } from '@mantine/core';
 import { ApiError } from '../api/client';
 import {
@@ -30,27 +30,35 @@ import {
   savedUserId,
   useHomeStats,
 } from '../api/account';
-import '../layout/legacy.css';
+import '../layout/app.css';
+import '../layout/guest.css';
 
 function errorMessage(error: unknown) {
   return error instanceof ApiError ? error.message : '다시 시도하세요.';
 }
 
-/** 옛 비로그인 헤더(파란 윗줄에 로고만, 빈 아랫줄)와 본문 폭 920px */
+/** 로그인 전 화면의 두 칸: 왼쪽 브랜드 판(로고·소개·통계), 오른쪽 폼 */
 function GuestLayout({ children }: { children: ReactNode }) {
   return (
     <div className="tw-guest">
-      <header className="tw-header" role="banner">
-        <div className="tw-main">
-          <div className="tw-wrap tw-narrow">
-            <h1 className="tw-logo">
-              <a href="/">지방세Wiki</a>
-            </h1>
-          </div>
+      <header className="tw-guest-brand" role="banner">
+        <h1 className="tw-logo">
+          <a href="/">
+            <span className="tw-logo-mark" aria-hidden>
+              W
+            </span>
+            지방세Wiki
+          </a>
+        </h1>
+        <div className="tw-guest-pitch">
+          <h2>함께 쓰고 나누는 사내 위키</h2>
+          <p>계정이 없으면 가입 신청 뒤 관리자 승인을 받아 쓸 수 있습니다.</p>
+          <HomeStatsPanel />
         </div>
-        <div className="tw-sub" />
       </header>
-      <div className="tw-wrap tw-narrow tw-guest-body">{children}</div>
+      <main className="tw-guest-main">
+        <div className="tw-guest-card">{children}</div>
+      </main>
     </div>
   );
 }
@@ -60,28 +68,25 @@ const loginErrors: Record<string, string> = {
   disabled: '관리자 승인을 기다리는 계정입니다. 승인된 뒤 로그인할 수 있습니다.',
 };
 
-/** 통계(사용자 결정 2026-11-26: 옛 첫 화면 그대로, 50부터 옛 아이콘 그림). 읽지 못하면 숫자 자리를 비운다(로그인은 그대로) */
+/** 통계(사용자 결정 2026-11-26: 옛 첫 화면의 세 값). 읽지 못하면 숫자 자리를 비운다(로그인은 그대로) */
 function HomeStatsPanel() {
   const stats = useHomeStats();
   const d = stats.data;
   return (
-    <div className="tw-count" role="region" aria-label="통계">
-      <h2>통계</h2>
-      <div className="tw-box-count">
-        <div className="tw-visit">
-          <h3>방문</h3>
-          <div>{d ? `${d.totalVisits} / ${d.todayVisits}` : '-'}</div>
-        </div>
-        <div className="tw-wiki">
-          <h3>개설된 Wiki</h3>
-          <div>{d ? String(d.wikiCount) : '-'}</div>
-        </div>
-        <div className="tw-tag">
-          <h3>총태그</h3>
-          <div>{d ? String(d.tagCount) : '-'}</div>
-        </div>
-      </div>
-    </div>
+    <ul className="tw-guest-stats" role="region" aria-label="통계">
+      <li>
+        <b>{d ? `${d.totalVisits} / ${d.todayVisits}` : '-'}</b>
+        <h3>방문(전체 / 오늘)</h3>
+      </li>
+      <li>
+        <b>{d ? String(d.wikiCount) : '-'}</b>
+        <h3>개설된 Wiki</h3>
+      </li>
+      <li>
+        <b>{d ? String(d.tagCount) : '-'}</b>
+        <h3>총태그</h3>
+      </li>
+    </ul>
   );
 }
 
@@ -197,66 +202,66 @@ export function LoginPage() {
   const error = invalid ?? serverError;
   return (
     <GuestLayout>
-      <div className="tw-box-top">
-        <div className="tw-about">
-          <h2>지방세Wiki</h2>
-          <p>함께 쓰고 나누는 사내 위키입니다. 계정이 없으면 가입 신청 뒤 관리자 승인을 받아 쓸 수 있습니다.</p>
-          <DevAccountsPanel
-            onPick={(a) => {
-              setUserId(a.userId);
-              setPassword(a.password);
-              setInvalid(null);
-            }}
+      <h2>로그인</h2>
+      <p>지방세Wiki 계정으로 로그인하세요.</p>
+      <form className="tw-box-top" ref={formRef} method="post" action="/user/login" aria-label="로그인" onSubmit={submit}>
+        <input type="hidden" name="_csrf" defaultValue="" />
+        {/* 실패하면 서버가 이 화면으로 돌려보내며 이유를 붙인다(error=bad|disabled) */}
+        <input type="hidden" name="spring-security-fail-redirect" value="/app/login" />
+        <TextInput
+          label="아이디"
+          title="아이디입력"
+          name="j_username"
+          autoComplete="username"
+          value={userId}
+          onChange={(e) => {
+            setUserId(e.currentTarget.value);
+            setInvalid(null);
+          }}
+        />
+        <PasswordInput
+          label="비밀번호"
+          title="비밀번호입력"
+          name="j_password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => {
+            setPassword(e.currentTarget.value);
+            setInvalid(null);
+          }}
+        />
+        {/* 60: 안내 자리는 늘 비워 둔다(안내가 생겨도 아래 요소가 밀리지 않게, 두 줄까지) */}
+        <div className="tw-login-msg" role="alert">
+          {error}
+        </div>
+        <div className="tw-login-chk">
+          <Checkbox size="sm" label="아이디 저장" checked={saveId} onChange={(e) => setSaveId(e.currentTarget.checked)} />
+          <Checkbox
+            size="sm"
+            label="자동 로그인"
+            name="_spring_security_remember_me"
+            value="true"
+            checked={remember}
+            onChange={(e) => setRemember(e.currentTarget.checked)}
           />
         </div>
-        <form className="tw-login" ref={formRef} method="post" action="/user/login" aria-label="로그인" onSubmit={submit}>
-          <div className="tw-login-art" aria-hidden />
-          <input type="hidden" name="_csrf" defaultValue="" />
-          {/* 실패하면 서버가 이 화면으로 돌려보내며 이유를 붙인다(error=bad|disabled) */}
-          <input type="hidden" name="spring-security-fail-redirect" value="/app/login" />
-          {/* 60: 안내 자리는 늘 비워 둔다(안내가 생겨도 아래 요소가 밀리지 않게, 두 줄까지) */}
-          <div className="tw-login-msg" role="alert">
-            {error}
-          </div>
-          <div className="tw-chk">
-            <Checkbox size="xs" label="아이디 저장" checked={saveId} onChange={(e) => setSaveId(e.currentTarget.checked)} />
-            <Checkbox
-              size="xs"
-              label="자동 로그인"
-              name="_spring_security_remember_me"
-              value="true"
-              checked={remember}
-              onChange={(e) => setRemember(e.currentTarget.checked)}
-            />
-          </div>
-          <div className="tw-row">
-            <TextInput size="xs" w={256} aria-label="아이디" title="아이디입력" name="j_username" autoComplete="username" value={userId} onChange={(e) => { setUserId(e.currentTarget.value); setInvalid(null); }} />
-          </div>
-          <div className="tw-row">
-            <PasswordInput size="xs" w={256} aria-label="비밀번호" title="비밀번호입력" name="j_password" autoComplete="current-password" value={password} onChange={(e) => { setPassword(e.currentTarget.value); setInvalid(null); }} />
-          </div>
-          <div className="tw-util">
-            <button type="button" onClick={() => setFindOpen(true)}>
-              로그인이 안되나요?
-            </button>
-            <Link to="/join">계정이 없으신가요?</Link>
-          </div>
-          <button type="submit" className="tw-login-btn">
-            로그인
+        <button type="submit" className="tw-login-btn">
+          로그인
+        </button>
+        <div className="tw-login-util">
+          <button type="button" onClick={() => setFindOpen(true)}>
+            로그인이 안되나요?
           </button>
-        </form>
-      </div>
-      <div className="tw-wrap-box">
-        <div className="tw-left">
-          <h2>베스트 Wiki</h2>
-          <div className="tw-list">로그인하면 볼 수 있습니다.</div>
-          <h2>최신 Wiki</h2>
-          <div className="tw-list">로그인하면 볼 수 있습니다.</div>
+          <Link to="/join">계정이 없으신가요?</Link>
         </div>
-        <div className="tw-right">
-          <HomeStatsPanel />
-        </div>
-      </div>
+      </form>
+      <DevAccountsPanel
+        onPick={(a) => {
+          setUserId(a.userId);
+          setPassword(a.password);
+          setInvalid(null);
+        }}
+      />
       <FindIdModal opened={findOpen} onClose={() => setFindOpen(false)} />
     </GuestLayout>
   );
@@ -291,7 +296,7 @@ export function JoinPage() {
   if (done) {
     return (
       <GuestLayout>
-        <Stack maw={420} mx="auto">
+        <Stack>
           <Alert color="teal" title="가입했습니다" role="status">
             관리자가 승인하면 로그인할 수 있습니다.
           </Alert>
@@ -305,11 +310,10 @@ export function JoinPage() {
 
   return (
     <GuestLayout>
-      <Paper withBorder p="lg" maw={420} mx="auto" component="form" aria-label="가입" onSubmit={(e: FormEvent) => void submit(e)}>
+      <h2>가입</h2>
+      <p>가입하면 관리자가 승인한 뒤 로그인할 수 있습니다.</p>
+      <form aria-label="가입" onSubmit={(e: FormEvent) => void submit(e)}>
         <Stack>
-          <Title order={2} size="h4">
-            가입
-          </Title>
           {error && (
             <Alert color="red" role="alert">
               {error}
@@ -352,7 +356,7 @@ export function JoinPage() {
             </Button>
           </Group>
         </Stack>
-      </Paper>
+      </form>
     </GuestLayout>
   );
 }

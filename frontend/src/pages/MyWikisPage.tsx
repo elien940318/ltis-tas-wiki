@@ -1,17 +1,18 @@
-import { Loader, Stack, Text, Title } from '@mantine/core';
+import { Loader, Text } from '@mantine/core';
 import { useMyWikis } from '../api/lists';
 import { ListPager, useClientPaging } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
 import { WikiGroups } from '../components/WikiGroups';
+import { MyInfoLayout } from './MyInfoPages';
 
 // 내 위키 목록 (34, 전에는 JSP /wiki/mywiki). 내가 만든 사용 중인 위키를 공간별로. 지금 볼 수 없는 공간의 글은 빠진다(R-043).
 export function MyWikisPage() {
   const wikis = useMyWikis();
   const paging = useClientPaging(wikis.data);
 
+  // 101(R-101): 내 정보 왼쪽 메뉴 안에 보인다
   return (
-    <Stack gap="lg">
-      <Title order={2}>내 위키 목록</Title>
+    <MyInfoLayout title="내 위키 목록">
       {wikis.isPending ? (
         <Loader aria-label="불러오는 중" />
       ) : wikis.isError ? (
@@ -29,6 +30,6 @@ export function MyWikisPage() {
           <ListPager {...paging.pager} label="내 위키 페이지" />
         </>
       )}
-    </Stack>
+    </MyInfoLayout>
   );
 }

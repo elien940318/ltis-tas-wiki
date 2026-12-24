@@ -3,7 +3,7 @@
 > 이 파일은 `sdd/99_toolchain/codemap/build_codemap.py`가 만든다. 직접 고치지 않는다. 설명을 바꾸려면 코드 안 주석을 고친다(규칙은 그 스크립트와 README).
 > 기능별로 어느 파일을 보는지는 `code-map.md`(기능 지도)를 본다.
 
-- 자바 클래스 311개(패키지 119개), 매퍼 48개, 화면 파일 61개
+- 자바 클래스 311개(패키지 119개), 매퍼 48개, 화면 파일 67개
 - 상태: `옛 구조` 67개(원본에서 온 방식. 새 코드의 본보기로 삼지 않는다), `지울 후보` 25개(쓰는 곳이 없다. 지우는 것은 따로 작업한다)
 
 ## 자바
@@ -1227,14 +1227,19 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | `api/spaces.ts` | 공간 보기 API (35-space-view-screens): 목록, 정보, 위키 트리, 즐겨찾기, 가입 신청. |
 | `api/wiki.ts` | 위키 문서 (R-016 8단계, 31). |
 | `components/CommentThread.tsx` | 댓글 목록·쓰기·수정·삭제 (31 위키 보기에서 빼냄, 38 게시판). |
+| `components/FormSection.tsx` | 폼 구획 (101, R-101 D안): 왼쪽 구획 제목·설명, 오른쪽 입력. |
 | `components/ListPager.tsx` | 목록 페이지 나눔 공통 부품 (56-list-paging, 57-page-size-global, R-055). |
 | `components/MarkdownGuide.tsx` | 마크다운 활용 안내 창 (87, R-090). |
+| `components/PageHeader.tsx` | 화면 머리 (101, R-101 D안): 경로(있으면)·제목·설명 한 줄·오른쪽 주 동작, 아래 선. |
+| `components/Panel.tsx` | 카드 머리 띠가 있는 상자 (101, R-101 D안): 회색 띠에 제목·오른쪽 동작(개수·더 보기 등), 아래 본문. |
 | `components/QueryError.tsx` | 조회 실패 안내. |
 | `components/SemuMenuTree.tsx` | 대시보드 "메뉴별 위키" 상자 (96-semu-menu-tree, R-096). |
+| `components/SideNavLayout.tsx` | 왼쪽 세로 메뉴 레이아웃 (101, R-101 D안): 내 정보·관리자 화면. |
 | `components/UserNameMenu.tsx` | 회원 이름(39 대시보드. |
 | `components/UserPicker.tsx` | 회원 고르기 (36: 공간 권한·초대). |
 | `components/WikiGroups.tsx` | 공간별로 묶은 위키 목록 (내 위키·검색·키워드 화면 공통, 34). |
 | `components/WikiMoveDialog.tsx` | 위키 이동 창 (R-066, 65). |
+| `icons.ts` | 화면에서 쓰는 아이콘 목록 (101, R-101). |
 | `layout/AppLayout.tsx` | React 화면 공통 레이아웃 (R-019). |
 | `main.tsx` | React 화면 진입점: Mantine 스타일을 불러오고, 주소 /app 아래에서 라우터와 App을 그린다. |
 | `markdown/DiagramZoom.tsx` | 다이어그램 크게 보기 (59, R-057). |
@@ -1270,3 +1275,4 @@ Spring Security 부품: 로그인 인증, 등급별 역할과 leastLevel 표현�
 | `pages/WikiEditPage.tsx` | 위키 작성·수정 (R-016 8단계, 31). |
 | `pages/WikiRevisionsPage.tsx` | 리비전 기록 (R-016 8단계, 32. |
 | `pages/WikiViewPage.tsx` | 위키 보기 (R-016 8단계, 31. |
+| `theme.ts` | Mantine 테마 (101, R-101 D안): 브랜드 파랑·모서리·글꼴·어두운 색과 컴포넌트 기본값. |

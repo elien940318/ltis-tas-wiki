@@ -40,6 +40,17 @@ async function fillLogin(page, id, pw) {
   await page.getByLabel('비밀번호', { exact: true }).fill(pw);
 }
 const loginButton = page => page.getByRole('button', { name: '로그인', exact: true });
+// 101(R-101): 로그아웃은 헤더 오른쪽 사용자 메뉴("닉네임 님 메뉴") 안의 항목이다
+async function clickLogout(page) {
+  await page.getByRole('button', { name: / 님 메뉴$/ }).click();
+  await page.getByRole('menuitem', { name: '로그아웃' }).click();
+}
+// 101(R-101): 위키 보기의 부가 동작은 ⋯ 메뉴("문서 동작 더 보기") 안에 있다. 메뉴를 열고 항목을 돌려준다
+async function wikiMenu(page, name) {
+  await page.getByRole('button', { name: '문서 동작 더 보기' }).click();
+  await page.getByRole('menuitem', { name: '리비전 기록' }).waitFor();
+  return page.getByRole('menuitem', { name, exact: true });
+}
 async function login(page, id, pw = 'taswiki1234', to = '**/app/dashboard') {
   await page.goto(B + '/');
   await page.waitForURL('**/app/login');
@@ -186,7 +197,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     // 46: 관리자 JSP 화면은 모두 없어졌다. React 관리자 화면 헤더의 로그아웃
     await step('관리자 화면 로그아웃 (React 헤더 버튼 → POST /logout, 로그인 화면으로)', async () => {
       await page.goto(B + '/app/admin');
-      await Promise.all([page.waitForURL(atLogin, { timeout: 15000 }), page.getByRole('button', { name: '로그아웃' }).click()]);
+      await Promise.all([page.waitForURL(atLogin, { timeout: 15000 }), clickLogout(page)]);
     });
     await step('옛 관리자 로그인 주소 → 로그인 화면 → 로그인 → /admin/index → /app/admin', async () => {
       await page.goto(B + '/admin/wikiadminlogin');
@@ -225,7 +236,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     // 48: 옛 화면 로그아웃(GliderWiki.logout)은 jQuery와 함께 지웠다. React 헤더의 로그아웃(POST /logout)
     await step('React 헤더 로그아웃 (POST) → 로그인 화면', async () => {
       await page.goto(B + '/app/dashboard');
-      await Promise.all([page.waitForURL(atLogin, { timeout: 15000 }), page.getByRole('button', { name: '로그아웃' }).click()]);
+      await Promise.all([page.waitForURL(atLogin, { timeout: 15000 }), clickLogout(page)]);
       const r = await page.goto(B + '/dashboard');
       console.log('     로그아웃 뒤 /dashboard → ' + page.url().replace(B, ''));
     });
@@ -239,7 +250,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       const before = await cookieToken(ctx);
       // 다른 탭에서 로그아웃하고 다시 로그인(토큰 교체)
       await page2.waitForURL('**/app/dashboard');
-      await Promise.all([page2.waitForURL(atLogin), page2.getByRole('button', { name: '로그아웃' }).click()]);
+      await Promise.all([page2.waitForURL(atLogin), clickLogout(page2)]);
       await login(page2, 'r026@taswiki.test');
       const after = await cookieToken(ctx);
       const res = (await appFetch(page, 'POST', '/api/wikis/1/agree')).split(' ')[0];
@@ -295,7 +306,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     });
     await step('새 비밀번호로 다시 로그인', async () => {
       // 40: React 헤더의 로그아웃 버튼(POST /logout)
-      await Promise.all([user.waitForURL(atLogin), user.getByRole('button', { name: '로그아웃' }).click()]);
+      await Promise.all([user.waitForURL(atLogin), clickLogout(user)]);
       await fillLogin(user, 'r026@taswiki.test', 'r034newpass');
       await Promise.all([user.waitForURL('**/app/dashboard', { timeout: 15000 }), loginButton(user).click()]);
     });
@@ -335,7 +346,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       console.log('     ' + page.url().replace(B, '') + ', 새로고침 없음 ' + (await page.evaluate(() => window.__noReload === true)));
     });
     await step('로그아웃 (POST /logout) → 로그인 화면', async () => {
-      await Promise.all([page.waitForURL(atLogin), page.getByRole('button', { name: '로그아웃' }).click()]);
+      await Promise.all([page.waitForURL(atLogin), clickLogout(page)]);
     });
     await step('비로그인으로 /app/favorites → 로그인 → 원래 주소로', async () => {
       await page.goto(B + '/app/favorites');
@@ -454,7 +465,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     });
     await step('HTML 저장: Mermaid SVG와 이미지(data URI)가 든 파일', async () => {
       await page.locator('.markdown-body .mermaid-diagram svg').waitFor();
-      const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'HTML 저장' }).click()]);
+      const [download] = await Promise.all([page.waitForEvent('download'), (await wikiMenu(page, 'HTML 저장')).click()]);
       const html = fs.readFileSync(await download.path(), 'utf8');
       // 59: 화면 전용 "크게 보기" 버튼은 파일에 넣지 않는다
       const r = { name: download.suggestedFilename(), svg: html.includes('<svg'), dataImage: html.includes('data:image/png;base64,'), script: html.includes('<script'), zoomButton: html.includes('mermaid-zoom') };
@@ -479,7 +490,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     });
     await step('하위 글 쓰기 → 부모 아래 저장', async () => {
       await page.goto(B + '/app/wikis/' + wiki);
-      await page.getByRole('link', { name: '하위 글 쓰기' }).click();
+      await (await wikiMenu(page, '하위 글 쓰기')).click();
       await page.getByRole('heading', { name: '하위 글 쓰기' }).waitFor();
       await page.getByRole('textbox', { name: '제목' }).fill('r032 하위 글');
       await editor(page).fill('하위 글 본문');
@@ -1160,7 +1171,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       await page.waitForURL('**/app/wikis/' + g);
       await page.getByText('변환이 필요한 문서입니다').waitFor();
       const source = await page.getByLabel('옛 형식 원문').textContent();
-      const html = await page.getByRole('button', { name: 'HTML 저장' }).count();
+      const html = await (await wikiMenu(page, 'HTML 저장')).count();
       const script = await page.evaluate(() => document.querySelectorAll('article script, [aria-label="옛 형식 원문"] script').length);
       console.log('     원문 ' + JSON.stringify(source) + ', HTML 저장 버튼 ' + html + ', 원문 안 script 요소 ' + script);
       if (!source.includes('[b]') || html !== 0 || script !== 0) throw new Error('옛 형식 문서 표시가 다름');
@@ -1207,6 +1218,9 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       const items = await page.getByRole('menu').getByRole('menuitem').allInnerTexts();
       await page.getByRole('menuitem', { name: '전체공간보기' }).click();
       await page.waitForURL('**/app/spaces');
+      // 101: 화면이 다 그려지기 전에 세지 않도록 단추·탭을 잠깐 기다린다(없으면 아래 검사가 실패로 알린다)
+      await page.getByRole('main').getByRole('link', { name: '공간 만들기' }).waitFor({ timeout: 5000 }).catch(() => {});
+      await page.getByRole('tab', { name: '개설한 공간' }).waitFor({ timeout: 5000 }).catch(() => {});
       const createButton = await page.getByRole('main').getByRole('link', { name: '공간 만들기' }).count();
       const ownedTab = await page.getByRole('tab', { name: '개설한 공간' }).count();
       console.log('     맨 위 링크 ' + JSON.stringify(top) + ', 펼침 ' + JSON.stringify(buttons) + ', 둘째 줄 관리자 ' + adminLink + ', 공간정보 하위 ' + JSON.stringify(items) + ', 이동 ' + page.url().replace(B, '') + ', 공간 만들기 단추 ' + createButton + ', 개설한 공간 탭 ' + ownedTab);
@@ -1304,12 +1318,12 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       other = Number((r.match(/"wikiIdx":(\d+)/) || [])[1]);
       await page.goto(B + '/app/wikis/' + other);
       await page.getByRole('heading', { name: 'r051 관리자 글' }).waitFor();
-      if (await page.getByRole('button', { name: '삭제', exact: true }).count()) throw new Error('남의 글에 삭제 버튼');
+      if (await (await wikiMenu(page, '삭제')).count()) throw new Error('남의 글에 삭제 버튼');
     });
     await step('내 글: 삭제 → 확인 창에 하위 글 안내 → 지우기 (fetch DELETE) → 공간 메인', async () => {
       await page.goto(B + '/app/wikis/' + mine);
       await page.getByRole('heading', { name: 'r051 내 글' }).waitFor();
-      await page.getByRole('button', { name: '삭제', exact: true }).click();
+      await (await wikiMenu(page, '삭제')).click();
       const dialog = page.getByRole('dialog');
       await dialog.getByText('하위 글이 1개 있습니다').waitFor();
       const [res] = await Promise.all([waitRes(page, '/api/wikis/' + mine + '?revision='), dialog.getByRole('button', { name: '지우기' }).click()]);
@@ -1759,7 +1773,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     await step('화면: 이동 → 창에 하위 글 안내 → 공간·부모 고르기 → 옮기기 → 공간 이름이 바뀜', async () => {
       await page.goto(B + '/app/wikis/' + P);
       await page.getByRole('heading', { name: 'r066 옮길 문서' }).waitFor();
-      await page.getByRole('button', { name: '이동', exact: true }).click();
+      await (await wikiMenu(page, '이동')).click();
       const dialog = page.getByRole('dialog', { name: '위키 이동' });
       await dialog.getByText('하위 글 2개도 함께 옮겨집니다').waitFor();
       await dialog.getByLabel('공간', { exact: true }).first().click();
@@ -1822,7 +1836,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       const deniedList = await api(`/api/wikis/${x}/move/spaces`, 'GET');
       await page.goto(B + '/app/wikis/' + x);
       await page.getByRole('heading', { name: 'r066 관리자 글' }).waitFor();
-      const button = await page.getByRole('button', { name: '이동', exact: true }).count();
+      const button = await (await wikiMenu(page, '이동')).count();
       const byAdmin = await adminApi(`/api/wikis/${C}/move`, 'POST', { spaceIdx: 1, parentIdx: x });
       // 관리자는 모든 공간을 고칠 수 있다. 회원 목록에 없는 공간이 회원이 수정 권한이 없는 공간이다
       const all = (await adminApi(`/api/wikis/${x}/move/spaces`, 'GET')).json.data;
@@ -1860,7 +1874,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       const yView = must(await api(`/api/wikis/${Y}`, 'GET'), 'Y 보기');
       await page.goto(B + '/app/wikis/' + Y);
       await page.getByRole('heading', { name: 'r067 팀 공간의 관리자 글' }).waitFor();
-      const yButton = await page.getByRole('button', { name: '이동', exact: true }).count();
+      const yButton = await (await wikiMenu(page, '이동')).count();
       // X: 앞 단계에서 관리자가 공간 1(그룹 공간 아님)에 쓴 글
       const xCanMove = must(await api(`/api/wikis/${X}`, 'GET'), 'X 보기').canMove;
       const xMove = (await api(`/api/wikis/${X}/move`, 'POST', { spaceIdx: space, parentIdx: null })).status;
@@ -2093,7 +2107,7 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       console.log('     보안 컨텍스트 ' + secure + ', 버튼 "복사됨"');
     });
     await step('HTML 저장: 강조 span·diff 줄과 색 CSS가 남고, 복사 버튼·언어 이름은 없음', async () => {
-      const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'HTML 저장' }).click()]);
+      const [download] = await Promise.all([page.waitForEvent('download'), (await wikiMenu(page, 'HTML 저장')).click()]);
       const html = fs.readFileSync(await download.path(), 'utf8');
       const r = { keyword: html.includes('class="hljs-keyword"'), diff: html.includes('class="diff-line diff-add"'), css: html.includes('.diff-line.diff-add'), copy: html.includes('code-copy'), lang: html.includes('code-lang'), script: html.includes('<script') };
       console.log('     ' + JSON.stringify(r));
@@ -2113,9 +2127,10 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
     await step('PC 설정이 어두우면 처음부터 어둡게: 바탕·헤더 색, 토글 켜짐(77 R-078 토글 스위치)', async () => {
       await login(dp, 'user@taswiki.local');
       await dp.locator('.tw-scheme[aria-checked="true"]').waitFor();
-      const r = { attr: await attr(dp), body: await style(dp, 'body', 'backgroundColor'), header: await style(dp, '.tw-main', 'backgroundColor'), sub: await style(dp, '.tw-sub', 'backgroundColor') };
+      const r = { attr: await attr(dp), body: await style(dp, 'body', 'backgroundColor'), header: await style(dp, '.tw-hd', 'backgroundColor') };
       console.log('     ' + JSON.stringify(r));
-      if (r.attr !== 'dark' || r.body !== 'rgb(36, 36, 36)' || r.header !== 'rgb(31, 78, 110)' || r.sub !== 'rgb(23, 63, 90)') throw new Error('어둡게 시작하지 않음');
+      // 101(R-101): 헤더는 한 덩어리(.tw-hd). 어두운 색은 theme.ts의 dark 색(바탕 dark-7, 헤더 dark-6)
+      if (r.attr !== 'dark' || r.body !== 'rgb(13, 17, 23)' || r.header !== 'rgb(21, 27, 35)') throw new Error('어둡게 시작하지 않음');
     });
     await step('토글로 밝게 → 새로 열어도 밝게(PC 설정보다 고른 값), 다시 어둡게', async () => {
       await dp.getByRole('switch', { name: '어둡게 보기' }).click();
@@ -2123,9 +2138,9 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
       const saved = await dp.evaluate(() => localStorage.getItem('taswiki-color-scheme'));
       await dp.reload();
       await dp.locator('.tw-scheme[aria-checked="false"]').waitFor();
-      const r = { saved, attr: await attr(dp), body: await style(dp, 'body', 'backgroundColor'), header: await style(dp, '.tw-main', 'backgroundColor') };
+      const r = { saved, attr: await attr(dp), body: await style(dp, 'body', 'backgroundColor'), header: await style(dp, '.tw-hd', 'backgroundColor') };
       console.log('     ' + JSON.stringify(r));
-      if (saved !== 'light' || r.attr !== 'light' || r.body !== 'rgb(255, 255, 255)' || r.header !== 'rgb(71, 164, 215)') throw new Error('밝게 유지되지 않음');
+      if (saved !== 'light' || r.attr !== 'light' || r.body !== 'rgb(255, 255, 255)' || r.header !== 'rgb(246, 248, 250)') throw new Error('밝게 유지되지 않음');
       await dp.getByRole('switch', { name: '어둡게 보기' }).click();
       await dp.locator('.tw-scheme[aria-checked="true"]').waitFor();
     });
@@ -2148,12 +2163,12 @@ const cookieToken = async ctx => ((await ctx.cookies()).find(c => c.name === 'XS
         mermaid: await style(dp, '.markdown-body .mermaid-diagram', 'backgroundColor'),
       };
       console.log('     위키 ' + W + ' ' + JSON.stringify(r));
-      if (r.th !== 'rgb(46, 46, 46)' || r.kw !== 'rgb(255, 123, 114)' || r.add !== 'rgb(175, 245, 180)' || r.copy !== 'rgb(46, 46, 46)' || r.mermaid !== 'rgb(255, 255, 255)') throw new Error('어두운 본문 색이 다름');
+      if (r.th !== 'rgb(21, 27, 35)' || r.kw !== 'rgb(255, 123, 114)' || r.add !== 'rgb(175, 245, 180)' || r.copy !== 'rgb(21, 27, 35)' || r.mermaid !== 'rgb(255, 255, 255)') throw new Error('어두운 본문 색이 다름');
     });
     await step('인쇄 중에는 밝게, 끝나면 어둡게. HTML 저장은 밝은 색', async () => {
       const during = await dp.evaluate(() => { window.dispatchEvent(new Event('beforeprint')); return [document.documentElement.getAttribute('data-mantine-color-scheme'), getComputedStyle(document.body).backgroundColor]; });
       const after = await dp.evaluate(() => { window.dispatchEvent(new Event('afterprint')); return document.documentElement.getAttribute('data-mantine-color-scheme'); });
-      const [download] = await Promise.all([dp.waitForEvent('download'), dp.getByRole('button', { name: 'HTML 저장' }).click()]);
+      const [download] = await Promise.all([dp.waitForEvent('download'), (await wikiMenu(dp, 'HTML 저장')).click()]);
       const html = fs.readFileSync(await download.path(), 'utf8');
       const r = { during, after, lightCss: html.includes('#cf222e'), darkCss: html.includes('#ff7b72') };
       console.log('     ' + JSON.stringify(r));

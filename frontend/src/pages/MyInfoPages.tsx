@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link } from 'react-router';
+import { IconFileText, IconKey, IconLayoutGrid, IconStar, IconUserCircle, IconUsers, IconUsersGroup } from '../icons';
 import {
   Alert,
   Anchor,
@@ -45,11 +46,15 @@ import {
   useUploadPhoto,
 } from '../api/myinfo';
 import type { UserOption } from '../api/spaceSettings';
+import { FormSection } from '../components/FormSection';
+import { PageHeader } from '../components/PageHeader';
 import { QueryError } from '../components/QueryError';
+import { SideNavLayout, type SideNavItem } from '../components/SideNavLayout';
 import { UserPicker } from '../components/UserPicker';
 
 // 내 정보 (40-my-info-screens, R-019 9-3. 전에는 JSP /user/profile·/user/password·/user/myspace·/user/connection).
 // 회원 번호는 보내지 않는다(서버가 세션으로). 값은 모두 글자로 출력한다(R-025).
+// 101(R-101 D안): 하위 메뉴는 왼쪽 세로 메뉴(지금 화면은 굵게·파란 막대).
 // 내 그룹(82, R-083)은 등급 3 이상에게 메뉴를 보이고, 자기가 그룹 관리자인 그룹의 회원만 넣고 뺀다(서버가 다시 검사).
 
 function errorMessage(error: unknown) {
@@ -58,33 +63,32 @@ function errorMessage(error: unknown) {
 
 const fail = (title: string) => (error: unknown) => notifications.show({ color: 'red', title, message: errorMessage(error) });
 
-/** 내 정보 화면들의 머리와 하위 메뉴. 비밀번호 강제 변경 중에는 메뉴를 숨긴다(다른 화면은 서버가 막는다) */
-function MyInfoLayout({ title, children }: { title: string; children: ReactNode }) {
+const NAV_ICON = { size: 16, stroke: 1.7 } as const;
+
+/** 내 정보 화면들의 왼쪽 메뉴와 머리. 비밀번호 강제 변경 중에는 메뉴를 숨긴다(다른 화면은 서버가 막는다) */
+export function MyInfoLayout({ title, children }: { title: string; children: ReactNode }) {
   const me = useMe();
-  const links: [string, string][] = [
-    ['/my/profile', '프로필'],
-    ['/my/password', '비밀번호'],
-    ['/my/spaces', '공간 가입·초대'],
-    ['/my/friends', '내 인맥'],
-    ['/my/wikis', '내 위키'],
-    ['/favorites', '즐겨찾기'],
+  const items: SideNavItem[] = [
+    { to: '/my/profile', label: '프로필', icon: <IconUserCircle {...NAV_ICON} /> },
+    { to: '/my/password', label: '비밀번호', icon: <IconKey {...NAV_ICON} /> },
+    { to: '/my/spaces', label: '공간 가입·초대', icon: <IconLayoutGrid {...NAV_ICON} /> },
+    { to: '/my/friends', label: '내 인맥', icon: <IconUsers {...NAV_ICON} /> },
+    { to: '/my/wikis', label: '내 위키', icon: <IconFileText {...NAV_ICON} /> },
+    { to: '/favorites', label: '즐겨찾기', icon: <IconStar {...NAV_ICON} /> },
   ];
   // 그룹 관리자 후보(등급 3 이상)에게만. 관리하는 그룹이 없으면 화면이 안내한다
-  if ((me.data?.grade ?? 0) >= 3) links.splice(4, 0, ['/my/groups', '내 그룹']);
-  return (
+  if ((me.data?.grade ?? 0) >= 3) items.splice(4, 0, { to: '/my/groups', label: '내 그룹', icon: <IconUsersGroup {...NAV_ICON} /> });
+  const body = (
     <Stack>
-      <Title order={2}>{title}</Title>
-      {!me.data?.passwordChangeRequired && (
-        <Group gap="md" component="nav" aria-label="내 정보 메뉴">
-          {links.map(([to, label]) => (
-            <Anchor key={to} component={NavLink} to={to} size="sm">
-              {label}
-            </Anchor>
-          ))}
-        </Group>
-      )}
+      <PageHeader title={title} />
       {children}
     </Stack>
+  );
+  if (me.data?.passwordChangeRequired) return body;
+  return (
+    <SideNavLayout label="내 정보 메뉴" groups={[{ label: '내 정보', items }]}>
+      {body}
+    </SideNavLayout>
   );
 }
 
@@ -96,8 +100,11 @@ export function MyProfilePage() {
       {profile.isError && <QueryError error={profile.error} onRetry={() => void profile.refetch()} />}
       {profile.isSuccess && (
         <>
-          <PhotoField photoUrl={profile.data.photoUrl} />
-          <ProfileForm key={`${profile.data.nick}/${profile.data.name}/${profile.data.site}`} initial={profile.data} userId={profile.data.userId} />
+          {/* 101(R-101): 한 상자 안의 구획(사진·회원 정보), 탈퇴는 빨간 테두리 상자 */}
+          <Paper withBorder px="lg" py={4}>
+            <PhotoField photoUrl={profile.data.photoUrl} />
+            <ProfileForm key={`${profile.data.nick}/${profile.data.name}/${profile.data.site}`} initial={profile.data} userId={profile.data.userId} />
+          </Paper>
           <LeaveSection />
         </>
       )}
@@ -112,14 +119,10 @@ function PhotoField({ photoUrl }: { photoUrl: string | null }) {
   const reset = useRef<() => void>(null);
   useEffect(() => setSrc(photoUrl ?? DEFAULT_PROFILE_IMAGE), [photoUrl]);
   return (
-    <Paper withBorder p="md" component="section" aria-label="사진">
+    <FormSection title="사진" description="png·jpg·gif, 2MB까지">
       <Group align="center" gap="lg">
-        <Image src={src} onError={() => setSrc(DEFAULT_PROFILE_IMAGE)} alt="프로필 사진" w={80} h={80} radius="xl" fit="cover" />
+        <Image src={src} onError={() => setSrc(DEFAULT_PROFILE_IMAGE)} alt="프로필 사진" w={72} h={72} radius="xl" fit="cover" />
         <Stack gap={6}>
-          <Text fw={600}>사진</Text>
-          <Text size="xs" c="dimmed">
-            png·jpg·gif, 2MB까지
-          </Text>
           <Group gap="xs">
             <FileButton
               resetRef={reset}
@@ -157,7 +160,7 @@ function PhotoField({ photoUrl }: { photoUrl: string | null }) {
           </Group>
         </Stack>
       </Group>
-    </Paper>
+    </FormSection>
   );
 }
 
@@ -168,7 +171,8 @@ function ProfileForm({ initial, userId }: { initial: { name: string; nick: strin
   const [site, setSite] = useState(initial.site ?? '');
   const ready = name.trim().length > 0 && nick.trim().length > 0;
   return (
-    <Paper withBorder p="md" component="form" aria-label="회원 정보"
+    <FormSection title="회원 정보" description="닉네임은 글·댓글에 보입니다. 아이디는 바꿀 수 없습니다.">
+    <form aria-label="회원 정보"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         if (!ready) return;
@@ -189,7 +193,8 @@ function ProfileForm({ initial, userId }: { initial: { name: string; nick: strin
           </Button>
         </Group>
       </Stack>
-    </Paper>
+    </form>
+    </FormSection>
   );
 }
 
@@ -209,12 +214,17 @@ function LeaveSection() {
     }
   };
   return (
-    <Paper withBorder p="md" component="section" aria-label="회원 탈퇴">
-      <Group justify="space-between">
-        <Text size="sm" c="dimmed">
-          탈퇴하면 이름·닉네임·사진이 지워지고 다시 로그인할 수 없습니다.
-        </Text>
-        <Button color="red" variant="light" size="xs" onClick={() => setOpen(true)}>
+    <Paper withBorder p="md" component="section" aria-label="회원 탈퇴" style={{ borderColor: 'var(--mantine-color-red-outline)' }}>
+      <Group justify="space-between" wrap="nowrap">
+        <div>
+          <Text fw={700} size="sm" c="red">
+            회원 탈퇴
+          </Text>
+          <Text size="sm" c="dimmed">
+            탈퇴하면 이름·닉네임·사진이 지워지고 다시 로그인할 수 없습니다.
+          </Text>
+        </div>
+        <Button color="red" variant="outline" size="xs" onClick={() => setOpen(true)}>
           회원 탈퇴
         </Button>
       </Group>

@@ -6,6 +6,7 @@ import {
   Box,
   Button,
   Group,
+  Kbd,
   Loader,
   Modal,
   Paper,
@@ -18,7 +19,8 @@ import {
   TextInput,
   Title,
 } from '@mantine/core';
-import { useDebouncedValue, useMediaQuery } from '@mantine/hooks';
+import { useDebouncedValue, useHotkeys, useMediaQuery } from '@mantine/hooks';
+import { IconArrowsMaximize, IconDeviceFloppy, IconTemplate } from '../icons';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '../api/client';
@@ -435,6 +437,9 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
     </Paper>
   );
 
+  // 101(R-101): Ctrl+S(맥은 ⌘+S)로 저장. 입력란·편집기(contentEditable) 안에서도 동작한다
+  useHotkeys([['mod+S', () => { if (!saving) void save(); }, { preventDefault: true }]], [], true);
+
   // 숨긴 칸도 지우지 않는다(편집기의 되돌리기 기록·커서가 남는다)
   const workArea = wide ? (
     <SimpleGrid cols={split ? 2 : 1}>
@@ -466,10 +471,36 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
 
   return (
     <Stack gap="sm">
-      <Group justify="space-between">
-        <Title order={2}>{mode === 'edit' ? '위키 수정' : parent ? '하위 글 쓰기' : '새 위키'}</Title>
-        {spaceName && <Text c="dimmed">{spaceName}</Text>}
-      </Group>
+      {/* 101(R-101 D안): 화면 위에 붙는 동작 막대. 저장·취소는 여기 하나 */}
+      <div className="tw-actionbar">
+        <Title order={2} fz={17}>
+          {mode === 'edit' ? '위키 수정' : parent ? '하위 글 쓰기' : '새 위키'}
+        </Title>
+        {spaceName && (
+          <Text size="sm" c="dimmed" truncate>
+            {spaceName}
+          </Text>
+        )}
+        <div style={{ flex: 1 }} />
+        {draftSavedAt !== null && dirty && (
+          <Text size="xs" c="dimmed" aria-live="polite" data-testid="draft-saved">
+            이 브라우저에 임시 저장함 {formatTime(draftSavedAt).slice(11)}
+          </Text>
+        )}
+        <Button
+          size="xs"
+          variant="default"
+          onClick={() => leave(mode === 'edit' ? `/wikis/${wikiIdx}` : parent ? `/wikis/${parent.wikiIdx}` : `/spaces/${spaceIdx}`)}
+        >
+          취소
+        </Button>
+        <Button size="xs" leftSection={<IconDeviceFloppy size={15} stroke={1.7} />} onClick={() => void save()} loading={saving} title="Ctrl+S">
+          저장
+        </Button>
+        <Kbd size="xs" visibleFrom="sm" aria-hidden>
+          Ctrl+S
+        </Kbd>
+      </div>
       {parent && (
         <Text size="sm" aria-label="부모 위키">
           부모 위키:{' '}
@@ -522,10 +553,10 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
       />
       <Group gap="xs" justify="flex-end">
         {!full && viewSwitch}
-        <Button size="xs" variant="default" onClick={() => setTemplatesOpen(true)}>
+        <Button size="xs" variant="default" leftSection={<IconTemplate size={15} stroke={1.7} />} onClick={() => setTemplatesOpen(true)}>
           템플릿
         </Button>
-        <Button size="xs" variant="default" onClick={() => setFull(true)}>
+        <Button size="xs" variant="default" leftSection={<IconArrowsMaximize size={15} stroke={1.7} />} onClick={() => setFull(true)}>
           전체 화면
         </Button>
       </Group>
@@ -567,22 +598,6 @@ function WikiForm({ mode, spaceIdx, wikiIdx, baseRevision, spaceName, parent, in
           onChange={(e) => setEditReason(e.currentTarget.value)}
         />
       )}
-      <Group justify="flex-end">
-        {draftSavedAt !== null && dirty && (
-          <Text size="xs" c="dimmed" aria-live="polite" data-testid="draft-saved">
-            이 브라우저에 임시 저장함 {formatTime(draftSavedAt).slice(11)}
-          </Text>
-        )}
-        <Button
-          variant="default"
-          onClick={() => leave(mode === 'edit' ? `/wikis/${wikiIdx}` : parent ? `/wikis/${parent.wikiIdx}` : `/spaces/${spaceIdx}`)}
-        >
-          취소
-        </Button>
-        <Button onClick={() => void save()} loading={saving}>
-          저장
-        </Button>
-      </Group>
 
       <TemplatesModal
         opened={templatesOpen}

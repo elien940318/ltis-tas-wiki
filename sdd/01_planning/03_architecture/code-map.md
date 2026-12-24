@@ -20,7 +20,7 @@
 | 내 그룹(그룹 관리자의 그룹 회원 관리, 82) | `pages/MyInfoPages.tsx`(`MyGroupsPage`), `api/myinfo.ts` | `/api/me/groups/**`(`MyGroupApiController`) | `MyGroupSVC` → `MyGroupBIZ` → `AdminMemberBIZ`(그룹 회원 목록·넣기·빼기) | `AdminMemberDQM`(`ownedGroups`), `WeGroupUserDEM` | `WE_GROUP_INFO`, `WE_GROUP_USER` | 그 그룹의 그룹 관리자, 등급 3 이상 |
 | 인맥 추가·삭제 | `components/UserNameMenu.tsx`, `pages/MyInfoPages.tsx` | `/api/friends`(`UserApiController`) | `MyInfoSVC` → `MyInfoBIZ`, `CommonSVC` → `CommonBIZ` | `MyInfoDQM`, `WeAddFriendDEM` | `WE_ADD_FRIEND` | 본인 |
 | 헤더(내 정보 요약·메뉴) | `layout/AppLayout.tsx`, `api/me.ts`, `api/menus.ts` | `/api/me`(`MeApiController`), `/api/menus`(`MenuApiController`) | `MenuManageSVC` → `MenuManageBIZ` | `AdminSystemDQM` | `WE_MENU` | 로그인(메뉴는 접근 레벨 ≤ 등급) |
-| 다크 모드 | `App.tsx`, `layout/AppLayout.tsx`, `layout/legacy.css`, `markdown/markdown.css` | — | — | — | — (브라우저 `localStorage`) | 로그인 화면은 밝게 고정 |
+| 다크 모드 | `App.tsx`, `theme.ts`, `layout/AppLayout.tsx`, `layout/app.css`, `markdown/markdown.css` | — | — | — | — (브라우저 `localStorage`) | 로그인 화면은 밝게 고정 |
 | 마크다운 활용 안내(87) | `layout/AppLayout.tsx`(아랫줄 "마크다운 활용"), `components/MarkdownGuide.tsx`(오른쪽 안내 창, 모달 아님) | — | — | — | — (내용은 화면 코드에 고정) | 로그인 |
 
 ## 대시보드·즐겨찾기·목록

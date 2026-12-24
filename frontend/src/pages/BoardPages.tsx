@@ -23,6 +23,7 @@ import { useSpace } from '../api/spaces';
 import { CommentThread } from '../components/CommentThread';
 import { ListPager, usePageSize } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
+import { SpaceHeader } from './SpaceMainPage';
 
 // 공간 게시판 (38-space-board-screens, R-019 9-2. 전에는 JSP /space/{공간}/board…).
 // 본문·제목·댓글은 일반 글자로만 출력한다(사용자 결정, R-025). 글쓰기는 공간을 볼 수 있으면 누구나, 수정·삭제는 서버가 준 canEdit.
@@ -36,9 +37,10 @@ function useIds() {
   return { spaceIdx: Number(spaceIdx), postIdx: Number(postIdx) };
 }
 
-/** 머리: "공간 이름 게시판"(공간 정보를 못 읽으면 "게시판") */
+/** 머리: 공간 머리·탭("게시판" 탭)과 오른쪽 동작. 공간 정보를 못 읽으면 "공간 › 게시판" */
 function BoardHeader({ spaceIdx, children }: { spaceIdx: number; children?: ReactNode }) {
   const space = useSpace(spaceIdx);
+  if (space.isSuccess) return <SpaceHeader space={space.data} actions={children} />;
   return (
     <Group justify="space-between" align="flex-end">
       <Stack gap={0}>

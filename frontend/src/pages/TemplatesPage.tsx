@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Anchor, Button, Group, Loader, Modal, Paper, Stack, Table, Text, Title } from '@mantine/core';
+import { Anchor, Button, Group, Loader, Modal, Paper, Stack, Table, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -9,6 +9,8 @@ import { ListPager, useClientPaging } from '../components/ListPager';
 import { QueryError } from '../components/QueryError';
 import { NotFoundPage } from './NotFoundPage';
 import { MarkdownView } from '../markdown/MarkdownView';
+import { PageHeader } from '../components/PageHeader';
+import { IconPlus } from '../icons';
 
 // 템플릿 목록·보기 (34, 전에는 JSP /template/list·/template/view). 마크다운 템플릿만(32 API).
 // 작성·수정 화면은 편집기가 커서 따로(TemplateNewPage, 지연 로딩). 지우기·고치기는 작성자·관리자(서버가 canDelete·canEdit로 알려 줌, 81).
@@ -67,15 +69,15 @@ export function TemplatesPage() {
 
   return (
     <Stack gap="lg">
-      <Group justify="space-between">
-        <Title order={2}>템플릿 목록</Title>
-        <Button component={Link} to="/templates/new">
-          새 템플릿
-        </Button>
-      </Group>
-      <Text size="sm" c="dimmed">
-        위키를 쓸 때 편집 화면의 "템플릿" 메뉴에서 골라 본문에 넣습니다.
-      </Text>
+      <PageHeader
+        title="템플릿 목록"
+        description='위키를 쓸 때 편집 화면의 "템플릿" 메뉴에서 골라 본문에 넣습니다.'
+        actions={
+          <Button component={Link} to="/templates/new" size="sm" leftSection={<IconPlus size={15} stroke={1.8} />}>
+            새 템플릿
+          </Button>
+        }
+      />
       {templates.isPending ? (
         <Loader aria-label="불러오는 중" />
       ) : templates.isError ? (
@@ -152,24 +154,27 @@ function TemplateView({ idx }: { idx: number }) {
 
   return (
     <Stack gap="md">
-      <Group justify="space-between">
-        <Title order={2}>{template.data.name}</Title>
-        <Group gap="xs">
-          <Button variant="default" component={Link} to="/templates">
+      <PageHeader
+        title={template.data.name}
+        crumbs={[<Link key="t" to="/templates">템플릿</Link>]}
+        actions={
+          <>
+          <Button size="xs" variant="default" component={Link} to="/templates">
             목록
           </Button>
-          {template.data.canEdit && (
-            <Button variant="light" component={Link} to={`/templates/${idx}/edit`}>
-              수정
-            </Button>
-          )}
           {template.data.canDelete && (
-            <Button color="red" variant="light" onClick={() => del.ask(template.data)}>
+            <Button size="xs" color="red" variant="default" onClick={() => del.ask(template.data)}>
               삭제
             </Button>
           )}
-        </Group>
-      </Group>
+          {template.data.canEdit && (
+            <Button size="xs" component={Link} to={`/templates/${idx}/edit`}>
+              수정
+            </Button>
+          )}
+          </>
+        }
+      />
       <Paper withBorder p="md">
         <TemplateBody markdown={template.data.markdown} />
       </Paper>

@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { Alert, Anchor, Badge, Button, Group, Loader, Paper, Stack, Table, Text, Title } from '@mantine/core';
+import { Alert, Badge, Button, Group, Loader, Paper, Stack, Table, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { type InviteItem, type UserOption, useDecideJoin, useInvite, useJoins } from '../api/spaceSettings';
 import { useSpace } from '../api/spaces';
 import { QueryError } from '../components/QueryError';
 import { UserPicker } from '../components/UserPicker';
 import { NotFoundPage } from './NotFoundPage';
+import { SpaceHeader } from './SpaceMainPage';
 
 // 가입 관리 (36, 전에는 JSP /space/joinManage/{공간}). 가입 신청 승인·거절, 회원 초대, 보낸 초대의 상태.
 // 승인하거나 초대를 수락하면 그 회원은 조회 권한을 얻는다(그룹 공개 공간도, 36 사용자 결정).
@@ -36,12 +37,8 @@ export function SpaceMembersPage() {
 
   return (
     <Stack gap="lg">
-      <Group justify="space-between">
-        <Title order={2}>가입 관리</Title>
-        <Anchor component={Link} to={`/spaces/${spaceIdx}`} size="sm">
-          {space.data.name} 메인으로
-        </Anchor>
-      </Group>
+      {/* 101(R-101): 공간 머리·탭 아래("가입 관리" 탭). 화면 제목은 공간 이름 */}
+      <SpaceHeader space={space.data} />
       {openToAll && (
         <Alert color="blue" title="전체 공개 공간입니다">
           누구나 볼 수 있어 가입 신청·초대가 필요 없습니다.

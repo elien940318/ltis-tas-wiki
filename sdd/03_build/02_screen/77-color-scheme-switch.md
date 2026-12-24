@@ -6,6 +6,7 @@
 | 계획 | `02_plan/02_screen/77-color-scheme-switch.md` |
 | 검증 기록 | `04_verify/02_screen/77-color-scheme-switch.md` |
 | 작성일 | 2026-12-09 |
+| 이후 변경 | `101-ui-refresh-d`(스위치를 헤더 윗줄 아이콘 단추로, 제목 `title` → 툴팁, `.tw-scheme-slot` 없앰, R-101) |
 
 ## 결과 요약
 | 파일 | 내용 |

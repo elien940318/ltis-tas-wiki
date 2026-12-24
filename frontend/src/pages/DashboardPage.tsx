@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ActionIcon, Anchor, Avatar, Badge, Button, Grid, Group, Loader, Paper, Stack, Text, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Anchor, Avatar, Badge, Button, Grid, Group, Loader, Stack, Text, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { ApiError } from '../api/client';
@@ -18,13 +18,15 @@ import {
 import { useTags } from '../api/lists';
 import { DEFAULT_PROFILE_IMAGE } from '../api/me';
 import { type Privacy, privacyLabel } from '../api/spaces';
+import { PageHeader } from '../components/PageHeader';
+import { Panel } from '../components/Panel';
 import { QueryError } from '../components/QueryError';
 import { SemuMenuTree } from '../components/SemuMenuTree';
 import { UserNameMenu } from '../components/UserNameMenu';
 import { FavoriteStar } from './SpacesPage';
 
 // 대시보드 (39-dashboard-screen, R-019 9-3. 전에는 JSP /dashboard). 사용자 결정: 옛 화면의 상자를 모두 옮긴다.
-// 목록은 5건씩 "더 보기"·"접기". 값은 모두 글자로 출력한다(R-025).
+// 목록은 5건씩 "더 보기"·"접기"(101 D안: 상자 머리 띠 오른쪽). 값은 모두 글자로 출력한다(R-025).
 
 const day = (s: string | null) => s?.slice(0, 10) ?? '';
 
@@ -36,60 +38,70 @@ function PrivacyBadge({ privacy }: { privacy: Privacy }) {
   );
 }
 
-function Box({ title, children }: { title: ReactNode; children: ReactNode }) {
-  const label = typeof title === 'string' ? title : undefined;
-  return (
-    <Paper withBorder p="md" component="section" aria-label={label}>
-      <Title order={3} size="h4" mb="sm">
-        {title}
-      </Title>
-      {children}
-    </Paper>
-  );
-}
-
-/** 목록 상자의 본문: 불러오기·오류·빈 목록·더 보기/접기 */
-function SectionList<S extends Section>({
+/** 목록 상자: 머리 띠(제목·더 보기/접기)와 본문(불러오기·오류·빈 목록·줄 목록) */
+function SectionPanel<S extends Section>({
+  title,
   section,
   empty,
   render,
+  note,
 }: {
+  title: string;
   section: S;
   empty: string;
   render: (item: SectionItems[S]) => ReactNode;
+  /** 제목 옆 보조 글(개수 등) */
+  note?: ReactNode;
 }) {
   const list = useDashboardSection(section);
   const queryClient = useQueryClient();
-  if (list.isPending) return <Loader size="sm" aria-label="불러오는 중" />;
-  if (list.isError) return <QueryError error={list.error} onRetry={() => void list.refetch()} />;
-  const items = list.data.pages.flatMap((p) => p.items);
   const collapse = () =>
     queryClient.setQueryData<InfiniteData<unknown, number>>(dashboardKeys.section(section), (d) =>
       d ? { pages: d.pages.slice(0, 1), pageParams: d.pageParams.slice(0, 1) } : d,
     );
+  const right = list.isSuccess && (list.hasNextPage || list.data.pages.length > 1) && (
+    <>
+      {list.data.pages.length > 1 && (
+        <Button size="compact-xs" variant="subtle" color="gray" onClick={collapse}>
+          접기
+        </Button>
+      )}
+      {list.hasNextPage && (
+        <Button size="compact-xs" variant="subtle" loading={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
+          더 보기
+        </Button>
+      )}
+    </>
+  );
+  const items = list.isSuccess ? list.data.pages.flatMap((p) => p.items) : [];
   return (
-    <Stack gap={6}>
-      {items.length === 0 && (
-        <Text size="sm" c="dimmed">
-          {empty}
-        </Text>
-      )}
-      {items.map(render)}
-      {(list.hasNextPage || list.data.pages.length > 1) && (
-        <Group gap="xs" justify="center">
-          {list.hasNextPage && (
-            <Button size="compact-xs" variant="subtle" loading={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
-              더 보기
-            </Button>
+    <Panel
+      label={title}
+      title={
+        <>
+          {title}
+          {note && (
+            <Text span size="xs" c="dimmed" fw={400} ml={8}>
+              {note}
+            </Text>
           )}
-          {list.data.pages.length > 1 && (
-            <Button size="compact-xs" variant="subtle" color="gray" onClick={collapse}>
-              접기
-            </Button>
+        </>
+      }
+      right={right || undefined}
+    >
+      {list.isPending && <Loader size="sm" aria-label="불러오는 중" />}
+      {list.isError && <QueryError error={list.error} onRetry={() => void list.refetch()} />}
+      {list.isSuccess && (
+        <Stack gap={8}>
+          {items.length === 0 && (
+            <Text size="sm" c="dimmed">
+              {empty}
+            </Text>
           )}
-        </Group>
+          {items.map(render)}
+        </Stack>
       )}
-    </Stack>
+    </Panel>
   );
 }
 
@@ -165,16 +177,12 @@ export function DashboardPage() {
 
   return (
     <Stack>
-      <Title order={2}>대시보드</Title>
+      <PageHeader title="대시보드" />
       <Grid>
         <Grid.Col span={{ base: 12, md: 7 }}>
           <Stack>
-            <Box title="최근 위키 목록">
-              <SectionList section="recent-wikis" empty="등록된 위키 목록이 없습니다." render={(w) => <WikiRow key={w.wikiIdx} wiki={w} />} />
-            </Box>
-            <Box title="최근 생성된 공간">
-              <SectionList
-                section="spaces"
+            <SectionPanel title="최근 위키 목록" section="recent-wikis" empty="등록된 위키 목록이 없습니다." render={(w) => <WikiRow key={w.wikiIdx} wiki={w} />} />
+            <SectionPanel title="최근 생성된 공간" section="spaces"
                 empty="생성된 공간이 없습니다."
                 render={(s) => (
                   <Group key={s.spaceIdx} gap="xs" wrap="nowrap" justify="space-between">
@@ -192,26 +200,19 @@ export function DashboardPage() {
                   </Group>
                 )}
               />
-            </Box>
             <SemuMenuTree />
-            <Paper withBorder p="md" component="section" aria-label="전체 위키">
-              <Title order={3} size="h4" mb="sm">
-                전체 위키
-                {summary.isSuccess && (
-                  <Text span size="sm" c="dimmed" ml="xs">
-                    총 공간 {summary.data.spaceCount}개, 위키 {summary.data.wikiCount}개
-                  </Text>
-                )}
-              </Title>
-              <SectionList section="all-wikis" empty="등록된 위키 목록이 없습니다." render={(w) => <WikiRow key={w.wikiIdx} wiki={w} />} />
-            </Paper>
+            <SectionPanel
+              title="전체 위키"
+              section="all-wikis"
+              empty="등록된 위키 목록이 없습니다."
+              note={summary.isSuccess && `총 공간 ${summary.data.spaceCount}개, 위키 ${summary.data.wikiCount}개`}
+              render={(w) => <WikiRow key={w.wikiIdx} wiki={w} />}
+            />
           </Stack>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 5 }}>
           <Stack>
-            <Box title="최근 공지사항">
-              <SectionList
-                section="notices"
+            <SectionPanel title="최근 공지사항" section="notices"
                 empty="최근 공지사항이 없습니다."
                 render={(n) => (
                   <Group key={n.postIdx} gap="xs" wrap="nowrap" justify="space-between">
@@ -224,10 +225,7 @@ export function DashboardPage() {
                   </Group>
                 )}
               />
-            </Box>
-            <Box title="최근 업데이트">
-              <SectionList
-                section="updates"
+            <SectionPanel title="최근 업데이트" section="updates"
                 empty="최근 업데이트 내역이 없습니다."
                 render={(u) => (
                   <Group key={u.wikiIdx} gap="sm" wrap="nowrap" align="flex-start">
@@ -251,8 +249,7 @@ export function DashboardPage() {
                   </Group>
                 )}
               />
-            </Box>
-            <Box title="랭킹">
+            <Panel title="랭킹">
               {summary.isPending && <Loader size="sm" aria-label="불러오는 중" />}
               {summary.isError && <QueryError error={summary.error} onRetry={() => void summary.refetch()} />}
               {summary.isSuccess && (
@@ -284,11 +281,11 @@ export function DashboardPage() {
                   />
                 </Stack>
               )}
-            </Box>
+            </Panel>
           </Stack>
         </Grid.Col>
       </Grid>
-      <Box title="Keyword 목록">
+      <Panel title="Keyword 목록">
         {tags.isPending && <Loader size="sm" aria-label="불러오는 중" />}
         {tags.isError && <QueryError error={tags.error} onRetry={() => void tags.refetch()} />}
         {tags.isSuccess && tags.data.length === 0 && (
@@ -311,7 +308,7 @@ export function DashboardPage() {
             ))}
           </Group>
         )}
-      </Box>
+      </Panel>
     </Stack>
   );
 }
